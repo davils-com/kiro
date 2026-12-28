@@ -52,6 +52,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.davils.kiro.ui.components.primitive.motion.animatedHeight
 import com.davils.kiro.ui.components.primitive.motion.spatialSpring
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
+import com.davils.kiro.ui.components.primitive.overlay.spreadFade
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.FocusScopeState
@@ -262,7 +263,7 @@ private fun stackedLayer(
         .wrapContentHeight(align = align, unbounded = true)
         .onSizeChanged { size -> heights[toast.id] = size.height }
         .then(drag)
-    return measured.graphicsLayer {
+    val placed = measured.graphicsLayer {
         val height = heights[toast.id] ?: 0
         val entrance = motion.entrance.value
         val exit = motion.exit.value
@@ -270,11 +271,15 @@ private fun stackedLayer(
         val hidden = entrance + exit * EXIT_SHIFT
         translationX = shift
         translationY = direction * (motion.offset.value - hidden * height)
-        alpha = (1f - entrance) * (1f - exit) * (1f - (abs(shift) / width).coerceAtMost(1f))
         scaleX = motion.scale.value
         scaleY = motion.scale.value
         val pivot = 0f.takeIf { placement.isTopEdge } ?: 1f
         transformOrigin = TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = pivot)
+    }
+    return placed.spreadFade {
+        val shift = resisted(swiped = motion.swiped.value, swipe = options.swipe, resistance = resistance)
+        val kept = 1f - (abs(shift) / width).coerceAtMost(1f)
+        (1f - motion.entrance.value) * (1f - motion.exit.value) * kept
     }
 }
 

@@ -27,6 +27,7 @@ import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
 private const val KEYBOARD_STEP: Float = 10f
+private const val CONTENT_MARGIN: Float = 0.1f
 
 /**
  * Resolves the [ResizableStyle] of a [ResizablePanelGroup] for a theme.
@@ -79,8 +80,9 @@ public fun resizableStyle(): ResizableStyle = ResizableStyleKey.current.resolve(
 
 internal fun defaultResizableStyle(theme: Theme): ResizableStyle = ResizableStyle(
     thickness = theme.borders.thin,
-    hitArea = theme.spacing(steps = 1f),
+    hitArea = theme.spacing(steps = 3f),
     color = theme.colors.stroke.default,
+    hoverColor = theme.colors.accent.solid,
     focusColor = theme.colors.stroke.focus,
     focusWidth = theme.borders.thin,
     gripLength = theme.spacing(steps = 6f),
@@ -88,5 +90,6 @@ internal fun defaultResizableStyle(theme: Theme): ResizableStyle = ResizableStyl
     gripShape = RoundedCornerShape(theme.radii.lg),
     gripColor = theme.colors.stroke.default,
     keyboardStep = KEYBOARD_STEP,
+    contentMargin = CONTENT_MARGIN,
     junctionLabel = ComponentTexts.resizable.junction.text(theme.formats),
 )

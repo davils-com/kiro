@@ -54,6 +54,12 @@ import java.awt.datatransfer.Transferable
 
 private val Inside: Offset = Offset(x = 5f, y = 5f)
 
+private const val GONE: Long = 200
+
+private const val BRIEF: Long = 40
+
+private const val LEAVES: Int = 5
+
 private val Number = transferKey<Int>("number")
 
 private val ComposeUiTest.root: ComposeSceneDragAndDropNode
@@ -100,6 +106,7 @@ class DragAndDropTest : FunSpec({
                 state.kinds shouldBe setOf(TransferKind.Text)
                 "$state" shouldBe "DropTargetState(isActive=true, isOver=true)"
                 root.onExited(event)
+                mainClock.advanceTimeBy(GONE)
                 state.isOver shouldBe false
                 root.hover(event) shouldBe true
                 root.onDrop(event) shouldBe true
@@ -108,6 +115,40 @@ class DragAndDropTest : FunSpec({
                 state.isOver shouldBe false
             }
             drops.map { drop -> drop.content.text to drop.action } shouldBe listOf("text" to TransferAction.Copy)
+        }
+
+        test("does not flicker when the system reports a leave between two moves") {
+            val state = DropTargetState()
+            runComposeUiTest {
+                setContent {
+                    val target = Modifier.dropTarget(
+                        accepts = accepting(TransferKind.Text),
+                        state = state,
+                        onDrop = { true },
+                    )
+                    Box(Modifier.size(10.dp).then(target))
+                }
+                waitForIdle()
+                mainClock.autoAdvance = false
+                val event = eventOf(StringSelection("text"))
+                root.hover(event) shouldBe true
+
+                repeat(LEAVES) {
+                    root.onExited(event)
+                    root.onEnded(event)
+                    mainClock.advanceTimeBy(BRIEF)
+                    state.isOver shouldBe true
+                    root.hover(event) shouldBe true
+                }
+                mainClock.advanceTimeBy(GONE)
+                state.isOver shouldBe true
+
+                root.onExited(event)
+                root.onEnded(event)
+                mainClock.advanceTimeBy(GONE)
+                state.isOver shouldBe false
+                state.isActive shouldBe false
+            }
         }
 
         test("stays as it is for anything else and while it is disabled") {

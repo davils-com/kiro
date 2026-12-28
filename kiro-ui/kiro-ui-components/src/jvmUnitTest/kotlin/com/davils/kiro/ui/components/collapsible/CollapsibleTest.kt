@@ -17,7 +17,10 @@
 package com.davils.kiro.ui.components.collapsible
 
 import androidx.compose.animation.EnterTransition
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +36,7 @@ import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -49,6 +53,8 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
 private const val PADDED: String = "padded"
+private const val BESIDE: Int = 16
+private const val CORNER: Int = 20
 
 private const val DETAILS: String = "Details"
 
@@ -79,6 +85,27 @@ class CollapsibleTest : FunSpec({
                 onNodeWithTag(TAG).assertHeightIsEqualTo(reducedMotion.sizes.xs.height)
                 onNodeWithTag(PADDED).assertHeightIsEqualTo(48.dp)
                 findings() shouldBe emptyList()
+            }
+        }
+
+        test("shows a rounded area past its content while the pointer is on it") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        Box(modifier = Modifier.testTag(TAG).padding(20.dp).width(200.dp)) {
+                            Collapsible(expanded = false, onExpandedChange = {}) {
+                                CollapsibleTrigger(modifier = Modifier.testTag(PADDED)) { Text(DETAILS) }
+                            }
+                        }
+                    }
+                }
+
+                onNodeWithTag(PADDED).performMouseInput { moveTo(center) }
+                waitForIdle()
+                val pixels = pixelsOf(TAG)
+                val middle = pixels.height / 2
+                pixels[BESIDE, middle] shouldNotBe pixels[0, 0]
+                pixels[BESIDE - 1, CORNER] shouldBe pixels[0, 0]
             }
         }
 

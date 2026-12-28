@@ -38,6 +38,7 @@ import com.davils.kiro.ui.components.input.inputStyle
 import com.davils.kiro.ui.components.primitive.motion.animatedHeight
 import com.davils.kiro.ui.components.primitive.motion.fadeBy
 import com.davils.kiro.ui.components.scrollarea.ScrollArea
+import com.davils.kiro.ui.components.scrollarea.scrollAreaStyle
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.linesScaledWithText
@@ -115,7 +116,8 @@ public fun SidebarSeparator(modifier: Modifier = Modifier, style: SidebarStyle =
  */
 @Composable
 public fun ColumnScope.SidebarContent(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    ScrollArea(modifier = modifier.weight(1f).fillMaxWidth()) {
+    val scroll = scrollAreaStyle().copy(isOverlaid = true)
+    ScrollArea(modifier = modifier.weight(1f).fillMaxWidth(), style = scroll) {
         Column(modifier = Modifier.fillMaxWidth(), content = content)
     }
 }

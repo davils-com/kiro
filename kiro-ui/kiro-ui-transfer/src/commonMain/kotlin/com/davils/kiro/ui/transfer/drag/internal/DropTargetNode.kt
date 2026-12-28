@@ -25,29 +25,42 @@ import com.davils.kiro.ui.transfer.drag.Drop
 import com.davils.kiro.ui.transfer.drag.TransferAction
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+
+private val lapse: Duration = 100.milliseconds
 
 internal class DropTargetNode(private var spec: DropSpec) : DelegatingNode() {
     private var offer: Offer = Offer(emptySet())
+    private var parting: Job? = null
 
     private val target: DragAndDropTarget = object : DragAndDropTarget {
         override fun onStarted(event: DragAndDropEvent) {
+            parting?.cancel()
             spec.state.begin(offer.kinds)
             watchEnd { spec.state.end() }
         }
 
         override fun onEntered(event: DragAndDropEvent) {
+            parting?.cancel()
             spec.state.enter()
         }
 
         override fun onExited(event: DragAndDropEvent) {
-            spec.state.leave()
+            part { spec.state.leave() }
         }
 
         override fun onEnded(event: DragAndDropEvent) {
-            spec.state.end()
+            part { spec.state.end() }
         }
 
-        override fun onDrop(event: DragAndDropEvent): Boolean = take(event)
+        override fun onDrop(event: DragAndDropEvent): Boolean {
+            spec.state.end()
+            return take(event)
+        }
     }
 
     init {
@@ -61,6 +74,14 @@ internal class DropTargetNode(private var spec: DropSpec) : DelegatingNode() {
 
     override fun onDetach() {
         spec.state.end()
+    }
+
+    private fun part(onGone: () -> Unit) {
+        parting?.cancel()
+        parting = coroutineScope.launch {
+            delay(lapse)
+            onGone()
+        }
     }
 
     private fun isWanted(event: DragAndDropEvent): Boolean {

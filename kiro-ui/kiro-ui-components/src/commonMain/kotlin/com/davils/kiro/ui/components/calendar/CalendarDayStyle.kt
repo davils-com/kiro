@@ -33,6 +33,8 @@ import com.davils.kiro.ui.core.state.StateValue
  * @property rangeContainer the color of the band behind a selected range and the container color of the days inside it.
  * @property rangeContent the color of the number of a day inside a selected range.
  * @property outsideContent the color of the number of a day of the previous or next month.
+ * @property outsideFilledContent the color of the number of a day outside the shown month on a fill, such as
+ * inside a range, on today or under the pointer.
  * @property focusBorder the color of the focus border of a day; the calendar currently draws only the focus ring.
  * @property focusRing the color of the ring around a day while its focus is visible.
  * @property disabledAlpha the opacity of a disabled day.
@@ -49,6 +51,7 @@ public class CalendarDayStyle(
     public val rangeContainer: Color,
     public val rangeContent: Color,
     public val outsideContent: Color,
+    public val outsideFilledContent: Color,
     public val focusBorder: Color,
     public val focusRing: Color,
     public val disabledAlpha: Float,
@@ -65,6 +68,7 @@ public class CalendarDayStyle(
      * @param rangeContainer the new value of [rangeContainer].
      * @param rangeContent the new value of [rangeContent].
      * @param outsideContent the new value of [outsideContent].
+     * @param outsideFilledContent the new value of [outsideFilledContent].
      * @param focusBorder the new value of [focusBorder].
      * @param focusRing the new value of [focusRing].
      * @param disabledAlpha the new value of [disabledAlpha].
@@ -81,6 +85,7 @@ public class CalendarDayStyle(
         rangeContainer: Color = this.rangeContainer,
         rangeContent: Color = this.rangeContent,
         outsideContent: Color = this.outsideContent,
+        outsideFilledContent: Color = this.outsideFilledContent,
         focusBorder: Color = this.focusBorder,
         focusRing: Color = this.focusRing,
         disabledAlpha: Float = this.disabledAlpha,
@@ -94,6 +99,7 @@ public class CalendarDayStyle(
         rangeContainer = rangeContainer,
         rangeContent = rangeContent,
         outsideContent = outsideContent,
+        outsideFilledContent = outsideFilledContent,
         focusBorder = focusBorder,
         focusRing = focusRing,
         disabledAlpha = disabledAlpha,
@@ -113,6 +119,7 @@ public class CalendarDayStyle(
         "rangeContainer=$rangeContainer, " +
         "rangeContent=$rangeContent, " +
         "outsideContent=$outsideContent, " +
+        "outsideFilledContent=$outsideFilledContent, " +
         "focusBorder=$focusBorder, " +
         "focusRing=$focusRing, " +
         "disabledAlpha=$disabledAlpha)"
@@ -127,6 +134,7 @@ public class CalendarDayStyle(
         rangeContainer,
         rangeContent,
         outsideContent,
+        outsideFilledContent,
         focusBorder,
         focusRing,
         disabledAlpha,

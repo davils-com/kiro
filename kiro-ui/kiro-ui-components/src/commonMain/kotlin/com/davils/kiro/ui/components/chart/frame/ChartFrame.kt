@@ -165,12 +165,14 @@ private fun rememberProgress(style: ChartStyle): Animatable<Float, *> {
 }
 
 private fun Modifier.hoverInput(onHover: (Offset?) -> Unit): Modifier = pointerInput(Unit) {
+    var last: Offset? = null
     awaitPointerEventScope {
         while (true) {
             val event = awaitPointerEvent()
-            val change = event.changes.firstOrNull()
-            val isResting = event.type == PointerEventType.Move && change?.position == change?.previousPosition
-            if (!isResting) onHover(change?.position.takeIf { !event.isLeaving() })
+            val position = event.changes.firstOrNull()?.position
+            val isResting = event.type == PointerEventType.Move && position == last
+            last = position
+            if (!isResting) onHover(position.takeIf { !event.isLeaving() })
         }
     }
 }

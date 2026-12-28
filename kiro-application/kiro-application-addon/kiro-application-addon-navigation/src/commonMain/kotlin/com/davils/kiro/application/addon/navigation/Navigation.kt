@@ -77,7 +77,8 @@ public val Navigation: Addon<NavigationBuilder, NavigationConfiguration, Router>
             if (exchange.denial == null) exchange.result = exchange.proceed()
         }
         settings.ui?.let { ui ->
-            extend(ApplicationInterfaces, ui.platform.present(setup = this, configuration = ui))
+            val shown = ui.platform.present(setup = this, configuration = ui, appearances = kept.appearances)
+            extend(ApplicationInterfaces, shown)
         }
         health { _ -> running.value?.health() ?: HealthStatus.Down }
         start {

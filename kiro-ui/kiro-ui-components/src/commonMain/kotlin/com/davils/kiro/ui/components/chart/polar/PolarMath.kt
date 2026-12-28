@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import kotlin.math.PI
+import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -31,6 +32,7 @@ private const val HALF_TURN_DEGREES: Double = 180.0
 private const val FULL: Float = 360f
 
 private const val CLOSED_FROM: Float = 359.9f
+private const val RIGHT_ANGLE: Float = 90f
 
 internal object PolarMath {
     fun degreesOf(center: Offset, position: Offset): Float {
@@ -70,6 +72,45 @@ internal object PolarMath {
         )
         path.close()
         return path
+    }
+
+    fun gapped(center: Offset, inner: Float, outer: Float, start: Float, sweep: Float, gap: Float): Path {
+        if (gap <= 0f || sweep >= CLOSED_FROM) {
+            return sector(center = center, inner = inner, outer = outer, start = start, sweep = sweep)
+        }
+        val whole = sweep + gap
+        val from = start - gap / 2
+        val half = outer * sin(radiansOf(gap / 2)).toFloat()
+        val inset = degreesOfArc(opposite = half, radius = inner)
+        val path = Path()
+        path.arcTo(
+            rect = square(center, outer),
+            startAngleDegrees = -start,
+            sweepAngleDegrees = -sweep,
+            forceMoveTo = true,
+        )
+        if (inset * 2 < whole) {
+            path.arcTo(
+                rect = square(center, inner),
+                startAngleDegrees = -(from + whole - inset),
+                sweepAngleDegrees = whole - inset * 2,
+                forceMoveTo = false,
+            )
+        }
+        if (inset * 2 >= whole) {
+            val reach = half / sin(radiansOf(minOf(a = whole / 2, b = RIGHT_ANGLE))).toFloat()
+            val tip = pointOf(center = center, radius = minOf(a = reach, b = outer), degrees = from + whole / 2)
+            path.lineTo(x = tip.x, y = tip.y)
+        }
+        path.close()
+        return path
+    }
+
+    private fun radiansOf(degrees: Float): Double = degrees.toDouble() * PI / HALF_TURN_DEGREES
+
+    private fun degreesOfArc(opposite: Float, radius: Float): Float {
+        if (radius <= opposite) return FULL
+        return (asin((opposite / radius).toDouble()) * HALF_TURN_DEGREES / PI).toFloat()
     }
 
     private fun ring(center: Offset, inner: Float, outer: Float): Path {

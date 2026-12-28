@@ -27,8 +27,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.v2.ScrollbarAdapter
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.scrollarea.ScrollAreaStyle
 
@@ -43,8 +52,12 @@ internal fun ScrollFrame(
     val end = style.thickness.takeIf { vertical != null } ?: 0.dp
     val bottom = style.thickness.takeIf { horizontal != null } ?: 0.dp
     val bar = barStyleOf(style)
-    Box(modifier = modifier) {
-        viewport(Modifier.padding(end = end, bottom = bottom))
+    val isStopped = style.isContained && (vertical != null || horizontal != null)
+    val scope = rememberCoroutineScope()
+    val leftover = remember(scope) { LeftoverStop(scope) }
+    val stop = Modifier.stops(leftover).takeIf { isStopped } ?: Modifier
+    Box(modifier = modifier.then(stop)) {
+        viewport(gutterOf(end = end, bottom = bottom, style = style))
         vertical?.let { adapter ->
             VerticalScrollbar(
                 adapter = adapter,
@@ -70,6 +83,37 @@ internal fun ScrollFrame(
                     .padding(style.inset),
                 style = bar,
             )
+        }
+    }
+}
+
+private fun gutterOf(end: Dp, bottom: Dp, style: ScrollAreaStyle): Modifier {
+    if (style.isOverlaid) return Modifier
+    return Modifier.padding(end = end, bottom = bottom)
+}
+
+private fun Modifier.stops(leftover: LeftoverStop): Modifier {
+    val contained = nestedScroll(leftover).moves(leftover)
+    return contained.wheelStop()
+}
+
+private fun Modifier.moves(leftover: LeftoverStop): Modifier = pointerInput(leftover) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val isMoving = event.type == PointerEventType.Scroll || event.changes.any { change -> change.pressed }
+            if (isMoving) leftover.move()
+        }
+    }
+}
+
+private fun Modifier.wheelStop(): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            val isWheel = event.type == PointerEventType.Scroll
+            val turned = event.changes.filter { change -> isWheel && change.scrollDelta != Offset.Zero }
+            turned.forEach(PointerInputChange::consume)
         }
     }
 }

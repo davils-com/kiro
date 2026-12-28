@@ -44,11 +44,14 @@ internal class PlanTilePainter(
         drawRect(color = park, topLeft = Offset(x = block * seed.mod(BLOCKS - 1), y = block), size = Size(block, block))
         repeat(BLOCKS) { line ->
             val position = block * line + block / 2f
-            val width = block / STREET * (1 + (line + seed).mod(2))
+            val downWidth = widthOf(street = x * BLOCKS + line, block = block)
+            val acrossWidth = widthOf(street = y * BLOCKS + line, block = block)
             val down = Offset(x = position, y = size.height)
             val across = Offset(x = size.width, y = position)
-            drawLine(color = street, start = Offset(x = position, y = 0f), end = down, strokeWidth = width)
-            drawLine(color = street, start = Offset(x = 0f, y = position), end = across, strokeWidth = width)
+            drawLine(color = street, start = Offset(x = position, y = 0f), end = down, strokeWidth = downWidth)
+            drawLine(color = street, start = Offset(x = 0f, y = position), end = across, strokeWidth = acrossWidth)
         }
     }
+
+    private fun widthOf(street: Int, block: Float): Float = block / STREET * (1 + street.mod(2))
 }

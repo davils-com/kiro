@@ -205,17 +205,24 @@ private fun Stars(score: Float, max: Int, style: RatingStyle, modifier: Modifier
                     contentDescription = null,
                     style = IconStyle(size = style.size, color = style.emptyColor),
                 )
+                val given = Modifier.drawWithContent {
+                    val hidden = size.width * (1f - fill)
+                    clipRect(
+                        left = hidden.takeIf { isReversed } ?: 0f,
+                        right = size.width - (hidden.takeUnless { isReversed } ?: 0f),
+                    ) { this@drawWithContent.drawContent() }
+                }
                 Icon(
                     icon = style.filledIcon,
                     contentDescription = null,
-                    modifier = Modifier.drawWithContent {
-                        val hidden = size.width * (1f - fill)
-                        clipRect(
-                            left = hidden.takeIf { isReversed } ?: 0f,
-                            right = size.width - (hidden.takeUnless { isReversed } ?: 0f),
-                        ) { this@drawWithContent.drawContent() }
-                    },
+                    modifier = given,
                     style = IconStyle(size = style.size, color = style.filledColor),
+                )
+                Icon(
+                    icon = style.icon,
+                    contentDescription = null,
+                    modifier = given,
+                    style = IconStyle(size = style.size, color = style.filledOutlineColor),
                 )
             }
         }

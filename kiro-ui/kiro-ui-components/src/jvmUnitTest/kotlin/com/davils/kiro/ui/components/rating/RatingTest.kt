@@ -86,7 +86,8 @@ class RatingTest : FunSpec({
             style.gap shouldBe 2.dp
             style.icon shouldBe Lucide.Star
             style.filledIcon.paths.all { path -> path.isFilled } shouldBe true
-            style.filledColor shouldBe light.colors.status.warning.solid
+            style.filledColor shouldBe light.colors.rating.fill
+            style.filledOutlineColor shouldBe light.colors.rating.outline
             style.emptyColor shouldBe light.colors.stroke.strong
         }
 

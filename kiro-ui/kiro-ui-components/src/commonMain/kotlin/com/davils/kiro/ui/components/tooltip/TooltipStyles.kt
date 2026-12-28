@@ -19,6 +19,7 @@ package com.davils.kiro.ui.components.tooltip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import com.davils.kiro.ui.components.primitive.overlay.popoverPanel
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -76,18 +77,23 @@ public val TooltipStyleKey: StyleKey<TooltipStyles> = StyleKey(name = "tooltip")
 @ReadOnlyComposable
 public fun tooltipStyle(): TooltipStyle = TooltipStyleKey.current.resolve(theme)
 
-internal fun defaultTooltipStyle(theme: Theme): TooltipStyle = TooltipStyle(
-    container = theme.colors.content.strong,
-    content = theme.colors.surface.canvas,
-    shape = RoundedCornerShape(theme.radii.md),
-    horizontalPadding = theme.spacing(steps = 3f),
-    verticalPadding = theme.spacing(steps = 1.5f),
-    textStyle = theme.textStyleOf(size = theme.typography.scale.xs),
-    maxWidth = theme.spacing(steps = 80f),
-    gap = theme.spacing(steps = 1.5f),
-    arrowSize = theme.spacing(steps = 2.5f),
-    arrowRadius = theme.radii.xs2,
-    openDelay = Duration.ZERO,
-    closeDelay = Duration.ZERO,
-    arrowInset = theme.spacing(steps = 0.5f),
-)
+internal fun defaultTooltipStyle(theme: Theme): TooltipStyle {
+    val panel = theme.popoverPanel()
+    return TooltipStyle(
+        container = panel.container,
+        content = panel.content,
+        border = panel.ring,
+        shadow = panel.shadow,
+        shape = RoundedCornerShape(theme.radii.md),
+        horizontalPadding = theme.spacing(steps = 3f),
+        verticalPadding = theme.spacing(steps = 1.5f),
+        textStyle = theme.textStyleOf(size = theme.typography.scale.xs),
+        maxWidth = theme.spacing(steps = 80f),
+        gap = theme.spacing(steps = 1.5f),
+        arrowSize = theme.spacing(steps = 2.5f),
+        arrowRadius = theme.radii.xs2,
+        openDelay = Duration.ZERO,
+        closeDelay = Duration.ZERO,
+        arrowInset = theme.spacing(steps = 0.5f),
+    )
+}

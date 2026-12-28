@@ -169,8 +169,8 @@ internal fun defaultFileTreeStyle(theme: Theme): FileTreeStyle {
         iconSize = theme.sizes.sm.icon,
         iconColor = colors.content.subtle,
         markStyle = theme.textStyleOf(
-            size = theme.typography.scale.xs,
-            weight = FontWeight.Medium,
+            size = theme.typography.scale.sm,
+            weight = FontWeight.Bold,
             family = theme.typography.families.mono,
         ),
         marks = marksOf(theme),
@@ -209,7 +209,7 @@ private fun marksOf(theme: Theme): Map<FileStatus, FileStatusMark> {
         FileStatus.Untracked to FileStatusMark(
             letter = texts.untrackedLetter.text(formats),
             label = texts.untracked.text(formats),
-            color = theme.colors.content.subtle,
+            color = theme.colors.accent.content,
         ),
     )
 }

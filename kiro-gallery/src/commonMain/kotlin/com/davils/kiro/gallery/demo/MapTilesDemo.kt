@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.gallery.theme
@@ -42,7 +43,7 @@ internal fun MapTilesDemo() {
                     y = y,
                     land = colors.surface.raised,
                     park = colors.status.success.soft,
-                    street = colors.stroke.default,
+                    street = colors.stroke.default.compositeOver(colors.surface.raised),
                 )
             }
         }
@@ -56,7 +57,7 @@ internal fun MapTilesDemo() {
             val credit = Modifier
                 .surface(shape = theme.radii.shape(theme.radii.sm), color = colors.surface.raised)
                 .padding(horizontal = 6.dp, vertical = 2.dp)
-            Text("Tiles drawn by the application", modifier = credit, color = colors.content.subtle)
+            Text("Map images drawn by this demo", modifier = credit, color = colors.content.subtle)
         },
     )
 }

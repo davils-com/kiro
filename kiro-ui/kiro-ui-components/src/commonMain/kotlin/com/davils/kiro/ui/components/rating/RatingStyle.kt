@@ -31,6 +31,7 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property gap the space between two stars.
  * @property emptyColor the color of a star that is not given.
  * @property filledColor the color of a star that is given.
+ * @property filledOutlineColor the color of the line around a star that is given.
  * @property focusShape the shape of the focus outline around the stars.
  * @property disabledAlpha the opacity of a rating that cannot be changed.
  * @property label the spoken text for a score and the highest score.
@@ -44,6 +45,7 @@ public class RatingStyle(
     public val gap: Dp,
     public val emptyColor: Color,
     public val filledColor: Color,
+    public val filledOutlineColor: Color,
     public val focusShape: Shape,
     public val disabledAlpha: Float,
     public val label: (value: Float, max: Int) -> String,
@@ -60,6 +62,7 @@ public class RatingStyle(
         gap: Dp = this.gap,
         emptyColor: Color = this.emptyColor,
         filledColor: Color = this.filledColor,
+        filledOutlineColor: Color = this.filledOutlineColor,
         focusShape: Shape = this.focusShape,
         disabledAlpha: Float = this.disabledAlpha,
         label: (value: Float, max: Int) -> String = this.label,
@@ -70,6 +73,7 @@ public class RatingStyle(
         gap = gap,
         emptyColor = emptyColor,
         filledColor = filledColor,
+        filledOutlineColor = filledOutlineColor,
         focusShape = focusShape,
         disabledAlpha = disabledAlpha,
         label = label,
@@ -86,6 +90,7 @@ public class RatingStyle(
         "gap=$gap, " +
         "emptyColor=$emptyColor, " +
         "filledColor=$filledColor, " +
+        "filledOutlineColor=$filledOutlineColor, " +
         "focusShape=$focusShape, " +
         "disabledAlpha=$disabledAlpha, " +
         "label=$label)"
@@ -97,6 +102,7 @@ public class RatingStyle(
         gap,
         emptyColor,
         filledColor,
+        filledOutlineColor,
         focusShape,
         disabledAlpha,
         label,

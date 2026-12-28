@@ -22,15 +22,19 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -49,6 +53,8 @@ import com.davils.kiro.ui.window.host.WindowSpec
 import com.davils.kiro.ui.window.testing.DetachedWindowHost
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.comparables.shouldBeGreaterThan
+import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 
 private const val TITLE: String = "kiro"
@@ -63,6 +69,10 @@ private fun runClosingComposeUiTest(test: ComposeUiTest.(close: () -> Unit, clos
     runComposeUiTest { test({ closes += 1 }) { closes } }
     return closes
 }
+
+private const val FRAMES: Int = 40
+private const val BETWEEN: Int = 6
+private const val STEP: Float = 0.05f
 
 @OptIn(ExperimentalTestApi::class)
 class SplashWindowTest : FunSpec({
@@ -157,6 +167,37 @@ class SplashWindowTest : FunSpec({
             val state = host.opened.last().state
             state.size shouldBe DpSize(width = 1_320.dp, height = 780.dp)
             state.position shouldBe WindowPosition(Alignment.Center)
+        }
+
+        test("fades into the colors of another theme instead of jumping") {
+            val host = DetachedWindowHost()
+            var shown by mutableStateOf(Theme.light())
+            val seen = mutableListOf<Float>()
+
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = shown) {
+                        CompositionLocalProvider(LocalWindowHost provides host, LocalNativeSplash provides silent) {
+                            SplashWindow(onCloseRequest = {}, title = TITLE) {}
+                        }
+                    }
+                }
+                waitForIdle()
+                mainClock.autoAdvance = false
+                shown = Theme.dark()
+                repeat(FRAMES) {
+                    mainClock.advanceTimeByFrame()
+                    val image = onAllNodes(isRoot())[0].captureToImage()
+                    val pixels = image.toPixelMap()
+                    seen += pixels[pixels.width / 2, pixels.height / 2].luminance()
+                }
+            }
+
+            val canvas = shown.colors.surface.canvas
+            val dark = canvas.luminance()
+            seen.zipWithNext().all { [before, after] -> after <= before } shouldBe true
+            seen.count { shade -> shade > dark + STEP && shade < 1f - STEP } shouldBeGreaterThan BETWEEN
+            seen.last() shouldBeLessThan dark + STEP
         }
 
         test("hands the close request to the window") {

@@ -16,16 +16,19 @@
 
 package com.davils.kiro.ui.components.primitive.overlay
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideIn
 import androidx.compose.animation.slideOut
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.State
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -43,17 +46,30 @@ internal fun overlayTransitionsOf(motion: Motion, physical: Physical, slide: Int
     val entering = millisOf(overlay.enterDuration)
     val leaving = millisOf(overlay.exitDuration)
     val easings = motion.easings
-    val enter = fadeIn(tween(entering, easing = easings.outExpo), initialAlpha = overlay.initialAlpha) +
-        scaleIn(
-            tween(entering, easing = easings.outExpo),
-            initialScale = overlay.initialScale,
-            transformOrigin = origin,
-        ) +
+    val enter = scaleIn(
+        tween(entering, easing = easings.outExpo),
+        initialScale = overlay.initialScale,
+        transformOrigin = origin,
+    ) +
         slideIn(tween(entering, easing = easings.outExpo)) { offsetOf(physical = physical, slide = slide) }
-    val exit = fadeOut(tween(leaving, easing = easings.exit), targetAlpha = overlay.initialAlpha) +
-        scaleOut(tween(leaving, easing = easings.exit), targetScale = overlay.initialScale, transformOrigin = origin) +
+    val exit = scaleOut(
+        tween(leaving, easing = easings.exit),
+        targetScale = overlay.initialScale,
+        transformOrigin = origin,
+    ) +
         slideOut(tween(leaving, easing = easings.exit)) { offsetOf(physical = physical, slide = slide) }
     return OverlayTransitions(enter = enter, exit = exit)
+}
+
+@Composable
+internal fun AnimatedVisibilityScope.overlayFade(motion: Motion): State<Float> {
+    val overlay = motion.overlay
+    val entering = tween<Float>(millisOf(overlay.enterDuration), easing = motion.easings.outExpo)
+    val leaving = tween<Float>(millisOf(overlay.exitDuration), easing = motion.easings.exit)
+    val hidden = overlay.initialAlpha.takeUnless { motion.isReduced } ?: 1f
+    return transition.animateFloat(
+        transitionSpec = { leaving.takeIf { targetState == EnterExitState.PostExit } ?: entering },
+    ) { state -> 1f.takeIf { state == EnterExitState.Visible } ?: hidden }
 }
 
 internal fun slideOf(distance: Dp, gap: Dp): Dp =

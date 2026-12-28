@@ -40,9 +40,9 @@ internal fun Modifier.mouseHistory(pages: PageRouter, isEnabled: Boolean, scope:
 
 @OptIn(ExperimentalComposeUiApi::class)
 private fun handle(event: PointerEvent, pages: PageRouter, scope: CoroutineScope) {
-    val isPress = event.type == PointerEventType.Press
-    val isBack = isPress && event.button == PointerButton.Back
-    val isForward = isPress && event.button == PointerButton.Forward
+    val button = event.button.takeIf { event.type == PointerEventType.Press } ?: sideButtonOf(event)
+    val isBack = button == PointerButton.Back
+    val isForward = button == PointerButton.Forward
     if (isBack) scope.launch { val _ = pages.back() }
     if (isForward) scope.launch { val _ = pages.forward() }
     if (isBack || isForward) event.changes.forEach { change -> change.consume() }

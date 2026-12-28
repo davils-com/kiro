@@ -31,6 +31,9 @@ public interface ResizableScope {
      * @param maxSize the largest size of the panel, in percent.
      * @param isCollapsible whether [ResizableState.collapse] can shrink the panel to [collapsedSize].
      * @param collapsedSize the size of the collapsed panel, in percent.
+     * @param isContentKept whether the handles stop before they cover the content: the panel then never gets smaller by
+     * them than the smallest size of its content with the margin of [ResizableStyle.contentMargin], and only
+     * [ResizableState.collapse] hides it. The content must be able to tell its smallest size, which a lazy list cannot.
      * @param key identifies the panel among the others while they change, or `null` for a panel that is known by its
      * place.
      * @param content the content of the panel, clipped to its bounds.
@@ -41,6 +44,7 @@ public interface ResizableScope {
         maxSize: Float = 100f,
         isCollapsible: Boolean = false,
         collapsedSize: Float = 0f,
+        isContentKept: Boolean = false,
         key: Any? = null,
         content: @Composable () -> Unit,
     )

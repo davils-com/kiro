@@ -31,10 +31,15 @@ internal const val CARD_FOOTER: String = "card-footer"
 internal class CardMeasurePolicy(private val spacing: Dp) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val gap = spacing.roundToPx()
-        val loose = constraints.copy(minHeight = 0)
-        val placeables = measurables.map { measurable -> measurable.measure(loose) }
         val isFooterLast = measurables.lastOrNull()?.layoutId == CARD_FOOTER
-        val gaps = gap * (placeables.size - 1).coerceAtLeast(0)
+        val gaps = gap * (measurables.size - 1).coerceAtLeast(0)
+        var spent = gap + gaps + bottomOf(isFooterLast = isFooterLast, gap = gap)
+        val placeables = measurables.map { measurable ->
+            val room = constraints.copy(minHeight = 0, maxHeight = leftOf(constraints = constraints, spent = spent))
+            val placeable = measurable.measure(room)
+            spent += placeable.height
+            placeable
+        }
         val content = placeables.sumOf { placeable -> placeable.height } + gaps
         val width = constraints.constrainWidth(placeables.maxOfOrNull { placeable -> placeable.width } ?: 0)
         val height = constraints.constrainHeight(gap + content + bottomOf(isFooterLast = isFooterLast, gap = gap))
@@ -45,6 +50,11 @@ internal class CardMeasurePolicy(private val spacing: Dp) : MeasurePolicy {
                 top += placeable.height + gap
             }
         }
+    }
+
+    private fun leftOf(constraints: Constraints, spent: Int): Int {
+        if (!constraints.hasBoundedHeight) return Constraints.Infinity
+        return (constraints.maxHeight - spent).coerceAtLeast(0)
     }
 
     private fun bottomOf(isFooterLast: Boolean, gap: Int): Int {

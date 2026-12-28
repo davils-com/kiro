@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import com.davils.kiro.ui.core.elevation.BoxShadow
+import com.davils.kiro.ui.core.style.Border
 import kotlin.time.Duration
 
 /**
@@ -28,6 +30,8 @@ import kotlin.time.Duration
  *
  * @property container the background color of the tooltip and its arrow.
  * @property content the content color of the tooltip.
+ * @property border the line around the tooltip and its arrow.
+ * @property shadow the shadow of the tooltip.
  * @property shape the shape of the tooltip.
  * @property horizontalPadding the padding at the start and the end of the tooltip.
  * @property verticalPadding the padding at the top and the bottom of the tooltip.
@@ -45,6 +49,8 @@ import kotlin.time.Duration
 public class TooltipStyle(
     public val container: Color,
     public val content: Color,
+    public val border: Border,
+    public val shadow: BoxShadow,
     public val shape: Shape,
     public val horizontalPadding: Dp,
     public val verticalPadding: Dp,
@@ -62,6 +68,8 @@ public class TooltipStyle(
      *
      * @param container the new value of [container].
      * @param content the new value of [content].
+     * @param border the new value of [border].
+     * @param shadow the new value of [shadow].
      * @param shape the new value of [shape].
      * @param horizontalPadding the new value of [horizontalPadding].
      * @param verticalPadding the new value of [verticalPadding].
@@ -79,6 +87,8 @@ public class TooltipStyle(
     public fun copy(
         container: Color = this.container,
         content: Color = this.content,
+        border: Border = this.border,
+        shadow: BoxShadow = this.shadow,
         shape: Shape = this.shape,
         horizontalPadding: Dp = this.horizontalPadding,
         verticalPadding: Dp = this.verticalPadding,
@@ -93,6 +103,8 @@ public class TooltipStyle(
     ): TooltipStyle = TooltipStyle(
         container = container,
         content = content,
+        border = border,
+        shadow = shadow,
         shape = shape,
         horizontalPadding = horizontalPadding,
         verticalPadding = verticalPadding,
@@ -113,6 +125,8 @@ public class TooltipStyle(
     override fun toString(): String = "TooltipStyle(" +
         "container=$container, " +
         "content=$content, " +
+        "border=$border, " +
+        "shadow=$shadow, " +
         "shape=$shape, " +
         "horizontalPadding=$horizontalPadding, " +
         "verticalPadding=$verticalPadding, " +
@@ -128,6 +142,8 @@ public class TooltipStyle(
     private fun values(): List<Any?> = listOf(
         container,
         content,
+        border,
+        shadow,
         shape,
         horizontalPadding,
         verticalPadding,

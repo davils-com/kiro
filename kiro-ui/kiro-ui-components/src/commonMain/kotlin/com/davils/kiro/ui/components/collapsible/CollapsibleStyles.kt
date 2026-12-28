@@ -22,6 +22,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import com.davils.kiro.ui.components.theme
@@ -86,6 +87,9 @@ internal fun defaultCollapsibleStyle(theme: Theme): CollapsibleStyle {
         exit = ExitTransition.None,
         triggerMinHeight = theme.sizes.xs.height,
         triggerGap = theme.spacing(steps = 1f),
+        triggerShape = RoundedCornerShape(theme.radii.md),
+        triggerHoverColor = theme.colors.fill.faint,
+        triggerOutset = theme.spacing(steps = 1.5f),
         chevron = Lucide.ChevronDown,
         chevronSize = theme.sizes.md.icon,
         chevronColor = theme.colors.content.subtle,

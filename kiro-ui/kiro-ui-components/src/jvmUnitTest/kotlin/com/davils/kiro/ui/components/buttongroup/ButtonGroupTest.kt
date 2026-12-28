@@ -27,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.button.Button
@@ -116,8 +117,25 @@ class ButtonGroupTest : FunSpec({
 
                 val first = onNodeWithTag(TAG).getUnclippedBoundsInRoot()
                 val second = onNodeWithTag(SECOND).getUnclippedBoundsInRoot()
-                second.left - first.right shouldBe 0.dp
+                second.left - first.right shouldBe (-1).dp
                 onNodeWithText("Text").assertExists()
+            }
+        }
+
+        test("keeps a text of several words as tall as the buttons beside it") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        ButtonGroup {
+                            item { Button(onClick = {}, modifier = Modifier.testTag(TAG)) { Text("Back") } }
+                            item { ButtonGroupText(modifier = Modifier.testTag(SECOND)) { Text("Page 1 of 12") } }
+                        }
+                    }
+                }
+
+                val button = onNodeWithTag(TAG).getUnclippedBoundsInRoot()
+                val text = onNodeWithTag(SECOND).getUnclippedBoundsInRoot()
+                text.height shouldBe button.height
             }
         }
 

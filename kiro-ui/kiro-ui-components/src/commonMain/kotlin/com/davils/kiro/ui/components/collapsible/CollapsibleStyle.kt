@@ -21,6 +21,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.icons.IconGraphic
 
@@ -31,6 +32,9 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property exit the transition that hides the content.
  * @property triggerMinHeight the smallest height of the trigger, which grows with the text scale.
  * @property triggerGap the gap between the parts of the trigger.
+ * @property triggerShape the shape of the background of the trigger under the pointer.
+ * @property triggerHoverColor the background of the trigger while the pointer is over it.
+ * @property triggerOutset how far that background reaches beyond the start and the end of the trigger.
  * @property chevron the icon that shows whether the content is shown, drawn for hidden content.
  * @property chevronSize the width and height of the chevron.
  * @property chevronColor the color of the chevron.
@@ -44,6 +48,9 @@ public class CollapsibleStyle(
     public val exit: ExitTransition,
     public val triggerMinHeight: Dp,
     public val triggerGap: Dp,
+    public val triggerShape: Shape,
+    public val triggerHoverColor: Color,
+    public val triggerOutset: Dp,
     public val chevron: IconGraphic,
     public val chevronSize: Dp,
     public val chevronColor: Color,
@@ -57,6 +64,9 @@ public class CollapsibleStyle(
      * @param exit the new value of [exit].
      * @param triggerMinHeight the new value of [triggerMinHeight].
      * @param triggerGap the new value of [triggerGap].
+     * @param triggerShape the new value of [triggerShape].
+     * @param triggerHoverColor the new value of [triggerHoverColor].
+     * @param triggerOutset the new value of [triggerOutset].
      * @param chevron the new value of [chevron].
      * @param chevronSize the new value of [chevronSize].
      * @param chevronColor the new value of [chevronColor].
@@ -70,6 +80,9 @@ public class CollapsibleStyle(
         exit: ExitTransition = this.exit,
         triggerMinHeight: Dp = this.triggerMinHeight,
         triggerGap: Dp = this.triggerGap,
+        triggerShape: Shape = this.triggerShape,
+        triggerHoverColor: Color = this.triggerHoverColor,
+        triggerOutset: Dp = this.triggerOutset,
         chevron: IconGraphic = this.chevron,
         chevronSize: Dp = this.chevronSize,
         chevronColor: Color = this.chevronColor,
@@ -80,6 +93,9 @@ public class CollapsibleStyle(
         exit = exit,
         triggerMinHeight = triggerMinHeight,
         triggerGap = triggerGap,
+        triggerShape = triggerShape,
+        triggerHoverColor = triggerHoverColor,
+        triggerOutset = triggerOutset,
         chevron = chevron,
         chevronSize = chevronSize,
         chevronColor = chevronColor,
@@ -96,6 +112,9 @@ public class CollapsibleStyle(
         "exit=$exit, " +
         "triggerMinHeight=$triggerMinHeight, " +
         "triggerGap=$triggerGap, " +
+        "triggerShape=$triggerShape, " +
+        "triggerHoverColor=$triggerHoverColor, " +
+        "triggerOutset=$triggerOutset, " +
         "chevron=$chevron, " +
         "chevronSize=$chevronSize, " +
         "chevronColor=$chevronColor, " +
@@ -107,6 +126,9 @@ public class CollapsibleStyle(
         exit,
         triggerMinHeight,
         triggerGap,
+        triggerShape,
+        triggerHoverColor,
+        triggerOutset,
         chevron,
         chevronSize,
         chevronColor,

@@ -59,16 +59,14 @@ private val shortcut: List<String> = listOf(CTRL, LETTER)
 @OptIn(ExperimentalTestApi::class)
 class HintTest : FunSpec({
     context("styles") {
-        test("take the tooltip of the theme with a gap of two steps and keys in the colors of the bubble") {
+        test("take the tooltip of the theme with a gap of two steps and the keys of the theme") {
             val light = Theme.light()
             val style = HintStyles.Default.resolve(light)
             val tooltip = TooltipStyles.Default.resolve(light)
             val keys = KbdStyles.Default.resolve(light)
 
             style.bubble shouldBe tooltip.copy(gap = 8.dp)
-            style.keys.container shouldBe light.colors.surface.canvas
-            style.keys.content shouldBe light.colors.content.strong
-            style.keys.height shouldBe keys.height
+            style.keys shouldBe keys
         }
 
         test("describe the trigger in English without a language, with the keys only when there are some") {

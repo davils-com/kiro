@@ -16,20 +16,18 @@
 
 package com.davils.kiro.gallery.demo
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.copyfield.CopyField
-import com.davils.kiro.ui.components.field.Field
-import com.davils.kiro.ui.components.field.FieldDescription
-import com.davils.kiro.ui.components.field.FieldLabel
 
 @Composable
 internal fun CopyFieldDemo() {
-    Field(modifier = Modifier.width(360.dp)) {
-        FieldLabel(text = "Invite link")
-        CopyField(value = "https://davils.com/invite/4f7a-91c2")
-        FieldDescription(text = "Anyone with this link can join the workspace.")
+    Column(modifier = Modifier.width(360.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CopyField(value = "kiro_live_8c1e52a09b", label = "API key")
+        CopyField(value = "repo.davils.com/releases", label = "Registry", enabled = false)
     }
 }

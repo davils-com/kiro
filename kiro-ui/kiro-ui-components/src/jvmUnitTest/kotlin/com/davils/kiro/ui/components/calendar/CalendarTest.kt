@@ -40,12 +40,14 @@ import com.davils.kiro.ui.components.calendar.fixture.FixedClock
 import com.davils.kiro.ui.components.calendar.fixture.fixedDay
 import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.contrastOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.ControlDensity
 import com.davils.kiro.ui.core.spacing.ControlSizes
 import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
+import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -55,6 +57,9 @@ import kotlinx.datetime.YearMonth
 private const val NOVEMBER: String = "November 2026"
 private const val DISABLED_DAY: Int = 25
 private const val OUTSIDE_FLOOR: Float = 0.3f
+
+private const val TEXT: Float = 4.5f
+private const val CLEAR: Float = 3f
 
 @OptIn(ExperimentalTestApi::class)
 class CalendarTest : FunSpec({
@@ -91,15 +96,50 @@ class CalendarTest : FunSpec({
     }
 
     context("outside days") {
-        test("are grayed out but stay readable") {
-            val light = Theme.light()
-            val dark = Theme.dark()
+        test("differ clearly from the days of the month but stay readable") {
+            val themes = listOf(Theme.light(), Theme.dark())
+            themes.forEach { theme ->
+                val day = CalendarStyles.Default.resolve(theme).day
+                val canvas = theme.colors.surface.canvas
+                val outside = contrastOf(front = day.outsideContent, back = canvas)
 
-            val lightDay = CalendarStyles.Default.resolve(light).day
-            val darkDay = CalendarStyles.Default.resolve(dark).day
+                outside shouldBeGreaterThanOrEqual TEXT
+                contrastOf(front = day.content, back = canvas) shouldBeGreaterThanOrEqual outside * CLEAR
+                contrastOf(
+                    front = day.outsideFilledContent,
+                    back = day.rangeContainer,
+                ) shouldBeGreaterThanOrEqual TEXT
+            }
+            val strong = Theme.highContrast(isDark = false)
+            val strongDay = CalendarStyles.Default.resolve(strong).day
+            strongDay.outsideContent shouldBe strong.colors.content.subtle
+        }
 
-            lightDay.outsideContent shouldBe light.colors.content.subtle
-            darkDay.outsideContent shouldBe dark.colors.content.subtle
+        test("take the text of the selection on its filled ends") {
+            val day = CalendarStyles.Default.resolve(Theme.light()).day
+            val contents = DayRole.entries.associateWith { role ->
+                val cell = DayCell(
+                    date = fixedDay,
+                    role = role,
+                    isToday = false,
+                    isOutside = true,
+                    isDisabled = false,
+                    isWeekStart = false,
+                    isWeekEnd = false,
+                    isTabbable = false,
+                    isFocusRequested = false,
+                )
+                dayColorsOf(cell = cell, style = day).content.default
+            }
+
+            contents shouldBe mapOf(
+                DayRole.None to day.outsideContent,
+                DayRole.Selected to day.selectedContent,
+                DayRole.RangeStart to day.selectedContent,
+                DayRole.RangeMiddle to day.outsideFilledContent,
+                DayRole.RangeEnd to day.selectedContent,
+                DayRole.RangeEdges to day.selectedContent,
+            )
         }
     }
 

@@ -94,7 +94,7 @@ internal fun defaultHintStyle(theme: Theme): HintStyle {
     val spoken = HintText(theme.formats)
     return HintStyle(
         bubble = bubble.copy(gap = theme.spacing(GAP_STEPS)),
-        keys = keys.resolve(theme).copy(container = bubble.content, content = bubble.container),
+        keys = keys.resolve(theme),
         description = spoken::of,
     )
 }

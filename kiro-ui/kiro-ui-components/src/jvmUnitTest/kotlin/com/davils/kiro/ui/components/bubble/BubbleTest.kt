@@ -90,6 +90,16 @@ class BubbleTest : FunSpec({
             dim.container.toOklch().lightness shouldBe (DARK_LIGHTNESS plusOrMinus TOLERANCE)
         }
 
+        test("tell the muted bubble apart from the secondary one in both themes") {
+            listOf(light, dark).forEach { theme ->
+                val muted = BubbleStyles.Default.resolve(theme, BubbleVariant.Muted)
+                val secondary = BubbleStyles.Default.resolve(theme, BubbleVariant.Secondary)
+
+                muted.container shouldBe theme.colors.fill.faint
+                secondary.container shouldBe theme.colors.fill.soft
+            }
+        }
+
         test("let the ghost bubble span the full width without padding") {
             val style = BubbleStyles.Default.resolve(light, BubbleVariant.Ghost)
 

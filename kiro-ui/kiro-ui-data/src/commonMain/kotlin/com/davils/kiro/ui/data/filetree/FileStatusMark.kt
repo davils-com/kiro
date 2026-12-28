@@ -28,7 +28,11 @@ import androidx.compose.ui.graphics.Color
  * @since 1.0.0
  */
 @Immutable
-public class FileStatusMark(public val letter: String, public val label: String, public val color: Color) {
+public class FileStatusMark(
+    public val letter: String,
+    public val label: String,
+    public val color: Color,
+) {
     /**
      * Returns a copy of this [FileStatusMark] with the given values replaced and every other value kept.
      *

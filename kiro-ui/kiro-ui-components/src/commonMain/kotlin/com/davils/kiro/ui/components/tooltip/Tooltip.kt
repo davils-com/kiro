@@ -16,7 +16,6 @@
 
 package com.davils.kiro.ui.components.tooltip
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -36,9 +35,14 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -51,6 +55,7 @@ import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.overlay.delayedVisibility
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
+import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.core.accessibility.LocalAnnouncer
 import com.davils.kiro.ui.core.accessibility.Urgency
 import com.davils.kiro.ui.core.accessibility.scaledWithText
@@ -123,8 +128,8 @@ public fun Tooltip(
                     modifier = Modifier
                         .hoverTracking(onHover = { hovered -> isHeld = hovered })
                         .widthIn(max = style.maxWidth.scaledWithText())
-                        .drawBehind { drawArrow(physical = side.value, style = style) }
-                        .background(color = style.container, shape = style.shape)
+                        .boxShadow(shape = style.shape, shadow = style.shadow)
+                        .drawBehind { drawBubble(physical = side.value, style = style) }
                         .padding(horizontal = style.horizontalPadding, vertical = style.verticalPadding),
                     horizontalArrangement = Arrangement.spacedBy(style.gap),
                     verticalAlignment = Alignment.CenterVertically,
@@ -143,7 +148,7 @@ private fun TooltipSpeech(label: String?, isSpoken: Boolean) {
     }
 }
 
-private fun DrawScope.drawArrow(physical: Physical, style: TooltipStyle) {
+private fun DrawScope.drawBubble(physical: Physical, style: TooltipStyle) {
     val side = style.arrowSize.toPx()
     val inset = style.arrowInset.toPx()
     val center = when (physical) {
@@ -152,12 +157,14 @@ private fun DrawScope.drawArrow(physical: Physical, style: TooltipStyle) {
         Physical.Left -> Offset(x = size.width - inset, y = size.height / 2)
         Physical.Right -> Offset(x = inset, y = size.height / 2)
     }
-    rotate(degrees = HALF_TURN_QUARTER, pivot = center) {
-        drawRoundRect(
-            color = style.container,
-            topLeft = Offset(x = center.x - side / 2, y = center.y - side / 2),
-            size = Size(width = side, height = side),
-            cornerRadius = CornerRadius(style.arrowRadius.toPx()),
-        )
+    val turn = Matrix().apply { rotateZ(HALF_TURN_QUARTER) }
+    val arrow = Path().apply {
+        addRoundRect(RoundRect(Rect(center = Offset.Zero, radius = side / 2), CornerRadius(style.arrowRadius.toPx())))
+        transform(turn)
+        translate(center)
     }
+    val box = Path().apply { addOutline(style.shape.createOutline(size, layoutDirection, this@drawBubble)) }
+    val bubble = Path.combine(operation = PathOperation.Union, path1 = box, path2 = arrow)
+    drawPath(path = bubble, color = style.container)
+    drawPath(path = bubble, color = style.border.color, style = Stroke(width = style.border.width.toPx()))
 }

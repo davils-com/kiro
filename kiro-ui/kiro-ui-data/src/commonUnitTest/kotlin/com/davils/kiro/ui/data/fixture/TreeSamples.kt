@@ -29,7 +29,7 @@ internal fun treeSamples(): List<ValueSample> {
     val theme = Theme.light()
     val fileTree = FileTreeStyles.Default.resolve(theme)
     val treeView = TreeViewStyles.Default.resolve(theme)
-    val mark = FileStatusMark(letter = "A", label = "Added", color = Color.Green)
+    val mark = FileStatusMark(letter = "A", label = "Added", color = Color.White)
     val node = TreeNode(id = "src", label = "src", children = listOf(TreeNode(id = "main", label = "Main.kt")))
     val options = TreeViewOptions()
     return listOf(

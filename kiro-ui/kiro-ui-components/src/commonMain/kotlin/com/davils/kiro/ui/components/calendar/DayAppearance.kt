@@ -25,11 +25,13 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
 
+private val plain: Set<DayRole> = setOf(DayRole.None, DayRole.RangeMiddle)
+
 private val spans: Set<DayRole> = setOf(DayRole.RangeStart, DayRole.RangeMiddle, DayRole.RangeEnd)
 
 internal fun dayColorsOf(cell: DayCell, style: CalendarDayStyle): StateColors = StateColors(
     container = containerOf(cell = cell, style = style),
-    content = StateValue(default = contentOf(cell = cell, style = style)),
+    content = contentOf(cell = cell, style = style),
     border = StateValue(default = Color.Transparent),
     ring = StateValue(default = Color.Transparent, focusVisible = style.focusRing),
 )
@@ -68,9 +70,15 @@ private fun idleOf(isToday: Boolean, style: CalendarDayStyle): StateValue<Color>
     return style.container
 }
 
-private fun contentOf(cell: DayCell, style: CalendarDayStyle): Color {
-    if (cell.isOutside) return style.outsideContent
-    return roleContentOf(role = cell.role, style = style)
+private fun contentOf(cell: DayCell, style: CalendarDayStyle): StateValue<Color> {
+    if (cell.isOutside && cell.role in plain) return outsideOf(cell = cell, style = style)
+    return StateValue(default = roleContentOf(role = cell.role, style = style))
+}
+
+private fun outsideOf(cell: DayCell, style: CalendarDayStyle): StateValue<Color> {
+    val isFilled = cell.isToday || cell.role == DayRole.RangeMiddle
+    if (isFilled) return StateValue(default = style.outsideFilledContent)
+    return StateValue(default = style.outsideContent, hovered = style.outsideFilledContent)
 }
 
 private fun roleContentOf(role: DayRole, style: CalendarDayStyle): Color = when (role) {

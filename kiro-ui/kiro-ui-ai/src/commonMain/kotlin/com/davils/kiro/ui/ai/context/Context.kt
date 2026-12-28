@@ -66,12 +66,14 @@ import com.davils.kiro.ui.components.tooltip.TooltipStyle
 import com.davils.kiro.ui.components.tooltip.TooltipStyles
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
+import com.davils.kiro.ui.core.elevation.BoxShadow
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.motion.sizeTransition
 import com.davils.kiro.ui.core.motion.tweenOf
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.state.resolve
+import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val FULL_TURN: Float = 360f
@@ -292,6 +294,8 @@ private fun Theme.card(hover: HoverCardStyle): TooltipStyle {
     val none = spacing(steps = 0f)
     return TooltipStyles.Default.resolve(this).copy(
         container = Color.Transparent,
+        border = Border(width = none, color = Color.Transparent),
+        shadow = BoxShadow.None,
         horizontalPadding = none,
         verticalPadding = none,
         maxWidth = spacing(steps = 100f),

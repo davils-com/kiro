@@ -42,7 +42,6 @@ import com.davils.kiro.ui.diagram.theme
 import com.davils.kiro.ui.diagram.view.DiagramStyle
 
 private val value: ChartKey = ChartKey("value")
-private const val GAP_ANGLE: Float = 2f
 private const val FADE: Float = 0.35f
 
 @Composable
@@ -60,7 +59,7 @@ internal fun PieDiagram(model: PieModel, style: DiagramStyle, modifier: Modifier
     ) {
         val sized = Modifier.size(style.spacing.labelWidth)
         ChartContainer(config = ChartConfig(series), modifier = sized, aspectRatio = null) {
-            PieChart(data = points, key = value, paddingAngle = GAP_ANGLE.takeIf { points.size > 1 } ?: 0f)
+            PieChart(data = points, key = value)
         }
         Column(verticalArrangement = Arrangement.spacedBy(style.spacing.padding / 2)) {
             model.slices.forEachIndexed { index, slice ->

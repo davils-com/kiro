@@ -14,8 +14,10 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.components.resizable.junction
+package com.davils.kiro.ui.window.splash
 
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.Immutable
+import com.davils.kiro.ui.core.Theme
 
-internal data class Touch(val point: Offset, val column: HandleSpot, val row: HandleSpot)
+@Immutable
+internal class SplashThemeLook(val theme: Theme, val style: SplashWindowStyle)

@@ -17,14 +17,18 @@
 package com.davils.kiro.ui.components.resizable
 
 import androidx.compose.runtime.State
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.Orientation
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 private const val TOTAL: Float = 100f
@@ -33,6 +37,7 @@ internal class ResizableMeasurePolicy(
     private val sizes: State<List<Float>>,
     private val orientation: Orientation,
     private val thickness: Dp,
+    private val kept: KeptContent,
 ) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val width = constraints.maxWidth
@@ -44,6 +49,8 @@ internal class ResizableMeasurePolicy(
         val shown = sizes.value
         val available = maxOf(a = length - handle * (shown.size - 1), b = 0)
         val lengths = lengthsOf(sizes = shown, available = available)
+        val contents = contentsOf(measurables = measurables, isWidth = isHorizontal) { cross }
+        kept.onMeasure(contents.map { content -> content * TOTAL / maxOf(a = available, b = 1) })
         val placeables = measurables.mapIndexed { index, measurable ->
             val main = lengths.getOrNull(index / 2).takeIf { index % 2 == 0 } ?: handle
             measurable.measure(fixed(isHorizontal = isHorizontal, main = main, cross = cross))
@@ -55,9 +62,48 @@ internal class ResizableMeasurePolicy(
                 placeable.placeRelative(
                     x = offset.takeIf { isHorizontal } ?: 0,
                     y = offset.takeUnless { isHorizontal } ?: 0,
+                    zIndex = (index % 2).toFloat(),
                 )
             }
         }
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        leastOf(measurables = measurables, isWidth = true, cross = height)
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+        leastOf(measurables = measurables, isWidth = false, cross = width)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        leastOf(measurables = measurables, isWidth = true, cross = height)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+        leastOf(measurables = measurables, isWidth = false, cross = width)
+
+    private fun Density.leastOf(measurables: List<IntrinsicMeasurable>, isWidth: Boolean, cross: Int): Int {
+        val handles = thickness.roundToPx() * (sizes.value.size - 1)
+        val isAlong = isWidth == (orientation == Orientation.Horizontal)
+        if (isAlong) return contentsOf(measurables, isWidth) { cross }.sum() + handles
+        val lengths = lengthsOf(sizes = sizes.value, available = maxOf(a = cross - handles, b = 0))
+        val isBounded = cross != Constraints.Infinity
+        val contents = plainOf(measurables, isWidth) { index -> lengths[index].takeIf { isBounded } ?: cross }
+        return contents.maxOrNull() ?: 0
+    }
+
+    private fun contentsOf(measurables: List<IntrinsicMeasurable>, isWidth: Boolean, crossOf: (Int) -> Int): List<Int> {
+        val plain = plainOf(measurables, isWidth, crossOf)
+        return plain.map { content -> ceil(content * (1 + kept.margin * 2)).toInt() }
+    }
+
+    private fun plainOf(measurables: List<IntrinsicMeasurable>, isWidth: Boolean, crossOf: (Int) -> Int): List<Int> =
+        kept.panels.mapIndexed { index, isKept ->
+            val panel = measurables[index * 2].takeIf { isKept }
+            panel?.let { content -> leastOf(content = content, isWidth = isWidth, cross = crossOf(index)) } ?: 0
+        }
+
+    private fun leastOf(content: IntrinsicMeasurable, isWidth: Boolean, cross: Int): Int {
+        if (isWidth) return content.minIntrinsicWidth(cross)
+        return content.minIntrinsicHeight(cross)
     }
 
     private fun lengthsOf(sizes: List<Float>, available: Int): List<Int> {

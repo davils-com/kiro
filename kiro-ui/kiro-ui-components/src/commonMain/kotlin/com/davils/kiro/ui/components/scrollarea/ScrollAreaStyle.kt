@@ -28,6 +28,9 @@ import com.davils.kiro.ui.core.style.Border
  *
  * @property thickness the space a scrollbar takes across its direction, inset included.
  * @property inset the space between the thumb and the edges of its scrollbar.
+ * @property isOverlaid whether the scrollbar lies over the content instead of taking its own space beside it.
+ * @property isContained whether the wheel stops at the end of an area that scrolls up and down instead of scrolling
+ * what lies around it.
  * @property thumbShape the shape of the thumb.
  * @property thumbColor the color of the thumb.
  * @property thumbHoverColor the color of the thumb while the pointer is on it.
@@ -42,6 +45,8 @@ import com.davils.kiro.ui.core.style.Border
 public class ScrollAreaStyle(
     public val thickness: Dp,
     public val inset: Dp,
+    public val isOverlaid: Boolean,
+    public val isContained: Boolean,
     public val thumbShape: Shape,
     public val thumbColor: Color,
     public val thumbHoverColor: Color,
@@ -56,6 +61,8 @@ public class ScrollAreaStyle(
      *
      * @param thickness the new value of [thickness].
      * @param inset the new value of [inset].
+     * @param isOverlaid the new value of [isOverlaid].
+     * @param isContained the new value of [isContained].
      * @param thumbShape the new value of [thumbShape].
      * @param thumbColor the new value of [thumbColor].
      * @param thumbHoverColor the new value of [thumbHoverColor].
@@ -70,6 +77,8 @@ public class ScrollAreaStyle(
     public fun copy(
         thickness: Dp = this.thickness,
         inset: Dp = this.inset,
+        isOverlaid: Boolean = this.isOverlaid,
+        isContained: Boolean = this.isContained,
         thumbShape: Shape = this.thumbShape,
         thumbColor: Color = this.thumbColor,
         thumbHoverColor: Color = this.thumbHoverColor,
@@ -81,6 +90,8 @@ public class ScrollAreaStyle(
     ): ScrollAreaStyle = ScrollAreaStyle(
         thickness = thickness,
         inset = inset,
+        isOverlaid = isOverlaid,
+        isContained = isContained,
         thumbShape = thumbShape,
         thumbColor = thumbColor,
         thumbHoverColor = thumbHoverColor,
@@ -98,6 +109,8 @@ public class ScrollAreaStyle(
     override fun toString(): String = "ScrollAreaStyle(" +
         "thickness=$thickness, " +
         "inset=$inset, " +
+        "isOverlaid=$isOverlaid, " +
+        "isContained=$isContained, " +
         "thumbShape=$thumbShape, " +
         "thumbColor=$thumbColor, " +
         "thumbHoverColor=$thumbHoverColor, " +
@@ -110,6 +123,8 @@ public class ScrollAreaStyle(
     private fun values(): List<Any?> = listOf(
         thickness,
         inset,
+        isOverlaid,
+        isContained,
         thumbShape,
         thumbColor,
         thumbHoverColor,

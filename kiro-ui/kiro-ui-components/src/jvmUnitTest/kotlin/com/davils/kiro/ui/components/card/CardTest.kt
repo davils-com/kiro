@@ -16,8 +16,12 @@
 
 package com.davils.kiro.ui.components.card
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -110,6 +114,26 @@ class CardTest : FunSpec({
                 val card = onNodeWithTag(TAG).getUnclippedBoundsInRoot()
                 val text = onNodeWithText(FOOTER_TEXT).getUnclippedBoundsInRoot()
                 card.right - text.right shouldBe 16.dp
+            }
+        }
+
+        test("centers a content that fills a card of a fixed height") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        Card(modifier = Modifier.size(200.dp).testTag(TAG)) {
+                            CardContent(modifier = Modifier.fillMaxSize()) {
+                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Box(modifier = Modifier.size(20.dp).testTag(FOOTER))
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val card = onNodeWithTag(TAG).getUnclippedBoundsInRoot()
+                val middle = onNodeWithTag(FOOTER).getUnclippedBoundsInRoot()
+                middle.top - card.top shouldBe card.bottom - middle.bottom
             }
         }
 

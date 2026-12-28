@@ -36,6 +36,7 @@ import com.davils.kiro.application.addon.instance.InstanceState
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
+import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.ui.ApplicationDialog
 import com.davils.kiro.application.addon.navigation.ui.ApplicationPart
 import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
@@ -86,6 +87,7 @@ internal class DesktopRun(
     private val screen: StartScreen?,
     private val parts: Extensions<ApplicationPart>,
     private val dialogs: Extensions<ApplicationDialog>,
+    private val appearances: Extensions<AppearanceState>,
     private val activations: DesktopActivations = DesktopActivations(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
@@ -110,7 +112,9 @@ internal class DesktopRun(
         val scope = rememberCoroutineScope()
         val inner = remember { OrderlyScope { stop(scope) } }
         val router = routerOf(application)
-        val appearance = router?.run { appearance.value.collectAsState() }
+        val kept by appearances.values.collectAsState()
+        val source = router?.appearance ?: kept.firstOrNull()?.value
+        val appearance = source?.run { value.collectAsState() }
         val formats by application.formats.collectAsState()
         FormatsProvider(formats = formats) {
             configuration.Preferred(

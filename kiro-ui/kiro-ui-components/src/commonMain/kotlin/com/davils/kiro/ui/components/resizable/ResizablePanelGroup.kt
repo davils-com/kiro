@@ -127,12 +127,20 @@ public fun ResizablePanelGroup(
                     sizes = shown,
                     orientation = orientation,
                     thickness = style.thickness,
+                    kept = keptOf(panels = panels, state = state, style = style),
                 ),
             )
             if (parent == null) JunctionGrips(coordinator = coordinator, isGripShown = isGripShown, style = style)
         }
     }
 }
+
+private fun keptOf(panels: List<ResizablePanel>, state: ResizableState, style: ResizableStyle): KeptContent =
+    KeptContent(
+        panels = panels.map { panel -> panel.isContentKept },
+        margin = style.contentMargin,
+        onMeasure = { contents -> state.contentSizes = contents },
+    )
 
 private fun actionsOf(state: ResizableState, index: Int, conversion: State<Conversion>): HandleActions = HandleActions(
     begin = state::begin,

@@ -54,7 +54,7 @@ internal fun ChartPieDemo() {
         aspectRatio = 1f,
         description = "Chrome has the most visitors with 275, ahead of Safari, Firefox and Edge.",
     ) {
-        PieChart(data = browsers, key = visitors, innerRadius = 56.dp, paddingAngle = 2f) {
+        PieChart(data = browsers, key = visitors, innerRadius = 56.dp) {
             tooltip()
             legend()
         }

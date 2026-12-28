@@ -31,6 +31,8 @@ internal object ColorPresets {
 
     private val onAccent = oklch(lightness = 0.977, chroma = 0.014, hue = 308.299)
 
+    private val gold = oklch(lightness = 0.83, chroma = 0.17, hue = 86.0)
+
     private val chart = ChartColors(
         first = oklch(lightness = 0.827, chroma = 0.119, hue = 306.383),
         second = oklch(lightness = 0.627, chroma = 0.265, hue = 303.9),
@@ -51,8 +53,8 @@ internal object ColorPresets {
             content = ContentColors(
                 strong = strong,
                 default = tinted(lightness = 0.3, chroma = 0.012),
-                subtle = tinted(lightness = 0.468, chroma = 0.012),
-                faint = tinted(lightness = 0.61, chroma = 0.01),
+                subtle = tinted(lightness = 0.44, chroma = 0.012),
+                faint = tinted(lightness = 0.58, chroma = 0.01),
             ),
             accent = AccentColors(
                 solid = oklch(lightness = 0.496, chroma = 0.265, hue = 301.924),
@@ -63,17 +65,17 @@ internal object ColorPresets {
                 content = oklch(lightness = 0.45, chroma = 0.25, hue = 301.924),
             ),
             fill = FillColors(
-                faint = tinted(lightness = 0.955).copy(alpha = FAINT_ALPHA),
-                soft = tinted(lightness = 0.955),
-                hover = tinted(lightness = 0.94),
-                pressed = tinted(lightness = 0.915),
+                faint = tinted(lightness = 0.915).copy(alpha = FAINT_ALPHA),
+                soft = tinted(lightness = 0.915),
+                hover = tinted(lightness = 0.9),
+                pressed = tinted(lightness = 0.875),
             ),
             stroke = StrokeColors(
                 hairline = strong.copy(alpha = HAIRLINE_ALPHA),
                 default = tinted(lightness = 0.885),
                 strong = tinted(lightness = 0.78),
-                field = tinted(lightness = 0.62),
-                focus = tinted(lightness = 0.61),
+                field = tinted(lightness = 0.58),
+                focus = tinted(lightness = 0.5),
             ),
             status = StatusColors(
                 info = StatusColor(
@@ -87,21 +89,21 @@ internal object ColorPresets {
                     solid = oklch(lightness = 0.5, chroma = 0.15, hue = 150.069),
                     onSolid = white,
                     soft = oklch(lightness = 0.982, chroma = 0.018, hue = 155.826),
-                    content = oklch(lightness = 0.48, chroma = 0.15, hue = 150.069),
+                    content = oklch(lightness = 0.47, chroma = 0.15, hue = 150.069),
                     stroke = oklch(lightness = 0.925, chroma = 0.084, hue = 155.995),
                 ),
                 warning = StatusColor(
-                    solid = oklch(lightness = 0.52, chroma = 0.155, hue = 48.998),
+                    solid = oklch(lightness = 0.55, chroma = 0.16, hue = 48.998),
                     onSolid = white,
                     soft = oklch(lightness = 0.987, chroma = 0.022, hue = 95.277),
                     content = oklch(lightness = 0.5, chroma = 0.15, hue = 48.998),
                     stroke = oklch(lightness = 0.924, chroma = 0.12, hue = 95.746),
                 ),
                 critical = StatusColor(
-                    solid = oklch(lightness = 0.52, chroma = 0.22, hue = 27.325),
+                    solid = oklch(lightness = 0.51, chroma = 0.22, hue = 27.325),
                     onSolid = white,
                     soft = oklch(lightness = 0.971, chroma = 0.013, hue = 17.38),
-                    content = oklch(lightness = 0.52, chroma = 0.22, hue = 27.325),
+                    content = oklch(lightness = 0.51, chroma = 0.22, hue = 27.325),
                     stroke = oklch(lightness = 0.885, chroma = 0.062, hue = 18.334),
                 ),
             ),
@@ -112,6 +114,10 @@ internal object ColorPresets {
             media = black,
             brand = brand,
             chart = chart,
+            rating = RatingColors(
+                fill = gold,
+                outline = oklch(lightness = 0.6, chroma = 0.125, hue = 78.0),
+            ),
         )
     }
 
@@ -188,6 +194,7 @@ internal object ColorPresets {
             media = black,
             brand = brand,
             chart = chart,
+            rating = RatingColors(fill = gold, outline = gold),
         )
     }
 }

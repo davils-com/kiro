@@ -39,6 +39,7 @@ import com.davils.kiro.ui.core.accessibility.SystemPalette
  * @property media the color behind a video or a picture that does not fill its frame.
  * @property brand the color of the brand, for marks and logos.
  * @property chart the colors of the series of a chart.
+ * @property rating the colors of the stars of a rating.
  * @since 1.0.0
  */
 @Immutable
@@ -56,6 +57,7 @@ public class Colors(
     public val media: Color,
     public val brand: Color,
     public val chart: ChartColors,
+    public val rating: RatingColors,
 ) {
     /**
      * Returns a copy of this [Colors] with the given values replaced and every other value kept.
@@ -73,6 +75,7 @@ public class Colors(
      * @param media the new value of [media].
      * @param brand the new value of [brand].
      * @param chart the new value of [chart].
+     * @param rating the new value of [rating].
      * @return the copy.
      * @since 1.0.0
      */
@@ -90,6 +93,7 @@ public class Colors(
         media: Color = this.media,
         brand: Color = this.brand,
         chart: ChartColors = this.chart,
+        rating: RatingColors = this.rating,
     ): Colors = Colors(
         surface = surface,
         content = content,
@@ -104,6 +108,7 @@ public class Colors(
         media = media,
         brand = brand,
         chart = chart,
+        rating = rating,
     )
 
     override fun equals(other: Any?): Boolean = other is Colors && values() == other.values()
@@ -123,7 +128,8 @@ public class Colors(
         "knob=$knob, " +
         "media=$media, " +
         "brand=$brand, " +
-        "chart=$chart)"
+        "chart=$chart, " +
+        "rating=$rating)"
 
     private fun values(): List<Any?> = listOf(
         surface,
@@ -139,6 +145,7 @@ public class Colors(
         media,
         brand,
         chart,
+        rating,
     )
 
     /**

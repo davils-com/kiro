@@ -657,7 +657,7 @@ internal val demos: List<GalleryDemo> = listOf(
         category = GalleryCategory.Data,
         sections = listOf(
             DemoSection(name = "Map") { MapDemo() },
-            DemoSection(name = "Map Tiles", title = "Tiles from the application") { MapTilesDemo() },
+            DemoSection(name = "Map Tiles", title = "Your own map images") { MapTilesDemo() },
             DemoSection(name = "Map Route", title = "Route with stops") { MapRouteDemo() },
         ),
     ),

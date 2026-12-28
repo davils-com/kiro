@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
@@ -34,7 +35,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.direction.Direction
+import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.pixelsOf
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -44,6 +47,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 
+private const val NEAR: Float = 5f
 private const val HALF: Float = 50f
 private const val STEP: Float = 10f
 private const val FULL: Float = 100f
@@ -87,15 +91,16 @@ class ResizableTest : FunSpec({
             shouldThrow<IllegalArgumentException> { ResizableState(emptyList()) }
         }
 
-        test("styles draw a thin border-colored handle with a hit area of one step") {
+        test("styles draw a thin border-colored handle with a hit area of three steps") {
             val light = Theme.light()
             val style = ResizableStyles.Default.resolve(light)
 
             style.thickness shouldBe light.borders.thin
-            style.hitArea shouldBe light.spacing(1f)
+            style.hitArea shouldBe light.spacing(steps = 3f)
             style.gripLength shouldBe light.spacing(steps = 6f)
             style.gripThickness shouldBe light.spacing(1f)
             style.color shouldBe light.colors.stroke.default
+            style.hoverColor shouldBe light.colors.accent.solid
         }
     }
 
@@ -171,6 +176,30 @@ class ResizableTest : FunSpec({
 
             vertical.sizes shouldBe listOf(HALF + STEP, HALF - STEP)
             mirrored.sizes shouldBe listOf(HALF - STEP, HALF + STEP)
+        }
+
+        test("lights the line up as soon as the pointer comes near it") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        ResizablePanelGroup(
+                            state = ResizableState(listOf(HALF, HALF)),
+                            modifier = Modifier.size(width = 201.dp, height = 100.dp).testTag(TAG),
+                        ) {
+                            panel {}
+                            panel {}
+                        }
+                    }
+                }
+
+                val middle = 100
+                val idle = pixelsOf(TAG)
+                onNodeWithTag(TAG).performMouseInput { moveTo(center + Offset(x = NEAR, y = 0f)) }
+                waitForIdle()
+                val lit = pixelsOf(TAG)
+                (idle[middle, middle / 2].green > 0f) shouldBe true
+                lit[middle, middle / 2].green shouldBe reducedMotion.colors.accent.solid.green
+            }
         }
 
         test("needs one size per panel") {

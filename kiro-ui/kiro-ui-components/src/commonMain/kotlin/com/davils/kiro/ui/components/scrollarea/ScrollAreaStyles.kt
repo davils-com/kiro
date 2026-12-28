@@ -87,6 +87,8 @@ public fun scrollAreaStyle(): ScrollAreaStyle = ScrollAreaStyleKey.current.resol
 internal fun defaultScrollAreaStyle(theme: Theme): ScrollAreaStyle = ScrollAreaStyle(
     thickness = theme.spacing(steps = 2.5f),
     inset = theme.spacing(steps = 0.25f),
+    isOverlaid = false,
+    isContained = true,
     thumbShape = CircleShape,
     thumbColor = theme.colors.stroke.default,
     thumbHoverColor = theme.colors.content.subtle
