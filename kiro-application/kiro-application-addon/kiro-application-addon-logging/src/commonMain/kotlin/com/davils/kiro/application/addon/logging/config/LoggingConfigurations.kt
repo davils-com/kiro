@@ -17,7 +17,9 @@
 package com.davils.kiro.application.addon.logging.config
 
 import com.davils.kheck.konfig.DEFAULT_ENVIRONMENT_PREFIX
+import com.davils.kheck.konfig.settings.LoggingSettings
 import com.davils.kiro.application.addon.config.ConfigBuilder
+import com.davils.kiro.application.addon.config.OnInvalidText
 import com.davils.kiro.application.addon.logging.config.internal.LoggingConnector
 
 /**
@@ -35,10 +37,25 @@ import com.davils.kiro.application.addon.logging.config.internal.LoggingConnecto
  * The section `intake` is left out, which a record at the level `Warn` says: the queue of the logging is there before
  * the text and belongs to the code.
  *
+ * The settings of [defaults] lie below every text, which changes them one by one: `sinks: {file: {level: warn}}` keeps
+ * the rest of a file sink with the name `file`. What an application writes unless somebody says otherwise belongs there
+ * and not into the code, where no text could change it. A key of a chain or of a mask never belongs there: a reference
+ * to a secret is trusted in a text only.
+ *
+ * With [OnInvalidText.Defaults] a text that is not valid leaves the defaults and what is left of the texts, so that a
+ * typing error does not keep an application from its start. Settings the logging itself refuses, such as a sink the
+ * code declares as well, and a policy that is not valid refuse the start either way.
+ *
  * @param environmentPrefix the prefix of the environment variables that override a value, such as `LOGGING_LEVEL`, or
  *   `null` for none.
+ * @param defaults the settings where no text sets one.
+ * @param onInvalid what happens when a text is not valid when the application starts.
  * @since 1.0.0
  */
-public fun ConfigBuilder.logging(environmentPrefix: String? = DEFAULT_ENVIRONMENT_PREFIX) {
-    connect(LoggingConnector(environmentPrefix))
+public fun ConfigBuilder.logging(
+    environmentPrefix: String? = DEFAULT_ENVIRONMENT_PREFIX,
+    defaults: LoggingSettings = LoggingSettings(),
+    onInvalid: OnInvalidText = OnInvalidText.Refuse,
+) {
+    connect(LoggingConnector(environmentPrefix = environmentPrefix, defaults = defaults, onInvalid = onInvalid))
 }

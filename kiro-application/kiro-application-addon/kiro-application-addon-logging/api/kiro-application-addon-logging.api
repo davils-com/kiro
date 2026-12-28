@@ -31,7 +31,7 @@ public final class com/davils/kiro/application/addon/logging/ViolationCodes {
 }
 
 public final class com/davils/kiro/application/addon/logging/config/LoggingConfigurationsKt {
-	public static final fun logging (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Ljava/lang/String;)V
-	public static synthetic fun logging$default (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Ljava/lang/String;ILjava/lang/Object;)V
+	public static final fun logging (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Ljava/lang/String;Lcom/davils/kheck/konfig/settings/LoggingSettings;Lcom/davils/kiro/application/addon/config/OnInvalidText;)V
+	public static synthetic fun logging$default (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Ljava/lang/String;Lcom/davils/kheck/konfig/settings/LoggingSettings;Lcom/davils/kiro/application/addon/config/OnInvalidText;ILjava/lang/Object;)V
 }
 

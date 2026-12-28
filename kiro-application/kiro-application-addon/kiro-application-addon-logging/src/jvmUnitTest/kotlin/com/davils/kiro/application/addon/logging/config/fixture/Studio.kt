@@ -27,6 +27,7 @@ import com.davils.kheck.core.sink.custom.sink
 import com.davils.kheck.testing.CapturingSink
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.config.ConfigBuilder
+import com.davils.kiro.application.addon.filesystem.ChangeablePolicy
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.filesystem.directories
 import com.davils.kiro.application.addon.logging.Logging
@@ -52,9 +53,11 @@ internal class Studio(private val root: DiskDirectory) {
     suspend fun application(
         scope: CoroutineScope,
         kheck: LoggingBuilder.() -> Unit = { sink(MEMORY, sink) },
+        shared: DiskDirectory? = null,
         config: ConfigBuilder.() -> Unit = { logging() },
     ): Application {
         val place = HostPath.parse("${root.realPath()}")
+        val enforced = shared?.let { directory -> HostPath.parse("${directory.realPath()}") }
         return kiro(scope) {
             identity {
                 name = "studio"
@@ -62,7 +65,10 @@ internal class Studio(private val root: DiskDirectory) {
             }
             kaddon {
                 install(Logging) { kheck(kheck) }
-                install(FileSystem) { directories { portableRoot = place } }
+                install(FileSystem) {
+                    changeablePolicy = ChangeablePolicy.Warn
+                    directories(shared = enforced) { portableRoot = place }
+                }
                 install(Config, configure = config)
             }
         }

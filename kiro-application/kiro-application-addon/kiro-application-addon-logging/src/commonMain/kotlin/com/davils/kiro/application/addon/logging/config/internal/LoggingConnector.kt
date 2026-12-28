@@ -27,6 +27,7 @@ import com.davils.kiro.application.addon.config.ConfigConfiguration
 import com.davils.kiro.application.addon.config.ConfigConnector
 import com.davils.kiro.application.addon.config.ConfigDeclaration
 import com.davils.kiro.application.addon.config.Configs
+import com.davils.kiro.application.addon.config.OnInvalidText
 import com.davils.kiro.application.addon.config.configurationOf
 import com.davils.kiro.application.addon.logging.Logging
 import com.davils.kiro.application.addon.logging.LoggingOverlay
@@ -41,14 +42,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import com.davils.kiro.application.addon.filesystem.FileSystem as FileSystemAddon
 
-internal class LoggingConnector(environmentPrefix: String?) : ConfigConnector {
+internal class LoggingConnector(
+    environmentPrefix: String?,
+    defaults: LoggingSettings,
+    onInvalid: OnInvalidText,
+) : ConfigConnector {
     private val overlay: LoggingOverlay = LoggingOverlay()
     private val applied: MutableStateFlow<Boolean> = MutableStateFlow(true)
 
     override val name: String get() = "logging"
 
-    override val configurations: List<ConfigDeclaration<*>> =
-        listOf(configurationOf(loggingConfiguration) { this.environmentPrefix = environmentPrefix })
+    override val configurations: List<ConfigDeclaration<*>> = listOf(
+        configurationOf(loggingConfiguration, defaults = defaults) {
+            this.environmentPrefix = environmentPrefix
+            this.onInvalid = onInvalid
+        },
+    )
 
     override val isApplied: Boolean get() = applied.value
 
