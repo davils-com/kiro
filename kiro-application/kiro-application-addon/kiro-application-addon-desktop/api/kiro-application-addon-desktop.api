@@ -218,6 +218,7 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashBuilde
 	public static final field $stable I
 	protected fun assemble ()Lcom/davils/kiro/application/addon/desktop/splash/SplashConfiguration;
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun content (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;)V
 	public final fun content (Lkotlin/jvm/functions/Function3;)V
 	public final fun failure (Lkotlin/jvm/functions/Function1;)V
 	public final fun getCopyright ()Ljava/lang/String;
@@ -256,6 +257,11 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashConfig
 	public final fun getVersion ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract interface class com/davils/kiro/application/addon/desktop/splash/SplashContext {
+	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public abstract fun getStart ()Lkotlinx/coroutines/flow/StateFlow;
 }
 
 public final class com/davils/kiro/application/addon/desktop/splash/SplashStart {

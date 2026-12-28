@@ -18,7 +18,12 @@
 
 package com.davils.kiro.application.addon.desktop.splash
 
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.test.ComposeUiTest
@@ -35,6 +40,7 @@ import com.davils.kaddon.core.addon.AddonState
 import com.davils.kaddon.testing.TestHosts
 import com.davils.kaddon.testing.testHost
 import com.davils.kiro.application.addon.desktop.fixture.NoExit
+import com.davils.kiro.application.addon.desktop.fixture.StartController
 import com.davils.kiro.application.addon.desktop.fixture.scoped
 import com.davils.kiro.application.addon.desktop.internal.SplashScreen
 import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
@@ -51,6 +57,7 @@ import com.davils.kiro.ui.window.testing.DetachedWindowHost
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.isActive
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -192,6 +199,43 @@ class SplashScreenTest : FunSpec({
             host.opened.single().title shouldBe STUDIO
             host.opened.single().onCloseRequest()
             closes.size shouldBe 2
+        }
+
+        test("shows its controller, which follows the start and ends with the splash screen") {
+            val made = mutableListOf<StartController>()
+            val screen = screenOf {
+                step(Ledger, LEDGER)
+                content(controller = { context -> StartController(context).also(made::add) }) { controller ->
+                    val steps by controller.state.collectAsState()
+                    Text(text = "$steps steps", modifier = Modifier.clickable(onClick = controller::close))
+                }
+            }
+            val closes = mutableListOf<String>()
+            val start = mutableStateOf(ApplicationStart(addons = emptyMap()))
+            runComposeUiTest {
+                setContent {
+                    ApplicationThemeProvider(theme = Theme.light()) {
+                        CompositionLocalProvider(LocalWindowHost provides DetachedWindowHost()) {
+                            with(screen) { NoExit.Content(start.value) }
+                        }
+                    }
+                }
+                onNodeWithText("1 steps").assertExists()
+                start.value = ApplicationStart(
+                    addons = mapOf(Ledger to AddonState.Running),
+                    onClose = { closes += "closed" },
+                )
+                waitForIdle()
+                val context = made.single().context
+                val shown = context.start.value
+                shown.splash.fraction shouldBe 1f
+                context.toString() shouldBe "SplashContext(SplashStart(steps=1, isFailed=false))"
+                onNodeWithText("1 steps").performClick()
+                waitForIdle()
+            }
+            closes.size shouldBe 1
+            val scope = made.single().context.scope
+            scope.isActive shouldBe false
         }
 
         test("takes its icon, its style, its content and its shortest time") {

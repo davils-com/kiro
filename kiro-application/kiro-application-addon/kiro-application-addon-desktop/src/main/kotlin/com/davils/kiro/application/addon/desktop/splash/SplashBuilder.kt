@@ -21,9 +21,11 @@ import androidx.compose.ui.graphics.painter.Painter
 import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.AddonId
+import com.davils.kiro.application.addon.desktop.internal.ControlledSplash
 import com.davils.kiro.application.addon.desktop.internal.SplashLook
 import com.davils.kiro.application.addon.desktop.internal.Step
 import com.davils.kiro.application.addon.desktop.texts.DesktopTexts
+import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.window.splash.SplashWindowStyle
 import com.davils.kiro.ui.window.splash.centered.CenteredSplash
@@ -251,6 +253,23 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
     public fun content(content: @Composable (start: SplashStart) -> Unit) {
         checkOpen()
         this.content = content
+    }
+
+    /**
+     * Sets what the window shows from a controller, replacing content set before.
+     *
+     * @param C the class of the controller.
+     * @param controller creates the controller, once when the splash screen opens; it follows the start through its
+     *   context and lives as long as the splash screen.
+     * @param content shows the controller.
+     * @since 1.0.0
+     */
+    public fun <C : Controller<*>> content(
+        controller: (context: SplashContext) -> C,
+        content: @Composable (controller: C) -> Unit,
+    ) {
+        checkOpen()
+        this.content = { start -> ControlledSplash(start = start, factory = controller, content = content) }
     }
 
     override fun assemble(): SplashConfiguration = SplashConfiguration(
