@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.awt.SwingWindow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.WindowDecoration
 import com.davils.kiro.ui.window.frame.JdkWindowFrameApi
@@ -71,7 +72,7 @@ internal object NativeWindowHost : WindowHost {
     }
 
     private fun decorationOf(spec: WindowSpec): WindowDecoration {
-        val undecorated = WindowDecoration.Undecorated().takeIf { spec.isUndecorated }
+        val undecorated = WindowDecoration.Undecorated(resizerThickness = 0.dp).takeIf { spec.isUndecorated }
         return undecorated ?: WindowDecoration.SystemDefault
     }
 

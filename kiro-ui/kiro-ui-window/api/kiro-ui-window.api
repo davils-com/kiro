@@ -317,11 +317,26 @@ public final class com/davils/kiro/ui/window/frame/CaptionInsets$Companion {
 	public final fun getNone ()Lcom/davils/kiro/ui/window/frame/CaptionInsets;
 }
 
+public final class com/davils/kiro/ui/window/frame/ResizeEdge : java/lang/Enum {
+	public static final field East Lcom/davils/kiro/ui/window/frame/ResizeEdge;
+	public static final field North Lcom/davils/kiro/ui/window/frame/ResizeEdge;
+	public static final field NorthEast Lcom/davils/kiro/ui/window/frame/ResizeEdge;
+	public static final field NorthWest Lcom/davils/kiro/ui/window/frame/ResizeEdge;
+	public static final field South Lcom/davils/kiro/ui/window/frame/ResizeEdge;
+	public static final field SouthEast Lcom/davils/kiro/ui/window/frame/ResizeEdge;
+	public static final field SouthWest Lcom/davils/kiro/ui/window/frame/ResizeEdge;
+	public static final field West Lcom/davils/kiro/ui/window/frame/ResizeEdge;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/window/frame/ResizeEdge;
+	public static fun values ()[Lcom/davils/kiro/ui/window/frame/ResizeEdge;
+}
+
 public abstract interface class com/davils/kiro/ui/window/frame/WindowFrameApi {
 	public abstract fun decorate-D5KLDUw (FZ)Lcom/davils/kiro/ui/window/frame/CaptionInsets;
 	public abstract fun extendIntoTitleBar ()V
 	public abstract fun hitTest (Z)V
 	public abstract fun isSystemMoveSupported ()Z
+	public fun isSystemResizeSupported ()Z
 	public abstract fun limit-EaSLcWc (J)V
 	public abstract fun pointer-Ctc3-3Q ()Landroidx/compose/ui/unit/DpOffset;
 	public abstract fun requestFocus ()V
@@ -329,6 +344,7 @@ public abstract interface class com/davils/kiro/ui/window/frame/WindowFrameApi {
 	public abstract fun screenInsets ()Lcom/davils/kiro/ui/window/screen/ScreenInsets;
 	public fun screens ()Ljava/util/List;
 	public abstract fun startSystemMove ()V
+	public fun startSystemResize (Lcom/davils/kiro/ui/window/frame/ResizeEdge;)V
 	public abstract fun toFront ()V
 }
 
@@ -1019,8 +1035,8 @@ public final class com/davils/kiro/ui/window/testing/TrayHostMock : com/davils/k
 public final class com/davils/kiro/ui/window/testing/WindowFrameMock : com/davils/kiro/ui/window/frame/WindowFrameApi {
 	public static final field $stable I
 	public fun <init> ()V
-	public synthetic fun <init> (Landroidx/compose/ui/unit/DpOffset;JLandroidx/compose/ui/unit/DpRect;Lcom/davils/kiro/ui/window/screen/ScreenInsets;Lcom/davils/kiro/ui/window/frame/CaptionInsets;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Landroidx/compose/ui/unit/DpOffset;JLandroidx/compose/ui/unit/DpRect;Lcom/davils/kiro/ui/window/screen/ScreenInsets;Lcom/davils/kiro/ui/window/frame/CaptionInsets;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Landroidx/compose/ui/unit/DpOffset;JLandroidx/compose/ui/unit/DpRect;Lcom/davils/kiro/ui/window/screen/ScreenInsets;Lcom/davils/kiro/ui/window/frame/CaptionInsets;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Landroidx/compose/ui/unit/DpOffset;JLandroidx/compose/ui/unit/DpRect;Lcom/davils/kiro/ui/window/screen/ScreenInsets;Lcom/davils/kiro/ui/window/frame/CaptionInsets;ZZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun decorate-D5KLDUw (FZ)Lcom/davils/kiro/ui/window/frame/CaptionInsets;
 	public fun extendIntoTitleBar ()V
 	public final fun getDecoratedHeight-lTKBWiU ()Landroidx/compose/ui/unit/Dp;
@@ -1031,10 +1047,12 @@ public final class com/davils/kiro/ui/window/testing/WindowFrameMock : com/davil
 	public final fun getRaises ()I
 	public final fun getScreens ()Ljava/util/List;
 	public final fun getSystemMoves ()I
+	public final fun getSystemResizes ()Ljava/util/List;
 	public fun hitTest (Z)V
 	public final fun isDecoratedDark ()Z
 	public final fun isExtended ()Z
 	public fun isSystemMoveSupported ()Z
+	public fun isSystemResizeSupported ()Z
 	public fun limit-EaSLcWc (J)V
 	public fun pointer-Ctc3-3Q ()Landroidx/compose/ui/unit/DpOffset;
 	public fun requestFocus ()V
@@ -1044,6 +1062,7 @@ public final class com/davils/kiro/ui/window/testing/WindowFrameMock : com/davil
 	public final fun setPointer-IXka2vM (Landroidx/compose/ui/unit/DpOffset;)V
 	public final fun setScreens (Ljava/util/List;)V
 	public fun startSystemMove ()V
+	public fun startSystemResize (Lcom/davils/kiro/ui/window/frame/ResizeEdge;)V
 	public fun toFront ()V
 }
 

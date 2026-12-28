@@ -24,6 +24,9 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.window.frame.linux.internal.X11WindowManager
+import com.davils.kiro.ui.window.frame.linux.internal.directionOf
+import com.davils.kiro.ui.window.frame.linux.internal.moving
 import com.davils.kiro.ui.window.screen.Screen
 import com.davils.kiro.ui.window.screen.ScreenApi
 import com.davils.kiro.ui.window.screen.ScreenInsets
@@ -97,10 +100,20 @@ internal class JdkWindowFrameApi(private val window: ComposeWindow) : WindowFram
         titleBar?.forceHitTest(isClient)
     }
 
-    override fun isSystemMoveSupported(): Boolean = JBR.isWindowMoveSupported()
+    override fun isSystemMoveSupported(): Boolean = JBR.isWindowMoveSupported() || X11WindowManager.isPresent
 
     override fun startSystemMove() {
-        JBR.getWindowMove().startMovingTogetherWithMouse(window, MouseEvent.BUTTON1)
+        if (JBR.isWindowMoveSupported()) {
+            JBR.getWindowMove().startMovingTogetherWithMouse(window, MouseEvent.BUTTON1)
+            return
+        }
+        X11WindowManager.grip(window = window.windowHandle, direction = moving)
+    }
+
+    override fun isSystemResizeSupported(): Boolean = X11WindowManager.isPresent
+
+    override fun startSystemResize(edge: ResizeEdge) {
+        X11WindowManager.grip(window = window.windowHandle, direction = directionOf(edge))
     }
 
     override fun toFront() {

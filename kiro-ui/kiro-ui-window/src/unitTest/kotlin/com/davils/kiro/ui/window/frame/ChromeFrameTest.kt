@@ -339,18 +339,29 @@ class ChromeFrameTest : FunSpec({
             val api = WindowFrameMock(pointer = DpOffset(x = 900.dp, y = 400.dp))
             val frame = frameOf(state, api)
 
-            val session = requireNotNull(frame.beginResize())
+            val session = requireNotNull(frame.beginResize(ResizeEdge.East))
             api.pointer = DpOffset(x = 1000.dp, y = 400.dp)
             frame.resize(ResizeEdge.East, session)
 
             boundsOf(state) shouldBe DpRect(left = 100.dp, top = 100.dp, right = 1000.dp, bottom = 700.dp)
         }
 
+        test("hands a resize to an operating system that resizes windows itself") {
+            val state = floating()
+            val api = WindowFrameMock(pointer = DpOffset(x = 900.dp, y = 400.dp), isSystemResizing = true)
+            val frame = frameOf(state, api)
+
+            frame.beginResize(ResizeEdge.SouthEast) shouldBe null
+
+            api.systemResizes shouldBe listOf(ResizeEdge.SouthEast)
+            boundsOf(state) shouldBe boundsOf(floating())
+        }
+
         test("ignores a resize while the pointer is unknown") {
             val state = floating()
             val frame = frameOf(state, WindowFrameMock(pointer = null))
 
-            frame.beginResize() shouldBe null
+            frame.beginResize(ResizeEdge.East) shouldBe null
             frame.resize(ResizeEdge.East, FrameDrag(pointer = DpOffset.Zero, bounds = boundsOf(state)))
 
             state.size shouldBe DpSize(width = 800.dp, height = 600.dp)

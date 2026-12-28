@@ -40,7 +40,9 @@ import com.davils.kore.core.annotation.DavilsInternal
  * Where the JetBrains Runtime offers it, the window keeps the frame of Windows or macOS, with its shadow, its
  * resizing, its window buttons and the snap layouts of Windows, and Kiro draws only into its title bar. On macOS
  * without it, the content reaches under the transparent title bar next to the traffic lights. Everywhere else Kiro
- * draws the whole frame: rounded corners, a border, the window buttons and edges that resize the window.
+ * draws the whole frame: rounded corners, a border, the window buttons and edges that resize the window. Under Wayland
+ * the window manager moves and resizes that window, with its own snapping, tiling and effects, while the application
+ * runs with `--enable-native-access`.
  *
  * The title sits in the middle of the window by default, whatever the start and end slots of the bar hold.
  *

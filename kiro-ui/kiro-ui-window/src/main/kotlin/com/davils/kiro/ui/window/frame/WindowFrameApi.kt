@@ -115,6 +115,23 @@ public interface WindowFrameApi {
     public fun startSystemMove()
 
     /**
+     * Returns whether the operating system can resize the window together with the pointer.
+     *
+     * @return `true` if [startSystemResize] works.
+     * @since 1.0.0
+     */
+    public fun isSystemResizeSupported(): Boolean = false
+
+    /**
+     * Lets the operating system resize the window together with the pointer, with the snapping and the effects of a
+     * native window.
+     *
+     * @param edge the edge or corner the pointer holds.
+     * @since 1.0.0
+     */
+    public fun startSystemResize(edge: ResizeEdge) {}
+
+    /**
      * Brings the window in front of the other windows of the desktop.
      *
      * @since 1.0.0

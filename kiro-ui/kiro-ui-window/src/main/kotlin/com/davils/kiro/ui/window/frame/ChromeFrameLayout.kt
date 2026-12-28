@@ -55,24 +55,26 @@ internal fun FrameWindowScope.ChromeFrameLayout(
     ) { frame.prepare(titleBarHeight = height, isDark = isDark) }
     val shape = shapeOf(frame = frame, style = style)
     val slots = WindowTitleBarScopeImpl(window = this).apply(titleBar).slots
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .clip(shape)
-            .background(color = style.background, shape = shape)
-            .outline(frame = frame, style = style, shape = shape),
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            if (!frame.isFullscreen) {
-                TitleBarLayout(
-                    slots = slots,
-                    actions = frame,
-                    style = titleBarStyle,
-                    modifier = Modifier.titleBarGestures(frame),
-                    chrome = frame.titleBarChrome,
-                )
+    Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(shape)
+                .background(color = style.background, shape = shape)
+                .outline(frame = frame, style = style, shape = shape),
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                if (!frame.isFullscreen) {
+                    TitleBarLayout(
+                        slots = slots,
+                        actions = frame,
+                        style = titleBarStyle,
+                        modifier = Modifier.titleBarGestures(frame),
+                        chrome = frame.titleBarChrome,
+                    )
+                }
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) { content() }
             }
-            Box(modifier = Modifier.fillMaxWidth().weight(1f)) { content() }
         }
         if (frame.isResizable) ResizeHandles(frame = frame, thickness = style.resizeThickness)
     }

@@ -138,9 +138,10 @@ internal class ChromeFrame(
         place(movedBounds(start = session.bounds, delta = pointer - session.pointer))
     }
 
-    fun beginResize(): FrameDrag? {
-        val pointer = api.pointer() ?: return null
-        return FrameDrag(pointer = pointer, bounds = boundsOf(state))
+    fun beginResize(edge: ResizeEdge): FrameDrag? {
+        if (!api.isSystemResizeSupported()) return beginManualResize()
+        api.startSystemResize(edge)
+        return null
     }
 
     fun resize(edge: ResizeEdge, session: FrameDrag) {
@@ -171,6 +172,11 @@ internal class ChromeFrame(
     private fun beginManualDrag(): FrameDrag? {
         val pointer = api.pointer() ?: return null
         detach(pointer)
+        return FrameDrag(pointer = pointer, bounds = boundsOf(state))
+    }
+
+    private fun beginManualResize(): FrameDrag? {
+        val pointer = api.pointer() ?: return null
         return FrameDrag(pointer = pointer, bounds = boundsOf(state))
     }
 

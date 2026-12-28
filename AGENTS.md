@@ -96,6 +96,10 @@ Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasm
   on the desktop. Its code lives in `src/main/kotlin`, its tests in `src/unitTest/kotlin`, and it may use AWT and the
   API of the JetBrains Runtime directly, behind seams marked `@DavilsInternal` and bindings marked
   `@DavilsPlatformBinding`.
+- The window manager moves and resizes a window whose frame Kiro draws, never Kiro itself where it can be asked: through
+  the JetBrains Runtime, or through `X11WindowManager` with `_NET_WM_MOVERESIZE` under XWayland. A plain X11 session
+  stays with the runtime, because AWT holds the pointer there and no other connection can release it. The resizer of
+  Compose stays off in `NativeWindowHost`, because it lies over `ResizeHandles` and resizes by hand.
 - What several modules of `kiro-ui` need to build their styles, such as `textStyleOf`, `tweenOf`, `darkAware` and
   `disabledAlpha`, lives once in `kiro-ui-core` and is marked `@DavilsInternal`; the modules of `kiro-ui` opt in
   through `kiro.compose`. Never copy such a helper into a module.

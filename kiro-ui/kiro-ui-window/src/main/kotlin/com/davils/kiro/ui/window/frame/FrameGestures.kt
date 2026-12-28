@@ -37,7 +37,7 @@ internal fun Modifier.windowResize(frame: ChromeFrame, edge: ResizeEdge): Modifi
     var session: FrameDrag? = null
     val stop = { session = null }
     detectDragGestures(
-        onDragStart = { session = frame.beginResize() },
+        onDragStart = { session = frame.beginResize(edge) },
         onDragEnd = stop,
         onDragCancel = stop,
     ) { change, _ ->

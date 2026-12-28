@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.window.frame.CaptionInsets
+import com.davils.kiro.ui.window.frame.ResizeEdge
 import com.davils.kiro.ui.window.frame.WindowFrameApi
 import com.davils.kiro.ui.window.screen.Screen
 import com.davils.kiro.ui.window.screen.ScreenInsets
@@ -39,6 +40,7 @@ import com.davils.kore.core.annotation.DavilsInternal
  * @param insets the reserved edges of the screen.
  * @param captionInsets the widths the system draws into once the window is decorated.
  * @param isSystemMoving whether the system can move the window together with the pointer.
+ * @param isSystemResizing whether the system can resize the window together with the pointer.
  * @since 1.0.0
  */
 @DavilsInternal
@@ -49,8 +51,10 @@ public class WindowFrameMock(
     private val insets: ScreenInsets = ScreenInsets(left = 0.dp, top = 32.dp, right = 0.dp, bottom = 48.dp),
     private val captionInsets: CaptionInsets = CaptionInsets(left = 0.dp, right = 138.dp),
     private val isSystemMoving: Boolean = false,
+    private val isSystemResizing: Boolean = false,
 ) : WindowFrameApi {
     private val tests = mutableListOf<Boolean>()
+    private val edges = mutableListOf<ResizeEdge>()
 
     /**
      * The screens attached now, none by default. A test changes them to take a screen away.
@@ -108,6 +112,14 @@ public class WindowFrameMock(
         private set
 
     /**
+     * The edges whose resize the chrome handed to the system, in order.
+     *
+     * @since 1.0.0
+     */
+    public val systemResizes: List<ResizeEdge>
+        get() = edges.toList()
+
+    /**
      * How often the chrome brought the window to the front.
      *
      * @since 1.0.0
@@ -157,6 +169,12 @@ public class WindowFrameMock(
 
     override fun startSystemMove() {
         systemMoves += 1
+    }
+
+    override fun isSystemResizeSupported(): Boolean = isSystemResizing
+
+    override fun startSystemResize(edge: ResizeEdge) {
+        edges += edge
     }
 
     override fun toFront() {

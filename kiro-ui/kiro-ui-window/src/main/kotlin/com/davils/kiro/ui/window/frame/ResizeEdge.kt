@@ -17,17 +17,29 @@
 package com.davils.kiro.ui.window.frame
 
 import androidx.compose.ui.Alignment
+import com.davils.kore.core.annotation.DavilsInternal
 import java.awt.Cursor
 
-internal enum class ResizeEdge(
-    val isLeft: Boolean,
-    val isTop: Boolean,
-    val isRight: Boolean,
-    val isBottom: Boolean,
-    val zone: ResizeZone,
-    val cursor: Int,
-    val alignment: Alignment,
+/**
+ * An edge or a corner of a window that the pointer holds to resize it.
+ *
+ * @since 1.0.0
+ */
+@DavilsInternal
+public enum class ResizeEdge(
+    internal val isLeft: Boolean,
+    internal val isTop: Boolean,
+    internal val isRight: Boolean,
+    internal val isBottom: Boolean,
+    internal val zone: ResizeZone,
+    internal val cursor: Int,
+    internal val alignment: Alignment,
 ) {
+    /**
+     * The upper edge.
+     *
+     * @since 1.0.0
+     */
     North(
         isLeft = false,
         isTop = true,
@@ -37,6 +49,12 @@ internal enum class ResizeEdge(
         cursor = Cursor.N_RESIZE_CURSOR,
         alignment = Alignment.TopCenter,
     ),
+
+    /**
+     * The lower edge.
+     *
+     * @since 1.0.0
+     */
     South(
         isLeft = false,
         isTop = false,
@@ -46,6 +64,12 @@ internal enum class ResizeEdge(
         cursor = Cursor.S_RESIZE_CURSOR,
         alignment = Alignment.BottomCenter,
     ),
+
+    /**
+     * The left edge.
+     *
+     * @since 1.0.0
+     */
     West(
         isLeft = true,
         isTop = false,
@@ -55,6 +79,12 @@ internal enum class ResizeEdge(
         cursor = Cursor.W_RESIZE_CURSOR,
         alignment = Alignment.CenterStart,
     ),
+
+    /**
+     * The right edge.
+     *
+     * @since 1.0.0
+     */
     East(
         isLeft = false,
         isTop = false,
@@ -64,6 +94,12 @@ internal enum class ResizeEdge(
         cursor = Cursor.E_RESIZE_CURSOR,
         alignment = Alignment.CenterEnd,
     ),
+
+    /**
+     * The upper left corner.
+     *
+     * @since 1.0.0
+     */
     NorthWest(
         isLeft = true,
         isTop = true,
@@ -73,6 +109,12 @@ internal enum class ResizeEdge(
         cursor = Cursor.NW_RESIZE_CURSOR,
         alignment = Alignment.TopStart,
     ),
+
+    /**
+     * The upper right corner.
+     *
+     * @since 1.0.0
+     */
     NorthEast(
         isLeft = false,
         isTop = true,
@@ -82,6 +124,12 @@ internal enum class ResizeEdge(
         cursor = Cursor.NE_RESIZE_CURSOR,
         alignment = Alignment.TopEnd,
     ),
+
+    /**
+     * The lower left corner.
+     *
+     * @since 1.0.0
+     */
     SouthWest(
         isLeft = true,
         isTop = false,
@@ -91,6 +139,12 @@ internal enum class ResizeEdge(
         cursor = Cursor.SW_RESIZE_CURSOR,
         alignment = Alignment.BottomStart,
     ),
+
+    /**
+     * The lower right corner.
+     *
+     * @since 1.0.0
+     */
     SouthEast(
         isLeft = false,
         isTop = false,

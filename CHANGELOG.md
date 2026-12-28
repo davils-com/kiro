@@ -472,7 +472,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The desktop shell of Kiro in `kiro-ui-window`**, a plain JVM module migrated from the window chrome of Kide:
   - `ChromeWindow` keeps the frame of Windows and macOS through the window decorations of the JetBrains Runtime, with
     the native shadow, resizing, window buttons and snap layouts, reaches under the transparent title bar of macOS
-    without them, and draws the whole frame on Linux. Its title stays in the middle of the window whatever the slots of
+    without them, and draws the whole frame on Linux, where the window manager moves, resizes, snaps and tiles it with
+    its own effects. Its title stays in the middle of the window whatever the slots of
     the title bar hold, and `WindowLayout` remembers where a window was, moved back onto a screen that is still there.
   - `TitleBar`, `TitleBarButton` and `NotificationBell` with the window buttons of each system as `WindowsControls`,
     `LinuxControls` and `MacOsControls`.
@@ -886,6 +887,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every field with `Modifier.textInput()`.
 - **A secure field no longer hands its text to assistive programs.** Compose gives them the plain text of a password;
   `Input` with `isSecure` gives them bullets.
+- **The window manager moves and resizes a `ChromeWindow` under Wayland on every Java runtime.** Without the JetBrains
+  Runtime the window moved itself, and on every runtime it resized itself, so it never snapped, tiled or wobbled.
 - **A session bus that never answers no longer holds up the start** of an application on Linux.
 - **The focus shows from the first Tab on**, on the buttons of the audio players, links of a breadcrumb, window buttons,
   the waveform, the carousel and the grips between panels as well.
