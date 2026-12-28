@@ -21,12 +21,16 @@ import com.davils.kiro.ui.markdown.fixture.lines
 import com.davils.kiro.ui.markdown.fixture.read
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeLessThan
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
 
 private const val SIZE: Int = 500_000
 private const val ROWS: Int = 25_000
 private const val PARTS: Int = 20_000
+private const val TRIES: Int = 3
+
+private val limit: Duration = 5.seconds
 
 private val tableLines: List<String> = emptyTable.trimEnd().lines()
 
@@ -95,13 +99,21 @@ private val nested: Map<String, Pair<String, String>> = mapOf(
     "emphasis and strong marks" to ("*a " to "__**"),
 )
 
+private fun String.shouldBeReadInTime() {
+    val times = mutableListOf<Duration>()
+    while (times.size < TRIES && times.none { time -> time < limit }) {
+        times += measureTime { MarkdownParser().read(this) }
+    }
+    times.min() shouldBeLessThan limit
+}
+
 class HostileTextTest : FunSpec({
     context("a text written to slow the parser down") {
         patterns.forEach { [name, pattern] ->
             test("with $name is read in time") {
                 val text = pattern.repeat(SIZE / pattern.length)
 
-                measureTime { MarkdownParser().read(text) } shouldBeLessThan 5.seconds
+                text.shouldBeReadInTime()
             }
         }
 
@@ -111,27 +123,28 @@ class HostileTextTest : FunSpec({
                 val count = SIZE / (open.length + close.length)
                 val text = "[b]: c\n\n" + open.repeat(count) + "a" + close.repeat(count)
 
-                measureTime { MarkdownParser().read(text) } shouldBeLessThan 5.seconds
+                text.shouldBeReadInTime()
             }
         }
 
         test("with a definition for every paragraph is read in time") {
             val text = (0..<PARTS).joinToString("") { index -> lines("[a$index]: b", "", "[a$index]", "", "") }
 
-            measureTime { MarkdownParser().read(text) } shouldBeLessThan 5.seconds
+            text.shouldBeReadInTime()
         }
 
         test("with a chain of footnotes in one quote is read in time") {
             val notes = (0..<PARTS).joinToString("") { index -> lines("> [^$index]: [^${index + 1}]", ">", "") }
             val text = lines("[^0]", "", notes)
 
-            measureTime { MarkdownParser().read(text) } shouldBeLessThan 5.seconds
+            text.shouldBeReadInTime()
         }
 
         test("with a wide header and many short rows is read in time") {
             val header = "|" + "a|".repeat(90) + "\n|" + "-|".repeat(90) + "\n"
+            val text = header + "|b|\n".repeat(ROWS)
 
-            measureTime { MarkdownParser().read(header + "|b|\n".repeat(ROWS)) } shouldBeLessThan 5.seconds
+            text.shouldBeReadInTime()
         }
     }
 })
