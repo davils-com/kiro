@@ -286,6 +286,15 @@ final class com.davils.kiro.application.core/ApplicationConfiguration : com.davi
     final fun toString(): kotlin/String // com.davils.kiro.application.core/ApplicationConfiguration.toString|toString(){}[0]
 }
 
+open class <#A: kotlin/Any> com.davils.kiro.application.core.controller/Controller { // com.davils.kiro.application.core.controller/Controller|null[0]
+    constructor <init>(#A) // com.davils.kiro.application.core.controller/Controller.<init>|<init>(1:0){}[0]
+
+    final val state // com.davils.kiro.application.core.controller/Controller.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<#A> // com.davils.kiro.application.core.controller/Controller.state.<get-state>|<get-state>(){}[0]
+
+    final fun update(kotlin/Function1<#A, #A>) // com.davils.kiro.application.core.controller/Controller.update|update(kotlin.Function1<1:0,1:0>){}[0]
+}
+
 final object com.davils.kiro.application.core.activation/Limits { // com.davils.kiro.application.core.activation/Limits|null[0]
     final const val MAX_ARGUMENTS // com.davils.kiro.application.core.activation/Limits.MAX_ARGUMENTS|{}MAX_ARGUMENTS[0]
         final fun <get-MAX_ARGUMENTS>(): kotlin/Int // com.davils.kiro.application.core.activation/Limits.MAX_ARGUMENTS.<get-MAX_ARGUMENTS>|<get-MAX_ARGUMENTS>(){}[0]
@@ -304,6 +313,10 @@ final object com.davils.kiro.application.core.activation/Limits { // com.davils.
 
     final val HANDLER_TIMEOUT // com.davils.kiro.application.core.activation/Limits.HANDLER_TIMEOUT|{}HANDLER_TIMEOUT[0]
         final fun <get-HANDLER_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.core.activation/Limits.HANDLER_TIMEOUT.<get-HANDLER_TIMEOUT>|<get-HANDLER_TIMEOUT>(){}[0]
+}
+
+final object com.davils.kiro.application.core.controller/NoController : com.davils.kiro.application.core.controller/Controller<kotlin/Unit> { // com.davils.kiro.application.core.controller/NoController|null[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.controller/NoController.toString|toString(){}[0]
 }
 
 final object com.davils.kiro.application.core.kontext/Profiles { // com.davils.kiro.application.core.kontext/Profiles|null[0]

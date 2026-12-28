@@ -20,6 +20,7 @@ module com.davils.kiro.application.core {
     requires transitive com.davils.kiro.translation.core;
 
     exports com.davils.kiro.application.core;
+    exports com.davils.kiro.application.core.controller;
     exports com.davils.kiro.application.core.failure;
     exports com.davils.kiro.application.core.kontext;
     exports com.davils.kiro.application.core.logging;

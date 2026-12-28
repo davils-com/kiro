@@ -114,6 +114,17 @@ public final class com/davils/kiro/application/core/addon/KeptExtension {
 	public fun toString ()Ljava/lang/String;
 }
 
+public class com/davils/kiro/application/core/controller/Controller {
+	protected fun <init> (Ljava/lang/Object;)V
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	protected final fun update (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kiro/application/core/controller/NoController : com/davils/kiro/application/core/controller/Controller {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/controller/NoController;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kiro/application/core/failure/ApplicationFailureSinksKt {
 	public static final fun getApplicationFailureSinks ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 }
