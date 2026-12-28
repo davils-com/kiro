@@ -334,6 +334,8 @@ such as `install(Navigation) { … }` and `install(Process)`. There is no other 
   was not checked, and withholds one that no longer holds instead of reporting it as gone. `PolicyFirst` applies a
   changed policy while a text of the user is not valid. What has to read the configurations again, such as once a vault
   opened, calls `Configs.reloadAll()`, never `reload()` of one, which reads the text that is held back as it was.
+- **What a text may change is a default, never code.** `logging(defaults)` and `appearance(defaults)` lie below every
+  text. Konfig trusts a reference to a secret in a text only, so a key never belongs into defaults.
 - **Nothing fails silently.** A text that is not valid refuses the start, or with `OnInvalidText.Defaults` leaves the
   defaults; while the application runs the last good value stays. Either way the log and the health say so, and the text
   is never written over.
@@ -593,6 +595,8 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
 - **What appears by itself is said with `announced`**, never with `liveRegion`: Compose hands live regions to a browser
   only. What opens over the page registers its title through `PaneTitle`. A highlight that moves without the focus is
   said by `HighlightAnnouncement`, and only when the keys moved it.
+- **The interface scale changes the density**, once at the root in `ThemeProvider`. What goes to the system, such as the
+  height of a title bar or the size of a window, is multiplied by it, and what the system draws itself is divided.
 - **A size that holds a text grows with it.** Heights are minimums, `heightIn(min = style.height.scaledWithText())`;
   boxes, icons and widths use `scaledWithText`, a limit of lines `linesScaledWithText`. What is drawn as one picture is
   wrapped in `ZoomedWithText`.

@@ -597,8 +597,8 @@ suspend fun main() {
 ```
 
 - **The theme follows the appearance**, light, dark or as the system, and every state it reads. `router.appearance`
-  changes it, and reduced motion and the scale of the texts apply to every theme. Without `theme { }` it is that of
-  Kiro.
+  changes it, and reduced motion, the scale of the texts and that of the whole interface apply to every theme. Without
+  `theme { }` it is that of Kiro.
 - **Every window** is a `ChromeWindow`. With `windows()` of `Config`, or a `SnapshotStore` of its own, an application
   opens them again where they were, on a screen that is still there. They are saved when the application stops. Closing
   a tab of the browser stops nothing, so there the address brings the page back.
@@ -730,6 +730,9 @@ server?.value?.collect { value -> connect(value.host, value.port) }
   health say so. When the application starts it refuses to run with one, unless the configuration declares
   `onInvalid = OnInvalidText.Defaults`, as the appearance does. A changed policy applies even while the text of the user
   is not valid: the last valid values of the user stay in force below it.
+- **What an application logs unless somebody says otherwise** goes into `logging(defaults = …)`: a text changes those
+  settings one by one, while a sink the code declares cannot be changed by any text. With
+  `onInvalid = OnInvalidText.Defaults` a broken `logging.yaml` leaves them in force.
 - **A browser may delete the files of an origin** when space runs short. The application asks it to keep them as it
   starts; a refusal is a warning in the log and degrades the health.
 - **Another addon** contributes a configuration with `extend(Configurations, configurationOf(BillingConfig))` and reads
@@ -739,7 +742,7 @@ server?.value?.collect { value -> connect(value.host, value.port) }
 |---|---|---|
 | `logging()` | `logging.yaml`, or `logging/logging.yaml` with profiles: levels, loggers, console, files, rotation, masking, sampling | `Logging` |
 | `language()` | `language.yaml`: `language`, `region` | `Translation` |
-| `appearance()` | `appearance.yaml`: `mode`, `textScale`, `contrast`, `motion` | `Navigation` |
+| `appearance()` | `appearance.yaml`: `mode`, `textScale`, `interfaceScale`, `contrast`, `motion` | `Navigation` |
 | `windows()` | `state://windows.snapshot`, written by the application | `Navigation` |
 | `crashReports { }` | `state://crashes/`, without the messages of failures | - |
 

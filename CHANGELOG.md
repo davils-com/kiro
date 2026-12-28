@@ -501,6 +501,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     own; `ConfigConnector` adds further ones and `Configurations` takes those of other addons.
 - **The extension points `ApplicationFailureSinks` in `kiro-application-core`**, for addons that keep crash reports, and
   **`LoggingOverlays` in `kiro-application-addon-logging`**, for settings that are laid over those of the code.
+- **The scale of the whole interface**: `Appearance.interfaceScale`, `interfaceScale` in `appearance.yaml` and
+  `AccessibilityPreferences.interfaceScale` enlarge every window with its title bar, its dialogs and the splash screen,
+  from half to three times the size, next to the scale of the texts.
+- **Defaults of the logging that a text can change**: `logging(defaults, onInvalid)` takes the settings of an
+  application that apply until a text says otherwise, and with `OnInvalidText.Defaults` a broken text does not refuse
+  the start.
 - **The appearance of an application in `kiro-application-addon-navigation`**: `Router.appearance` with `ColorMode`, the
   scale of the texts and reduced motion, which `theme { }` gets, and the extension points `Appearances` and
   `SnapshotStores`.
