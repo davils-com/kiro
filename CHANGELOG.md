@@ -546,6 +546,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Typed routes and destinations as top-level values, each with an explicit path template, typed path and query
     parameters, a title, a controller and its `content { }`, shown as a page, a dialog or a sheet, with sections and
     results.
+  - `Controller` in `kiro-application-core`, the one type a page, a window and a splash screen take as their controller:
+    it shows its state as a `StateFlow` and changes it only through `update`. `NoController` says that there is none.
+    `windowKind` takes a `controller { }` with a `WindowContext`, found with `WindowHandle.controllerOf`, and
+    `content(controller) { }` of the splash screen one with a `SplashContext`.
   - A stack of pages per window behind a serial queue, with forward history, `PopUpTo`, `Launch` modes and a
     transactional commit; `NavigationBuilder.overflow` refuses a full stack or, with `StackOverflow.DropOldest`, closes
     its oldest entries above the first with `LeaveReason.Overflow`.

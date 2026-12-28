@@ -856,6 +856,10 @@ A text that is wrong or missing is an error of the build, never a surprise for a
   an explicit path and its `presentation`, and it carries its `content { }`; window kinds and menu keys are
   top-level values as well. Other addons contribute through the extension points `Destinations`, `WindowKinds` and
   `MenuEntries` while they run.
+- **A controller is a `Controller`.** `Destination`, `WindowKind` and the splash screen are bounded to it, so that the
+  compiler enforces the pattern: the state is a `StateFlow` that only `update` changes, and what has no controller says
+  `NoController`. Never widen the bound to `Any`, and never pass a router, a context or a value as a controller. A
+  factory runs contained, before the stack changes or the first page of the window is created.
 - **Limits before work.** Every input that grows, from the depth of a stack to the windows, the pending operations,
   the guards, the length of a link and the size of a snapshot, is checked against `Limits` before anything is done
   with it, and a description that breaks one is refused with a code of `ViolationCodes`.

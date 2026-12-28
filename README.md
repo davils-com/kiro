@@ -491,25 +491,32 @@ object HomeRoute : Route
 
 class ServerRoute(val id: Long) : Route
 
-val Home = destination<HomeRoute, PageRouter>(id = "home", path = "") {
-    decode { HomeRoute }
-    title { _ -> "Overview" }
-    controller { context -> context.pages }
-    content { pages -> Overview(pages) }
+class ServerController(id: Long, private val scope: CoroutineScope) :
+    Controller<ServerState>(initial = ServerState(id = id, isRestarting = false)) {
+    fun restart() {
+        update { state -> state.copy(isRestarting = true) }
+        scope.launch { restartServer(state.value.id) }
+    }
 }
 
-val Server = destination<ServerRoute, ServerRoute>(id = "server", path = "servers/{id}") {
+val Home = destination<HomeRoute, NoController>(id = "home", path = "") {
+    decode { HomeRoute }
+    title { _ -> "Overview" }
+    content { _ -> Overview() }
+}
+
+val Server = destination<ServerRoute, ServerController>(id = "server", path = "servers/{id}") {
     val id = parameter(name = "id", type = ParameterTypes.Long)
     encode { route -> set(id, route.id) }
     decode { ServerRoute(id = get(id)) }
     title { route -> "Server ${route.id}" }
-    controller { context -> context.route }
-    content { route -> ServerDetails(route.id) }
+    controller { context -> ServerController(id = context.route.id, scope = context.scope) }
+    content { controller -> ServerDetails(controller) }
 }
 
 val Primary = menuKey(id = "primary")
 
-val Main = windowKind(id = "main") {
+val Main = windowKind<NoController>(id = "main") {
     start(Home)
     menus(Primary)
 }
@@ -526,6 +533,19 @@ fun NavigationBuilder.console() {
 
 A route with values implements `equals` and `hashCode`. Guards, roles, conditional redirects, sections, results,
 dialogs and sheets are declared on the destination; a page moves on with `pages.navigate(Server, ServerRoute(id = 7))`.
+
+Behind every page stands a `Controller`, and the compiler asks for it:
+
+- **A controller holds the state and offers the actions.** `state` is a `StateFlow` that only the controller changes,
+  through `update`; the page reads it with `collectAsState` and calls the functions of the controller. No other class
+  is accepted, and a page that has neither state nor actions says so with `NoController`.
+- **A window has one as well.** `windowKind<MainController>` takes a `controller { context -> … }`, which is created
+  before the first page. The controller of a page finds it with `context.window?.controllerOf(Main)`, a shell with
+  `window.controllerOf(Main)`.
+- **It lives as long as what it stands behind.** The scope of its context ends with the page or the window. A controller
+  that throws while it is created fails the navigation or refuses the window, and nothing else changes.
+- **The splash screen takes one, too**, with `content(controller = { context -> … }) { controller -> … }`; its context
+  has the `start` as a `StateFlow`.
 
 A lock page is a `redirectWhen` whose condition is true while the application is locked:
 
