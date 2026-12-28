@@ -64,9 +64,9 @@ private val paints: Map<BubbleVariant, (Theme) -> BubblePaint> = mapOf(
     BubbleVariant.Muted to { theme ->
         val colors = theme.colors
         BubblePaint(
-            container = colors.fill.soft,
+            container = colors.fill.faint,
             content = colors.content.strong,
-            hover = colors.fill.soft.mix(colors.content.strong, SHADE),
+            hover = colors.fill.soft,
         )
     },
     BubbleVariant.Tinted to { theme ->

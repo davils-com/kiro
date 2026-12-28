@@ -19,6 +19,8 @@ package com.davils.kiro.ui.components.collapsible
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -28,13 +30,25 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
+import com.davils.kiro.ui.components.primitive.colorTransition
+import com.davils.kiro.ui.components.primitive.interaction.animateColor
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.motion.turnBy
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.state.pressableCursor
@@ -103,13 +117,29 @@ public fun CollapsibleScope.CollapsibleTrigger(
         if (scope.isExpanded) collapse(action = toggled)
         if (!scope.isExpanded) expand(action = toggled)
     }
+    val source = remember { MutableInteractionSource() }
+    val isHovered by source.collectIsHoveredAsState()
+    val style = scope.style
+    val hover by animateColor(
+        targetValue = style.triggerHoverColor.takeIf { isHovered && scope.isEnabled } ?: Color.Transparent,
+        animationSpec = theme.colorTransition(),
+    )
+    val click = Modifier.clickable(
+        interactionSource = source,
+        indication = null,
+        enabled = scope.isEnabled,
+        role = Role.Button,
+        onClick = scope::toggle,
+    )
     Row(
         modifier = modifier.then(
             Modifier
                 .then(states)
+                .drawBehind { drawHover(color = hover, style = style) }
+                .focusOutline(source = source, shape = style.triggerShape)
                 .pressableCursor(enabled = scope.isEnabled)
                 .focusAnchor()
-                .clickable(enabled = scope.isEnabled, role = Role.Button, onClick = scope::toggle)
+                .then(click)
                 .heightIn(min = scope.style.triggerMinHeight.scaledWithText())
                 .padding(contentPadding),
         ),
@@ -119,6 +149,13 @@ public fun CollapsibleScope.CollapsibleTrigger(
         content()
         indicator()
     }
+}
+
+private fun DrawScope.drawHover(color: Color, style: CollapsibleStyle) {
+    val outset = style.triggerOutset.toPx()
+    val area = Size(width = size.width + outset * 2, height = size.height)
+    val outline = style.triggerShape.createOutline(size = area, layoutDirection = layoutDirection, density = this)
+    translate(left = -outset) { drawOutline(outline = outline, color = color) }
 }
 
 /**

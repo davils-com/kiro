@@ -21,7 +21,13 @@ import androidx.compose.ui.geometry.Size
 
 private const val FULL: Float = 360f
 
-internal class PieGeometry(val center: Offset, val inner: Float, val outer: Float, val slices: List<PieSlice>) {
+internal class PieGeometry(
+    val center: Offset,
+    val inner: Float,
+    val outer: Float,
+    val gap: Float,
+    val slices: List<PieSlice>,
+) {
     fun indexAt(position: Offset): Int? {
         val distance = (position - center).getDistance()
         if (distance < inner || distance > outer) return null
@@ -64,6 +70,7 @@ internal class PieGeometry(val center: Offset, val inner: Float, val outer: Floa
                 center = Offset(x = size.width / 2, y = size.height / 2),
                 inner = minOf(a = inner, b = outer),
                 outer = outer,
+                gap = gaps,
                 slices = slices,
             )
         }

@@ -16,6 +16,8 @@
 
 package com.davils.kiro.gallery.demo
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -38,28 +40,30 @@ private val members: List<String> = listOf("Ada Lovelace", "Alan Turing", "Grace
 @Composable
 internal fun ComboboxLabelDemo() {
     var assignee by remember { mutableStateOf<String?>(null) }
-    Field(modifier = Modifier.width(280.dp)) {
-        FieldLabel(text = "Assignee")
-        Combobox(
-            items = members,
-            selected = assignee,
-            onSelectedChange = { chosen -> assignee = chosen },
-            label = { name -> name },
-            modifier = Modifier.fillMaxWidth(),
-            options = ComboboxOptions(placeholder = "Select a member"),
-        )
-        FieldDescription(text = "The assignee is notified by email.")
-    }
-    Field(modifier = Modifier.width(280.dp)) {
-        FieldLabel(text = "Reviewer")
-        Combobox(
-            items = members,
-            selected = members.first(),
-            onSelectedChange = {},
-            label = { name -> name },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = false,
-            style = comboboxStyle(SelectSize.Sm),
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Field(modifier = Modifier.width(280.dp)) {
+            FieldLabel(text = "Assignee")
+            Combobox(
+                items = members,
+                selected = assignee,
+                onSelectedChange = { chosen -> assignee = chosen },
+                label = { name -> name },
+                modifier = Modifier.fillMaxWidth(),
+                options = ComboboxOptions(placeholder = "Select a member"),
+            )
+            FieldDescription(text = "The assignee is notified by email.")
+        }
+        Field(modifier = Modifier.width(280.dp)) {
+            FieldLabel(text = "Reviewer")
+            Combobox(
+                items = members,
+                selected = members.first(),
+                onSelectedChange = {},
+                label = { name -> name },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = false,
+                style = comboboxStyle(SelectSize.Sm),
+            )
+        }
     }
 }

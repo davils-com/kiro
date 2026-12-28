@@ -28,6 +28,7 @@ internal class ResizableScopeImpl : ResizableScope {
         maxSize: Float,
         isCollapsible: Boolean,
         collapsedSize: Float,
+        isContentKept: Boolean,
         key: Any?,
         content: @Composable () -> Unit,
     ) {
@@ -37,6 +38,7 @@ internal class ResizableScopeImpl : ResizableScope {
             limits = minSize..maxSize,
             isCollapsible = isCollapsible,
             collapsedSize = collapsedSize,
+            isContentKept = isContentKept,
             content = content,
         )
     }

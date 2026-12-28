@@ -104,12 +104,13 @@ internal fun OverlayPopup(
                 enter = transitions.enter,
                 exit = transitions.exit,
             ) {
+                val fade = overlayFade(motion)
                 key(openings.intValue) {
                     CompositionLocalProvider(
                         LocalOverlaySide provides side,
                         LocalOverlayRoom provides room,
                         LocalOpenLayers provides layers,
-                    ) { OutsideField(content) }
+                    ) { Box(modifier = Modifier.spreadFade(fade::value)) { OutsideField(content) } }
                 }
             }
         }

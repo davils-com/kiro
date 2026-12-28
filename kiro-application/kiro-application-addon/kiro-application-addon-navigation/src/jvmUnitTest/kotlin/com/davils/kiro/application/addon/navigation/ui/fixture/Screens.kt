@@ -20,6 +20,8 @@ import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
+import com.davils.kiro.application.addon.navigation.Appearances
+import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.ui.ApplicationPart
 import com.davils.kiro.application.addon.navigation.ui.ApplicationParts
 import com.davils.kiro.application.addon.navigation.ui.StartScreen
@@ -53,3 +55,9 @@ internal fun gateAddon(gate: CompletableDeferred<Unit>): Addon<UnconfiguredBuild
 
 internal fun handoffAddon(): Addon<UnconfiguredBuilder, Unconfigured, Unit> =
     createAddon(id = "com.acme.handoff") { start { conclude("handoff") } }
+
+internal fun appearanceAddon(state: AppearanceState): Addon<UnconfiguredBuilder, Unconfigured, AppearanceState> =
+    createAddon(id = "com.acme.appearance") {
+        extend(Appearances, state)
+        start { state }
+    }

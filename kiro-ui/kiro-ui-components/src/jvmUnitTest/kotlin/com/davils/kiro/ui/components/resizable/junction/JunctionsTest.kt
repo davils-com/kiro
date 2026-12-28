@@ -59,13 +59,12 @@ private val apart = HandleSpot(
 
 class JunctionsTest : FunSpec({
     context("junctions") {
-        test("joins rows that end on both sides of a column at the same height") {
+        test("keeps rows that end on both sides of a column apart, also at the same height") {
             val junctions = junctionsOf(spots = listOf(column, leftRow, rightRow), tolerance = TOLERANCE)
 
-            junctions.size shouldBe 1
-            junctions.first().point shouldBe Offset(x = 100f, y = 80f)
-            junctions.first().columns shouldBe listOf(column.actions)
-            junctions.first().rows shouldBe listOf(leftRow.actions, rightRow.actions)
+            junctions.map { junction -> junction.point } shouldBe List(2) { Offset(x = 100f, y = 80f) }
+            junctions.map { junction -> junction.column } shouldBe List(2) { column.actions }
+            junctions.map { junction -> junction.row } shouldBe listOf(leftRow.actions, rightRow.actions)
         }
 
         test("finds lines that cross") {

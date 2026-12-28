@@ -48,6 +48,7 @@ import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.style.Border
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
@@ -61,12 +62,16 @@ private fun tagOf(side: Side): String = "$TAG$side"
 
 class TooltipTest : FunSpec({
     context("styles") {
-        test("are inverted bubbles with the smallest text and without delay") {
+        test("are light in a light theme and dark in a dark one, with the smallest text and without delay") {
             val light = Theme.light()
             val style = TooltipStyles.Default.resolve(light)
 
-            style.container shouldBe light.colors.content.strong
-            style.content shouldBe light.colors.surface.canvas
+            style.container shouldBe light.colors.surface.overlay
+            style.content shouldBe light.colors.content.strong
+            style.border.width shouldBe light.borders.thin
+            style.shadow shouldBe light.shadows.md
+            val dark = Theme.dark()
+            TooltipStyles.Default.resolve(dark).container shouldBe dark.colors.surface.overlay
             style.horizontalPadding shouldBe light.spacing(steps = 3f)
             style.verticalPadding shouldBe light.spacing(steps = 1.5f)
             style.textStyle.fontSize shouldBe light.typography.scale.xs.fontSize
@@ -118,7 +123,11 @@ class TooltipTest : FunSpec({
             runComposeUiTest {
                 setContent {
                     Themed(theme = reducedMotion) {
-                        val style = tooltipStyle().copy(container = Color.Red, content = Color.Transparent)
+                        val style = tooltipStyle().copy(
+                            container = Color.Red,
+                            content = Color.Transparent,
+                            border = Border(width = 0.dp, color = Color.Transparent),
+                        )
                         Tooltip(
                             tooltip = { Text(HINT) },
                             modifier = Modifier.testTag(TAG),

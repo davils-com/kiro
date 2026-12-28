@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.content.LocalTextStyle
@@ -87,8 +88,10 @@ public fun ButtonGroupText(
  */
 @Composable
 public fun ButtonGroupSeparator(modifier: Modifier = Modifier, style: ButtonGroupStyle = buttonGroupStyle()) {
-    val orientation = LocalGroupItem.current?.orientation ?: Orientation.Horizontal
-    val sized = separatorModifierOf(modifier = modifier, orientation = orientation, style = style)
+    val item = LocalGroupItem.current
+    val orientation = item?.orientation ?: Orientation.Horizontal
+    val joined = Modifier.zIndex(1f).joinedTo(item = item, overlap = style.overlap)
+    val sized = separatorModifierOf(modifier = modifier.then(joined), orientation = orientation, style = style)
     Box(modifier = sized.background(style.separatorColor))
 }
 

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Dp
  * @property thickness the thickness of the line of a handle and the space it takes between two panels.
  * @property hitArea the size of the area around a handle or a junction that reacts to the pointer.
  * @property color the color of the line of a handle.
+ * @property hoverColor the color of a handle while the pointer is over it or drags it.
  * @property focusColor the color of the line of a handle that shows focus.
  * @property focusWidth how much the line of a handle that shows focus grows on each side.
  * @property gripLength the length of a grip.
@@ -34,6 +35,8 @@ import androidx.compose.ui.unit.Dp
  * @property gripShape the shape of a grip.
  * @property gripColor the color of a grip.
  * @property keyboardStep how far an arrow key moves a handle, in percent.
+ * @property contentMargin the margin a handle keeps to the content of a panel that is kept, as a share of the size
+ * of that content on each side.
  * @property junctionLabel the text that describes a junction to assistive technologies.
  * @since 1.0.0
  */
@@ -42,6 +45,7 @@ public class ResizableStyle(
     public val thickness: Dp,
     public val hitArea: Dp,
     public val color: Color,
+    public val hoverColor: Color,
     public val focusColor: Color,
     public val focusWidth: Dp,
     public val gripLength: Dp,
@@ -49,6 +53,7 @@ public class ResizableStyle(
     public val gripShape: Shape,
     public val gripColor: Color,
     public val keyboardStep: Float,
+    public val contentMargin: Float,
     public val junctionLabel: String,
 ) {
     /**
@@ -60,6 +65,7 @@ public class ResizableStyle(
         thickness: Dp = this.thickness,
         hitArea: Dp = this.hitArea,
         color: Color = this.color,
+        hoverColor: Color = this.hoverColor,
         focusColor: Color = this.focusColor,
         focusWidth: Dp = this.focusWidth,
         gripLength: Dp = this.gripLength,
@@ -67,11 +73,13 @@ public class ResizableStyle(
         gripShape: Shape = this.gripShape,
         gripColor: Color = this.gripColor,
         keyboardStep: Float = this.keyboardStep,
+        contentMargin: Float = this.contentMargin,
         junctionLabel: String = this.junctionLabel,
     ): ResizableStyle = ResizableStyle(
         thickness = thickness,
         hitArea = hitArea,
         color = color,
+        hoverColor = hoverColor,
         focusColor = focusColor,
         focusWidth = focusWidth,
         gripLength = gripLength,
@@ -79,6 +87,7 @@ public class ResizableStyle(
         gripShape = gripShape,
         gripColor = gripColor,
         keyboardStep = keyboardStep,
+        contentMargin = contentMargin,
         junctionLabel = junctionLabel,
     )
 
@@ -90,6 +99,7 @@ public class ResizableStyle(
         "thickness=$thickness, " +
         "hitArea=$hitArea, " +
         "color=$color, " +
+        "hoverColor=$hoverColor, " +
         "focusColor=$focusColor, " +
         "focusWidth=$focusWidth, " +
         "gripLength=$gripLength, " +
@@ -97,12 +107,14 @@ public class ResizableStyle(
         "gripShape=$gripShape, " +
         "gripColor=$gripColor, " +
         "keyboardStep=$keyboardStep, " +
+        "contentMargin=$contentMargin, " +
         "junctionLabel=$junctionLabel)"
 
     private fun values(): List<Any?> = listOf(
         thickness,
         hitArea,
         color,
+        hoverColor,
         focusColor,
         focusWidth,
         gripLength,
@@ -110,6 +122,7 @@ public class ResizableStyle(
         gripShape,
         gripColor,
         keyboardStep,
+        contentMargin,
         junctionLabel,
     )
 }

@@ -49,7 +49,7 @@ class ColorsTest : FunSpec({
         test("draws strong text near black, and borders and soft fills in a light grey") {
             hexDistance(actual = colors.content.strong, expected = "#0a0a0a") shouldBeLessThanOrEqual TINT
             hexDistance(actual = colors.stroke.default, expected = "#d9d9d9") shouldBeLessThanOrEqual TINT
-            hexDistance(actual = colors.fill.soft, expected = "#f0f0f0") shouldBeLessThanOrEqual TINT
+            hexDistance(actual = colors.fill.soft, expected = "#e3e3e3") shouldBeLessThanOrEqual TINT
         }
 
         test("fills a critical surface in the color of critical text") {

@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlin.math.abs
+import kotlin.math.withSign
 
 private const val TOTAL: Float = 100f
 private const val TOLERANCE: Float = 0.01f
@@ -57,6 +58,7 @@ public class ResizableState(initialSizes: List<Float>) {
         private set
 
     internal var panels: List<ResizablePanel> = emptyList()
+    internal var contentSizes: List<Float> = emptyList()
 
     private var origin: List<Float>? = null
     private var restored: Map<Int, Float> = emptyMap()
@@ -71,7 +73,7 @@ public class ResizableState(initialSizes: List<Float>) {
      */
     public fun resize(handle: Int, delta: Float) {
         require(handle in 0 until sizes.lastIndex) { "The group has no handle $handle." }
-        sizes = resized(sizes = sizes, handle = handle, delta = delta, limits = limitsOf())
+        sizes = moved(from = sizes, handle = handle, delta = delta)
     }
 
     /**
@@ -99,7 +101,8 @@ public class ResizableState(initialSizes: List<Float>) {
      */
     public fun expand(panel: Int) {
         val target = panels.getOrNull(panel) ?: return
-        val size = restored[panel] ?: target.limits.start
+        val least = limitOf(index = panel, collapsing = null)
+        val size = maxOf(a = restored[panel] ?: target.limits.start, b = least.start)
         restored = restored - panel
         moveTo(panel = panel, size = size, limits = limitsOf(collapsing = panel))
     }
@@ -112,8 +115,13 @@ public class ResizableState(initialSizes: List<Float>) {
      * @since 1.0.0
      */
     public fun isCollapsed(panel: Int): Boolean {
+        val size = sizes.getOrNull(panel) ?: return false
+        return isCollapsed(panel = panel, size = size)
+    }
+
+    private fun isCollapsed(panel: Int, size: Float): Boolean {
         val target = panels.getOrNull(panel)?.takeIf { it.isCollapsible } ?: return false
-        return abs(sizes[panel] - target.collapsedSize) < TOLERANCE
+        return abs(size - target.collapsedSize) < TOLERANCE
     }
 
     internal fun begin() {
@@ -123,12 +131,21 @@ public class ResizableState(initialSizes: List<Float>) {
 
     internal fun dragTo(handle: Int, delta: Float) {
         val start = origin ?: sizes
-        sizes = resized(sizes = start, handle = handle, delta = delta, limits = limitsOf())
+        sizes = moved(from = start, handle = handle, delta = delta)
     }
 
     internal fun end() {
         origin = null
         isDragging = false
+    }
+
+    private fun moved(from: List<Float>, handle: Int, delta: Float): List<Float> {
+        val limits = limitsOf()
+        val growing = handle.takeIf { delta > 0f } ?: (handle + 1)
+        val isOpening = delta != 0f && isCollapsed(panel = growing, size = from[growing])
+        val missing = (limits[growing].start - from[growing]).takeIf { isOpening } ?: 0f
+        val distance = maxOf(a = abs(delta), b = missing)
+        return resized(sizes = from, handle = handle, delta = distance.withSign(delta), limits = limits)
     }
 
     private fun moveTo(panel: Int, size: Float, limits: List<ClosedFloatingPointRange<Float>>) {
@@ -144,9 +161,14 @@ public class ResizableState(initialSizes: List<Float>) {
 
     private fun limitOf(index: Int, collapsing: Int?): ClosedFloatingPointRange<Float> {
         val panel = panels.getOrNull(index)
-        val limits = panel?.limits ?: 0f..TOTAL
+        val limits = keptOf(limits = panel?.limits ?: 0f..TOTAL, index = index)
         val floor = floorOf(panel = panel, isCollapsing = index == collapsing) ?: return limits
         return minOf(a = floor, b = limits.start)..limits.endInclusive
+    }
+
+    private fun keptOf(limits: ClosedFloatingPointRange<Float>, index: Int): ClosedFloatingPointRange<Float> {
+        val content = contentSizes.getOrNull(index) ?: 0f
+        return maxOf(a = limits.start, b = minOf(a = content, b = limits.endInclusive))..limits.endInclusive
     }
 
     private fun floorOf(panel: ResizablePanel?, isCollapsing: Boolean): Float? {

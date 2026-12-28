@@ -27,7 +27,9 @@ import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.core.accessibility.disabledAlpha
+import com.davils.kiro.ui.core.color.mix
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StyleKey
@@ -36,6 +38,8 @@ import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.ChevronLeft
 import com.davils.kiro.ui.icons.lucide.ChevronRight
 import com.davils.kiro.ui.icons.lucide.Lucide
+
+private const val OUTSIDE: Float = 0.75f
 
 /**
  * Derives the [CalendarStyle] of a [Calendar] from a theme; the value of [CalendarStyleKey] in the component styles of
@@ -102,6 +106,11 @@ internal fun defaultCalendarStyle(theme: Theme): CalendarStyle {
     )
 }
 
+private fun Theme.outsideContent(): Color = when (contrast) {
+    Contrast.Standard -> colors.content.subtle.mix(other = colors.content.faint, amount = OUTSIDE)
+    Contrast.High -> colors.content.subtle
+}
+
 private fun dayStyleOf(theme: Theme): CalendarDayStyle {
     val colors = theme.colors
     val fill = colors.fill
@@ -114,7 +123,8 @@ private fun dayStyleOf(theme: Theme): CalendarDayStyle {
         todayContainer = fill.soft,
         rangeContainer = fill.soft,
         rangeContent = colors.content.strong,
-        outsideContent = colors.content.subtle,
+        outsideContent = theme.outsideContent(),
+        outsideFilledContent = colors.content.subtle,
         focusBorder = colors.stroke.focus,
         focusRing = theme.ringColor(),
         disabledAlpha = theme.disabledAlpha,

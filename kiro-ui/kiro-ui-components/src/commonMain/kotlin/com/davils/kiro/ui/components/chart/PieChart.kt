@@ -118,12 +118,13 @@ public fun PieChart(
 
 private fun DrawScope.drawSlices(geometry: PieGeometry, colors: List<Color>, progress: Float) {
     geometry.slices.forEachIndexed { index, slice ->
-        val path = PolarMath.sector(
+        val path = PolarMath.gapped(
             center = geometry.center,
             inner = geometry.inner,
             outer = geometry.outer,
             start = slice.start * progress,
             sweep = slice.sweep * progress,
+            gap = geometry.gap * progress,
         )
         drawPath(path = path, color = colors[index])
     }

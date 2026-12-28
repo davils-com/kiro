@@ -42,7 +42,7 @@ import com.davils.kiro.ui.core.style.Border
  * @property textStyle the text style of a label.
  * @property content the color of the icon and the label of an item by its state; `selected` is the chosen item.
  * @property hoverColor the color behind an item that is not chosen while the pointer is over it.
- * @property badgeOffset how far the badge of an item reaches past the top end corner of its icon.
+ * @property badgeOffset how far the badge of an item, which starts where its icon ends, rises above the icon.
  * @property indicatorColor the color of the tile that marks the chosen item.
  * @property indicatorBorder the border of the tile.
  * @property indicatorShape the shape of the tile.

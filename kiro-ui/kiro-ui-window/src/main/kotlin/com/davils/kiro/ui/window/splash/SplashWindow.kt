@@ -18,6 +18,10 @@
 
 package com.davils.kiro.ui.window.splash
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +41,7 @@ import androidx.compose.ui.window.rememberWindowState
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.ZoomedWithText
+import com.davils.kiro.ui.core.motion.tweenOf
 import com.davils.kiro.ui.core.translation.FormatsProvider
 import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.window.WindowOptions
@@ -50,7 +55,8 @@ private const val MAX_ZOOM: Float = 2f
 
 /**
  * Opens the window of a splash screen: without a frame, fixed in size, in the center of the primary screen, with
- * rounded corners and a border from its [style].
+ * rounded corners and a border from its [style]. When the colors of the theme change while it is open, such as once
+ * the settings of the application were read, the new look fades in over the old one.
  *
  * Once the window drew its first frame, it closes the splash image that the Java runtime shows for the
  * `-splash:` option, so the image hands over to the window without a gap.
@@ -104,11 +110,24 @@ public fun SplashWindow(
             native.close()
         }
         FormatsProvider(formats = LocalFormats.current) {
-            WindowTheme(theme = current) {
-                SplashFrame(style = shown) { ZoomedWithText(maximum = MAX_ZOOM) { scope.content() } }
+            Morphed(look = SplashThemeLook(theme = current, style = shown)) { look ->
+                WindowTheme(theme = look.theme) {
+                    SplashFrame(style = look.style) { ZoomedWithText(maximum = MAX_ZOOM) { scope.content() } }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun Morphed(look: SplashThemeLook, content: @Composable (SplashThemeLook) -> Unit) {
+    val duration = look.theme.motion.durations.long
+    val fade = look.theme.tweenOf<Float>(duration)
+    AnimatedContent(
+        targetState = look,
+        transitionSpec = { fadeIn(fade) togetherWith ExitTransition.KeepUntilTransitionsFinished using null },
+        contentKey = { shown -> shown.theme.colors },
+    ) { shown -> content(shown) }
 }
 
 @Composable

@@ -21,18 +21,22 @@ import androidx.compose.ui.test.onNodeWithText
 import com.davils.kaddon.core.HostState
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.AddonState
+import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.waitFor
 import com.davils.kiro.application.addon.navigation.bench.waitForGone
 import com.davils.kiro.application.addon.navigation.ui.fixture.BROKEN
 import com.davils.kiro.application.addon.navigation.ui.fixture.GATE_ID
+import com.davils.kiro.application.addon.navigation.ui.fixture.KeptMode
 import com.davils.kiro.application.addon.navigation.ui.fixture.SPLASH
 import com.davils.kiro.application.addon.navigation.ui.fixture.Splash
+import com.davils.kiro.application.addon.navigation.ui.fixture.appearanceAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.gateAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.handoffAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.splashAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.stageUiTest
 import com.davils.kiro.ui.window.WindowOptions
+import com.davils.knot.shutdown.exit.ExitCode
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
@@ -73,6 +77,29 @@ class DesktopRunTest : FunSpec({
                 waitUntil(timeoutMillis = WAIT) { stage.windows.titles == listOf(HOME) }
                 waitForGone(SPLASH)
                 checkNotNull(splash.start).progress shouldBe 1f
+            }
+        }
+
+        test("shows its start screen in the kept appearance before the navigation started") {
+            val gate = CompletableDeferred<Unit>()
+            val splash = Splash()
+            val kept = KeptMode()
+            stageUiTest(
+                describe = {
+                    addons = {
+                        install(gateAddon(gate))
+                        install(appearanceAddon(kept))
+                        install(splashAddon(splash))
+                    }
+                },
+            ) {
+                waitFor(SPLASH)
+                val _ = kept.change { shown -> shown.copy(mode = ColorMode.Light) }
+                waitUntil(timeoutMillis = WAIT) { splash.isDark == false }
+                val _ = kept.change { shown -> shown.copy(mode = ColorMode.Dark) }
+                waitUntil(timeoutMillis = WAIT) { splash.isDark == true }
+                gate.complete(Unit) shouldBe true
+                waitForGone(SPLASH)
             }
         }
 
@@ -187,6 +214,7 @@ class DesktopRunTest : FunSpec({
             stageUiTest(describe = { addons = { install(gateAddon(gate)) } }) { stage ->
                 waitUntil(timeoutMillis = WAIT) { stage.hasExited }
                 stage.outcome shouldContain "AddonFailed"
+                stage.application.stop().exitCode shouldBe ExitCode.FAILURE
             }
         }
 

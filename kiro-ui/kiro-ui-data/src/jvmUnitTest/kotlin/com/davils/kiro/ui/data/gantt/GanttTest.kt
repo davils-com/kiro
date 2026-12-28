@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.ScrollWheel
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -161,6 +162,26 @@ class GanttTest : FunSpec({
                 onNodeWithText("Beta").assertExists()
                 onNodeWithText("Today").assertExists()
                 onNodeWithText(light.formats.date(day(month = 2, day = 1), short)).assertExists()
+            }
+        }
+
+        test("moves along the time line with the wheel alone") {
+            runComposeUiTest {
+                setContent {
+                    Themed { Gantt(features = plan, onChange = {}, modifier = Modifier.width(400.dp)) }
+                }
+
+                val bar = SemanticsMatcher("the bar of the design") { node ->
+                    val spoken = node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+                    spoken.any { text -> text.startsWith(DESIGN) }
+                }
+                val before = onNode(bar).fetchSemanticsNode().positionInRoot.x
+                onRoot().performMouseInput {
+                    moveTo(Offset(x = 380f, y = 100f))
+                    scroll(delta = 1f, scrollWheel = ScrollWheel.Vertical)
+                }
+                waitForIdle()
+                (onNode(bar).fetchSemanticsNode().positionInRoot.x < before) shouldBe true
             }
         }
 

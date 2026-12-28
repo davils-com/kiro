@@ -17,8 +17,10 @@
 package com.davils.kiro.application.addon.navigation.ui.fixture
 
 import com.davils.kaddon.core.addon.AddonSetup
+import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.addon.navigation.NavigationConfiguration
 import com.davils.kiro.application.addon.navigation.Router
+import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.internal.DesktopInterface
@@ -44,8 +46,10 @@ internal class CapturingPlatform : InterfacePlatform {
     override fun present(
         setup: AddonSetup<NavigationConfiguration, Router>,
         configuration: InterfaceConfiguration,
+        appearances: Extensions<AppearanceState>,
     ): ApplicationInterface {
-        val created = checkNotNull(platform).present(setup = setup, configuration = configuration)
+        val shown = checkNotNull(platform)
+        val created = shown.present(setup = setup, configuration = configuration, appearances = appearances)
         presented = created.shouldBeInstanceOf<DesktopInterface>()
         return created
     }

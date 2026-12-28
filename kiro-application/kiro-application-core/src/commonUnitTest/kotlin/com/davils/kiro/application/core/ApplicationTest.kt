@@ -97,6 +97,20 @@ class ApplicationTest : FunSpec({
             }
         }
 
+        test("stops with the exit code of a failure after a start that failed, unless the reason names one") {
+            withScope { scope ->
+                val broken = createAddon<Unit>(id = "com.acme.broken") { start { error("broken") } }
+                val plain = studio(scope) { kaddon { install(broken) } }
+                val _ = plain.start()
+                val report = plain.stop(ShutdownReason.Requested(source = "test"))
+                report.reason shouldBe ShutdownReason.Requested(source = "test", exitCode = ExitCode.FAILURE)
+                report.exitCode shouldBe ExitCode.FAILURE
+                val named = studio(scope) { kaddon { install(broken) } }
+                val _ = named.start()
+                named.stop(ShutdownReason.Requested(exitCode = ExitCode.SUCCESS)).exitCode shouldBe ExitCode.SUCCESS
+            }
+        }
+
         test("tells a concluded start apart and shuts down without a failure") {
             withScope { scope ->
                 val concluding = createAddon<Unit>(id = "com.acme.handoff") { start { conclude(HANDOFF) } }

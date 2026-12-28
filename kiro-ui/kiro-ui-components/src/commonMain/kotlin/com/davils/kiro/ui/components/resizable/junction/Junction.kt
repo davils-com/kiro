@@ -20,4 +20,4 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Offset
 
 @Immutable
-internal data class Junction(val point: Offset, val columns: List<HandleActions>, val rows: List<HandleActions>)
+internal data class Junction(val point: Offset, val column: HandleActions, val row: HandleActions)

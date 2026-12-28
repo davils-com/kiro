@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.davils.kiro.ui.components.Orientation
 
 private val square = CornerSize(0.dp)
@@ -63,8 +64,12 @@ internal fun Modifier.joinedTo(item: GroupItem?, overlap: Dp): Modifier {
 private fun Modifier.overlapping(item: GroupItem, overlap: Dp): Modifier {
     if (item.isFirst) return this
     return layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
         val pixels = overlap.roundToPx()
+        val room = when (item.orientation) {
+            Orientation.Horizontal -> constraints.offset(horizontal = pixels)
+            Orientation.Vertical -> constraints.offset(vertical = pixels)
+        }
+        val placeable = measurable.measure(room)
         when (item.orientation) {
             Orientation.Horizontal -> {
                 layout(

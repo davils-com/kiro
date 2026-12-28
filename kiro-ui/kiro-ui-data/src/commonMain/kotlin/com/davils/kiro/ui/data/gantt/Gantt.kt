@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import com.davils.kiro.ui.components.scrollarea.scrollbar.wheelProxy
 import com.davils.kiro.ui.core.accessibility.announced
 import kotlinx.datetime.LocalDate
 
@@ -99,7 +100,7 @@ public fun Gantt(
     val kept = focus.focused?.takeIf { id -> features.any { feature -> feature.id == id } }
     val stop = kept ?: features.firstOrNull()?.id
     SideEffect { focus.settle() }
-    Box(modifier = modifier) {
+    Box(modifier = modifier.then(wheelProxy(target = scroll, isEnabled = true))) {
         Column {
             GanttHeader(chart = chart)
             GanttLine.of(features).forEach { line ->

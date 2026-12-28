@@ -33,9 +33,10 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.transfer.content.TransferFile
 import com.davils.kiro.ui.transfer.content.TransferKind
 import com.davils.kiro.ui.transfer.drag.accepting
+import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
 import com.davils.kiro.ui.transfer.picker.LocalFilePicker
-import com.davils.kore.core.outcome.getOrNull
+import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.launch
 
 private const val NOTHING: String = "Nothing picked."
@@ -55,11 +56,20 @@ internal fun DropZoneBrowseDemo() {
             },
             onBrowse = {
                 scope.launch {
-                    val picked = picker.pick(FileRequest(isMultiple = true))
-                    show(picked.getOrNull().orEmpty())
+                    when (val picked = picker.pick(FileRequest(isMultiple = true))) {
+                        is Outcome.Success -> show(picked.value)
+                        is Outcome.Failure -> note = noteOf(picked.failure)
+                    }
                 }
             },
         )
         Text(note, color = theme.colors.content.subtle)
     }
+}
+
+private fun noteOf(failure: FilePickerFailure): String = when (failure) {
+    FilePickerFailure.Busy -> "The file dialog is already open, maybe behind this window."
+    FilePickerFailure.Denied -> "The browser did not allow the file dialog."
+    FilePickerFailure.TooLarge -> "Those are too many files at once."
+    FilePickerFailure.Unavailable -> "This system offers no file dialog."
 }

@@ -20,12 +20,16 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.gallery.theme
 import com.davils.kiro.ui.components.button.Button
@@ -35,6 +39,7 @@ import com.davils.kiro.ui.components.resizable.ResizablePanelGroup
 import com.davils.kiro.ui.components.resizable.ResizableState
 import com.davils.kiro.ui.components.resizable.rememberResizableState
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 
 private const val SIDEBAR: Float = 30f
 private const val CONTENT: Float = 70f
@@ -55,8 +60,8 @@ internal fun ResizableCollapsibleDemo() {
                 .border(width = theme.borders.thin, color = theme.colors.stroke.default, shape = shape),
             isGripShown = true,
         ) {
-            panel(minSize = MIN, isCollapsible = true) { Area(label = "Sidebar") }
-            panel(minSize = MIN) { Area(label = "Content") }
+            panel(minSize = MIN, isCollapsible = true, isContentKept = true) { Area(label = "Sidebar") }
+            panel(minSize = MIN, isContentKept = true) { Area(label = "Content") }
         }
     }
 }
@@ -71,5 +76,12 @@ private fun toggleSidebar(state: ResizableState) {
 
 @Composable
 private fun Area(label: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(label) }
+    Box(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+        Text(
+            text = label,
+            modifier = Modifier.width(IntrinsicSize.Max),
+            maxLines = 1.linesScaledWithText(),
+            overflow = TextOverflow.Clip,
+        )
+    }
 }

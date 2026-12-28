@@ -24,9 +24,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import com.davils.kore.core.annotation.DavilsInternal
 
+/**
+ * Returns the modifier that lets the vertical wheel of a mouse scroll [target], which moves sideways. What [target]
+ * does not take is left to the containers around it.
+ *
+ * @param target what the wheel scrolls.
+ * @param isEnabled whether the wheel scrolls it.
+ * @return the modifier, or an empty one while [isEnabled] is `false`.
+ * @since 1.0.0
+ */
+@DavilsInternal
 @Composable
-internal fun wheelProxy(target: ScrollableState, isEnabled: Boolean): Modifier {
+public fun wheelProxy(target: ScrollableState, isEnabled: Boolean): Modifier {
     val latest by rememberUpdatedState(target)
     val proxy = rememberScrollableState { delta -> latest.dispatchRawDelta(delta) }
     if (!isEnabled) return Modifier

@@ -55,5 +55,6 @@ internal fun colorsOf(palette: SystemPalette, base: Colors): Colors {
         media = palette.background,
         brand = text,
         chart = ChartColors(first = text, second = text, third = text, fourth = text, fifth = text),
+        rating = RatingColors(fill = text, outline = text),
     )
 }

@@ -253,7 +253,7 @@ class BottomNavigationTest : FunSpec({
 
                 val icon = onNodeWithTag(ICON, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
                 val badge = onNodeWithTag(BADGE, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-                (badge.right > icon.right) shouldBe true
+                (badge.left >= icon.right) shouldBe true
                 (badge.top < icon.top) shouldBe true
             }
         }

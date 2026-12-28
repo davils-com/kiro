@@ -158,6 +158,25 @@ class ChartTest : FunSpec({
             }
         }
 
+        test("follows the pointer from column to column without a click") {
+            runComposeUiTest {
+                chart {
+                    BarChart(data = months) {
+                        tooltip()
+                        bar(desktop)
+                    }
+                }
+
+                hover(fractionX = 0.1f, fractionY = 0.5f)
+                onNodeWithText(JANUARY).assertExists()
+                hover(fractionX = 0.5f, fractionY = 0.5f)
+                onNodeWithText(FEBRUARY).assertExists()
+                hover(fractionX = 0.9f, fractionY = 0.5f)
+                onNodeWithText(MARCH).assertExists()
+                onNodeWithText(FEBRUARY).assertDoesNotExist()
+            }
+        }
+
         test("takes the tooltip away when a finger is lifted") {
             runComposeUiTest {
                 chart {

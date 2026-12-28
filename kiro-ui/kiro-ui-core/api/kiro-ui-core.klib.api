@@ -188,7 +188,7 @@ final class com.davils.kiro.ui.core.color/ChartColors { // com.davils.kiro.ui.co
 }
 
 final class com.davils.kiro.ui.core.color/Colors { // com.davils.kiro.ui.core.color/Colors|null[0]
-    constructor <init>(com.davils.kiro.ui.core.color/SurfaceColors, com.davils.kiro.ui.core.color/ContentColors, com.davils.kiro.ui.core.color/AccentColors, com.davils.kiro.ui.core.color/FillColors, com.davils.kiro.ui.core.color/StrokeColors, com.davils.kiro.ui.core.color/StatusColors, androidx.compose.ui.graphics/Color, kotlin/Float, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, com.davils.kiro.ui.core.color/ChartColors) // com.davils.kiro.ui.core.color/Colors.<init>|<init>(com.davils.kiro.ui.core.color.SurfaceColors;com.davils.kiro.ui.core.color.ContentColors;com.davils.kiro.ui.core.color.AccentColors;com.davils.kiro.ui.core.color.FillColors;com.davils.kiro.ui.core.color.StrokeColors;com.davils.kiro.ui.core.color.StatusColors;androidx.compose.ui.graphics.Color;kotlin.Float;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.color.ChartColors){}[0]
+    constructor <init>(com.davils.kiro.ui.core.color/SurfaceColors, com.davils.kiro.ui.core.color/ContentColors, com.davils.kiro.ui.core.color/AccentColors, com.davils.kiro.ui.core.color/FillColors, com.davils.kiro.ui.core.color/StrokeColors, com.davils.kiro.ui.core.color/StatusColors, androidx.compose.ui.graphics/Color, kotlin/Float, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, com.davils.kiro.ui.core.color/ChartColors, com.davils.kiro.ui.core.color/RatingColors) // com.davils.kiro.ui.core.color/Colors.<init>|<init>(com.davils.kiro.ui.core.color.SurfaceColors;com.davils.kiro.ui.core.color.ContentColors;com.davils.kiro.ui.core.color.AccentColors;com.davils.kiro.ui.core.color.FillColors;com.davils.kiro.ui.core.color.StrokeColors;com.davils.kiro.ui.core.color.StatusColors;androidx.compose.ui.graphics.Color;kotlin.Float;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.color.ChartColors;com.davils.kiro.ui.core.color.RatingColors){}[0]
 
     final val accent // com.davils.kiro.ui.core.color/Colors.accent|{}accent[0]
         final fun <get-accent>(): com.davils.kiro.ui.core.color/AccentColors // com.davils.kiro.ui.core.color/Colors.accent.<get-accent>|<get-accent>(){}[0]
@@ -204,6 +204,8 @@ final class com.davils.kiro.ui.core.color/Colors { // com.davils.kiro.ui.core.co
         final fun <get-knob>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.core.color/Colors.knob.<get-knob>|<get-knob>(){}[0]
     final val media // com.davils.kiro.ui.core.color/Colors.media|{}media[0]
         final fun <get-media>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.core.color/Colors.media.<get-media>|<get-media>(){}[0]
+    final val rating // com.davils.kiro.ui.core.color/Colors.rating|{}rating[0]
+        final fun <get-rating>(): com.davils.kiro.ui.core.color/RatingColors // com.davils.kiro.ui.core.color/Colors.rating.<get-rating>|<get-rating>(){}[0]
     final val scrim // com.davils.kiro.ui.core.color/Colors.scrim|{}scrim[0]
         final fun <get-scrim>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.core.color/Colors.scrim.<get-scrim>|<get-scrim>(){}[0]
     final val scrimAlpha // com.davils.kiro.ui.core.color/Colors.scrimAlpha|{}scrimAlpha[0]
@@ -217,7 +219,7 @@ final class com.davils.kiro.ui.core.color/Colors { // com.davils.kiro.ui.core.co
     final val surface // com.davils.kiro.ui.core.color/Colors.surface|{}surface[0]
         final fun <get-surface>(): com.davils.kiro.ui.core.color/SurfaceColors // com.davils.kiro.ui.core.color/Colors.surface.<get-surface>|<get-surface>(){}[0]
 
-    final fun copy(com.davils.kiro.ui.core.color/SurfaceColors = ..., com.davils.kiro.ui.core.color/ContentColors = ..., com.davils.kiro.ui.core.color/AccentColors = ..., com.davils.kiro.ui.core.color/FillColors = ..., com.davils.kiro.ui.core.color/StrokeColors = ..., com.davils.kiro.ui.core.color/StatusColors = ..., androidx.compose.ui.graphics/Color = ..., kotlin/Float = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., com.davils.kiro.ui.core.color/ChartColors = ...): com.davils.kiro.ui.core.color/Colors // com.davils.kiro.ui.core.color/Colors.copy|copy(com.davils.kiro.ui.core.color.SurfaceColors;com.davils.kiro.ui.core.color.ContentColors;com.davils.kiro.ui.core.color.AccentColors;com.davils.kiro.ui.core.color.FillColors;com.davils.kiro.ui.core.color.StrokeColors;com.davils.kiro.ui.core.color.StatusColors;androidx.compose.ui.graphics.Color;kotlin.Float;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.color.ChartColors){}[0]
+    final fun copy(com.davils.kiro.ui.core.color/SurfaceColors = ..., com.davils.kiro.ui.core.color/ContentColors = ..., com.davils.kiro.ui.core.color/AccentColors = ..., com.davils.kiro.ui.core.color/FillColors = ..., com.davils.kiro.ui.core.color/StrokeColors = ..., com.davils.kiro.ui.core.color/StatusColors = ..., androidx.compose.ui.graphics/Color = ..., kotlin/Float = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., com.davils.kiro.ui.core.color/ChartColors = ..., com.davils.kiro.ui.core.color/RatingColors = ...): com.davils.kiro.ui.core.color/Colors // com.davils.kiro.ui.core.color/Colors.copy|copy(com.davils.kiro.ui.core.color.SurfaceColors;com.davils.kiro.ui.core.color.ContentColors;com.davils.kiro.ui.core.color.AccentColors;com.davils.kiro.ui.core.color.FillColors;com.davils.kiro.ui.core.color.StrokeColors;com.davils.kiro.ui.core.color.StatusColors;androidx.compose.ui.graphics.Color;kotlin.Float;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.color.ChartColors;com.davils.kiro.ui.core.color.RatingColors){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.core.color/Colors.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.core.color/Colors.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.core.color/Colors.toString|toString(){}[0]
@@ -281,6 +283,20 @@ final class com.davils.kiro.ui.core.color/Oklch { // com.davils.kiro.ui.core.col
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.core.color/Oklch.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.core.color/Oklch.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.core.color/Oklch.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.core.color/RatingColors { // com.davils.kiro.ui.core.color/RatingColors|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color) // com.davils.kiro.ui.core.color/RatingColors.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
+
+    final val fill // com.davils.kiro.ui.core.color/RatingColors.fill|{}fill[0]
+        final fun <get-fill>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.core.color/RatingColors.fill.<get-fill>|<get-fill>(){}[0]
+    final val outline // com.davils.kiro.ui.core.color/RatingColors.outline|{}outline[0]
+        final fun <get-outline>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.core.color/RatingColors.outline.<get-outline>|<get-outline>(){}[0]
+
+    final fun copy(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ...): com.davils.kiro.ui.core.color/RatingColors // com.davils.kiro.ui.core.color/RatingColors.copy|copy(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.core.color/RatingColors.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.core.color/RatingColors.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.core.color/RatingColors.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.ui.core.color/StatusColor { // com.davils.kiro.ui.core.color/StatusColor|null[0]
@@ -1221,6 +1237,7 @@ final val com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_Colors$sta
 final val com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_ContentColors$stableprop // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_ContentColors$stableprop|#static{}com_davils_kiro_ui_core_color_ContentColors$stableprop[0]
 final val com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_FillColors$stableprop // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_FillColors$stableprop|#static{}com_davils_kiro_ui_core_color_FillColors$stableprop[0]
 final val com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_Oklch$stableprop // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_Oklch$stableprop|#static{}com_davils_kiro_ui_core_color_Oklch$stableprop[0]
+final val com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_RatingColors$stableprop // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_RatingColors$stableprop|#static{}com_davils_kiro_ui_core_color_RatingColors$stableprop[0]
 final val com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_StatusColor$stableprop // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_StatusColor$stableprop|#static{}com_davils_kiro_ui_core_color_StatusColor$stableprop[0]
 final val com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_StatusColors$stableprop // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_StatusColors$stableprop|#static{}com_davils_kiro_ui_core_color_StatusColors$stableprop[0]
 final val com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_StrokeColors$stableprop // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_StrokeColors$stableprop|#static{}com_davils_kiro_ui_core_color_StrokeColors$stableprop[0]
@@ -1332,6 +1349,7 @@ final fun com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_Colors$sta
 final fun com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_ContentColors$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_ContentColors$stableprop_getter|com_davils_kiro_ui_core_color_ContentColors$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_FillColors$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_FillColors$stableprop_getter|com_davils_kiro_ui_core_color_FillColors$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_Oklch$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_Oklch$stableprop_getter|com_davils_kiro_ui_core_color_Oklch$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_RatingColors$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_RatingColors$stableprop_getter|com_davils_kiro_ui_core_color_RatingColors$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_StatusColor$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_StatusColor$stableprop_getter|com_davils_kiro_ui_core_color_StatusColor$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_StatusColors$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_StatusColors$stableprop_getter|com_davils_kiro_ui_core_color_StatusColors$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_StrokeColors$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_StrokeColors$stableprop_getter|com_davils_kiro_ui_core_color_StrokeColors$stableprop_getter(){}[0]

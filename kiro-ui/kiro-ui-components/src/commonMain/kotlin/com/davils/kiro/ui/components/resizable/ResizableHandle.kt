@@ -19,14 +19,18 @@ package com.davils.kiro.ui.components.resizable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -44,8 +48,11 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Constraints
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.primitive.colorTransition
+import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.resizable.junction.HandleActions
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
 
@@ -61,7 +68,17 @@ internal fun ResizableHandle(
     val source = remember { MutableInteractionSource() }
     val isFocusVisible by source.collectIsFocusVisibleAsState()
     val isHorizontal = orientation == Orientation.Horizontal
-    val line = colorOf(isFocusVisible = isFocusVisible, style = style)
+    val isHovered by source.collectIsHoveredAsState()
+    var isDragged by remember { mutableStateOf(false) }
+    val isLit = isHovered || isDragged
+    val line by animateColor(
+        targetValue = colorOf(isFocusVisible = isFocusVisible, isLit = isLit, rest = style.color, style = style),
+        animationSpec = theme.colorTransition(),
+    )
+    val grip by animateColor(
+        targetValue = colorOf(isFocusVisible = false, isLit = isLit, rest = style.gripColor, style = style),
+        animationSpec = theme.colorTransition(),
+    )
     val cursor = resizeCursor(isHorizontal = isHorizontal)
     val divider = Modifier.drawBehind {
         val stroke = (style.thickness + style.focusWidth * focusSteps(isFocusVisible)).toPx()
@@ -76,7 +93,8 @@ internal fun ResizableHandle(
             .expandedHitArea(isHorizontal = isHorizontal, style = style)
             .then(divider)
             .pointerHoverIcon(cursor)
-            .handleDrag(isHorizontal = isHorizontal, actions = latest)
+            .hoverable(interactionSource = source)
+            .handleDrag(isHorizontal = isHorizontal, actions = latest) { dragged -> isDragged = dragged }
             .handleKeys(isHorizontal = isHorizontal, actions = latest)
             .focusAnchor()
             .focusable(interactionSource = source),
@@ -87,32 +105,43 @@ internal fun ResizableHandle(
                 modifier = gripSizeOf(
                     isHorizontal = isHorizontal,
                     style = style,
-                ).background(color = style.gripColor, shape = style.gripShape),
+                ).background(color = grip, shape = style.gripShape),
             )
         }
     }
 }
 
-private fun Modifier.handleDrag(isHorizontal: Boolean, actions: State<HandleActions>): Modifier =
-    pointerInput(isHorizontal) {
-        var total = 0f
-        try {
-            detectDragGestures(
-                onDragStart = {
-                    total = 0f
-                    actions.value.begin()
-                },
-                onDragEnd = { actions.value.end() },
-                onDragCancel = { actions.value.end() },
-            ) { change, amount ->
-                change.consume()
-                total += amount.x.takeIf { isHorizontal } ?: amount.y
-                actions.value.dragTo(total)
-            }
-        } finally {
-            actions.value.end()
+private fun Modifier.handleDrag(
+    isHorizontal: Boolean,
+    actions: State<HandleActions>,
+    onDrag: (Boolean) -> Unit,
+): Modifier = pointerInput(isHorizontal) {
+    var total = 0f
+    try {
+        detectDragGestures(
+            onDragStart = {
+                total = 0f
+                onDrag(true)
+                actions.value.begin()
+            },
+            onDragEnd = {
+                onDrag(false)
+                actions.value.end()
+            },
+            onDragCancel = {
+                onDrag(false)
+                actions.value.end()
+            },
+        ) { change, amount ->
+            change.consume()
+            total += amount.x.takeIf { isHorizontal } ?: amount.y
+            actions.value.dragTo(total)
         }
+    } finally {
+        onDrag(false)
+        actions.value.end()
     }
+}
 
 private fun Modifier.handleKeys(isHorizontal: Boolean, actions: State<HandleActions>): Modifier = onKeyEvent { event ->
     val step = keyStepOf(key = event.key, isHorizontal = isHorizontal)
@@ -151,9 +180,9 @@ private fun gripSizeOf(isHorizontal: Boolean, style: ResizableStyle): Modifier {
     return Modifier.size(width = style.gripLength, height = style.gripThickness)
 }
 
-private fun colorOf(isFocusVisible: Boolean, style: ResizableStyle): Color {
+private fun colorOf(isFocusVisible: Boolean, isLit: Boolean, rest: Color, style: ResizableStyle): Color {
     if (isFocusVisible) return style.focusColor
-    return style.color
+    return style.hoverColor.takeIf { isLit } ?: rest
 }
 
 private fun focusSteps(isFocusVisible: Boolean): Int {

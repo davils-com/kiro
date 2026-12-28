@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
@@ -62,6 +63,7 @@ import com.davils.kiro.ui.icons.lucide.Folder
 import com.davils.kiro.ui.icons.lucide.FolderOpen
 import com.davils.kiro.ui.icons.lucide.Lucide
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
 
 private const val SRC: String = "src"
@@ -70,6 +72,8 @@ private const val APP: String = "App.kt"
 private const val README: String = "README.md"
 private const val VENDOR: String = "vendor"
 private const val ICON: String = "icon"
+private const val TEXT: Float = 4.5f
+private const val GLARE: Float = 0.05f
 private const val MARK: String = "mark"
 private const val SELECTED_COLUMN: Int = 280
 private const val CHEVRON_X: Float = 12f
@@ -89,6 +93,11 @@ private val project: List<TreeNode> = listOf(
 
 private fun stateOf(text: String): SemanticsMatcher =
     SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, text)
+
+private fun contrastOf(front: Color, back: Color): Float {
+    val lights = listOf(front, back).map { color -> color.luminance() + GLARE }
+    return lights.max() / lights.min()
+}
 
 @OptIn(ExperimentalTestApi::class)
 class FileTreeTest : FunSpec({
@@ -121,7 +130,22 @@ class FileTreeTest : FunSpec({
             style.marks[FileStatus.Modified]?.color shouldBe light.colors.status.warning.content
             style.marks[FileStatus.Deleted]?.color shouldBe light.colors.status.critical.content
             style.marks[FileStatus.Renamed]?.color shouldBe light.colors.status.info.content
-            style.marks[FileStatus.Untracked]?.color shouldBe light.colors.content.subtle
+            style.marks[FileStatus.Untracked]?.color shouldBe light.colors.accent.content
+        }
+
+        test("keep the letters of the states readable on every row") {
+            listOf(light, Theme.dark()).forEach { theme ->
+                val style = styles.resolve(theme)
+                val rows = listOf(
+                    theme.colors.surface.canvas,
+                    theme.colors.surface.raised,
+                    theme.colors.fill.hover,
+                    theme.colors.accent.soft,
+                )
+                val letters = style.marks.values.map { mark -> mark.color }
+                val worst = letters.flatMap { letter -> rows.map { row -> contrastOf(front = letter, back = row) } }
+                worst.min() shouldBeGreaterThanOrEqual TEXT
+            }
         }
 
         test("mark the states with the letters of version control and say them in the language of the theme") {

@@ -19,14 +19,14 @@ package com.davils.kiro.ui.components.bottomnavigation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.primitive.colorTransition
@@ -47,7 +47,7 @@ private const val PADDING_STEPS: Float = 1f
 private const val GAP_STEPS: Float = 1f
 private const val LABEL_STEPS: Float = 4f
 private const val CONTENT_GAP_STEPS: Float = 0.5f
-private const val BADGE_STEPS: Float = 2f
+private const val BADGE_STEPS: Float = 1.5f
 private const val WIDTH_FACTOR: Int = 2
 
 /**
@@ -98,15 +98,16 @@ private fun <T> Destination(entry: BottomNavigationEntry<T>, style: BottomNaviga
         Box {
             entry.icon()
             entry.badge?.let { badge ->
-                val corner = Modifier
-                    .matchParentSize()
-                    .wrapContentSize(align = Alignment.TopEnd, unbounded = true)
-                    .offset(x = style.badgeOffset, y = -style.badgeOffset)
-                Box(modifier = corner) { badge() }
+                Box(modifier = Modifier.align(Alignment.TopEnd).besideCorner(style.badgeOffset)) { badge() }
             }
         }
         Text(text = entry.label)
     }
+}
+
+private fun Modifier.besideCorner(raise: Dp): Modifier = layout { measurable, _ ->
+    val placeable = measurable.measure(Constraints())
+    layout(width = 0, height = 0) { placeable.placeRelative(x = 0, y = -raise.roundToPx()) }
 }
 
 private fun lookOf(style: BottomNavigationStyle): NavBarLook = NavBarLook(

@@ -60,8 +60,8 @@ internal fun BoxScope.JunctionGrips(coordinator: ResizableCoordinator, isGripSho
     val junctions = junctionsOf(spots = coordinator.spots, tolerance = tolerance)
     junctions.forEach { junction ->
         key(
-            junction.columns,
-            junction.rows,
+            junction.column,
+            junction.row,
         ) {
             JunctionGrip(
                 junction = junction,
@@ -83,16 +83,16 @@ private fun JunctionGrip(junction: Junction, isGripShown: Boolean, style: Resiza
             detectDragGestures(
                 onDragStart = {
                     total = Offset.Zero
-                    latest.columns.forEach { actions -> actions.begin() }
-                    latest.rows.forEach { actions -> actions.begin() }
+                    latest.column.begin()
+                    latest.row.begin()
                 },
                 onDragEnd = { endAll(latest) },
                 onDragCancel = { endAll(latest) },
             ) { change, amount ->
                 change.consume()
                 total += amount
-                latest.columns.forEach { actions -> actions.dragTo(total.x) }
-                latest.rows.forEach { actions -> actions.dragTo(total.y) }
+                latest.column.dragTo(total.x)
+                latest.row.dragTo(total.y)
             }
         } finally {
             endAll(latest)
@@ -102,8 +102,8 @@ private fun JunctionGrip(junction: Junction, isGripShown: Boolean, style: Resiza
         val isDown = event.type == KeyEventType.KeyDown && !event.isChord
         val column = columnKeys[event.key]?.takeIf { isDown }
         val row = rowKeys[event.key]?.takeIf { isDown }
-        column?.let { step -> latest.columns.forEach { actions -> actions.nudge(step) } }
-        row?.let { step -> latest.rows.forEach { actions -> actions.nudge(step) } }
+        column?.let(latest.column.nudge)
+        row?.let(latest.row.nudge)
         column != null || row != null
     }
     val label = style.junctionLabel
@@ -131,8 +131,8 @@ private fun JunctionGrip(junction: Junction, isGripShown: Boolean, style: Resiza
 }
 
 private fun endAll(junction: Junction) {
-    junction.columns.forEach { actions -> actions.end() }
-    junction.rows.forEach { actions -> actions.end() }
+    junction.column.end()
+    junction.row.end()
 }
 
 private fun centered(point: Offset, size: Int): IntOffset =

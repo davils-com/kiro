@@ -23,6 +23,7 @@ import com.davils.kaddon.core.addon.AddonId
 import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
 import com.davils.kiro.application.addon.navigation.ui.StartScreen
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.Theme
 import kotlin.time.Duration
 
 internal class Splash(
@@ -33,9 +34,17 @@ internal class Splash(
     var start: ApplicationStart? = null
         private set
 
+    @Volatile
+    var isDark: Boolean? = null
+        private set
+
     @Composable
     override fun ApplicationScope.Content(start: ApplicationStart) {
-        SideEffect { this@Splash.start = start }
+        val shown = Theme.current
+        SideEffect {
+            this@Splash.start = start
+            isDark = shown.isDark
+        }
         val text = BROKEN.takeIf { start.failure != null } ?: SPLASH
         Text(text = text)
     }

@@ -19,12 +19,16 @@ package com.davils.kiro.gallery.demo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.button.Button
@@ -34,6 +38,7 @@ import com.davils.kiro.ui.components.resizable.ResizablePanelGroup
 import com.davils.kiro.ui.components.resizable.ResizableState
 import com.davils.kiro.ui.components.resizable.rememberResizableState
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 
 private const val TREE: Float = 22f
 private const val EDITOR: Float = 56f
@@ -60,22 +65,22 @@ internal fun ResizableDemo() {
             modifier = Modifier.size(width = 720.dp, height = 400.dp),
             isGripShown = true,
         ) {
-            panel(minSize = MIN, isCollapsible = true) {
+            panel(minSize = MIN, isCollapsible = true, isContentKept = true) {
                 ResizablePanelGroup(state = left, orientation = Orientation.Vertical, isGripShown = true) {
-                    panel(minSize = MIN) { Area("Project") }
-                    panel(minSize = MIN) { Area("Structure") }
+                    panel(minSize = MIN, isContentKept = true) { Area("Project") }
+                    panel(minSize = MIN, isContentKept = true) { Area("Structure") }
                 }
             }
-            panel(minSize = MIN * 2) {
+            panel(minSize = MIN * 2, isContentKept = true) {
                 ResizablePanelGroup(state = center, orientation = Orientation.Vertical, isGripShown = true) {
-                    panel(minSize = MIN) { Area("core-01.cfg") }
-                    panel(minSize = MIN, isCollapsible = true) { Area("Terminal") }
+                    panel(minSize = MIN, isContentKept = true) { Area("core-01.cfg") }
+                    panel(minSize = MIN, isCollapsible = true, isContentKept = true) { Area("Terminal") }
                 }
             }
-            panel(minSize = MIN, isCollapsible = true) {
+            panel(minSize = MIN, isCollapsible = true, isContentKept = true) {
                 ResizablePanelGroup(state = right, orientation = Orientation.Vertical, isGripShown = true) {
-                    panel(minSize = MIN) { Area("Inspector") }
-                    panel(minSize = MIN) { Area("Problems") }
+                    panel(minSize = MIN, isContentKept = true) { Area("Inspector") }
+                    panel(minSize = MIN, isContentKept = true) { Area("Problems") }
                 }
             }
         }
@@ -101,5 +106,12 @@ private fun toggle(state: ResizableState, panel: Int) {
 
 @Composable
 private fun Area(label: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(label) }
+    Box(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+        Text(
+            text = label,
+            modifier = Modifier.width(IntrinsicSize.Max),
+            maxLines = 1.linesScaledWithText(),
+            overflow = TextOverflow.Clip,
+        )
+    }
 }

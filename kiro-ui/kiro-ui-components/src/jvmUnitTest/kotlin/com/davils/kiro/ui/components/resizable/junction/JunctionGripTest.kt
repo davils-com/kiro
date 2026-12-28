@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
@@ -52,14 +53,15 @@ private const val NEAR: Float = 4f
 
 private const val HALF: Float = 50f
 private const val DRAG: Float = 80f
+private const val MOVES: Int = 20
 private const val JUNCTION: String = "Resize in both directions"
 
 @OptIn(ExperimentalTestApi::class)
 class JunctionGripTest : FunSpec({
     context("junction") {
-        test("resizes the outer and both inner groups at once and moves with the arrow keys") {
+        test("resizes the outer and one inner group past the grip of the other and moves with the arrow keys") {
             val columns = ResizableState(listOf(HALF, HALF))
-            val left = ResizableState(listOf(HALF, HALF))
+            val left = ResizableState(listOf(QUARTER, FULL - QUARTER))
             val right = ResizableState(listOf(HALF, HALF))
 
             runComposeUiTest {
@@ -82,17 +84,23 @@ class JunctionGripTest : FunSpec({
                     }
                 }
 
-                val grip = onNodeWithContentDescription(JUNCTION)
+                val grips = onAllNodesWithContentDescription(JUNCTION)
+                val heights = grips.fetchSemanticsNodes().map { node -> node.boundsInRoot.top }
+                heights.size shouldBe 2
+                val grip = grips[heights.indexOf(heights.min())]
                 grip.performMouseInput {
                     moveTo(center)
                     press()
-                    moveBy(Offset(x = DRAG, y = DRAG))
-                    release()
                 }
+                repeat(MOVES) {
+                    grip.performMouseInput { moveBy(Offset(x = DRAG / MOVES, y = DRAG * 2 / MOVES)) }
+                    waitForIdle()
+                }
+                grip.performMouseInput { release() }
                 waitForIdle()
                 columns.sizes.first() shouldBeGreaterThan HALF
                 left.sizes.first() shouldBeGreaterThan HALF
-                right.sizes.first() shouldBeGreaterThan HALF
+                right.sizes.first() shouldBe HALF
                 val moved = columns.sizes.first()
                 grip.requestFocus()
                 grip.pressChord(Key.DirectionLeft)

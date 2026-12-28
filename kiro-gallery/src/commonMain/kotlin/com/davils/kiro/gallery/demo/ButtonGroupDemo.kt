@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.buttongroup.ButtonGroup
-import com.davils.kiro.ui.components.buttongroup.ButtonGroupSeparator
 import com.davils.kiro.ui.components.text.Text
 
 @Composable
@@ -28,7 +27,6 @@ internal fun ButtonGroupDemo() {
     ButtonGroup {
         item { Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Archive") } }
         item { Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Report") } }
-        item { ButtonGroupSeparator() }
         item { Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Snooze") } }
     }
 }

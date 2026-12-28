@@ -713,6 +713,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The light theme sets its soft areas and its subtle texts apart from the background.** `fill.faint`, `fill.soft`,
+  `fill.hover`, `fill.pressed`, `content.subtle` and `content.faint` are darker, which shows a pressed `Toggle`, the
+  range of a `Calendar`.
+- **The days outside the month of a `Calendar` are clearly weaker than those of the month**, as light as the contrast of
+  4.5:1 allows, and take the new `CalendarDayStyle.outsideFilledContent` inside a range, on today and under the pointer.
+- **A `Tooltip` is light in the light theme and dark in the dark one**, with the new `TooltipStyle.border` and
+  `TooltipStyle.shadow`, which its arrow takes as well. The keys of a `Hint` look like any other `Kbd`.
+- **A `SplashWindow` fades into another theme**, and the start screen of an application takes the kept appearance as
+  soon as `Config` started, instead of jumping to it at the end of the start.
+- **A `Rating` is golden** through the new color roles `Colors.rating` (`RatingColors`), with a darker outline in the
+  light theme and the new `RatingStyle.filledOutlineColor`.
+- **A `FileTree` shows a status in bold letters** of a stronger color, also on a row that is hovered or chosen, and an
+  untracked file has a color of its own.
+- **The muted `Bubble` is weaker than the secondary one.** Both had the same colors.
+- **The wheel stops at the end of a `ScrollArea`** instead of scrolling the page around it, also with the rest of a turn
+  that reaches the end, over the scrollbar and in a horizontal area, unless `ScrollAreaStyle.isContained` is `false`.
+  `ScrollAreaStyle.isOverlaid` lays the scrollbar over the content, as the `Sidebar` does, so that nothing moves when it
+  appears.
+- **The handle of a `ResizablePanelGroup` is easier to grab** and takes `ResizableStyle.hoverColor` under the pointer.
+- **A panel of a `ResizablePanelGroup` can keep its content** with `isContentKept`: a handle stops before the content,
+  with the margin `ResizableStyle.contentMargin`, and only `ResizableState.collapse` hides it.
+- **The wheel moves a `Gantt` along its time line** without the Shift key.
+- **The slices of a pie diagram touch each other**, and the gaps of a `PieChart` are equally wide from the hole to the
+  edge.
 - **The default styles of the components take their measures from the theme**: heights, paddings, gaps and icon sizes
   from `Theme.sizes`, other lengths from `Theme.spacing`, texts from the type scale and corners from `Theme.radii`, so
   that a density or a changed token reaches every component. Hover and pressed colors come from the roles `fill` and
@@ -863,6 +887,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A selected day of the previous or next month can be read in a `Calendar`.** Its number was gray on the accent of the
   selection, also at an end of a selected range, with a contrast of about 1 to 1 in the light theme.
+- **A chart shows its tooltip under a pointer that only moves.** After the first place it had needed a click.
+- **The shadow and the arrow of an overlay and the shadow of a toast fade in with it** instead of appearing at the end.
+- **The side buttons of a mouse go back and forward on Linux**, where AWT gives them numbers that Compose drops.
+- **A `ButtonGroupText` of several words is as tall as the buttons beside it**, and a `ButtonGroupSeparator` lies on the
+  borders it separates instead of next to them.
+- **`Application.exit()` ends the process after `run()` or `stop()` as well**, with the exit code of that shutdown. It
+  threw an `IllegalStateException`, although `Process` was installed. After a start that failed the exit code is that of
+  a failure, with and without a user interface.
+- **The junctions of a `ResizablePanelGroup` no longer merge.** Two that came near each other became one, which ended
+  the drag; now each one moves only its own two handles.
+- **A `DropZone` no longer flickers when the system reports a leave and an enter in a row**: `Modifier.dropTarget` shows
+  a leave only after a moment.
+- **The content of a `Card` of a fixed height stays within its spacing**, so that it can be centered.
+- **The badge of a `BottomNavigation` starts beside its icon** and no longer covers it.
+- **The trigger of a `Collapsible` shows a rounded area under the pointer**, in the same way in both themes, through
+  `CollapsibleStyle.triggerShape`, `triggerHoverColor` and `triggerOutset`.
+- **A `Combobox` and an `Autocomplete` open with more options than fit.** Below a field that is narrower than its window
+  the scrollbar of the list was measured without a limit, which threw an `IllegalStateException` and ended the
+  application. The scrollbars of a `ScrollArea` no longer take part in its natural size.
 - **The Tab key no longer stops at a text that can be selected**, where nobody saw it, in code blocks, consoles,
   terminals and anatomies.
 - **The outline of the focus lies over its element.** It was drawn behind it, so that the line a `Transcription` plays

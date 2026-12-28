@@ -22,6 +22,8 @@ import com.davils.kiro.application.core.Application
 import com.davils.knot.shutdown.ShutdownReason
 import com.davils.knot.shutdown.process.ProcessInstallationBuilder
 import com.davils.knot.shutdown.process.ShutdownRuntime
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /**
  * Tunes the tie to the process of the JVM, at most once.
@@ -44,9 +46,11 @@ public fun ProcessBuilder.jvm(
 
 /**
  * Shuts the application down, unless it has been already, and ends the process of the JVM with the exit code of the
- * shutdown. Once called it cannot be cancelled.
+ * shutdown, such as after [Application.run] or [Application.stop] returned. Once called it cannot be cancelled.
  *
- * @param reason why the application ends.
+ * After a start that failed the process ends with the exit code of a failure, unless [reason] names one.
+ *
+ * @param reason why the application ends, unless it has been shut down already.
  * @return never.
  * @throws IllegalStateException if the application does not install [Process].
  * @since 1.0.0
@@ -55,5 +59,6 @@ public suspend fun Application.exit(reason: ShutdownReason = ShutdownReason.Requ
     val installed = checkNotNull(process as? InstalledProcess) {
         "Only an application that installs Process ends its process"
     }
+    withContext(NonCancellable) { stop(reason) }
     installed.installation.exit(reason)
 }

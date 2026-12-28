@@ -18,18 +18,23 @@ package com.davils.kiro.gallery.demo
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.gallery.theme
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.resizable.ResizablePanelGroup
 import com.davils.kiro.ui.components.resizable.rememberResizableState
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 
 private const val EDITOR: Float = 65f
 private const val TERMINAL: Float = 35f
@@ -46,12 +51,19 @@ internal fun ResizableVerticalDemo() {
             .border(width = theme.borders.thin, color = theme.colors.stroke.default, shape = shape),
         orientation = Orientation.Vertical,
     ) {
-        panel(minSize = MIN) { Area(label = "Editor") }
-        panel(minSize = MIN) { Area(label = "Terminal") }
+        panel(minSize = MIN, isContentKept = true) { Area(label = "Editor") }
+        panel(minSize = MIN, isContentKept = true) { Area(label = "Terminal") }
     }
 }
 
 @Composable
 private fun Area(label: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(label) }
+    Box(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+        Text(
+            text = label,
+            modifier = Modifier.width(IntrinsicSize.Max),
+            maxLines = 1.linesScaledWithText(),
+            overflow = TextOverflow.Clip,
+        )
+    }
 }

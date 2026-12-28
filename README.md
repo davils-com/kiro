@@ -456,7 +456,8 @@ suspend fun main() {
   | A fatal failure | The shutdown runs, the process goes on | On the JVM the process ends after the crash report; in the browser the shutdown runs |
 
   Closing a page in the browser runs no shutdown, because a browser does not wait for it. `application.exit()` shuts the
-  application down and ends the process of the JVM with the exit code of the shutdown.
+  application down, unless it has been already, and ends the process of the JVM with the exit code of the shutdown, that
+  of a failure after a start that failed.
 - **`Logging` runs kheck** behind the application, its shutdown, its failure handler, its event bus, its host and every
   addon, and closes last. Without it the application writes no log. Its instance is the logging of kheck, so
   `application.host.addons.find(Logging)?.levels?.set("com.acme", LogLevel.Debug)` changes a level while it runs.

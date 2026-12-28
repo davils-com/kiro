@@ -22,8 +22,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
@@ -36,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.layout.naturalHeight
+import com.davils.kiro.ui.core.layout.naturalWidth
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -111,6 +115,33 @@ class ScrollGutterTest : FunSpec({
                 }
 
                 onNodeWithTag(TAG).assertWidthIsEqualTo(VIEWPORT)
+            }
+        }
+    }
+
+    context("natural size") {
+        test("follows the content and not the scrollbars") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        Column(modifier = Modifier.naturalWidth().testTag(TAG)) {
+                            ScrollArea(modifier = Modifier.heightIn(max = VIEWPORT)) {
+                                Box(modifier = Modifier.size(width = VIEWPORT, height = VIEWPORT * 2))
+                            }
+                        }
+                        Row(modifier = Modifier.naturalHeight().testTag(CONTENT)) {
+                            ScrollArea(
+                                modifier = Modifier.widthIn(max = VIEWPORT),
+                                direction = ScrollDirection.Horizontal,
+                            ) {
+                                Box(modifier = Modifier.size(width = VIEWPORT * 2, height = VIEWPORT))
+                            }
+                        }
+                    }
+                }
+
+                onNodeWithTag(TAG).assertWidthIsEqualTo(VIEWPORT + GUTTER)
+                onNodeWithTag(CONTENT).assertHeightIsEqualTo(VIEWPORT + GUTTER)
             }
         }
     }

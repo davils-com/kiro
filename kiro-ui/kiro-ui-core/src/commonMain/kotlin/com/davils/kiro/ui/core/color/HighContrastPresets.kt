@@ -65,6 +65,7 @@ internal object HighContrastPresets {
                 fourth = oklch(lightness = 0.42, chroma = 0.2, hue = 264.0),
                 fifth = oklch(lightness = 0.42, chroma = 0.16, hue = 27.0),
             ),
+            rating = ColorPresets.light.rating.copy(outline = black),
         )
     }
 
