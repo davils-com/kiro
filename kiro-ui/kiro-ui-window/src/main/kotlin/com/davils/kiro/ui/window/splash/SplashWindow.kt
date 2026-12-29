@@ -67,6 +67,7 @@ private const val MAX_ZOOM: Float = 2f
  * @param style how the window looks.
  * @param size the size the window opens with, which grows with its content while the texts are scaled, up to twice, and
  *   with the scale of the interface.
+ * @param isAlwaysOnTop whether the window stays above the windows of every application while it is open.
  * @param content the splash screen, such as a [com.davils.kiro.ui.window.splash.split.SplitSplash].
  * @since 1.0.0
  */
@@ -77,6 +78,7 @@ public fun SplashWindow(
     icon: Painter? = null,
     style: SplashWindowStyle = splashWindowStyle(),
     size: DpSize = style.size,
+    isAlwaysOnTop: Boolean = false,
     content: @Composable FrameWindowScope.() -> Unit,
 ) {
     val current = theme
@@ -98,7 +100,7 @@ public fun SplashWindow(
         onCloseRequest = onCloseRequest,
         state = state,
         title = title,
-        options = WindowOptions(icon = icon),
+        options = WindowOptions(icon = icon, isAlwaysOnTop = isAlwaysOnTop),
         isUndecorated = true,
         isTransparent = shown.cornerRadius > 0.dp,
         isResizable = false,

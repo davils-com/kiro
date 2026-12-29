@@ -21,6 +21,8 @@ package com.davils.kiro.ui.window.screen
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.size
+import androidx.compose.ui.window.WindowPosition
 import com.davils.kiro.ui.window.testing.ScreenMock
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
@@ -82,6 +84,92 @@ class ScreenPlacementTest : FunSpec({
 
             placed(saved = lost, size = DpSize(width = 4000.dp, height = 3000.dp)) shouldBe
                 ScreenMock.PRIMARY.workArea
+        }
+    }
+
+    context("remembered bounds") {
+        val lone = listOf(ScreenMock.PRIMARY)
+        val lost = DpRect(left = 3000.dp, top = 900.dp, right = 3800.dp, bottom = 1500.dp)
+
+        test("are kept within reach, also when they reach beyond the screen") {
+            val overhanging = DpRect(left = -700.dp, top = 900.dp, right = 100.dp, bottom = 1500.dp)
+
+            reachableBoundsOf(saved = overhanging, screens = lone, minimumVisible = visible) shouldBe overhanging
+            reachableBoundsOf(saved = lost, screens = emptyList(), minimumVisible = visible) shouldBe lost
+            isReachable(bounds = overhanging, screens = lone, minimumVisible = visible) shouldBe true
+            isReachable(bounds = lost, screens = lone, minimumVisible = visible) shouldBe false
+            isReachable(bounds = lost, screens = emptyList(), minimumVisible = visible) shouldBe true
+        }
+
+        test("move to the middle of the primary screen or to the nearest one when they are out of reach") {
+            reachableBoundsOf(saved = lost, screens = lone, minimumVisible = visible) shouldBe
+                DpRect(left = 560.dp, top = 232.dp, right = 1360.dp, bottom = 832.dp)
+            reachableBoundsOf(
+                saved = lost,
+                screens = lone,
+                minimumVisible = visible,
+                rescue = ScreenRescue.Nearest,
+            ) shouldBe DpRect(left = 1120.dp, top = 432.dp, right = 1920.dp, bottom = 1032.dp)
+        }
+
+        test("move to the nearest of several screens") {
+            val far = DpRect(left = 6000.dp, top = 100.dp, right = 6400.dp, bottom = 400.dp)
+            val area = ScreenMock.SECONDARY.workArea
+
+            val moved = reachableBoundsOf(
+                saved = far,
+                screens = screens,
+                minimumVisible = visible,
+                rescue = ScreenRescue.Nearest,
+            )
+            moved.right shouldBe area.right
+            moved.size shouldBe far.size
+        }
+
+        test("shrink to a screen with a lower resolution unless they must not") {
+            val large = DpRect(left = 100.dp, top = 100.dp, right = 2500.dp, bottom = 1300.dp)
+
+            reachableBoundsOf(saved = large, screens = lone, minimumVisible = visible) shouldBe
+                ScreenMock.PRIMARY.workArea
+            reachableBoundsOf(saved = large, screens = lone, minimumVisible = visible, isFitted = false) shouldBe large
+        }
+    }
+
+    context("the position over another window") {
+        val size = DpSize(width = 400.dp, height = 300.dp)
+
+        test("shares the middle of the window") {
+            val parent = DpRect(left = 100.dp, top = 200.dp, right = 900.dp, bottom = 800.dp)
+
+            val middle = WindowPosition(x = 300.dp, y = 350.dp)
+
+            positionOver(parent = parent, size = size, screens = screens) shouldBe middle
+            positionOver(parent = parent, size = size, screens = emptyList()) shouldBe middle
+        }
+
+        test("stays on the work area of the screen of the window") {
+            val corner = DpRect(left = 1700.dp, top = 900.dp, right = 1900.dp, bottom = 1060.dp)
+            val edge = DpRect(left = 1950.dp, top = 0.dp, right = 2050.dp, bottom = 100.dp)
+            val area = ScreenMock.SECONDARY.workArea
+
+            positionOver(parent = corner, size = size, screens = screens) shouldBe
+                WindowPosition(x = 1520.dp, y = 732.dp)
+            positionOver(parent = edge, size = size, screens = screens) shouldBe
+                WindowPosition(x = area.left, y = area.top)
+        }
+
+        test("starts at the corner of the work area when the window is larger than it") {
+            val parent = DpRect(left = 100.dp, top = 200.dp, right = 900.dp, bottom = 800.dp)
+            val huge = DpSize(width = 4000.dp, height = 3000.dp)
+
+            positionOver(parent = parent, size = huge, screens = screens) shouldBe WindowPosition(x = 0.dp, y = 32.dp)
+        }
+
+        test("is unknown without a place of the window or a size") {
+            val parent = DpRect(left = 100.dp, top = 200.dp, right = 900.dp, bottom = 800.dp)
+
+            positionOver(parent = null, size = size, screens = screens) shouldBe null
+            positionOver(parent = parent, size = DpSize.Unspecified, screens = screens) shouldBe null
         }
     }
 

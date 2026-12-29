@@ -62,6 +62,7 @@ internal object NativeWindowHost : WindowHost {
             decoration = decorationOf(spec),
             transparent = spec.isTransparent,
             resizable = spec.isResizable,
+            alwaysOnTop = options.isAlwaysOnTop,
             onPreviewKeyEvent = options.onPreviewKeyEvent,
             onKeyEvent = options.onKeyEvent,
             init = { window -> EventQueue.invokeLater { if (isNeeded.get()) realize(window) } },

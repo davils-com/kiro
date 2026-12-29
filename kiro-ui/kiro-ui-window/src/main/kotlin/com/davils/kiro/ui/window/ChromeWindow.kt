@@ -19,6 +19,7 @@
 package com.davils.kiro.ui.window
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
@@ -43,6 +44,9 @@ import com.davils.kore.core.annotation.DavilsInternal
  * draws the whole frame: rounded corners, a border, the window buttons and edges that resize the window. Under Wayland
  * the window manager moves and resizes that window, with its own snapping, tiling and effects, while the application
  * runs with `--enable-native-access`.
+ *
+ * A window whose state names no position opens in the middle of the screen, as a splash screen does, and not where the
+ * operating system would put it. Under a pure Wayland session the window manager decides alone.
  *
  * The title sits in the middle of the window by default, whatever the start and end slots of the bar hold.
  *
@@ -69,6 +73,7 @@ public fun ChromeWindow(
     content: @Composable FrameWindowScope.() -> Unit,
 ) {
     val host = LocalWindowHost.current
+    val window = remember(state) { state.placed() }
     val strategy = frameStrategyOf(
         platform = platform,
         preference = style.frame,
@@ -84,7 +89,7 @@ public fun ChromeWindow(
     )
     val spec = WindowSpec(
         onCloseRequest = onCloseRequest,
-        state = state.window,
+        state = window,
         title = title,
         options = options,
         isUndecorated = !strategy.hasSystemFrame,

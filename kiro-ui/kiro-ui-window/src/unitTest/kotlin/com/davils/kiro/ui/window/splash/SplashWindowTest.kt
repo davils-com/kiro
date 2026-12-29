@@ -102,8 +102,27 @@ class SplashWindowTest : FunSpec({
             spec.isResizable shouldBe false
             spec.isTransparent shouldBe true
             spec.options.icon shouldBe icon
+            spec.options.isAlwaysOnTop shouldBe false
             spec.state.position shouldBe WindowPosition(Alignment.Center)
             spec.state.size shouldBe DpSize(width = 880.dp, height = 520.dp)
+        }
+
+        test("stays above other windows when it is asked to") {
+            val host = DetachedWindowHost()
+
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = Theme.dark()) {
+                        CompositionLocalProvider(LocalWindowHost provides host, LocalNativeSplash provides silent) {
+                            SplashWindow(onCloseRequest = {}, title = TITLE, isAlwaysOnTop = true) { Text(LOADING) }
+                        }
+                    }
+                }
+                waitForIdle()
+            }
+
+            val options = host.opened.single().options
+            options.isAlwaysOnTop shouldBe true
         }
 
         test("stays opaque without rounded corners and opens with a changed size") {

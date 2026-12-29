@@ -19,12 +19,16 @@
 package com.davils.kiro.ui.window
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.WindowState
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.ApplicationThemeProvider
@@ -64,6 +68,34 @@ class ChromeWindowHostTest : FunSpec({
 
             host.opened.single().title shouldBe TITLE
             isClosed shouldBe true
+        }
+    }
+
+    context("position") {
+        test("opens a window that names none in the middle of the screen, and any other where it was") {
+            val saved = WindowPosition(x = 40.dp, y = 60.dp)
+            val states = listOf(WindowState(), WindowState(position = saved))
+            val host = DetachedWindowHost()
+
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalWindowHost provides host) {
+                            states.forEach { state ->
+                                ChromeWindow(
+                                    onCloseRequest = {},
+                                    title = TITLE,
+                                    state = rememberChromeWindowState(state),
+                                ) { Text("Placed") }
+                            }
+                        }
+                    }
+                }
+                waitForIdle()
+            }
+
+            val places = host.opened.map { window -> window.state.position }
+            places.distinct() shouldBe listOf(WindowPosition(Alignment.Center), saved)
         }
     }
 

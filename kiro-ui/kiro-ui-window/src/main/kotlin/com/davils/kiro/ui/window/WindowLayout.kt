@@ -24,7 +24,8 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import com.davils.kiro.ui.window.screen.Screen
-import com.davils.kiro.ui.window.screen.visibleBoundsOf
+import com.davils.kiro.ui.window.screen.ScreenRescue
+import com.davils.kiro.ui.window.screen.reachableBoundsOf
 
 /**
  * Where a window was and how it was placed, for an application to remember between two runs.
@@ -69,8 +70,8 @@ public class WindowLayout(
 }
 
 /**
- * Returns the state of a window that opens with a remembered [layout], moved onto the primary screen if the screen it
- * was on is gone or it would only show a sliver.
+ * Returns the state of a window that opens with a remembered [layout], moved as [rescue] says if the screen it was on
+ * is gone or it would only show a sliver.
  *
  * A window that was maximized opens maximized; where Kiro maximizes windows on its own, it does so again once the
  * window is open and keeps [WindowLayout.bounds] to restore.
@@ -78,15 +79,24 @@ public class WindowLayout(
  * @param layout the remembered layout.
  * @param screens the screens attached now, such as the ones of [com.davils.kiro.ui.window.screen.ScreenApi.System].
  * @param minimumVisible the size of the remembered bounds that must lie on a screen for the window to stay there.
+ * @param rescue where the window goes when its place is out of reach.
+ * @param isFitted whether a window larger than the work area of its screen shrinks to it.
  * @return the state of the window.
  * @since 1.0.0
  */
-public fun chromeWindowStateOf(layout: WindowLayout, screens: List<Screen>, minimumVisible: DpSize): ChromeWindowState {
-    val bounds = visibleBoundsOf(
+public fun chromeWindowStateOf(
+    layout: WindowLayout,
+    screens: List<Screen>,
+    minimumVisible: DpSize,
+    rescue: ScreenRescue = ScreenRescue.Center,
+    isFitted: Boolean = true,
+): ChromeWindowState {
+    val bounds = reachableBoundsOf(
         saved = layout.bounds,
         screens = screens,
-        fallback = layout.bounds.size,
         minimumVisible = minimumVisible,
+        rescue = rescue,
+        isFitted = isFitted,
     )
     val window = WindowState(
         placement = layout.placement,

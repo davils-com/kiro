@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.window
 
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -68,6 +69,29 @@ class WindowLayoutTest : FunSpec({
         val state = chromeWindowStateOf(layout = layout, screens = listOf(ScreenMock.PRIMARY), minimumVisible = visible)
 
         state.window.position shouldBe WindowPosition(x = 560.dp, y = 232.dp)
+    }
+
+    test("moves over another window, or to the middle of the screen while that has no place") {
+        val size = DpSize(width = 400.dp, height = 300.dp)
+        val screens = listOf(ScreenMock.PRIMARY)
+        val parent = ChromeWindowState(
+            window = WindowState(
+                position = WindowPosition(x = 100.dp, y = 200.dp),
+                size = DpSize(width = 800.dp, height = 600.dp),
+            ),
+        )
+        val child = ChromeWindowState(window = WindowState(position = WindowPosition(x = 1.dp, y = 2.dp), size = size))
+
+        child.centerOver(parent = parent, screens = screens)
+        child.window.position shouldBe WindowPosition(x = 300.dp, y = 350.dp)
+        child.window.size shouldBe size
+
+        parent.window.isMinimized = true
+        child.centerOver(parent = parent, screens = screens)
+        child.window.position shouldBe WindowPosition(x = 300.dp, y = 350.dp)
+
+        child.centerOver(parent = ChromeWindowState(window = WindowState()), screens = screens)
+        child.window.position shouldBe WindowPosition(Alignment.Center)
     }
 
     test("is a value") {

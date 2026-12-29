@@ -116,6 +116,12 @@ private fun windowSamples(): List<ValueSample> {
             copy = options.copy(),
             changed = options.copy(isVisible = false),
         ),
+        ValueSample(
+            name = "WindowOptions",
+            value = options,
+            copy = options.copy(),
+            changed = options.copy(isAlwaysOnTop = true),
+        ),
         ValueSample(name = "WindowSpec", value = spec, copy = spec.copy(), changed = spec.copy(title = "b")),
         ValueSample(name = "Count", value = count, copy = count.copy(), changed = count.copy(value = 4)),
     )

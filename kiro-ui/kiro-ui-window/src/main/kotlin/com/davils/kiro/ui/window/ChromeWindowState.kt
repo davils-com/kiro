@@ -22,11 +22,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.rememberWindowState
 import com.davils.kiro.ui.window.frame.boundsOf
+import com.davils.kiro.ui.window.screen.Screen
+import com.davils.kiro.ui.window.screen.positionOver
 
 /**
  * The state of a [ChromeWindow]: the [WindowState] of the operating system, the bounds a window returns to after
@@ -35,6 +39,8 @@ import com.davils.kiro.ui.window.frame.boundsOf
  * Kiro maximizes a window on its own where the operating system would cover its task bar, and keeps the bounds of
  * the window from before in [restoreBounds]. When their screen is gone by the time the window is restored, it lands in
  * the middle of the screen it is on.
+ *
+ * A [window] that names no position, as a new [WindowState] does, opens in the middle of the screen.
  *
  * [isFocused] tells whether the user works in the window, such as for a router that follows the focused window, and
  * [requestFocus] brings the window to the front.
@@ -112,6 +118,31 @@ public class ChromeWindowState(public val window: WindowState = WindowState(), r
      */
     public fun requestFocus() {
         isFocusRequested = true
+    }
+
+    /**
+     * Moves the window to the middle of [parent], such as before it opens as a window that belongs to it.
+     *
+     * The window keeps its size and stays on the work area of the screen the middle of [parent] is on. While [parent]
+     * has no position yet, or the window no size, it goes to the middle of the screen.
+     *
+     * @param parent the state of the window to lie over; a minimized one counts with the bounds it returns to.
+     * @param screens the screens attached now, such as the ones of [com.davils.kiro.ui.window.screen.ScreenApi.System].
+     * @since 1.0.0
+     */
+    public fun centerOver(parent: ChromeWindowState, screens: List<Screen>) {
+        window.position = positionOver(parent = parent.shownBounds(), size = window.size, screens = screens)
+            ?: WindowPosition(Alignment.Center)
+    }
+
+    private fun shownBounds(): DpRect? {
+        if (!window.position.isSpecified) return null
+        return floatingBounds.takeIf { window.isMinimized } ?: boundsOf(window)
+    }
+
+    internal fun placed(): WindowState {
+        if (window.position == WindowPosition.PlatformDefault) window.position = WindowPosition(Alignment.Center)
+        return window
     }
 
     internal fun settle(bounds: DpRect) {
