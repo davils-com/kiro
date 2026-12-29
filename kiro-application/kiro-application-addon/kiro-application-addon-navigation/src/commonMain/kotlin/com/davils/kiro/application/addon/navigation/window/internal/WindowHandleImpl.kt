@@ -66,6 +66,7 @@ internal class WindowHandleImpl(
     override val kind: WindowKind<*>,
     environment: WindowEnvironment,
     geometry: WindowGeometry? = null,
+    override val parent: WindowId? = null,
 ) : WindowHandle {
     private val states: MutableStateFlow<WindowState> = MutableStateFlow(WindowState.Open)
     private val geometries: MutableStateFlow<WindowGeometry?> = MutableStateFlow(geometry)
@@ -107,6 +108,10 @@ internal class WindowHandleImpl(
     val router: PageRouterImpl = rootRouterOf(routing)
 
     val watcher: ConditionWatcher = ConditionWatcher(router = router, environment = routing, fixed = fixed)
+
+    val isMain: Boolean = environment.isMain(kind)
+
+    val isKept: Boolean = environment.isKept(kind)
 
     override val pages: PageRouter get() = router
 

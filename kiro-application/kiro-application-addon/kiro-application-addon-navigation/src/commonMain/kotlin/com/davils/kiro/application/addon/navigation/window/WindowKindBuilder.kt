@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.internal.routeWithoutParameters
+import com.davils.kiro.application.addon.navigation.window.internal.WindowBehavior
 import com.davils.kiro.application.addon.navigation.window.internal.WindowKindSpec
 import com.davils.kiro.application.core.controller.Controller
 import com.davils.kore.core.annotation.DavilsDsl
@@ -68,6 +69,54 @@ public class WindowKindBuilder<C : Controller> internal constructor(
      * @since 1.0.0
      */
     public var onLastClosed: LastWindowPolicy = LastWindowPolicy.Exit
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * Where a window of the kind opens; [WindowOrigin.Automatic] by default, which puts a window of every kind but the
+     * main one in the middle of the window it was opened from.
+     *
+     * @since 1.0.0
+     */
+    public var origin: WindowOrigin = WindowOrigin.Automatic
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * Whether the place of a window of the kind is recorded and restored; [WindowMemory.Automatic] by default, which
+     * keeps only that of the main kind.
+     *
+     * @since 1.0.0
+     */
+    public var memory: WindowMemory = WindowMemory.Automatic
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * Where a window of the kind opens when the place kept for it is out of reach, because its screen is gone or the
+     * resolution changed; [WindowRescue.Center] by default.
+     *
+     * @since 1.0.0
+     */
+    public var rescue: WindowRescue = WindowRescue.Center
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * Whether a window of the kind that opens at a kept place shrinks to the work area of its screen, such as after a
+     * change to a lower resolution; `true` by default.
+     *
+     * @since 1.0.0
+     */
+    public var isFitted: Boolean = true
         set(value) {
             checkOpen()
             field = value
@@ -165,8 +214,14 @@ public class WindowKindBuilder<C : Controller> internal constructor(
             start = start,
             startRoute = startRoute,
             destinations = destinations.toSet(),
-            instances = instances,
-            onLastClosed = onLastClosed,
+            behavior = WindowBehavior(
+                instances = instances,
+                onLastClosed = onLastClosed,
+                origin = origin,
+                memory = memory,
+                rescue = rescue,
+                isFitted = isFitted,
+            ),
             conditions = conditions.toList(),
             menus = menus.toSet(),
             controllerClass = controllerClass,

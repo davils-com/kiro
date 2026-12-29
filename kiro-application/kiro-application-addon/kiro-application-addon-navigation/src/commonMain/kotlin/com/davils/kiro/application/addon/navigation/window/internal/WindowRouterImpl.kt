@@ -59,6 +59,8 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     override val focused: StateFlow<WindowHandle?> = focus.asStateFlow()
 
+    val places: WindowPlaces = WindowPlaces(environment)
+
     val handles: List<WindowHandleImpl> get() = opened.value
 
     override suspend fun open(kind: WindowKind<*>, route: Route?): WindowOpenResult =
@@ -113,8 +115,9 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
     }
 
     override fun reportGeometry(window: WindowHandle, geometry: WindowGeometry): Boolean {
-        val found = handleOf(window) ?: return false
+        val found = handleOf(window)?.takeIf { handle -> handle.isKept } ?: return false
         found.place(geometry)
+        places.record(kind = found.kind.id, geometry = geometry)
         return true
     }
 
@@ -222,7 +225,14 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
     }
 
     private suspend fun created(opening: Opening): WindowOpenResult {
-        val window = WindowHandleImpl(kind = opening.kind, environment = environment, geometry = opening.geometry)
+        val parent = parentOf(windows = handles, focused = focus.value, navigation = opening.navigation)
+        val kept = opening.geometry.takeIf { environment.isKept(opening.kind) }
+        val window = WindowHandleImpl(
+            kind = opening.kind,
+            environment = environment,
+            geometry = kept ?: places.placeOf(kind = opening.kind, open = handles),
+            parent = parent.takeIf { environment.isOverParent(opening.kind) }?.id,
+        )
         var isKept = false
         try {
             val result = window.begin(navigation = opening.navigation, wishes = opening.wishes)

@@ -96,14 +96,42 @@ public class WindowKind<C : Controller> internal constructor(spec: WindowKindSpe
      *
      * @since 1.0.0
      */
-    public val instances: WindowInstances = spec.instances
+    public val instances: WindowInstances = spec.behavior.instances
 
     /**
      * What happens when the user closes the last window and it is of this kind.
      *
      * @since 1.0.0
      */
-    public val onLastClosed: LastWindowPolicy = spec.onLastClosed
+    public val onLastClosed: LastWindowPolicy = spec.behavior.onLastClosed
+
+    /**
+     * Where a window of this kind opens.
+     *
+     * @since 1.0.0
+     */
+    public val origin: WindowOrigin = spec.behavior.origin
+
+    /**
+     * Whether the place of a window of this kind is recorded and restored.
+     *
+     * @since 1.0.0
+     */
+    public val memory: WindowMemory = spec.behavior.memory
+
+    /**
+     * Where a window of this kind opens when the place kept for it is out of reach.
+     *
+     * @since 1.0.0
+     */
+    public val rescue: WindowRescue = spec.behavior.rescue
+
+    /**
+     * Whether a window of this kind that opens at a kept place shrinks to the work area of its screen.
+     *
+     * @since 1.0.0
+     */
+    public val isFitted: Boolean = spec.behavior.isFitted
 
     /**
      * The menus the windows of the kind show; every menu of the navigation when it is empty.

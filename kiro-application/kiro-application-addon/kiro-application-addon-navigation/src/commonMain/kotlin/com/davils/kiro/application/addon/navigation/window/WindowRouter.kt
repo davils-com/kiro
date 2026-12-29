@@ -52,6 +52,9 @@ public interface WindowRouter {
      * Opens a window of [kind], with [route] on top of the start of the kind, or with the start alone when [route]
      * is `null`.
      *
+     * A window whose [WindowKind.origin] puts it over its parent opens over the window that has the focus, which
+     * [WindowHandle.parent] names.
+     *
      * The windows of one kind open one after another, and a window that is asked whether it may be left holds back only
      * those of its own kind. Beyond [com.davils.kiro.application.addon.navigation.Limits.MAX_WAITING_OPENINGS] that
      * wait, an opening is refused at once with
@@ -101,9 +104,11 @@ public interface WindowRouter {
      * Records where the renderer of [window] shows it, so that a snapshot keeps it and a restored window opens there
      * again; a desktop renderer calls it whenever the user moves, resizes, maximizes or restores the window.
      *
+     * Nothing is recorded for a window whose [WindowKind.memory] forgets its place.
+     *
      * @param window the window.
      * @param geometry where the window is now.
-     * @return whether the window is open.
+     * @return whether the window is open and its place is recorded.
      * @since 1.0.0
      */
     public fun reportGeometry(window: WindowHandle, geometry: WindowGeometry): Boolean

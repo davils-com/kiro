@@ -148,7 +148,7 @@ class NavigationStateTest : FunSpec({
                 window.pages.navigate(ServerPage, ServerRoute(id = 5)).isSuccess shouldBe true
                 val _ = first.stop()
                 val saved = store.text.value.orEmpty()
-                saved.lineSequence().first() shouldBe "kiro-navigation 2"
+                saved.lineSequence().first() shouldBe "kiro-navigation 3"
                 val second = started(scope = scope, store = store)
                 val restored = second.router.windows.windows
                     .awaiting { found -> found.size == 1 }

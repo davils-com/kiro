@@ -91,6 +91,10 @@ public class NavigationBuilder internal constructor() : ValidatingBuilder<Naviga
     /**
      * Adds window kinds; the first opens when the host started and no snapshot was restored.
      *
+     * The first is the main kind of the application. A window of any other kind, also of one an addon contributes,
+     * opens in the middle of the window it was opened from and its place is not kept, unless its
+     * [WindowKind.origin] and [WindowKind.memory] say otherwise.
+     *
      * @param kinds the kinds.
      * @since 1.0.0
      */

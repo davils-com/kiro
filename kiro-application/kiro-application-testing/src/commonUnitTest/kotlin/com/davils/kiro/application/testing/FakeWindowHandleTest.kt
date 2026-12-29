@@ -43,6 +43,7 @@ class FakeWindowHandleTest : FunSpec({
             window.title.value.literal shouldBe ""
             window.state.value shouldBe WindowState.Open
             window.geometry.value shouldBe null
+            window.parent shouldBe null
             window.pages.stack.value shouldBe BackStack.EMPTY
             window.id shouldNotBe FakeWindowHandle(kind = MainWindow).id
             window.toString() shouldBe "FakeWindowHandle(main, ${window.id}, Open)"

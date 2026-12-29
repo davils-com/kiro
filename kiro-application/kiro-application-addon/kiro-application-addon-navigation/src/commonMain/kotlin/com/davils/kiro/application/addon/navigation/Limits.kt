@@ -149,6 +149,13 @@ public object Limits {
     public const val MAX_SNAPSHOT_BYTES: Int = 64 * 1_024
 
     /**
+     * The most kinds of windows whose place is kept; beyond them the one that was recorded longest ago is forgotten.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_PLACES: Int = 64
+
+    /**
      * The largest distance of a window from the origin of the screens, and its largest width and height, in dp.
      *
      * @since 1.0.0

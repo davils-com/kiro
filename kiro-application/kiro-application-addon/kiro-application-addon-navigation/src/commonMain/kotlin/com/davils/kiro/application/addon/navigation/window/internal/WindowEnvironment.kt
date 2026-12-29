@@ -18,15 +18,33 @@ package com.davils.kiro.application.addon.navigation.window.internal
 
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
+import com.davils.kiro.application.addon.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.window.WindowMemory
+import com.davils.kiro.application.addon.navigation.window.WindowOrigin
 import com.davils.kiro.application.addon.navigation.window.WindowPlatform
 
 internal class WindowEnvironment(
     val pages: RouterEnvironment,
     val kinds: KindLookup = KindLookup { _ -> true },
+    val main: WindowKind<*>? = null,
     val platform: WindowPlatform = WindowPlatform.MULTIPLE,
     val pipeline: WindowPipeline = WindowPipeline.DIRECT,
     val observer: WindowObserver = WindowObserver.NONE,
     val exit: suspend () -> Unit = {},
     val closingLast: () -> Unit = {},
     val conditions: List<RedirectCondition> = emptyList(),
-)
+) {
+    fun isMain(kind: WindowKind<*>): Boolean = main == null || kind === main
+
+    fun isOverParent(kind: WindowKind<*>): Boolean = when (kind.origin) {
+        WindowOrigin.Automatic -> !isMain(kind)
+        WindowOrigin.Parent -> true
+        WindowOrigin.State -> false
+    }
+
+    fun isKept(kind: WindowKind<*>): Boolean = when (kind.memory) {
+        WindowMemory.Automatic -> isMain(kind)
+        WindowMemory.Keep -> true
+        WindowMemory.Forget -> false
+    }
+}

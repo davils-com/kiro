@@ -98,6 +98,7 @@ internal class RouterImpl(
                 overflow = configuration.overflow,
             ),
             kinds = catalog,
+            main = configuration.kinds.firstOrNull(),
             platform = configuration.platform,
             pipeline = WindowAdapter(pipeline = window, timeout = timeouts.pipeline, telemetry = telemetry),
             observer = telemetry,

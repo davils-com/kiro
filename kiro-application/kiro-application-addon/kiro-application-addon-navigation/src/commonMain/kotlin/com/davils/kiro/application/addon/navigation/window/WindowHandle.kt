@@ -27,9 +27,9 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * The navigation itself draws nothing. A renderer, such as a desktop window or a browser tab, shows each handle of
  * [WindowRouter.windows], titles it with [title], brings it to the front on each of [focusRequests] and calls
- * [WindowRouter.close] when the user closes it. A desktop renderer opens it at its [geometry], if it has one, and
- * reports where the user moves it through [WindowRouter.reportGeometry]. A shell only ever sees this interface, so it
- * runs without the router.
+ * [WindowRouter.close] when the user closes it. A desktop renderer opens it in the middle of its [parent], or at its
+ * [geometry] if it has one, and reports where the user moves it through [WindowRouter.reportGeometry]. A
+ * shell only ever sees this interface, so it runs without the router.
  *
  * Thread-safe.
  *
@@ -49,6 +49,16 @@ public interface WindowHandle {
      * @since 1.0.0
      */
     public val kind: WindowKind<*>
+
+    /**
+     * The id of the window this one opens over, the one it was opened from; `null` for a window that opens at a place
+     * of its own, as the [WindowKind.origin] of its kind says, or while no other window was open.
+     *
+     * A desktop renderer opens the window in the middle of its parent. The parent may be closed by now.
+     *
+     * @since 1.0.0
+     */
+    public val parent: WindowId?
 
     /**
      * The page router of the window, with its own back stack.
@@ -73,7 +83,8 @@ public interface WindowHandle {
 
     /**
      * Where the window is on the desktop: the geometry its renderer reported last, or the one of the snapshot it was
-     * restored from until its renderer reports one; `null` while there is none, such as in a browser.
+     * restored from until its renderer reports one; `null` while there is none, such as in a browser, or while
+     * the [WindowKind.memory] of its kind forgets it.
      *
      * @since 1.0.0
      */

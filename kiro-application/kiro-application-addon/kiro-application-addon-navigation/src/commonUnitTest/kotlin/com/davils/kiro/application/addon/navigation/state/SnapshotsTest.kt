@@ -53,7 +53,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 private const val NEWLINE: String = "\n"
 
-private const val HEADER: String = "kiro-navigation 2"
+private const val HEADER: String = "kiro-navigation 3"
 
 private const val FOCUS: String = "focus 0"
 
@@ -136,6 +136,7 @@ class SnapshotsTest : FunSpec({
             text.value shouldBe textOf(
                 HEADER,
                 FOCUS_SECOND,
+                "place main maximized 40 -20 900 700",
                 MAIN,
                 "geometry maximized 40 -20 900 700",
                 ROOT,

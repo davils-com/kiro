@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.unit.DpSize
@@ -28,6 +29,7 @@ import androidx.compose.ui.window.ApplicationScope
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
 import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
+import com.davils.kiro.application.addon.navigation.host.internal.ChildPlaces
 import com.davils.kiro.application.addon.navigation.host.internal.WindowsHost
 import com.davils.kiro.application.addon.navigation.host.internal.isLastClosed
 import com.davils.kiro.application.addon.navigation.host.internal.restoredStateOf
@@ -62,7 +64,10 @@ import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
  * - **Geometry.** Where the user moves, resizes, maximizes or restores a window is reported to the router, so that a
  *   snapshot keeps it. A window restored from a snapshot opens where it was, moved onto the primary screen of
  *   [screens] when the screen it was on is gone or less than [minimumVisible] of it would show; any other window
- *   opens with the state of [state].
+ *   opens with the state of [state], in the middle of the screen if that names no position.
+ * - **Children.** A window with a [WindowHandle.parent] opens in the middle of it, whatever position [state] names, on
+ *   the screen of its parent. The `origin` and the `memory` of its kind decide whether it has a parent and whether a
+ *   snapshot keeps where it was; a window restored to a kept place opens there instead.
  * - **Last window.** When the last window closes and its kind exits on the last window, [onLastClosed] runs, which
  *   ends the application by default. The navigation stops its host in the same moment; an application that stops the
  *   host itself calls `application(exitProcessOnExit = false)` and stops the host after it returns.
@@ -77,7 +82,7 @@ import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
  * @param options returns the icon, the visibility and the keyboard handlers of a window.
  * @param state returns the state of a window, its position, size, placement and focus, when it first shows without
  *   a geometry, as a window does that was not restored from a snapshot.
- * @param screens the screens a restored window is kept on.
+ * @param screens the screens a restored window and a child are kept on.
  * @param minimumVisible the size of a restored window that must lie on a screen for it to open where it was; the
  *   minimum size of [style] by default.
  * @param shortcuts the keys of the menus whose shortcuts are bound in every window, next to those of its kind.
@@ -129,10 +134,16 @@ public fun ApplicationScope.Windows(
         titleBar = titleBar,
         scope = scope,
     )
+    val places = remember(screens) { ChildPlaces(screens) }
     windows.forEach { window ->
         key(window.id) {
             val restored = restoredStateOf(window = window, screens = screens, minimumVisible = minimumVisible)
-            host.Window(window = window, chrome = restored ?: state(window))
+            val chrome = places.placed(
+                window = window,
+                chrome = restored ?: state(window),
+                isRestored = restored != null,
+            )
+            host.Window(window = window, chrome = chrome)
         }
     }
 }

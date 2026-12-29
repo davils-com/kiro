@@ -19,6 +19,7 @@
 package com.davils.kiro.application.addon.navigation.state
 
 import com.davils.kiro.application.addon.navigation.state.internal.SnapshotFormat
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.outcome.Outcome
@@ -27,12 +28,14 @@ import com.davils.kore.core.outcome.Outcome
  * The windows of the navigation and the links of their stacks, as a [SnapshotStore] keeps them between runs.
  *
  * Its [text] is a strict format of its own in printable ASCII, at most
- * [com.davils.kiro.application.addon.navigation.Limits.MAX_SNAPSHOT_BYTES] bytes, one item per line. Each window
+ * [com.davils.kiro.application.addon.navigation.Limits.MAX_SNAPSHOT_BYTES] bytes, one item per line. Each kind
+ * with a kept place has a line with its geometry before the windows. Each window
  * may follow its line with its geometry: its mode, then its left and top edge, its width and its height in whole dp.
  *
  * ```
- * kiro-navigation 2
+ * kiro-navigation 3
  * focus 0
+ * place settings floating 200 140 900 640
  * window main
  * geometry floating 120 80 1280 860
  * link /
@@ -45,13 +48,25 @@ import com.davils.kore.core.outcome.Outcome
  * @property focus the index of the focused window in [windows]; `0` without windows.
  * @since 1.0.0
  */
-public class NavigationSnapshot internal constructor(windows: List<WindowSnapshot>, public val focus: Int) {
+public class NavigationSnapshot internal constructor(
+    windows: List<WindowSnapshot>,
+    public val focus: Int,
+    places: Map<String, WindowGeometry> = emptyMap(),
+) {
     /**
      * The windows in the order they were opened.
      *
      * @since 1.0.0
      */
     public val windows: List<WindowSnapshot> = windows.immutableList()
+
+    /**
+     * Where the last window of each kind that keeps its place was on the desktop, by the id of the kind, also of kinds
+     * without an open window. The one recorded last comes last.
+     *
+     * @since 1.0.0
+     */
+    public val places: Map<String, WindowGeometry> = places.toMap()
 
     /**
      * The snapshot in its text format.
@@ -77,11 +92,11 @@ public class NavigationSnapshot internal constructor(windows: List<WindowSnapsho
     public companion object {
         /**
          * The version of the format this release writes. It reads this version and every one before; version `1`
-         * has no geometries.
+         * has no geometries, and version `2` no places of kinds.
          *
          * @since 1.0.0
          */
-        public const val VERSION: Int = 2
+        public const val VERSION: Int = 3
 
         /**
          * Parses [text] strictly; nothing in it is repaired.

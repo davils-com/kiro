@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.rememberWindowState
 import com.davils.kiro.application.addon.navigation.NavigationBuilder
 import com.davils.kiro.application.addon.navigation.bench.EDITOR_PAGE
 import com.davils.kiro.application.addon.navigation.bench.Editor
@@ -39,12 +40,17 @@ import com.davils.kiro.application.addon.navigation.bench.waitFor
 import com.davils.kiro.application.addon.navigation.bench.waitForGone
 import com.davils.kiro.application.addon.navigation.stack.navigate
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
+import com.davils.kiro.application.addon.navigation.window.WindowMemory
 import com.davils.kiro.application.addon.navigation.window.WindowMode
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
+import com.davils.kiro.application.addon.navigation.window.WindowRescue
+import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.application.testing.MemorySnapshotStore
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.window.chromeWindowStyle
+import com.davils.kiro.ui.window.rememberChromeWindowState
 import com.davils.kiro.ui.window.testing.ScreenMock
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
@@ -53,6 +59,16 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlin.time.Duration.Companion.seconds
 
 private const val HOME: String = "Home"
+
+private const val SEVENTH: String = "Server 7"
+
+private const val SECOND_HEADER: String = "kiro-navigation 2"
+
+private const val FOCUS: String = "focus 0"
+
+private const val MAIN: String = "window main"
+
+private const val ROOT: String = "link /"
 
 private const val CLOSE: String = "Close this window?"
 
@@ -148,14 +164,14 @@ class WindowsTest : FunSpec({
         test("open a restored window where it was, keep it on the screens and report where the user moves it") {
             val store = MemorySnapshotStore(
                 listOf(
-                    "kiro-navigation 2",
-                    "focus 0",
-                    "window main",
+                    SECOND_HEADER,
+                    FOCUS,
+                    MAIN,
                     "geometry floating 140 90 900 700",
-                    "link /",
-                    "window main",
+                    ROOT,
+                    MAIN,
                     "geometry maximized 5000 3000 800 600",
-                    "link /",
+                    ROOT,
                     "link /servers/2",
                 ).joinToString(separator = "\n"),
             )
@@ -198,6 +214,155 @@ class WindowsTest : FunSpec({
                     WindowMode.Fullscreen,
                     WindowMode.Maximized,
                 )
+            }
+        }
+
+        test("open a child in the middle of the window it was opened from, each time and wherever that is") {
+            val child = windowKind<NoController>(id = "child") {
+                start(ServerPage, ServerRoute(id = 7))
+            }
+            val navigation: NavigationBuilder.() -> Unit = {
+                standardNavigation()
+                windows(child)
+            }
+            benchUiTest(navigation = navigation) { bench ->
+                val desk = Desk(bench.router)
+                setContent {
+                    desk.Show {
+                        Windows(
+                            router = router,
+                            shell = PageShell,
+                            platform = DesktopPlatform.Linux,
+                            screens = ScreenMock(),
+                            state = { _ ->
+                                rememberChromeWindowState(rememberWindowState(width = 400.dp, height = 300.dp))
+                            },
+                        )
+                    }
+                }
+                waitUntil(timeoutMillis = WAIT) { desk.host.titles == listOf(HOME) }
+                val main = desk.host.stateTitled(HOME)
+                val places = listOf(100.dp to 200.dp, 900.dp to 400.dp).map { [x, y] ->
+                    runOnIdle {
+                        main.position = WindowPosition(x = x, y = y)
+                        main.size = DpSize(width = 800.dp, height = 600.dp)
+                    }
+                    val opened = bench.real { router.windows.open(child) }
+                    val window = opened.shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                    waitUntil(timeoutMillis = WAIT) { desk.host.titles == listOf(HOME, SEVENTH) }
+                    val state = desk.host.stateTitled(SEVENTH)
+                    val place = state.position
+                    runOnIdle { state.position = WindowPosition(x = 5.dp, y = 40.dp) }
+                    waitForIdle()
+                    val _ = bench.real { router.windows.close(window) }
+                    waitUntil(timeoutMillis = WAIT) { desk.host.titles == listOf(HOME) }
+                    place
+                }
+                places shouldBe listOf(
+                    WindowPosition(x = 300.dp, y = 350.dp),
+                    WindowPosition(x = 1100.dp, y = 550.dp),
+                )
+            }
+        }
+
+        test("open a child at the place a snapshot kept when its kind keeps it") {
+            val child = windowKind<NoController>(id = "child") {
+                memory = WindowMemory.Keep
+                start(ServerPage, ServerRoute(id = 7))
+            }
+            val store = MemorySnapshotStore(
+                listOf(
+                    SECOND_HEADER,
+                    FOCUS,
+                    MAIN,
+                    "geometry floating 140 90 900 700",
+                    ROOT,
+                    "window child",
+                    "geometry floating 60 70 400 300",
+                    "link /servers/7",
+                ).joinToString(separator = "\n"),
+            )
+            val navigation: NavigationBuilder.() -> Unit = {
+                standardNavigation()
+                windows(child)
+                snapshots(store)
+            }
+            benchUiTest(navigation = navigation) { bench ->
+                val desk = Desk(bench.router)
+                setContent {
+                    desk.Show {
+                        Windows(
+                            router = router,
+                            shell = PageShell,
+                            platform = DesktopPlatform.Linux,
+                            screens = ScreenMock(),
+                        )
+                    }
+                }
+                waitUntil(timeoutMillis = WAIT) { desk.host.titles == listOf(HOME, SEVENTH) }
+                desk.host.stateTitled(SEVENTH).position shouldBe WindowPosition(x = 60.dp, y = 70.dp)
+            }
+        }
+
+        test("open a kept place that is out of reach where the kind says, and shrink it to the screen") {
+            val nearest = windowKind<NoController>(id = "nearest") {
+                memory = WindowMemory.Keep
+                rescue = WindowRescue.Nearest
+                start(ServerPage, ServerRoute(id = 7))
+            }
+            val fresh = windowKind<NoController>(id = "fresh") {
+                memory = WindowMemory.Keep
+                rescue = WindowRescue.Origin
+                start(ServerPage, ServerRoute(id = 8))
+            }
+            val large = windowKind<NoController>(id = "large") {
+                memory = WindowMemory.Keep
+                isFitted = false
+                start(ServerPage, ServerRoute(id = 9))
+            }
+            val store = MemorySnapshotStore(
+                listOf(
+                    "kiro-navigation 3",
+                    FOCUS,
+                    "place nearest floating 5000 3000 800 600",
+                    "place fresh floating 5000 3000 800 600",
+                    "place large floating 0 32 3000 2000",
+                    MAIN,
+                    "geometry floating 0 32 3000 2000",
+                    ROOT,
+                ).joinToString(separator = "\n"),
+            )
+            val navigation: NavigationBuilder.() -> Unit = {
+                standardNavigation()
+                windows(nearest, fresh, large)
+                snapshots(store)
+            }
+            benchUiTest(navigation = navigation) { bench ->
+                val desk = Desk(bench.router)
+                setContent {
+                    desk.Show {
+                        Windows(
+                            router = router,
+                            shell = PageShell,
+                            platform = DesktopPlatform.Linux,
+                            screens = ScreenMock(),
+                            minimumVisible = DpSize(width = 100.dp, height = 100.dp),
+                            state = { _ ->
+                                rememberChromeWindowState(rememberWindowState(width = 400.dp, height = 300.dp))
+                            },
+                        )
+                    }
+                }
+                waitUntil(timeoutMillis = WAIT) { desk.host.titles == listOf(HOME) }
+                val kinds = listOf(nearest, fresh, large)
+                kinds.forEach { kind ->
+                    bench.real { router.windows.open(kind) }.shouldBeInstanceOf<WindowOpenResult.Opened>()
+                }
+                waitUntil(timeoutMillis = WAIT) { desk.host.titles.size == kinds.size + 1 }
+                desk.host.stateTitled(HOME).size shouldBe DpSize(width = 1920.dp, height = 1000.dp)
+                desk.host.stateTitled(SEVENTH).position shouldBe WindowPosition(x = 1120.dp, y = 432.dp)
+                desk.host.stateTitled("Server 8").size shouldBe DpSize(width = 400.dp, height = 300.dp)
+                desk.host.stateTitled("Server 9").size shouldBe DpSize(width = 3000.dp, height = 2000.dp)
             }
         }
 

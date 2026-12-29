@@ -25,13 +25,16 @@ import com.davils.kiro.application.addon.navigation.state.WindowSnapshot
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowMode
 import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 
 internal object SnapshotFormat {
     private const val MAGIC: String = "kiro-navigation "
     private const val FIRST_VERSION: Int = 1
+    private const val PLACES_VERSION: Int = 3
     private const val FOCUS: String = "focus "
     private const val WINDOW: String = "window "
+    private const val PLACE: String = "place "
     private const val GEOMETRY: String = "geometry "
     private const val LINK: String = "link "
     private const val NEWLINE: Char = '\n'
@@ -47,6 +50,7 @@ internal object SnapshotFormat {
 
     fun write(snapshot: NavigationSnapshot): String {
         val lines = listOf(MAGIC + NavigationSnapshot.VERSION, FOCUS + snapshot.focus) +
+            snapshot.places.map { (kind, geometry) -> PLACE + kind + SPACE + numbersOf(geometry) } +
             snapshot.windows.flatMap { window ->
                 listOf(WINDOW + window.kind) +
                     listOfNotNull(window.geometry?.let(::geometryLineOf)) +
@@ -66,28 +70,47 @@ internal object SnapshotFormat {
         val version = versionOf(text.substringBefore(NEWLINE))
         val refusal = framingRefusalOf(text = text, version = version)
             ?: SnapshotRefusal.Malformed.takeIf { focus == null }
-        val windows = refusal?.let { found -> Outcome.Failure(found) }
-            ?: windowsOf(lines = lines.drop(2), hasGeometry = version != null && version > FIRST_VERSION)
-        return windows.flatMapFocus(focus ?: 0)
+        if (refusal != null) return Outcome.Failure(refusal)
+        return framed(lines = lines.drop(2), focus = focus ?: 0, version = version ?: FIRST_VERSION)
     }
 
-    private fun geometryLineOf(geometry: WindowGeometry): String {
+    private fun framed(lines: List<String>, focus: Int, version: Int): Outcome<NavigationSnapshot, SnapshotRefusal> {
+        val placeLines = lines.takeWhile { line -> line.startsWith(PLACE) }
+        val places = PlaceFormat.read(
+            lines = placeLines.map { line -> line.removePrefix(PLACE) },
+            geometry = ::geometryOf,
+        )
+        val refusal = SnapshotRefusal.Malformed.takeIf { placeLines.isNotEmpty() && version < PLACES_VERSION }
+            ?: places.failureOrNull()
+        if (refusal != null) return Outcome.Failure(refusal)
+        val windows = windowsOf(lines = lines.drop(placeLines.size), hasGeometry = version > FIRST_VERSION)
+        return windows.flatMapFocus(focus = focus, places = places.getOrNull().orEmpty())
+    }
+
+    private fun geometryLineOf(geometry: WindowGeometry): String = GEOMETRY + numbersOf(geometry)
+
+    private fun numbersOf(geometry: WindowGeometry): String {
         val numbers = listOf(geometry.x, geometry.y, geometry.width, geometry.height)
-        return GEOMETRY + geometry.mode.name.lowercase() + SPACE + numbers.joinToString(separator = SPACE.toString())
+        return geometry.mode.name.lowercase() + SPACE + numbers.joinToString(separator = SPACE.toString())
     }
 
     private fun Outcome<List<WindowSnapshot>, SnapshotRefusal>.flatMapFocus(
         focus: Int,
+        places: Map<String, WindowGeometry>,
     ): Outcome<NavigationSnapshot, SnapshotRefusal> = when (this) {
         is Outcome.Failure -> this
-        is Outcome.Success -> snapshotOf(windows = value, focus = focus)
+        is Outcome.Success -> snapshotOf(windows = value, focus = focus, places = places)
     }
 
-    private fun snapshotOf(windows: List<WindowSnapshot>, focus: Int): Outcome<NavigationSnapshot, SnapshotRefusal> {
+    private fun snapshotOf(
+        windows: List<WindowSnapshot>,
+        focus: Int,
+        places: Map<String, WindowGeometry>,
+    ): Outcome<NavigationSnapshot, SnapshotRefusal> {
         val isEmptyFocus = focus == 0 && windows.isEmpty()
         val isFocusValid = focus < windows.size || isEmptyFocus
         return when (isFocusValid) {
-            true -> Outcome.Success(NavigationSnapshot(windows = windows, focus = focus))
+            true -> Outcome.Success(NavigationSnapshot(windows = windows, focus = focus, places = places))
             false -> Outcome.Failure(SnapshotRefusal.InvalidFocus)
         }
     }

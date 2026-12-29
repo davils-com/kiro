@@ -15,6 +15,7 @@ public final class com/davils/kiro/application/addon/navigation/Limits {
 	public static final field MAX_PATH_LENGTH I
 	public static final field MAX_PATH_SEGMENTS I
 	public static final field MAX_PENDING I
+	public static final field MAX_PLACES I
 	public static final field MAX_QUERY_PARAMETERS I
 	public static final field MAX_REDIRECTS I
 	public static final field MAX_RESULTS I
@@ -1418,6 +1419,7 @@ public final class com/davils/kiro/application/addon/navigation/state/Navigation
 	public static final field Companion Lcom/davils/kiro/application/addon/navigation/state/NavigationSnapshot$Companion;
 	public static final field VERSION I
 	public final fun getFocus ()I
+	public final fun getPlaces ()Ljava/util/Map;
 	public final fun getText ()Ljava/lang/String;
 	public final fun getWindows ()Ljava/util/List;
 	public fun toString ()Ljava/lang/String;
@@ -1435,6 +1437,7 @@ public final class com/davils/kiro/application/addon/navigation/state/SnapshotRe
 	public static final field Malformed Lcom/davils/kiro/application/addon/navigation/state/SnapshotRefusal;
 	public static final field TooLarge Lcom/davils/kiro/application/addon/navigation/state/SnapshotRefusal;
 	public static final field TooManyLinks Lcom/davils/kiro/application/addon/navigation/state/SnapshotRefusal;
+	public static final field TooManyPlaces Lcom/davils/kiro/application/addon/navigation/state/SnapshotRefusal;
 	public static final field TooManyWindows Lcom/davils/kiro/application/addon/navigation/state/SnapshotRefusal;
 	public static final field UnsupportedVersion Lcom/davils/kiro/application/addon/navigation/state/SnapshotRefusal;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
@@ -1786,6 +1789,7 @@ public abstract interface class com/davils/kiro/application/addon/navigation/win
 	public abstract fun getId-TZZ35Mo ()Lcom/davils/kore/core/identity/UuidV7;
 	public abstract fun getKind ()Lcom/davils/kiro/application/addon/navigation/window/WindowKind;
 	public abstract fun getPages ()Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;
+	public abstract fun getParent-l_Gqaxo ()Lcom/davils/kore/core/identity/UuidV7;
 	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getTitle ()Lkotlinx/coroutines/flow/StateFlow;
 }
@@ -1818,9 +1822,13 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowKin
 	public final fun getDestinations ()Ljava/util/Set;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getInstances ()Lcom/davils/kiro/application/addon/navigation/window/WindowInstances;
+	public final fun getMemory ()Lcom/davils/kiro/application/addon/navigation/window/WindowMemory;
 	public final fun getMenus ()Ljava/util/Set;
 	public final fun getOnLastClosed ()Lcom/davils/kiro/application/addon/navigation/window/LastWindowPolicy;
+	public final fun getOrigin ()Lcom/davils/kiro/application/addon/navigation/window/WindowOrigin;
+	public final fun getRescue ()Lcom/davils/kiro/application/addon/navigation/window/WindowRescue;
 	public final fun getStart ()Lcom/davils/kiro/application/addon/navigation/route/Destination;
+	public final fun isFitted ()Z
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
 }
@@ -1831,18 +1839,35 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowKin
 	public final fun controller (Lkotlin/jvm/functions/Function1;)V
 	public final fun destinations ([Lcom/davils/kiro/application/addon/navigation/route/Destination;)V
 	public final fun getInstances ()Lcom/davils/kiro/application/addon/navigation/window/WindowInstances;
+	public final fun getMemory ()Lcom/davils/kiro/application/addon/navigation/window/WindowMemory;
 	public final fun getOnLastClosed ()Lcom/davils/kiro/application/addon/navigation/window/LastWindowPolicy;
+	public final fun getOrigin ()Lcom/davils/kiro/application/addon/navigation/window/WindowOrigin;
+	public final fun getRescue ()Lcom/davils/kiro/application/addon/navigation/window/WindowRescue;
+	public final fun isFitted ()Z
 	public final fun menus ([Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;)V
 	public final fun redirectWhen (Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun redirectWhen$default (Lcom/davils/kiro/application/addon/navigation/window/WindowKindBuilder;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun setFitted (Z)V
 	public final fun setInstances (Lcom/davils/kiro/application/addon/navigation/window/WindowInstances;)V
+	public final fun setMemory (Lcom/davils/kiro/application/addon/navigation/window/WindowMemory;)V
 	public final fun setOnLastClosed (Lcom/davils/kiro/application/addon/navigation/window/LastWindowPolicy;)V
+	public final fun setOrigin (Lcom/davils/kiro/application/addon/navigation/window/WindowOrigin;)V
+	public final fun setRescue (Lcom/davils/kiro/application/addon/navigation/window/WindowRescue;)V
 	public final fun start (Lcom/davils/kiro/application/addon/navigation/route/Destination;)V
 	public final fun start (Lcom/davils/kiro/application/addon/navigation/route/Destination;Lcom/davils/kiro/application/addon/navigation/route/Route;)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/window/WindowKindsKt {
 	public static final fun windowKindOf (Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/navigation/window/WindowKind;
+}
+
+public final class com/davils/kiro/application/addon/navigation/window/WindowMemory : java/lang/Enum {
+	public static final field Automatic Lcom/davils/kiro/application/addon/navigation/window/WindowMemory;
+	public static final field Forget Lcom/davils/kiro/application/addon/navigation/window/WindowMemory;
+	public static final field Keep Lcom/davils/kiro/application/addon/navigation/window/WindowMemory;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/window/WindowMemory;
+	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/window/WindowMemory;
 }
 
 public final class com/davils/kiro/application/addon/navigation/window/WindowMode : java/lang/Enum {
@@ -1906,6 +1931,15 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowOpe
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/application/addon/navigation/window/WindowOrigin : java/lang/Enum {
+	public static final field Automatic Lcom/davils/kiro/application/addon/navigation/window/WindowOrigin;
+	public static final field Parent Lcom/davils/kiro/application/addon/navigation/window/WindowOrigin;
+	public static final field State Lcom/davils/kiro/application/addon/navigation/window/WindowOrigin;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/window/WindowOrigin;
+	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/window/WindowOrigin;
+}
+
 public abstract interface class com/davils/kiro/application/addon/navigation/window/WindowPlatform {
 	public static final field Companion Lcom/davils/kiro/application/addon/navigation/window/WindowPlatform$Companion;
 	public abstract fun isMultiWindow ()Z
@@ -1922,6 +1956,15 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowReq
 	public final fun getKind ()Lcom/davils/kiro/application/addon/navigation/window/WindowKind;
 	public final fun getNavigation ()Lcom/davils/kiro/application/addon/navigation/guard/NavigationKind;
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/navigation/window/WindowRescue : java/lang/Enum {
+	public static final field Center Lcom/davils/kiro/application/addon/navigation/window/WindowRescue;
+	public static final field Nearest Lcom/davils/kiro/application/addon/navigation/window/WindowRescue;
+	public static final field Origin Lcom/davils/kiro/application/addon/navigation/window/WindowRescue;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/window/WindowRescue;
+	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/window/WindowRescue;
 }
 
 public abstract interface class com/davils/kiro/application/addon/navigation/window/WindowRouter {

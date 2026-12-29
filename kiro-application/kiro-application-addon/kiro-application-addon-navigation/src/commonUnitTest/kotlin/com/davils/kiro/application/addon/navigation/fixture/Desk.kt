@@ -79,6 +79,7 @@ internal suspend fun desk(
         val environment = WindowEnvironment(
             pages = pages,
             kinds = options.kinds,
+            main = options.main,
             platform = options.platform,
             pipeline = options.pipeline,
             observer = log,

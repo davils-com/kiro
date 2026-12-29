@@ -30,12 +30,17 @@ import androidx.compose.ui.window.WindowPlacement
 import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowMode
+import com.davils.kiro.application.addon.navigation.window.WindowRescue
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.kiro.ui.window.ChromeWindowState
 import com.davils.kiro.ui.window.WindowLayout
 import com.davils.kiro.ui.window.chromeWindowStateOf
+import com.davils.kiro.ui.window.screen.Screen
 import com.davils.kiro.ui.window.screen.ScreenApi
+import com.davils.kiro.ui.window.screen.ScreenRescue
+import com.davils.kiro.ui.window.screen.isReachable
 import kotlin.math.roundToInt
 
 private val POSITIONS: IntRange = -Limits.MAX_WINDOW_EXTENT..Limits.MAX_WINDOW_EXTENT
@@ -46,13 +51,38 @@ private val SIZES: IntRange = 1..Limits.MAX_WINDOW_EXTENT
 internal fun restoredStateOf(window: WindowHandle, screens: ScreenApi, minimumVisible: DpSize): ChromeWindowState? =
     remember(window) {
         window.geometry.value?.let { geometry ->
-            chromeWindowStateOf(
+            restoredStateOf(
+                kind = window.kind,
                 layout = layoutOf(geometry),
                 screens = screens.screens(),
                 minimumVisible = minimumVisible,
             )
         }
     }
+
+private fun restoredStateOf(
+    kind: WindowKind<*>,
+    layout: WindowLayout,
+    screens: List<Screen>,
+    minimumVisible: DpSize,
+): ChromeWindowState? {
+    val isWithinReach = isReachable(bounds = layout.bounds, screens = screens, minimumVisible = minimumVisible)
+    val rescue = rescueOf(kind.rescue)
+    if (!isWithinReach && rescue == null) return null
+    return chromeWindowStateOf(
+        layout = layout,
+        screens = screens,
+        minimumVisible = minimumVisible,
+        rescue = rescue ?: ScreenRescue.Center,
+        isFitted = kind.isFitted,
+    )
+}
+
+private fun rescueOf(rescue: WindowRescue): ScreenRescue? = when (rescue) {
+    WindowRescue.Center -> ScreenRescue.Center
+    WindowRescue.Nearest -> ScreenRescue.Nearest
+    WindowRescue.Origin -> null
+}
 
 @Composable
 internal fun GeometryReport(windows: WindowRouter, window: WindowHandle, chrome: ChromeWindowState) {

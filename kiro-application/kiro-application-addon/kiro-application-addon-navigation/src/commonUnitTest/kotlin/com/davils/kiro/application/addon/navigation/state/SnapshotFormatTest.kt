@@ -33,9 +33,13 @@ private const val SERVERS_TEXT: String = "servers"
 
 private fun textOf(vararg lines: String): String = lines.joinToString(separator = NEWLINE)
 
-private const val HEADER: String = "kiro-navigation 2"
+private const val HEADER: String = "kiro-navigation 3"
 
 private const val FIRST_HEADER: String = "kiro-navigation 1"
+
+private const val SECOND_HEADER: String = "kiro-navigation 2"
+
+private const val PLACE: String = "place settings floating 200 140 900 640"
 
 private const val GEOMETRY: String = "geometry maximized -120 40 1280 860"
 
@@ -107,8 +111,34 @@ class SnapshotFormatTest : FunSpec({
             snapshot.windows.single().geometry shouldBe null
             snapshot.windows.single().toString() shouldBe "WindowSnapshot(main, links=2, geometry=none)"
             snapshot.text shouldBe textOf(HEADER, FOCUS, MAIN, ROOT, SERVER)
-            NavigationSnapshot.VERSION shouldBe 2
+            HEADER shouldBe "kiro-navigation ${NavigationSnapshot.VERSION}"
             refusalOf(FIRST_HEADER, FOCUS, MAIN, GEOMETRY, ROOT) shouldBe SnapshotRefusal.Malformed
+        }
+
+        test("keeps the places of kinds, also of those without a window") {
+            val text = textOf(HEADER, FOCUS, PLACE, "place main maximized 0 0 10 20", MAIN, ROOT)
+            val snapshot = NavigationSnapshot
+                .parse(text)
+                .shouldBeInstanceOf<Outcome.Success<NavigationSnapshot>>()
+                .value
+            snapshot.places shouldBe mapOf(
+                "settings" to WindowGeometry(x = 200, y = 140, width = 900, height = 640),
+                "main" to WindowGeometry(x = 0, y = 0, width = 10, height = 20, mode = WindowMode.Maximized),
+            )
+            snapshot.text shouldBe text
+            val second = NavigationSnapshot.parse(textOf(SECOND_HEADER, FOCUS, MAIN, GEOMETRY, ROOT))
+            second.shouldBeInstanceOf<Outcome.Success<NavigationSnapshot>>().value.places shouldBe emptyMap()
+        }
+
+        test("refuses a place that breaks the format") {
+            refusalOf(SECOND_HEADER, FOCUS, PLACE, MAIN, ROOT) shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, FOCUS, PLACE, PLACE) shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, FOCUS, MAIN, ROOT, PLACE) shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, FOCUS, "place Main floating 1 2 3 4") shouldBe SnapshotRefusal.InvalidKind
+            refusalOf(HEADER, FOCUS, "place main") shouldBe SnapshotRefusal.InvalidGeometry
+            refusalOf(HEADER, FOCUS, "place main floating 1 2 3") shouldBe SnapshotRefusal.InvalidGeometry
+            val places = List(Limits.MAX_PLACES + 1) { index -> "place kind$index floating 1 2 3 4" }
+            refusalIn(listOf(HEADER, FOCUS) + places) shouldBe SnapshotRefusal.TooManyPlaces
         }
 
         test("refuses a geometry that breaks the format") {
@@ -152,7 +182,7 @@ class SnapshotFormatTest : FunSpec({
             refusalOf(HEADER) shouldBe SnapshotRefusal.Malformed
             refusalOf("") shouldBe SnapshotRefusal.Malformed
             refusalOf("kiro-navigation", FOCUS) shouldBe SnapshotRefusal.Malformed
-            refusalOf("kiro-navigation 3", FOCUS) shouldBe SnapshotRefusal.UnsupportedVersion
+            refusalOf("kiro-navigation 4", FOCUS) shouldBe SnapshotRefusal.UnsupportedVersion
             refusalOf("kiro-navigation 0", FOCUS) shouldBe SnapshotRefusal.UnsupportedVersion
             refusalOf("kiro-navigation 02", FOCUS) shouldBe SnapshotRefusal.UnsupportedVersion
             refusalOf(HEADER, FOCUS, "window Main", ROOT) shouldBe SnapshotRefusal.InvalidKind

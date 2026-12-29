@@ -36,17 +36,20 @@ internal class Snapshots(
     private val fallback: Target?,
 ) {
     fun capture(): NavigationSnapshot {
+        val places = windows.places.kept(kinds())
         val captured = windows.handles.mapNotNull { handle -> windowOf(handle)?.let { window -> handle to window } }
         val bounded = mutableListOf<Pair<WindowHandleImpl, WindowSnapshot>>()
         captured.forEach { pair ->
-            val candidate = NavigationSnapshot(windows = (bounded + pair).map { found -> found.second }, focus = 0)
-            if (candidate.text.length > Limits.MAX_SNAPSHOT_BYTES) return snapshotOf(bounded)
+            val candidate = snapshotOf(captured = bounded + pair, places = places)
+            val isTooLarge = candidate.text.length > Limits.MAX_SNAPSHOT_BYTES
+            if (isTooLarge) return snapshotOf(captured = bounded, places = places)
             bounded += pair
         }
-        return snapshotOf(bounded)
+        return snapshotOf(captured = bounded, places = places)
     }
 
     suspend fun restore(snapshot: NavigationSnapshot): List<WindowHandle> {
+        snapshot.places.forEach { (kind, geometry) -> windows.places.record(kind = kind, geometry = geometry) }
         val restored = snapshot.windows.mapIndexedNotNull { index, window ->
             restored(window)?.let { handle -> index to handle }
         }
@@ -57,9 +60,16 @@ internal class Snapshots(
 
     override fun toString(): String = "Snapshots(windows=${windows.handles.size})"
 
-    private fun snapshotOf(captured: List<Pair<WindowHandleImpl, WindowSnapshot>>): NavigationSnapshot {
+    private fun snapshotOf(
+        captured: List<Pair<WindowHandleImpl, WindowSnapshot>>,
+        places: Map<String, WindowGeometry>,
+    ): NavigationSnapshot {
         val focus = captured.indexOfFirst { pair -> pair.first === windows.focused.value }
-        return NavigationSnapshot(windows = captured.map { pair -> pair.second }, focus = focus.coerceAtLeast(0))
+        return NavigationSnapshot(
+            windows = captured.map { pair -> pair.second },
+            focus = focus.coerceAtLeast(0),
+            places = places,
+        )
     }
 
     private fun windowOf(handle: WindowHandleImpl): WindowSnapshot? {

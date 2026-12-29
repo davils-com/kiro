@@ -53,6 +53,7 @@ import kotlin.reflect.safeCast
  * @param title the title at first.
  * @property id the id of the window, a new one by default, which no router knows.
  * @param geometry the geometry at first, `null` by default.
+ * @property parent the id of the window it was opened from, `null` by default.
  * @param controller the controller of the window, `null` by default.
  * @since 1.0.0
  */
@@ -62,6 +63,7 @@ public class FakeWindowHandle(
     title: String = "",
     override val id: WindowId = WindowId(UuidV7.random()),
     geometry: WindowGeometry? = null,
+    override val parent: WindowId? = null,
     private val controller: Controller? = null,
 ) : WindowHandle {
     private val titles: MutableStateFlow<Message> = MutableStateFlow(Message.of(title))

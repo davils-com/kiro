@@ -38,7 +38,8 @@ public enum class SnapshotRefusal {
 
     /**
      * The text breaks the format: a character beyond printable ASCII, an empty or unknown line, a line out of order,
-     * a window without a link or a geometry in a text of version `1`.
+     * a window without a link, a geometry in a text of version `1`, a place in one before version `3`, or two places of
+     * one kind.
      *
      * @since 1.0.0
      */
@@ -52,6 +53,13 @@ public enum class SnapshotRefusal {
     TooManyWindows,
 
     /**
+     * The snapshot holds more than [com.davils.kiro.application.addon.navigation.Limits.MAX_PLACES] places.
+     *
+     * @since 1.0.0
+     */
+    TooManyPlaces,
+
+    /**
      * A window holds more than [com.davils.kiro.application.addon.navigation.Limits.MAX_STACK_DEPTH] links.
      *
      * @since 1.0.0
@@ -59,7 +67,7 @@ public enum class SnapshotRefusal {
     TooManyLinks,
 
     /**
-     * The kind of a window is no dotted name in lower case.
+     * The kind of a window or of a place is no dotted name in lower case.
      *
      * @since 1.0.0
      */
@@ -74,8 +82,9 @@ public enum class SnapshotRefusal {
     InvalidLink,
 
     /**
-     * The geometry of a window names no [com.davils.kiro.application.addon.navigation.window.WindowMode], or one of
-     * its numbers is not written in its canonical form or lies beyond
+     * The geometry of a window or of a place names no
+     * [com.davils.kiro.application.addon.navigation.window.WindowMode], or one of its numbers is not
+     * written in its canonical form or lies beyond
      * [com.davils.kiro.application.addon.navigation.Limits.MAX_WINDOW_EXTENT].
      *
      * @since 1.0.0

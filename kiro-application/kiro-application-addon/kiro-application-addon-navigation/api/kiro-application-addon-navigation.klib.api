@@ -194,6 +194,7 @@ final enum class com.davils.kiro.application.addon.navigation.state/SnapshotRefu
     enum entry Malformed // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal.Malformed|null[0]
     enum entry TooLarge // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal.TooLarge|null[0]
     enum entry TooManyLinks // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal.TooManyLinks|null[0]
+    enum entry TooManyPlaces // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal.TooManyPlaces|null[0]
     enum entry TooManyWindows // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal.TooManyWindows|null[0]
     enum entry UnsupportedVersion // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal.UnsupportedVersion|null[0]
 
@@ -237,6 +238,18 @@ final enum class com.davils.kiro.application.addon.navigation.window/WindowInsta
     final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.window/WindowInstances> // com.davils.kiro.application.addon.navigation.window/WindowInstances.values|values#static(){}[0]
 }
 
+final enum class com.davils.kiro.application.addon.navigation.window/WindowMemory : kotlin/Enum<com.davils.kiro.application.addon.navigation.window/WindowMemory> { // com.davils.kiro.application.addon.navigation.window/WindowMemory|null[0]
+    enum entry Automatic // com.davils.kiro.application.addon.navigation.window/WindowMemory.Automatic|null[0]
+    enum entry Forget // com.davils.kiro.application.addon.navigation.window/WindowMemory.Forget|null[0]
+    enum entry Keep // com.davils.kiro.application.addon.navigation.window/WindowMemory.Keep|null[0]
+
+    final val entries // com.davils.kiro.application.addon.navigation.window/WindowMemory.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.navigation.window/WindowMemory> // com.davils.kiro.application.addon.navigation.window/WindowMemory.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.navigation.window/WindowMemory // com.davils.kiro.application.addon.navigation.window/WindowMemory.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.window/WindowMemory> // com.davils.kiro.application.addon.navigation.window/WindowMemory.values|values#static(){}[0]
+}
+
 final enum class com.davils.kiro.application.addon.navigation.window/WindowMode : kotlin/Enum<com.davils.kiro.application.addon.navigation.window/WindowMode> { // com.davils.kiro.application.addon.navigation.window/WindowMode|null[0]
     enum entry Floating // com.davils.kiro.application.addon.navigation.window/WindowMode.Floating|null[0]
     enum entry Fullscreen // com.davils.kiro.application.addon.navigation.window/WindowMode.Fullscreen|null[0]
@@ -247,6 +260,30 @@ final enum class com.davils.kiro.application.addon.navigation.window/WindowMode 
 
     final fun valueOf(kotlin/String): com.davils.kiro.application.addon.navigation.window/WindowMode // com.davils.kiro.application.addon.navigation.window/WindowMode.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.window/WindowMode> // com.davils.kiro.application.addon.navigation.window/WindowMode.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.navigation.window/WindowOrigin : kotlin/Enum<com.davils.kiro.application.addon.navigation.window/WindowOrigin> { // com.davils.kiro.application.addon.navigation.window/WindowOrigin|null[0]
+    enum entry Automatic // com.davils.kiro.application.addon.navigation.window/WindowOrigin.Automatic|null[0]
+    enum entry Parent // com.davils.kiro.application.addon.navigation.window/WindowOrigin.Parent|null[0]
+    enum entry State // com.davils.kiro.application.addon.navigation.window/WindowOrigin.State|null[0]
+
+    final val entries // com.davils.kiro.application.addon.navigation.window/WindowOrigin.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.navigation.window/WindowOrigin> // com.davils.kiro.application.addon.navigation.window/WindowOrigin.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.navigation.window/WindowOrigin // com.davils.kiro.application.addon.navigation.window/WindowOrigin.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.window/WindowOrigin> // com.davils.kiro.application.addon.navigation.window/WindowOrigin.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.navigation.window/WindowRescue : kotlin/Enum<com.davils.kiro.application.addon.navigation.window/WindowRescue> { // com.davils.kiro.application.addon.navigation.window/WindowRescue|null[0]
+    enum entry Center // com.davils.kiro.application.addon.navigation.window/WindowRescue.Center|null[0]
+    enum entry Nearest // com.davils.kiro.application.addon.navigation.window/WindowRescue.Nearest|null[0]
+    enum entry Origin // com.davils.kiro.application.addon.navigation.window/WindowRescue.Origin|null[0]
+
+    final val entries // com.davils.kiro.application.addon.navigation.window/WindowRescue.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.navigation.window/WindowRescue> // com.davils.kiro.application.addon.navigation.window/WindowRescue.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.navigation.window/WindowRescue // com.davils.kiro.application.addon.navigation.window/WindowRescue.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.window/WindowRescue> // com.davils.kiro.application.addon.navigation.window/WindowRescue.values|values#static(){}[0]
 }
 
 final enum class com.davils.kiro.application.addon.navigation.window/WindowState : kotlin/Enum<com.davils.kiro.application.addon.navigation.window/WindowState> { // com.davils.kiro.application.addon.navigation.window/WindowState|null[0]
@@ -477,6 +514,8 @@ abstract interface com.davils.kiro.application.addon.navigation.window/WindowHan
         abstract fun <get-kind>(): com.davils.kiro.application.addon.navigation.window/WindowKind<*> // com.davils.kiro.application.addon.navigation.window/WindowHandle.kind.<get-kind>|<get-kind>(){}[0]
     abstract val pages // com.davils.kiro.application.addon.navigation.window/WindowHandle.pages|{}pages[0]
         abstract fun <get-pages>(): com.davils.kiro.application.addon.navigation.stack/PageRouter // com.davils.kiro.application.addon.navigation.window/WindowHandle.pages.<get-pages>|<get-pages>(){}[0]
+    abstract val parent // com.davils.kiro.application.addon.navigation.window/WindowHandle.parent|{}parent[0]
+        abstract fun <get-parent>(): com.davils.kiro.application.addon.navigation.window/WindowId? // com.davils.kiro.application.addon.navigation.window/WindowHandle.parent.<get-parent>|<get-parent>(){}[0]
     abstract val state // com.davils.kiro.application.addon.navigation.window/WindowHandle.state|{}state[0]
         abstract fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.navigation.window/WindowState> // com.davils.kiro.application.addon.navigation.window/WindowHandle.state.<get-state>|<get-state>(){}[0]
     abstract val title // com.davils.kiro.application.addon.navigation.window/WindowHandle.title|{}title[0]
@@ -963,10 +1002,18 @@ final class <#A: com.davils.kiro.application.core.controller/Controller> com.dav
         final fun <get-id>(): kotlin/String // com.davils.kiro.application.addon.navigation.window/WindowKind.id.<get-id>|<get-id>(){}[0]
     final val instances // com.davils.kiro.application.addon.navigation.window/WindowKind.instances|{}instances[0]
         final fun <get-instances>(): com.davils.kiro.application.addon.navigation.window/WindowInstances // com.davils.kiro.application.addon.navigation.window/WindowKind.instances.<get-instances>|<get-instances>(){}[0]
+    final val isFitted // com.davils.kiro.application.addon.navigation.window/WindowKind.isFitted|{}isFitted[0]
+        final fun <get-isFitted>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.window/WindowKind.isFitted.<get-isFitted>|<get-isFitted>(){}[0]
+    final val memory // com.davils.kiro.application.addon.navigation.window/WindowKind.memory|{}memory[0]
+        final fun <get-memory>(): com.davils.kiro.application.addon.navigation.window/WindowMemory // com.davils.kiro.application.addon.navigation.window/WindowKind.memory.<get-memory>|<get-memory>(){}[0]
     final val menus // com.davils.kiro.application.addon.navigation.window/WindowKind.menus|{}menus[0]
         final fun <get-menus>(): kotlin.collections/Set<com.davils.kiro.application.addon.navigation.menu/MenuKey> // com.davils.kiro.application.addon.navigation.window/WindowKind.menus.<get-menus>|<get-menus>(){}[0]
     final val onLastClosed // com.davils.kiro.application.addon.navigation.window/WindowKind.onLastClosed|{}onLastClosed[0]
         final fun <get-onLastClosed>(): com.davils.kiro.application.addon.navigation.window/LastWindowPolicy // com.davils.kiro.application.addon.navigation.window/WindowKind.onLastClosed.<get-onLastClosed>|<get-onLastClosed>(){}[0]
+    final val origin // com.davils.kiro.application.addon.navigation.window/WindowKind.origin|{}origin[0]
+        final fun <get-origin>(): com.davils.kiro.application.addon.navigation.window/WindowOrigin // com.davils.kiro.application.addon.navigation.window/WindowKind.origin.<get-origin>|<get-origin>(){}[0]
+    final val rescue // com.davils.kiro.application.addon.navigation.window/WindowKind.rescue|{}rescue[0]
+        final fun <get-rescue>(): com.davils.kiro.application.addon.navigation.window/WindowRescue // com.davils.kiro.application.addon.navigation.window/WindowKind.rescue.<get-rescue>|<get-rescue>(){}[0]
     final val start // com.davils.kiro.application.addon.navigation.window/WindowKind.start|{}start[0]
         final fun <get-start>(): com.davils.kiro.application.addon.navigation.route/Destination<*, *> // com.davils.kiro.application.addon.navigation.window/WindowKind.start.<get-start>|<get-start>(){}[0]
 
@@ -978,9 +1025,21 @@ final class <#A: com.davils.kiro.application.core.controller/Controller> com.dav
     final var instances // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.instances|{}instances[0]
         final fun <get-instances>(): com.davils.kiro.application.addon.navigation.window/WindowInstances // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.instances.<get-instances>|<get-instances>(){}[0]
         final fun <set-instances>(com.davils.kiro.application.addon.navigation.window/WindowInstances) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.instances.<set-instances>|<set-instances>(com.davils.kiro.application.addon.navigation.window.WindowInstances){}[0]
+    final var isFitted // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.isFitted|{}isFitted[0]
+        final fun <get-isFitted>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.isFitted.<get-isFitted>|<get-isFitted>(){}[0]
+        final fun <set-isFitted>(kotlin/Boolean) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.isFitted.<set-isFitted>|<set-isFitted>(kotlin.Boolean){}[0]
+    final var memory // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.memory|{}memory[0]
+        final fun <get-memory>(): com.davils.kiro.application.addon.navigation.window/WindowMemory // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.memory.<get-memory>|<get-memory>(){}[0]
+        final fun <set-memory>(com.davils.kiro.application.addon.navigation.window/WindowMemory) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.memory.<set-memory>|<set-memory>(com.davils.kiro.application.addon.navigation.window.WindowMemory){}[0]
     final var onLastClosed // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.onLastClosed|{}onLastClosed[0]
         final fun <get-onLastClosed>(): com.davils.kiro.application.addon.navigation.window/LastWindowPolicy // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.onLastClosed.<get-onLastClosed>|<get-onLastClosed>(){}[0]
         final fun <set-onLastClosed>(com.davils.kiro.application.addon.navigation.window/LastWindowPolicy) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.onLastClosed.<set-onLastClosed>|<set-onLastClosed>(com.davils.kiro.application.addon.navigation.window.LastWindowPolicy){}[0]
+    final var origin // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.origin|{}origin[0]
+        final fun <get-origin>(): com.davils.kiro.application.addon.navigation.window/WindowOrigin // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.origin.<get-origin>|<get-origin>(){}[0]
+        final fun <set-origin>(com.davils.kiro.application.addon.navigation.window/WindowOrigin) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.origin.<set-origin>|<set-origin>(com.davils.kiro.application.addon.navigation.window.WindowOrigin){}[0]
+    final var rescue // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.rescue|{}rescue[0]
+        final fun <get-rescue>(): com.davils.kiro.application.addon.navigation.window/WindowRescue // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.rescue.<get-rescue>|<get-rescue>(){}[0]
+        final fun <set-rescue>(com.davils.kiro.application.addon.navigation.window/WindowRescue) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.rescue.<set-rescue>|<set-rescue>(com.davils.kiro.application.addon.navigation.window.WindowRescue){}[0]
 
     final fun <#A1: com.davils.kiro.application.addon.navigation.route/Route> start(com.davils.kiro.application.addon.navigation.route/Destination<#A1, *>, #A1) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.start|start(com.davils.kiro.application.addon.navigation.route.Destination<0:0,*>;0:0){0§<com.davils.kiro.application.addon.navigation.route.Route>}[0]
     final fun controller(kotlin/Function1<com.davils.kiro.application.addon.navigation.window/WindowContext, #A>) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.controller|controller(kotlin.Function1<com.davils.kiro.application.addon.navigation.window.WindowContext,1:0>){}[0]
@@ -1541,6 +1600,8 @@ final class com.davils.kiro.application.addon.navigation.stack/PopUpTo { // com.
 final class com.davils.kiro.application.addon.navigation.state/NavigationSnapshot { // com.davils.kiro.application.addon.navigation.state/NavigationSnapshot|null[0]
     final val focus // com.davils.kiro.application.addon.navigation.state/NavigationSnapshot.focus|{}focus[0]
         final fun <get-focus>(): kotlin/Int // com.davils.kiro.application.addon.navigation.state/NavigationSnapshot.focus.<get-focus>|<get-focus>(){}[0]
+    final val places // com.davils.kiro.application.addon.navigation.state/NavigationSnapshot.places|{}places[0]
+        final fun <get-places>(): kotlin.collections/Map<kotlin/String, com.davils.kiro.application.addon.navigation.window/WindowGeometry> // com.davils.kiro.application.addon.navigation.state/NavigationSnapshot.places.<get-places>|<get-places>(){}[0]
     final val text // com.davils.kiro.application.addon.navigation.state/NavigationSnapshot.text|{}text[0]
         final fun <get-text>(): kotlin/String // com.davils.kiro.application.addon.navigation.state/NavigationSnapshot.text.<get-text>|<get-text>(){}[0]
     final val windows // com.davils.kiro.application.addon.navigation.state/NavigationSnapshot.windows|{}windows[0]
@@ -1998,6 +2059,8 @@ final object com.davils.kiro.application.addon.navigation/Limits { // com.davils
         final fun <get-MAX_PATH_SEGMENTS>(): kotlin/Int // com.davils.kiro.application.addon.navigation/Limits.MAX_PATH_SEGMENTS.<get-MAX_PATH_SEGMENTS>|<get-MAX_PATH_SEGMENTS>(){}[0]
     final const val MAX_PENDING // com.davils.kiro.application.addon.navigation/Limits.MAX_PENDING|{}MAX_PENDING[0]
         final fun <get-MAX_PENDING>(): kotlin/Int // com.davils.kiro.application.addon.navigation/Limits.MAX_PENDING.<get-MAX_PENDING>|<get-MAX_PENDING>(){}[0]
+    final const val MAX_PLACES // com.davils.kiro.application.addon.navigation/Limits.MAX_PLACES|{}MAX_PLACES[0]
+        final fun <get-MAX_PLACES>(): kotlin/Int // com.davils.kiro.application.addon.navigation/Limits.MAX_PLACES.<get-MAX_PLACES>|<get-MAX_PLACES>(){}[0]
     final const val MAX_QUERY_PARAMETERS // com.davils.kiro.application.addon.navigation/Limits.MAX_QUERY_PARAMETERS|{}MAX_QUERY_PARAMETERS[0]
         final fun <get-MAX_QUERY_PARAMETERS>(): kotlin/Int // com.davils.kiro.application.addon.navigation/Limits.MAX_QUERY_PARAMETERS.<get-MAX_QUERY_PARAMETERS>|<get-MAX_QUERY_PARAMETERS>(){}[0]
     final const val MAX_REDIRECTS // com.davils.kiro.application.addon.navigation/Limits.MAX_REDIRECTS|{}MAX_REDIRECTS[0]
