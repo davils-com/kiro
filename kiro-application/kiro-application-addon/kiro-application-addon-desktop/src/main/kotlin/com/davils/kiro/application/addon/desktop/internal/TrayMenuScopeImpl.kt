@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.desktop.internal
 
 import com.davils.kiro.application.addon.desktop.tray.TrayEntry
@@ -21,102 +23,21 @@ import com.davils.kiro.application.addon.desktop.tray.TrayMenuScope
 import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.message.Message
-import com.davils.kiro.ui.components.menu.MenuItemVariant
 import com.davils.kiro.ui.components.menu.MenuScope
+import com.davils.kiro.ui.components.menubar.native.NativeMenuEntry
+import com.davils.kiro.ui.components.menubar.native.nativeEntriesOf
 import com.davils.kiro.ui.icons.IconGraphic
+import com.davils.kore.core.annotation.DavilsInternal
 
 internal class TrayMenuScopeImpl(
-    private val scope: MenuScope,
+    private val menu: MenuScope,
     override val session: DesktopSession,
     override val isDark: Boolean,
     override val formats: Formats,
     private val entries: List<TrayEntry>,
-    private val calls: Calls,
-) : TrayMenuScope, MenuScope by scope {
+    private val calls: Containment,
+) : TrayMenuScope, MenuScope by menu {
     private var isContributed: Boolean = false
-
-    override fun item(
-        label: String,
-        onClick: () -> Unit,
-        enabled: Boolean,
-        icon: IconGraphic?,
-        shortcut: String?,
-        variant: MenuItemVariant,
-        isInset: Boolean,
-    ) {
-        scope.item(
-            label = label,
-            onClick = { calls.contained(name = ENTRY, action = onClick) },
-            enabled = enabled,
-            icon = icon,
-            shortcut = shortcut,
-            variant = variant,
-            isInset = isInset,
-        )
-    }
-
-    override fun checkbox(
-        label: String,
-        checked: Boolean,
-        onCheckedChange: (Boolean) -> Unit,
-        enabled: Boolean,
-        icon: IconGraphic?,
-        shortcut: String?,
-        isInset: Boolean,
-    ) {
-        scope.checkbox(
-            label = label,
-            checked = checked,
-            onCheckedChange = { value -> calls.contained(name = ENTRY) { onCheckedChange(value) } },
-            enabled = enabled,
-            icon = icon,
-            shortcut = shortcut,
-            isInset = isInset,
-        )
-    }
-
-    override fun <T> radio(
-        label: String,
-        value: T,
-        selected: T,
-        onSelect: (T) -> Unit,
-        enabled: Boolean,
-        icon: IconGraphic?,
-        shortcut: String?,
-        isInset: Boolean,
-    ) {
-        scope.radio(
-            label = label,
-            value = value,
-            selected = selected,
-            onSelect = { chosen -> calls.contained(name = ENTRY) { onSelect(chosen) } },
-            enabled = enabled,
-            icon = icon,
-            shortcut = shortcut,
-            isInset = isInset,
-        )
-    }
-
-    override fun sub(
-        label: String,
-        icon: IconGraphic?,
-        enabled: Boolean,
-        variant: MenuItemVariant,
-        isInset: Boolean,
-        content: MenuScope.() -> Unit,
-    ) {
-        scope.sub(label = label, icon = icon, enabled = enabled, variant = variant, isInset = isInset) {
-            val inner = TrayMenuScopeImpl(
-                scope = this,
-                session = session,
-                isDark = isDark,
-                formats = formats,
-                entries = emptyList(),
-                calls = calls,
-            )
-            inner.content()
-        }
-    }
 
     override fun show(label: String) {
         item(label = label, onClick = session::show)
@@ -134,6 +55,13 @@ internal class TrayMenuScopeImpl(
         item(label = label, onClick = session::quit)
     }
 
+    override fun group(label: String, icon: IconGraphic?, minimum: Int, content: TrayMenuScope.() -> Unit) {
+        val found = nativeEntriesOf { within(this).content() }
+        val count = found.count { entry -> entry !is NativeMenuEntry.Separator }
+        if (count < minimum) return content()
+        sub(label = label, icon = icon) { within(this).content() }
+    }
+
     override fun contributions() {
         if (isContributed) return
         isContributed = true
@@ -142,14 +70,21 @@ internal class TrayMenuScopeImpl(
 
     fun describe(menu: TrayMenuScope.() -> Unit) {
         calls.contained(name = MENU) { menu() }
-        val isComplete = isContributed || entries.isEmpty()
-        if (isComplete) return
+        if (isContributed) return
         separator()
         contributions()
     }
 
+    private fun within(scope: MenuScope): TrayMenuScope = TrayMenuScopeImpl(
+        menu = scope,
+        session = session,
+        isDark = isDark,
+        formats = formats,
+        entries = emptyList(),
+        calls = calls,
+    )
+
     private companion object {
-        const val ENTRY: String = "tray-entry"
         const val MENU: String = "tray-menu"
     }
 }

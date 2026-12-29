@@ -45,6 +45,8 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import java.util.concurrent.CopyOnWriteArrayList
 
+private const val BROKEN: String = "broken"
+private const val KEYED: Int = 3
 private const val SHOW: String = "Show"
 
 private const val QUIT: String = "Quit"
@@ -209,7 +211,7 @@ class TrayTest : FunSpec({
                 tray = {
                     icon { mark }
                     menu {
-                        item(label = SYNC, onClick = { error("broken") })
+                        item(label = SYNC, onClick = { error(BROKEN) })
                         error(SECRET)
                     }
                 },
@@ -227,6 +229,33 @@ class TrayTest : FunSpec({
                 val contained = records.filter { record -> "was contained" in record.message }
                 contained.map { record -> "${record.fields["call"]}" } shouldContain "\"tray-menu\""
                 records.none { record -> SECRET in "$record" } shouldBe true
+            }
+        }
+    }
+
+    context("an entry with a key of its own") {
+        test("is contained like every other one") {
+            val failures = CopyOnWriteArrayList<UnexpectedFailure>()
+            trayUiTest(
+                tray = {
+                    icon { mark }
+                    menu {
+                        item(label = SYNC, onClick = { error(BROKEN) }, key = 1)
+                        checkbox(label = SHOW, checked = false, onCheckedChange = { error(BROKEN) }, key = 2)
+                        sub(label = QUIT, key = 3) { item(label = SYNC, onClick = { error(BROKEN) }, key = 4) }
+                    }
+                },
+                application = {
+                    failure { sinks { sink(name = "crashes", sink = { report -> failures += report.failure }) } }
+                },
+            ) { stage ->
+                runOnIdle { stage.click(SYNC) }
+                val boxes = stage.entries.filterIsInstance<NativeMenuEntry.Checkbox>()
+                runOnIdle { boxes.single().onCheckedChange(true) }
+                val subs = stage.entries.filterIsInstance<NativeMenuEntry.Menu>()
+                val inner = subs.single().entries.filterIsInstance<NativeMenuEntry.Item>()
+                runOnIdle { inner.single().onClick() }
+                waitUntil(timeoutMillis = WAIT) { failures.size == KEYED }
             }
         }
     }

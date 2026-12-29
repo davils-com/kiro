@@ -54,7 +54,7 @@ internal class TrayPart(
             tooltip = tray.tooltip ?: name,
             menu = {
                 val scope = TrayMenuScopeImpl(
-                    scope = this,
+                    menu = ContainedMenu(scope = this, calls = calls),
                     session = session,
                     isDark = isDark,
                     formats = formats,

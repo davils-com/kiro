@@ -23,10 +23,10 @@ import com.davils.kore.kheck.LogLevel
 import com.davils.kore.kheck.Logger
 import com.davils.kore.kheck.log
 
-internal class Calls(private val application: Application) {
+internal class Calls(private val application: Application) : Containment {
     private val logger: Logger = application.logger.child(LOGGER)
 
-    fun contained(name: String, action: () -> Unit) {
+    override fun contained(name: String, action: () -> Unit) {
         val called = isolated { action() }
         called.onFailure { failure -> failed(name = name, failure = failure) }
     }

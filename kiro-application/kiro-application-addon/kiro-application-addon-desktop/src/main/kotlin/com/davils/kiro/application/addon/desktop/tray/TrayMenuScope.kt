@@ -20,10 +20,13 @@ import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.menu.MenuScope
+import com.davils.kiro.ui.icons.IconGraphic
 
 /**
  * Declares the entries of the menu of a tray: those of every menu of Kiro, and those that show and quit the
  * application.
+ *
+ * A separator shows only between two entries, so a menu can place one around [contributions] that may be empty.
  *
  * What a callback of an entry throws is contained, logged and reported to the failure handler of the application.
  *
@@ -90,6 +93,19 @@ public interface TrayMenuScope : MenuScope {
      * @since 1.0.0
      */
     public fun quit(label: Message)
+
+    /**
+     * Adds entries that belong together. From [minimum] entries on they stand in a submenu with [label], and before
+     * that directly in this menu, so that a single entry stays one click away and many do not flood the menu. A
+     * separator is no entry.
+     *
+     * @param label the text of the submenu.
+     * @param icon the icon before the label, or `null` for none.
+     * @param minimum how many entries make a submenu.
+     * @param content declares the entries; it runs twice where they make a submenu.
+     * @since 1.0.0
+     */
+    public fun group(label: String, icon: IconGraphic? = null, minimum: Int = 2, content: TrayMenuScope.() -> Unit)
 
     /**
      * Places the entries other addons add through [com.davils.kiro.application.addon.desktop.TrayEntries] here. A menu
