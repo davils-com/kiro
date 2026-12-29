@@ -91,6 +91,8 @@ import kotlinx.coroutines.launch
  * @param pages the page router whose stack the outlet shows.
  * @param modifier the modifier of the outlet.
  * @param style the look and motion of the outlet.
+ * @param isFocusMoved whether a page that opens now takes the focus. Turn it off while the focus must stay where it is,
+ *   such as in a search beside the outlet that opens pages while the user types.
  * @param leaveDialog shows the pending question of the leave confirmation, or `null` while none is pending.
  * @since 1.0.0
  */
@@ -99,6 +101,7 @@ public fun Outlet(
     pages: PageRouter,
     modifier: Modifier = Modifier,
     style: OutletStyle = outletStyle(),
+    isFocusMoved: Boolean = true,
     leaveDialog: @Composable (request: LeaveRequest?, confirmation: LeaveConfirmation) -> Unit = { request, asked ->
         LeaveDialog(request = request, onLeave = asked::confirm, onStay = asked::cancel)
     },
@@ -110,7 +113,13 @@ public fun Outlet(
     val focus = rememberFocusScopeState()
     CompositionLocalProvider(LocalHostedConfirmation provides confirmation) {
         Box(modifier = modifier.focusScope(focus)) {
-            PageLayer(pages = pages, holder = holder, style = style, focus = focus)
+            PageLayer(
+                pages = pages,
+                holder = holder,
+                style = style,
+                focus = focus,
+                isFocusMoved = isFocusMoved,
+            )
             OverlayLayer(pages = pages, holder = holder, style = style)
         }
         if (!isHosted) {
@@ -122,7 +131,13 @@ public fun Outlet(
 }
 
 @Composable
-private fun PageLayer(pages: PageRouter, holder: SaveableStateHolder, style: OutletStyle, focus: FocusScopeState) {
+private fun PageLayer(
+    pages: PageRouter,
+    holder: SaveableStateHolder,
+    style: OutletStyle,
+    focus: FocusScopeState,
+    isFocusMoved: Boolean,
+) {
     val frames = remember(pages) { framesOf(pages.stack) }
     val frame by frames.collectAsState(initial = PageFrame.of(pages.stack.value))
     val isReduced = Theme.current.motion.isReduced
@@ -138,7 +153,7 @@ private fun PageLayer(pages: PageRouter, holder: SaveableStateHolder, style: Out
         contentKey = { shown -> shown.entry?.id },
     ) { shown ->
         shown.entry?.let { entry ->
-            val isFocusTaken = remember { !isNested || focus.hasFocus }
+            val isFocusTaken = remember { isFocusMoved && (!isNested || focus.hasFocus) }
             EntryContent(entry = entry, holder = holder) {
                 Focused(isCurrent = entry === frame.entry, isFocusTaken = isFocusTaken) {
                     entry.destination.Shown(entry)

@@ -37,8 +37,8 @@ internal class ShellScopeImpl(
     override fun menu(key: MenuKey): MenuTree? = menus(key)
 
     @Composable
-    override fun Outlet(modifier: Modifier) {
-        Outlet(pages = pages, modifier = modifier, leaveDialog = leaveDialog)
+    override fun Outlet(modifier: Modifier, isFocusMoved: Boolean) {
+        Outlet(pages = pages, modifier = modifier, isFocusMoved = isFocusMoved, leaveDialog = leaveDialog)
     }
 
     override fun toString(): String = "ShellScope(${window.kind.id})"

@@ -59,8 +59,9 @@ public interface ShellScope {
      * Shows the pages of [window] with the leave dialog of the window host.
      *
      * @param modifier the modifier of the outlet.
+     * @param isFocusMoved whether a page that opens now takes the focus.
      * @since 1.0.0
      */
     @Composable
-    public fun Outlet(modifier: Modifier)
+    public fun Outlet(modifier: Modifier, isFocusMoved: Boolean = true)
 }

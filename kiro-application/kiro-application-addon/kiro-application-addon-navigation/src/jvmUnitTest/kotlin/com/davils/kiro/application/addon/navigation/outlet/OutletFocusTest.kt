@@ -16,7 +16,10 @@
 
 package com.davils.kiro.application.addon.navigation.outlet
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
@@ -29,6 +32,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.application.addon.navigation.NavigationBuilder
 import com.davils.kiro.application.addon.navigation.bench.HomeRoute
 import com.davils.kiro.application.addon.navigation.bench.ServerRoute
@@ -95,6 +99,8 @@ private val focusNavigation: NavigationBuilder.() -> Unit = {
     menu(Side) { item(List, label = "Entry") }
 }
 
+private const val BESIDE: String = "beside"
+
 @OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.press(key: Key) {
     onNode(isFocused()).performKeyInput { pressKey(key) }
@@ -119,6 +125,25 @@ class OutletFocusTest : FunSpec({
             waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute) }
             waitForIdle()
             onNodeWithTag(SECOND).assertIsFocused()
+        }
+    }
+
+    test("a new page leaves the focus where it is while the outlet does not move it") {
+        benchUiTest(navigation = focusNavigation, kind = Focused) { bench ->
+            setContent {
+                Themed {
+                    Column {
+                        Box(modifier = Modifier.testTag(BESIDE).size(8.dp).focusable())
+                        Outlet(pages = bench.pages, isFocusMoved = false)
+                    }
+                }
+            }
+            onNodeWithTag(BESIDE).requestFocus()
+            val _ = bench.real { pages.navigate(Detail, ServerRoute(id = 1)) {} }
+            waitUntil(timeoutMillis = WAIT) { bench.routes().size == 2 }
+            waitForIdle()
+            onNodeWithTag(CHOSEN).assertExists()
+            onNodeWithTag(BESIDE).assertIsFocused()
         }
     }
 

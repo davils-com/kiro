@@ -830,7 +830,7 @@ public final class com/davils/kiro/application/addon/navigation/outlet/LeaveGuar
 }
 
 public final class com/davils/kiro/application/addon/navigation/outlet/OutletKt {
-	public static final fun Outlet (Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/navigation/outlet/OutletStyle;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Outlet (Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/navigation/outlet/OutletStyle;ZLkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/outlet/OutletStyle {
@@ -1080,10 +1080,14 @@ public abstract interface class com/davils/kiro/application/addon/navigation/she
 }
 
 public abstract interface class com/davils/kiro/application/addon/navigation/shell/ShellScope {
-	public abstract fun Outlet (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun Outlet (Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;I)V
 	public abstract fun getPages ()Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;
 	public abstract fun getWindow ()Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;
 	public abstract fun menu (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;)Lcom/davils/kiro/application/addon/navigation/menu/MenuTree;
+}
+
+public final class com/davils/kiro/application/addon/navigation/shell/ShellScope$ComposeDefaultImpls {
+	public static final fun Outlet$default (Landroidx/compose/ui/Modifier;ZLcom/davils/kiro/application/addon/navigation/shell/ShellScope;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/shell/ShellStyle {
