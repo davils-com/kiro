@@ -1265,8 +1265,9 @@ install(Desktop) {
   and stays until the user closes it. It shows a `CenteredSplash` unless `content { }` says otherwise.
   `isAlwaysOnTop = true` keeps it above the windows of every application.
 - **The tray** shows while the application runs, also without a window when the window kind has
-  `onLastClosed = LastWindowPolicy.KeepRunning`. Other addons add entries through `TrayEntries`. On a
-  desktop without a tray `unsupported { }` runs instead.
+  `onLastClosed = LastWindowPolicy.KeepRunning`. Other addons add entries through `TrayEntries`, and
+  `group` puts entries that belong together into a submenu once there are enough of them. On a desktop without a tray
+  `unsupported { }` runs instead. `TestTray` reads the menu in a test.
   On Linux it is a `StatusNotifierItem` on the session bus with its menu, on X11 and on Wayland alike. KDE Plasma,
   Xfce, Cinnamon and most bars show it by themselves; GNOME needs the extension AppIndicator and KStatusNotifierItem
   Support. The tray follows its shell: it appears as soon as a shell shows icons and comes back after a restart of it,

@@ -28,6 +28,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   focus where it is while a search beside it opens pages.
 - **Groups of a menu that several addons share.** `group` takes an `id`, which joins the groups of one level,
   a `minimum` of entries below which the group gives way to them, and `isInitiallyOpen`.
+- **Leave guards that also speak when their page is covered.** `isAskedWhenCovered` of `leaveGuard` and `LeaveGuard` asks
+  before another page is shown over the entry, with `LeaveReason.Cover`, so that a form is not left with a draft.
+- **Windows that close together.** `closing` of a window kind takes a `WindowClosing`: a window closes alone, with its
+  children or with every open window. All of them are asked before the first one closes.
+- **`releaseFocusOnPress` in `kiro-ui-core`** takes the focus from a field when the user presses beside it, so that the
+  field takes over what was typed. Every `ChromeWindow` does it unless `isFocusReleased` of its `WindowOptions` is
+  `false`.
+- **Bars and segments that fit into a narrow place.** An `ActionBar` goes on in the next line, and a `SegmentGroup`
+  becomes a column unless `isStackedWhenNarrow` of its style is `false`.
+- **Groups in the tray.** `group` in the menu of a tray puts entries that belong together into a submenu once there are
+  `minimum` of them. A separator shows only between two entries.
+- **`TestTray` in `kiro-application-addon-desktop`** reads the menu of a tray in a test and chooses its entries.
 - **The `Slf4j` addon in `kiro-application-addon-slf4j`**, on the JVM only, which writes what libraries log through
   SLF4J into the logging of the application.
 - **Login items, package identity and the convention `kiro.jvm-serialization-library`.** `kiro-platform-foreign` adds
@@ -920,6 +932,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **One click on a button of the title bar is enough.** A click during which the pointer moved by a pixel started to move
+  the window and never reached the button, such as the one that closes the window. A move starts only beside the buttons
+  now, and after 4 dp.
+- **An entry of the tray with a `key` is contained.** What its callback threw reached the operating system instead of the
+  failure handler of the application.
+- **A `NumberInput` steps from what was typed.** A press on one of its buttons right after typing counted from the number
+  before, so that 18 typed over 14 became 15.
 - **A `SidebarTree` collapsed to its icons names its buttons.** A screen reader read them as buttons without a name.
 - **`Config` stops watching a configuration that another addon declared as soon as that addon is unloaded.** Two
   coroutines kept its values, so the classes of an addon from an archive were never released.

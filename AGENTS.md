@@ -584,6 +584,9 @@ rules keep it fit for critical infrastructure:
   check it for all of them.
 - **A finger that scrolls changes nothing.** A control that follows the pointer waits with `awaitGrip` until a finger
   taps, moves along the control or, on a plane, moves where nothing scrolls. A mouse and a pen are followed from the press on.
+- **A press beside every element takes the focus away.** `releaseFocusOnPress` does it for every `ChromeWindow`, so that
+  a field takes over what was typed. A press that an element handles stays with the element; only the title bar, whose
+  buttons take no focus, releases it with every press.
 - **A page that comes takes the focus, a page that goes takes none**, and a back returns to the element that had it.
 
 - **An item of a list has a key, not a place.** What a component keeps for an item, such as its focus, its highlight, its
@@ -965,6 +968,9 @@ Both are binding for every application of Davils on Kiro.
   restores it. `ChildPlaces` puts it there each time it opens. `WindowPlaces` holds the kept places by the id of the
   kind, beyond the life of a window. `WindowRescue` and `isFitted` decide what becomes of a kept place on other screens;
   only the desktop renderer knows the screens, so the check happens there, each time a window opens.
+- **Windows close together before the first one is gone.** `WindowClosing` of a kind names the windows that go with one;
+  `Farewell` asks all of them and closes none when one refuses. Never close the others after a window has closed: the
+  question would come from an application whose window is already gone.
 - **The history of the browser follows the window.** A new page is a new entry, a replaced page the same entry, the
   back and forward buttons go through the leave guards and an address that a guard keeps is restored. Every page gets
   an entry of its own, also when several open at once, and no entry is written while a step of the browser is still
