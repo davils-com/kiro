@@ -44,6 +44,7 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-application/kiro-application-addon/kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon, which runs kheck |
 | `kiro-application/kiro-application-addon/kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon, which ties an application to the process of the JVM or to the window of the browser through Knot |
 | `kiro-application/kiro-application-addon/kiro-application-addon-secret` | `com.davils:kiro-application-addon-secret` | The `Secrets` addon: the encrypted vault, its key guards, the keychains of the systems, the lock and the audit trail |
+| `kiro-application/kiro-application-addon/kiro-application-addon-slf4j` | `com.davils:kiro-application-addon-slf4j` | The `Slf4j` addon, on the JVM only: what libraries log through SLF4J goes into the logging of the application |
 | `kiro-application/kiro-application-addon/kiro-application-addon-system` | `com.davils:kiro-application-addon-system` | The `System` addon: the events of the operating system and the browser, sleep and wake, lock and session, network, clock, time zone, locale and shutdown, the detector, the inhibitors behind a policy, the tasks before a sleep and the block `system()` of `Config` |
 | `kiro-application/kiro-application-addon/kiro-application-addon-shortcut` | `com.davils:kiro-application-addon-shortcut` | The `Shortcuts` addon: actions, contexts and key sequences, the keymap with its conflicts, the host that carries them out, the overview and the capture of keys; it knows nothing of the navigation, which builds on it |
 | `kiro-application/kiro-application-addon/kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: routes, destinations with their content, the stack and the guards of every window, windows, menus, links and snapshots, and on screen the outlets, shells, widgets, inputs and the hosts of the desktop and the browser |
@@ -61,7 +62,8 @@ The root package of a module is `com.davils.kiro.<module without kiro- and with 
 ## Targets
 
 Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`, except `kiro-ui-window`,
-`kiro-application-addon-desktop`, `kiro-application-addon-autostart` and `kiro-platform-foreign`.
+`kiro-application-addon-desktop`, `kiro-application-addon-autostart`, `kiro-application-addon-slf4j` and
+`kiro-platform-foreign`.
 
 - `kiro-application-core` has no user interface, no Compose and no code of a platform. It applies `kiro.kotlin-library`
   and holds `kiro { }` in its root package, the extension points of an application in `failure`, `logging`,
@@ -81,6 +83,9 @@ Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasm
 - `kiro-application-addon-autostart` is a plain JVM library with its code in `src/main/kotlin` and its tests in
   `src/unitTest/kotlin`, because an autostart exists only on the desktop. It applies `kiro.jvm-serialization-library`
   for the settings of `autostart()` and draws nothing.
+- `kiro-application-addon-slf4j` is a plain JVM library on `kiro.jvm-library`. It is a module of its own and no part of
+  `kiro-application-addon-logging`, because SLF4J takes one provider per process: an application that brings another
+  one leaves it out. No module of Kiro depends on it, and no code of Kiro logs through SLF4J.
 - `kiro-application-addon-translation` applies `kiro.serialization-library`, knows nothing of Compose and hands the
   formats to the application through `ApplicationTranslations`.
 - `kiro-translation-core` applies `kiro.kotlin-library` and depends on Kore only, so that `kiro-ui` can use it.
@@ -197,7 +202,8 @@ The test rules of Kore apply. In addition:
   `kiro.ui-serialization-library` for `kiro-application-addon-navigation` and `kiro-application-addon-shortcut`,
   `kiro.jvm-serialization-library` for `kiro-application-addon-autostart`,
   `kiro.ui-library` for the other modules, among them `kiro-application-testing`, `kiro.kotlin-library` for
-  `kiro-translation-core`, `kiro.jvm-library` for `kiro-translation-compiler`, `kiro.language-data` for
+  `kiro-translation-core`, `kiro.jvm-library` for `kiro-translation-compiler` and
+  `kiro-application-addon-slf4j`, `kiro.language-data` for
   `kiro-translation-data`, `kiro.gradle-plugin` for `kiro-application-gradle` and `kiro.serialization-library` for
   `kiro-application-addon-translation`. A module with texts of its own applies `kiro.translations` as well and names its
   package and its bundle.

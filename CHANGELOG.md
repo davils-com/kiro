@@ -16,6 +16,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   user on Windows, an XDG autostart entry or the background portal of Flatpak on Linux, is reconciled at every start and
   every change of the settings, repaired, replaced when it points elsewhere and audited, written only for a trusted
   launcher with `--kiro-autostart`, and published as `AutostartEvent` on `kiro.autostart` with codes only.
+- **A search for sidebars in `kiro-ui-components`.** `SidebarSearchField` and `SidebarSearchHits` show what is found in
+  place of the menu, at most ten hits by default, each with its path and the characters that match, and are moved
+  through and taken with the keyboard. `SidebarSearchOptions` changes the limit, the filter and the texts, and while the
+  sidebar is collapsed to its icons a button opens it for the search.
+- **`TextSearch` in `kiro-translation-core`** finds texts without regard to case and accents, ranks them and tells which
+  characters match.
+- **`MenuBreadcrumb` in `kiro-application-addon-navigation`** shows where the active page stands in a menu; its root and
+  its groups open their entries.
+- **`trailTo` and `MenuNode.Item.route`** give the way to an item of a menu, and `isFocusMoved` of the `Outlet` leaves the
+  focus where it is while a search beside it opens pages.
+- **Groups of a menu that several addons share.** `group` takes an `id`, which joins the groups of one level,
+  a `minimum` of entries below which the group gives way to them, and `isInitiallyOpen`.
+- **The `Slf4j` addon in `kiro-application-addon-slf4j`**, on the JVM only, which writes what libraries log through
+  SLF4J into the logging of the application.
 - **Login items, package identity and the convention `kiro.jvm-serialization-library`.** `kiro-platform-foreign` adds
   `LoginItems` with `ServiceManagement` and `FakeLoginItems`, `PackageIdentity` with `WindowsPackageIdentity` and
   `FakePackageIdentity`, and `ObjectiveC.flag` for messages that answer with a `BOOL`; `build-logic` adds
@@ -732,6 +746,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The `Command` palette and the `Combobox` find entries without regard to accents**, such as `Größe` for `grosse`, and
+  a part of several words that starts at a word counts as the start of a word.
 - **The light theme sets its soft areas and its subtle texts apart from the background.** `fill.faint`, `fill.soft`,
   `fill.hover`, `fill.pressed`, `content.subtle` and `content.faint` are darker, which shows a pressed `Toggle`, the
   range of a `Calendar`.
@@ -904,6 +920,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A `SidebarTree` collapsed to its icons names its buttons.** A screen reader read them as buttons without a name.
 - **`Config` stops watching a configuration that another addon declared as soon as that addon is unloaded.** Two
   coroutines kept its values, so the classes of an addon from an archive were never released.
 - **A selected day of the previous or next month can be read in a `Calendar`.** Its number was gray on the accent of the

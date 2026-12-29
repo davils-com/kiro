@@ -36,6 +36,7 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-application-addon-desktop` | `com.davils:kiro-application-addon-desktop` | The `Desktop` addon (JVM only): the splash screen that shows the start of an application, the tray with its menu, and the notifications of the operating system |
 | `kiro-application-addon-filesystem` | `com.davils:kiro-application-addon-filesystem` | The `FileSystem` addon: the files of an application through [Katalog](https://github.com/davils-com/katalog) |
 | `kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon: runs [kheck](https://github.com/davils-com/kheck) behind every logger of the application |
+| `kiro-application-addon-slf4j` | `com.davils:kiro-application-addon-slf4j` | The `Slf4j` addon (JVM only): what libraries log through SLF4J goes into the logging of the application |
 | `kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon: ties the application to the process of the JVM or to the window of the browser |
 | `kiro-application-addon-secret` | `com.davils:kiro-application-addon-secret` | The `Secrets` addon: passwords, tokens and keys encrypted with [Krypt](https://github.com/davils-com/krypt), with the root key in the keychain of macOS, Windows or Linux |
 | `kiro-application-addon-shortcut` | `com.davils:kiro-application-addon-shortcut` | The `Shortcuts` addon: keyboard shortcuts for the whole application and for parts of a window, key sequences, bindings that the user and an administrator change, the conflicts between them, and an overview |
@@ -461,8 +462,11 @@ suspend fun main() {
 - **`Logging` runs kheck** behind the application, its shutdown, its failure handler, its event bus, its host and every
   addon, and closes last. Without it the application writes no log. Its instance is the logging of kheck, so
   `application.host.addons.find(Logging)?.levels?.set("com.acme", LogLevel.Debug)` changes a level while it runs.
-- **Both take effect before `kiro { }` returns**, whatever the order of the addons is, and can be unloaded, loaded and
-  reloaded while the host runs like every other addon.
+- **`Slf4j` brings the libraries along**: `install(Slf4j)` next to `Logging` writes what they log through SLF4J into the
+  same logging, also what they logged before the start. SLF4J takes one provider per process, so leave the module out
+  of an application that brings another one, such as Logback.
+- **`Process` and `Logging` take effect before `kiro { }` returns**, whatever the order of the addons is, and can be
+  unloaded, loaded and reloaded while the host runs like every other addon.
 - **Every problem is reported at once**, also when a block replaces what the application sets itself, such as the
   shutdown of the host, and a refused description leaves nothing behind. Only what `kheck { }` and `jvm { }` describe is
   checked after everything else was found valid.
@@ -588,6 +592,23 @@ fun NavigationBuilder.console() {
 
 A route with values implements `equals` and `hashCode`. Guards, roles, conditional redirects, sections, results,
 dialogs and sheets are declared on the destination; a page moves on with `pages.navigate(Server, ServerRoute(id = 7))`.
+
+A menu grows with the addons that add to it, and its groups with it:
+
+```kotlin
+menu(Primary) {
+    group(label = "Tools", id = "tools", minimum = 2) { item(destination = Home, label = "Overview") }
+}
+```
+
+- **Groups of one level with the same `id` are one group**, whoever adds them; the first one gives the label and the
+  icon.
+- **A group appears once enough belongs together.** Below its `minimum` its entries take its place, on every level.
+- **`MenuSidebar` with `MenuSidebarGroups.Collapsible` shows them as dropdowns** in dropdowns, open at first unless
+  `isInitiallyOpen` says otherwise. `MenuBreadcrumb` shows where the active page stands, and each step opens the entries
+  next to it.
+- **A sidebar can be searched** with `SidebarSearchField` in its header and `SidebarSearchHits` in place of the menu, by
+  what an application declares as a `SidebarSearchHit`: ten hits by default, found without regard to case and accents.
 
 Behind every page stands a `Controller`, and the compiler asks for it:
 
