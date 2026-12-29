@@ -78,6 +78,16 @@ class WindowControllerTest : FunSpec({
             }
         }
 
+        test("knows the routes the window opens with before a page exists") {
+            desk(Files) {
+                val plain = router.open(Library).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                val window = router.open(Library, FilesRoute).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                val shelves = listOf(plain, window).map { opened -> checkNotNull(opened.controllerOf(Library)) }
+                val routes = shelves.map { shelf -> shelf.context.routes }
+                routes shouldBe listOf(listOf(HomeRoute), listOf(HomeRoute, FilesRoute))
+            }
+        }
+
         test("starts before the first page and stops with the window") {
             desk {
                 val window = router.open(Library).shouldBeInstanceOf<WindowOpenResult.Opened>().window

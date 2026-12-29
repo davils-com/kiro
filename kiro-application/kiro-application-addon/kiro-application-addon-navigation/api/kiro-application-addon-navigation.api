@@ -1781,6 +1781,7 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowClo
 }
 
 public abstract interface class com/davils/kiro/application/addon/navigation/window/WindowContext {
+	public abstract fun getRoutes ()Ljava/util/List;
 	public abstract fun getWindow ()Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;
 }
 

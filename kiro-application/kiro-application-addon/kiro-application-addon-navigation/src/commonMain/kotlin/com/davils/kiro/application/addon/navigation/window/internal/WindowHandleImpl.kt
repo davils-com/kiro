@@ -42,6 +42,7 @@ import com.davils.kiro.application.core.controller.ControllerLifetime
 import com.davils.kiro.application.core.patience.Patience
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.CoroutineScope
@@ -135,7 +136,8 @@ internal class WindowHandleImpl(
     }
 
     suspend fun begin(navigation: NavigationKind, wishes: List<Wish>): NavigationResult {
-        val opened = kind.open(WindowContextImpl(this))
+        val routes = wishes.map { wish -> wish.target.route }
+        val opened = kind.open(WindowContextImpl(window = this, routes = routes.immutableList()))
         val cause = opened.fold(onSuccess = ::startFailureOf, onFailure = { failure -> failure })
         if (cause != null) {
             report(cause)

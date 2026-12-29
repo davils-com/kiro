@@ -517,6 +517,8 @@ abstract interface com.davils.kiro.application.addon.navigation.state/SnapshotSt
 }
 
 abstract interface com.davils.kiro.application.addon.navigation.window/WindowContext { // com.davils.kiro.application.addon.navigation.window/WindowContext|null[0]
+    abstract val routes // com.davils.kiro.application.addon.navigation.window/WindowContext.routes|{}routes[0]
+        abstract fun <get-routes>(): kotlin.collections/List<com.davils.kiro.application.addon.navigation.route/Route> // com.davils.kiro.application.addon.navigation.window/WindowContext.routes.<get-routes>|<get-routes>(){}[0]
     abstract val window // com.davils.kiro.application.addon.navigation.window/WindowContext.window|{}window[0]
         abstract fun <get-window>(): com.davils.kiro.application.addon.navigation.window/WindowHandle // com.davils.kiro.application.addon.navigation.window/WindowContext.window.<get-window>|<get-window>(){}[0]
 }

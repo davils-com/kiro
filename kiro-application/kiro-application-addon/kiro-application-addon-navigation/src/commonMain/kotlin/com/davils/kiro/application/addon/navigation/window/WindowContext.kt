@@ -16,8 +16,10 @@
 
 package com.davils.kiro.application.addon.navigation.window
 
+import com.davils.kiro.application.addon.navigation.route.Route
+
 /**
- * What the controller of a window gets: its window.
+ * What the controller of a window gets: its window and the routes it opens with.
  *
  * Thread-safe.
  *
@@ -30,4 +32,16 @@ public interface WindowContext {
      * @since 1.0.0
      */
     public val window: WindowHandle
+
+    /**
+     * The routes the window opens with, from the start of its kind to the page on top; more than two only for a window
+     * a snapshot restores. A kind whose start has parameters reads from the first one what the window is for, such as
+     * the project it shows, before any page exists.
+     *
+     * A route guard may still lead somewhere else, and the pages change afterwards; [WindowHandle.pages] tells what
+     * is shown.
+     *
+     * @since 1.0.0
+     */
+    public val routes: List<Route>
 }
