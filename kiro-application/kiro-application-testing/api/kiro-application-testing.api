@@ -265,3 +265,20 @@ public final class com/davils/kiro/application/testing/WindowCall$ReportGeometry
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/application/testing/architecture/ArchitectureCheck {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lkotlin/reflect/KClass;Ljava/util/List;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/reflect/KClass;Ljava/util/List;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun toString ()Ljava/lang/String;
+	public final fun violations ()Ljava/util/List;
+}
+
+public final class com/davils/kiro/application/testing/architecture/ArchitectureViolation {
+	public static final field $stable I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlace ()Ljava/lang/String;
+	public final fun getProblem ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
