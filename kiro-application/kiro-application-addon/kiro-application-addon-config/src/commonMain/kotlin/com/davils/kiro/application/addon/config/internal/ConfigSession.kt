@@ -35,6 +35,7 @@ import com.davils.konfig.store.configStore
 import com.davils.konfig.store.storage.ConfigStorage
 import com.davils.konfig.store.storage.fileStorage
 import com.davils.kore.core.failure.attempted
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -114,6 +115,7 @@ internal class ConfigSession(
     ) {
         val live: LiveConfigs = LiveConfigs(opened = configs, policyFirst = policyFirst)
         private val owners: MutableMap<String, ConfigDeclaration<*>> = mutableMapOf()
+        private val observers: MutableMap<String, Job> = mutableMapOf()
 
         suspend fun begin() {
             val extensions = contributed.values.value
@@ -156,6 +158,7 @@ internal class ConfigSession(
             val id = declaration.definition.id
             if (owners[id] !== declaration) return
             val _ = owners.remove(id)
+            observers.remove(id)?.cancel()
             configs.remove(id)?.close()
             policyFirst.closed(id)
         }
@@ -185,8 +188,8 @@ internal class ConfigSession(
         }
 
         private fun announce(config: Config<*>, declaration: ConfigDeclaration<*>) {
-            val _ = context.scope.launch { located(config, declaration) }
-            val _ = context.scope.launch {
+            observers[config.definition.id] = context.scope.launch {
+                val _ = launch { located(config, declaration) }
                 config.pendingRestart.drop(1).collect { values ->
                     if (values.isNotEmpty()) log.waiting(configuration = config.definition.id, values = values.size)
                 }

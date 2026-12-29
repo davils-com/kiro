@@ -34,7 +34,10 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -63,6 +66,8 @@ private val contributing: Addon<*, *, Configs> = createAddon(id = "com.acme.bill
 
 private fun Application.valueOf(definition: ConfigDefinition<Server>): Server =
     checkNotNull(configs.find(definition)).value.value
+
+private val Job.descendants: Int get() = children.sumOf { child -> 1 + child.descendants }
 
 class ConfigReloadingTest : FunSpec({
     test("applies what could not be read before, in the configurations of the application and of other addons") {
@@ -104,6 +109,24 @@ class ConfigReloadingTest : FunSpec({
             disk.write(scope = scope, path = USER, text = "port: $NEXT")
             application.configs.reloadAll()
             application.valueOf(ServerConfig).port shouldBe FIRST
+            val _ = application.stop()
+        }
+    }
+
+    test("stops watching a configuration together with the addon that declared it") {
+        scoped { scope ->
+            val disk = Disk()
+            val application = disk.started(scope) { configuration(ServerConfig) }
+            val running = scope.coroutineContext.job
+            val before = running.descendants
+            application.host.load(contributing).failureOrNull() shouldBe null
+            val _ = application.configs.await(OtherConfig)
+            eventually(PATIENCE) { running.descendants shouldBeGreaterThan before }
+            application.host.unload(contributing.id).failureOrNull() shouldBe null
+            eventually(PATIENCE) {
+                application.configs.find(OtherConfig) shouldBe null
+                running.descendants shouldBe before
+            }
             val _ = application.stop()
         }
     }

@@ -885,6 +885,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`Config` stops watching a configuration that another addon declared as soon as that addon is unloaded.** Two
+  coroutines kept its values, so the classes of an addon from an archive were never released.
 - **A selected day of the previous or next month can be read in a `Calendar`.** Its number was gray on the accent of the
   selection, also at an end of a selected range, with a contrast of about 1 to 1 in the light theme.
 - **A chart shows its tooltip under a pointer that only moves.** After the first place it had needed a click.
