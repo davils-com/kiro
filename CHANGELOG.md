@@ -26,6 +26,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its groups open their entries.
 - **`trailTo` and `MenuNode.Item.route`** give the way to an item of a menu, and `isFocusMoved` of the `Outlet` leaves the
   focus where it is while a search beside it opens pages.
+- **A dialog for directories.** `pickDirectory` of `FilePicker` lets a person choose a directory, through the desktop
+  portal on Linux and the dialogs of Windows and macOS. `DirectoryRequest` sets its title and where it opens.
+- **Cards to choose from.** `RadioGroupCard` in `kiro-ui-components` is a choice of a `RadioGroup` with a picture, a
+  title and a description. `RadioCardStyle` changes every detail of it.
+- **A swarm that forms figures.** `Swarm` and `SwarmArt` in `kiro-ui-motion` draw a figure in space out of symbols or
+  dots, which sways, catches light and gives way to the pointer. A new `SwarmFigure` makes the particles fly there from
+  wherever they are, also in the middle of a flight. `SwarmArtStyle` changes every detail of it.
+- **A circle that opens onto a change.** `Reveal` in `kiro-ui-effects` shows new content, such as another theme, in a
+  growing circle from the last press while the old picture stays around it.
+- **The routes of a window in its `WindowContext`**, so that the controller of a window knows what the window is for
+  before a page exists.
 - **Groups of a menu that several addons share.** `group` takes an `id`, which joins the groups of one level,
   a `minimum` of entries below which the group gives way to them, and `isInitiallyOpen`.
 - **Leave guards that also speak when their page is covered.** `isAskedWhenCovered` of `leaveGuard` and `LeaveGuard` asks
