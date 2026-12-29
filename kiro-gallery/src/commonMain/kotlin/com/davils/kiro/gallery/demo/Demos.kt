@@ -990,6 +990,7 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Meteors Art") { MeteorsArtDemo() },
             DemoSection(name = "Particles Art") { ParticlesArtDemo() },
             DemoSection(name = "Starfield Art") { StarfieldArtDemo() },
+            DemoSection(name = "Swarm Art", title = "A swarm between two figures") { SwarmArtDemo() },
         ),
     ),
     GalleryDemo(
@@ -1079,6 +1080,7 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Radio Group") { RadioGroupDemo() },
             DemoSection(name = "Radio Group Horizontal", title = "Horizontal") { RadioGroupHorizontalDemo() },
             DemoSection(name = "Radio Group Description", title = "With descriptions") { RadioGroupDescriptionDemo() },
+            DemoSection(name = "Radio Group Card", title = "Cards") { RadioGroupCardDemo() },
             DemoSection(name = "Radio Group Disabled", title = "Disabled option") { RadioGroupDisabledDemo() },
             DemoSection(name = "Radio Group Validation", title = "Validation") { RadioGroupValidationDemo() },
         ),
@@ -1101,6 +1103,11 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Resizable Vertical", title = "Vertical") { ResizableVerticalDemo() },
             DemoSection(name = "Resizable Collapsible", title = "Collapsible panel") { ResizableCollapsibleDemo() },
         ),
+    ),
+    GalleryDemo(
+        name = "Reveal",
+        category = GalleryCategory.Effects,
+        sections = listOf(DemoSection(name = "Reveal", title = "A theme that opens in a circle") { RevealDemo() }),
     ),
     GalleryDemo(
         name = "Sandbox",
