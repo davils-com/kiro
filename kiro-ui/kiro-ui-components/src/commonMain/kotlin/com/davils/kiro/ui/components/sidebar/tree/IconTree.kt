@@ -26,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.InlineScope
 import com.davils.kiro.ui.components.dropdownmenu.DropdownMenu
@@ -75,7 +77,7 @@ private fun <T> IconNode(node: TreeNode<T>, state: SidebarTreeState<T>, style: S
                         node.onClick()
                     }
                 },
-                modifier = dimmed(isEnabled = node.isEnabled, style = style),
+                modifier = named(node.label).then(dimmed(isEnabled = node.isEnabled, style = style)),
                 isActive = isActive,
                 tooltip = node.label,
                 style = style,
@@ -100,9 +102,13 @@ private fun <T> Flyout(
         expanded = isOpen,
         onExpandedChange = { open -> isOpen = open },
         trigger = {
-            SidebarMenuButton(onClick = { isOpen = true }, isActive = isActive, tooltip = branch.label, style = style) {
-                Glyph(node = branch)
-            }
+            SidebarMenuButton(
+                onClick = { isOpen = true },
+                modifier = named(branch.label),
+                isActive = isActive,
+                tooltip = branch.label,
+                style = style,
+            ) { Glyph(node = branch) }
         },
         placement = Placement(side = Side.End, align = Align.Start),
     ) {
@@ -159,6 +165,8 @@ private fun <T> Map<T, T>.isAncestor(of: T?, candidate: T): Boolean {
     val start = of ?: return false
     return generateSequence(this[start]) { parent -> this[parent] }.any { parent -> parent == candidate }
 }
+
+private fun named(label: String): Modifier = Modifier.semantics { contentDescription = label }
 
 private fun dimmed(isEnabled: Boolean, style: SidebarStyle): Modifier {
     if (isEnabled) return Modifier

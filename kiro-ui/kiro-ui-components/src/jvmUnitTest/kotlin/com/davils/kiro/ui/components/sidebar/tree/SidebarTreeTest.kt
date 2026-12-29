@@ -25,6 +25,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -191,6 +192,7 @@ class SidebarTreeTest : FunSpec({
                 }
 
                 onNodeWithText(HOME).assertDoesNotExist()
+                onNodeWithContentDescription(HOME).assertExists()
                 onAllNodes(hasClickAction())[1].performClick()
                 waitForIdle()
                 onNodeWithText(KIDE).performClick()
