@@ -6592,6 +6592,108 @@ public final class com/davils/kiro/ui/components/sidebar/SidebarVariant : java/l
 	public static fun values ()[Lcom/davils/kiro/ui/components/sidebar/SidebarVariant;
 }
 
+public final class com/davils/kiro/ui/components/sidebar/search/SidebarSearchFieldKt {
+	public static final fun SidebarSearchField (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchState;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchOptions;Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public abstract interface class com/davils/kiro/ui/components/sidebar/search/SidebarSearchFilter {
+	public static final field Companion Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchFilter$Companion;
+	public abstract fun matching (Ljava/lang/String;Ljava/util/List;)Ljava/util/List;
+}
+
+public final class com/davils/kiro/ui/components/sidebar/search/SidebarSearchFilter$Companion {
+	public final fun none ()Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchFilter;
+	public final fun ranked ()Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchFilter;
+}
+
+public final class com/davils/kiro/ui/components/sidebar/search/SidebarSearchHit {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/Object;Ljava/lang/String;Ljava/util/List;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/Object;Ljava/lang/String;Ljava/util/List;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getKeywords ()Ljava/util/List;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getPath ()Ljava/util/List;
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/sidebar/search/SidebarSearchHitsKt {
+	public static final fun SidebarSearchHits (Ljava/util/List;Ljava/lang/String;Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchState;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchOptions;Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/components/sidebar/search/SidebarSearchOptions {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchOptions$Companion;
+	public static final field DEFAULT_LIMIT I
+	public fun <init> ()V
+	public fun <init> (ILcom/davils/kiro/ui/components/sidebar/search/SidebarSearchFilter;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (ILcom/davils/kiro/ui/components/sidebar/search/SidebarSearchFilter;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (ILcom/davils/kiro/ui/components/sidebar/search/SidebarSearchFilter;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchOptions;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchOptions;ILcom/davils/kiro/ui/components/sidebar/search/SidebarSearchFilter;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEmptyText ()Ljava/lang/String;
+	public final fun getFilter ()Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchFilter;
+	public final fun getLimit ()I
+	public final fun getPlaceholder ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/sidebar/search/SidebarSearchOptions$Companion {
+}
+
+public final class com/davils/kiro/ui/components/sidebar/search/SidebarSearchState {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun focus ()V
+	public final fun getHighlighted ()Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/ui/components/sidebar/search/SidebarSearchStateKt {
+	public static final fun rememberSidebarSearchState (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchState;
+}
+
+public final class com/davils/kiro/ui/components/sidebar/search/SidebarSearchStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/inputgroup/InputGroupStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Landroidx/compose/ui/text/SpanStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;FFLandroidx/compose/ui/text/TextStyle;JFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-3iKhfZs (Lcom/davils/kiro/ui/components/inputgroup/InputGroupStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Landroidx/compose/ui/text/SpanStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;FFLandroidx/compose/ui/text/TextStyle;JF)Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchStyle;
+	public static synthetic fun copy-3iKhfZs$default (Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchStyle;Lcom/davils/kiro/ui/components/inputgroup/InputGroupStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Landroidx/compose/ui/text/SpanStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;FFLandroidx/compose/ui/text/TextStyle;JFILjava/lang/Object;)Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClearButton ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getClearIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getClearLabel ()Ljava/lang/String;
+	public final fun getEmptyColor-0d7_KjU ()J
+	public final fun getEmptyPadding-D9Ej5fM ()F
+	public final fun getEmptyStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getField ()Lcom/davils/kiro/ui/components/inputgroup/InputGroupStyle;
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getHitPadding-D9Ej5fM ()F
+	public final fun getMatch ()Landroidx/compose/ui/text/SpanStyle;
+	public final fun getPathColor-0d7_KjU ()J
+	public final fun getPathSeparator ()Ljava/lang/String;
+	public final fun getPathStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getSearchIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/components/sidebar/search/SidebarSearchStyles {
+	public static final field Companion Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchStyle;
+}
+
+public final class com/davils/kiro/ui/components/sidebar/search/SidebarSearchStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchStyles;
+}
+
+public final class com/davils/kiro/ui/components/sidebar/search/SidebarSearchStylesKt {
+	public static final fun getSidebarSearchStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun sidebarSearchStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/sidebar/search/SidebarSearchStyle;
+}
+
 public final class com/davils/kiro/ui/components/sidebar/tree/SidebarTreeKt {
 	public static final fun SidebarTree (Lcom/davils/kiro/ui/components/sidebar/tree/SidebarTreeState;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/sidebar/SidebarStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }

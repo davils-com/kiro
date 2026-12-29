@@ -483,6 +483,15 @@ final enum class com.davils.kiro.ui.components/Orientation : kotlin/Enum<com.dav
     final fun values(): kotlin/Array<com.davils.kiro.ui.components/Orientation> // com.davils.kiro.ui.components/Orientation.values|values#static(){}[0]
 }
 
+abstract fun interface <#A: kotlin/Any?> com.davils.kiro.ui.components.sidebar.search/SidebarSearchFilter { // com.davils.kiro.ui.components.sidebar.search/SidebarSearchFilter|null[0]
+    abstract fun matching(kotlin/String, kotlin.collections/List<com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit<#A>>): kotlin.collections/List<com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit<#A>> // com.davils.kiro.ui.components.sidebar.search/SidebarSearchFilter.matching|matching(kotlin.String;kotlin.collections.List<com.davils.kiro.ui.components.sidebar.search.SidebarSearchHit<1:0>>){}[0]
+
+    final object Companion { // com.davils.kiro.ui.components.sidebar.search/SidebarSearchFilter.Companion|null[0]
+        final fun <#A2: kotlin/Any?> none(): com.davils.kiro.ui.components.sidebar.search/SidebarSearchFilter<#A2> // com.davils.kiro.ui.components.sidebar.search/SidebarSearchFilter.Companion.none|none(){0§<kotlin.Any?>}[0]
+        final fun <#A2: kotlin/Any?> ranked(): com.davils.kiro.ui.components.sidebar.search/SidebarSearchFilter<#A2> // com.davils.kiro.ui.components.sidebar.search/SidebarSearchFilter.Companion.ranked|ranked(){0§<kotlin.Any?>}[0]
+    }
+}
+
 abstract fun interface com.davils.kiro.ui.components.accordion/AccordionStyles { // com.davils.kiro.ui.components.accordion/AccordionStyles|null[0]
     abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.components.accordion/AccordionStyle // com.davils.kiro.ui.components.accordion/AccordionStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
 
@@ -1259,6 +1268,15 @@ abstract fun interface com.davils.kiro.ui.components.sheet/SheetStyles { // com.
     final object Companion { // com.davils.kiro.ui.components.sheet/SheetStyles.Companion|null[0]
         final val Default // com.davils.kiro.ui.components.sheet/SheetStyles.Companion.Default|{}Default[0]
             final fun <get-Default>(): com.davils.kiro.ui.components.sheet/SheetStyles // com.davils.kiro.ui.components.sheet/SheetStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+abstract fun interface com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyles { // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyles // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
     }
 }
 
@@ -2795,6 +2813,57 @@ final class <#A: kotlin/Any?> com.davils.kiro.ui.components.datatable/DataTableV
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.components.datatable/DataTableView.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.components.datatable/DataTableView.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.components.datatable/DataTableView.toString|toString(){}[0]
+}
+
+final class <#A: kotlin/Any?> com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit { // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit|null[0]
+    constructor <init>(#A, kotlin/String, kotlin.collections/List<kotlin/String> = ..., com.davils.kiro.ui.icons/IconGraphic? = ..., kotlin.collections/List<kotlin/String> = ...) // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.<init>|<init>(1:0;kotlin.String;kotlin.collections.List<kotlin.String>;com.davils.kiro.ui.icons.IconGraphic?;kotlin.collections.List<kotlin.String>){}[0]
+
+    final val icon // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.icon|{}icon[0]
+        final fun <get-icon>(): com.davils.kiro.ui.icons/IconGraphic? // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.icon.<get-icon>|<get-icon>(){}[0]
+    final val keywords // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.keywords|{}keywords[0]
+        final fun <get-keywords>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.keywords.<get-keywords>|<get-keywords>(){}[0]
+    final val label // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.label|{}label[0]
+        final fun <get-label>(): kotlin/String // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.label.<get-label>|<get-label>(){}[0]
+    final val path // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.path|{}path[0]
+        final fun <get-path>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.path.<get-path>|<get-path>(){}[0]
+    final val value // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.value|{}value[0]
+        final fun <get-value>(): #A // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.value.<get-value>|<get-value>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit.toString|toString(){}[0]
+}
+
+final class <#A: kotlin/Any?> com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions { // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions|null[0]
+    constructor <init>(kotlin/Int = ..., com.davils.kiro.ui.components.sidebar.search/SidebarSearchFilter<#A> = ..., kotlin/String? = ..., kotlin/String? = ...) // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.<init>|<init>(kotlin.Int;com.davils.kiro.ui.components.sidebar.search.SidebarSearchFilter<1:0>;kotlin.String?;kotlin.String?){}[0]
+
+    final val emptyText // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.emptyText|{}emptyText[0]
+        final fun <get-emptyText>(): kotlin/String? // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.emptyText.<get-emptyText>|<get-emptyText>(){}[0]
+    final val filter // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.filter|{}filter[0]
+        final fun <get-filter>(): com.davils.kiro.ui.components.sidebar.search/SidebarSearchFilter<#A> // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.filter.<get-filter>|<get-filter>(){}[0]
+    final val limit // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.limit|{}limit[0]
+        final fun <get-limit>(): kotlin/Int // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.limit.<get-limit>|<get-limit>(){}[0]
+    final val placeholder // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.placeholder|{}placeholder[0]
+        final fun <get-placeholder>(): kotlin/String? // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.placeholder.<get-placeholder>|<get-placeholder>(){}[0]
+
+    final fun copy(kotlin/Int = ..., com.davils.kiro.ui.components.sidebar.search/SidebarSearchFilter<#A> = ..., kotlin/String? = ..., kotlin/String? = ...): com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions<#A> // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.copy|copy(kotlin.Int;com.davils.kiro.ui.components.sidebar.search.SidebarSearchFilter<1:0>;kotlin.String?;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.Companion|null[0]
+        final const val DEFAULT_LIMIT // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.Companion.DEFAULT_LIMIT|{}DEFAULT_LIMIT[0]
+            final fun <get-DEFAULT_LIMIT>(): kotlin/Int // com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions.Companion.DEFAULT_LIMIT.<get-DEFAULT_LIMIT>|<get-DEFAULT_LIMIT>(){}[0]
+    }
+}
+
+final class <#A: kotlin/Any?> com.davils.kiro.ui.components.sidebar.search/SidebarSearchState { // com.davils.kiro.ui.components.sidebar.search/SidebarSearchState|null[0]
+    constructor <init>() // com.davils.kiro.ui.components.sidebar.search/SidebarSearchState.<init>|<init>(){}[0]
+
+    final val highlighted // com.davils.kiro.ui.components.sidebar.search/SidebarSearchState.highlighted|{}highlighted[0]
+        final fun <get-highlighted>(): #A? // com.davils.kiro.ui.components.sidebar.search/SidebarSearchState.highlighted.<get-highlighted>|<get-highlighted>(){}[0]
+
+    final fun focus() // com.davils.kiro.ui.components.sidebar.search/SidebarSearchState.focus|focus(){}[0]
 }
 
 final class <#A: kotlin/Any?> com.davils.kiro.ui.components.sidebar.tree/SidebarTreeState { // com.davils.kiro.ui.components.sidebar.tree/SidebarTreeState|null[0]
@@ -7166,6 +7235,44 @@ final class com.davils.kiro.ui.components.sheet/SheetStyle { // com.davils.kiro.
     final fun toString(): kotlin/String // com.davils.kiro.ui.components.sheet/SheetStyle.toString|toString(){}[0]
 }
 
+final class com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle { // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle|null[0]
+    constructor <init>(com.davils.kiro.ui.components.inputgroup/InputGroupStyle, com.davils.kiro.ui.icons/IconGraphic, com.davils.kiro.ui.components.button/ButtonStyle, com.davils.kiro.ui.icons/IconGraphic, kotlin/String, androidx.compose.ui.text/SpanStyle, androidx.compose.ui.text/TextStyle, androidx.compose.ui.graphics/Color, kotlin/String, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.text/TextStyle, androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp) // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.<init>|<init>(com.davils.kiro.ui.components.inputgroup.InputGroupStyle;com.davils.kiro.ui.icons.IconGraphic;com.davils.kiro.ui.components.button.ButtonStyle;com.davils.kiro.ui.icons.IconGraphic;kotlin.String;androidx.compose.ui.text.SpanStyle;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;kotlin.String;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp){}[0]
+
+    final val clearButton // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.clearButton|{}clearButton[0]
+        final fun <get-clearButton>(): com.davils.kiro.ui.components.button/ButtonStyle // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.clearButton.<get-clearButton>|<get-clearButton>(){}[0]
+    final val clearIcon // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.clearIcon|{}clearIcon[0]
+        final fun <get-clearIcon>(): com.davils.kiro.ui.icons/IconGraphic // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.clearIcon.<get-clearIcon>|<get-clearIcon>(){}[0]
+    final val clearLabel // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.clearLabel|{}clearLabel[0]
+        final fun <get-clearLabel>(): kotlin/String // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.clearLabel.<get-clearLabel>|<get-clearLabel>(){}[0]
+    final val emptyColor // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.emptyColor|{}emptyColor[0]
+        final fun <get-emptyColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.emptyColor.<get-emptyColor>|<get-emptyColor>(){}[0]
+    final val emptyPadding // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.emptyPadding|{}emptyPadding[0]
+        final fun <get-emptyPadding>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.emptyPadding.<get-emptyPadding>|<get-emptyPadding>(){}[0]
+    final val emptyStyle // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.emptyStyle|{}emptyStyle[0]
+        final fun <get-emptyStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.emptyStyle.<get-emptyStyle>|<get-emptyStyle>(){}[0]
+    final val field // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.field|{}field[0]
+        final fun <get-field>(): com.davils.kiro.ui.components.inputgroup/InputGroupStyle // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.field.<get-field>|<get-field>(){}[0]
+    final val gap // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.gap|{}gap[0]
+        final fun <get-gap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.gap.<get-gap>|<get-gap>(){}[0]
+    final val hitPadding // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.hitPadding|{}hitPadding[0]
+        final fun <get-hitPadding>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.hitPadding.<get-hitPadding>|<get-hitPadding>(){}[0]
+    final val match // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.match|{}match[0]
+        final fun <get-match>(): androidx.compose.ui.text/SpanStyle // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.match.<get-match>|<get-match>(){}[0]
+    final val pathColor // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.pathColor|{}pathColor[0]
+        final fun <get-pathColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.pathColor.<get-pathColor>|<get-pathColor>(){}[0]
+    final val pathSeparator // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.pathSeparator|{}pathSeparator[0]
+        final fun <get-pathSeparator>(): kotlin/String // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.pathSeparator.<get-pathSeparator>|<get-pathSeparator>(){}[0]
+    final val pathStyle // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.pathStyle|{}pathStyle[0]
+        final fun <get-pathStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.pathStyle.<get-pathStyle>|<get-pathStyle>(){}[0]
+    final val searchIcon // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.searchIcon|{}searchIcon[0]
+        final fun <get-searchIcon>(): com.davils.kiro.ui.icons/IconGraphic // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.searchIcon.<get-searchIcon>|<get-searchIcon>(){}[0]
+
+    final fun copy(com.davils.kiro.ui.components.inputgroup/InputGroupStyle = ..., com.davils.kiro.ui.icons/IconGraphic = ..., com.davils.kiro.ui.components.button/ButtonStyle = ..., com.davils.kiro.ui.icons/IconGraphic = ..., kotlin/String = ..., androidx.compose.ui.text/SpanStyle = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.graphics/Color = ..., kotlin/String = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ...): com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.copy|copy(com.davils.kiro.ui.components.inputgroup.InputGroupStyle;com.davils.kiro.ui.icons.IconGraphic;com.davils.kiro.ui.components.button.ButtonStyle;com.davils.kiro.ui.icons.IconGraphic;kotlin.String;androidx.compose.ui.text.SpanStyle;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;kotlin.String;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle.toString|toString(){}[0]
+}
+
 final class com.davils.kiro.ui.components.sidebar/SidebarState { // com.davils.kiro.ui.components.sidebar/SidebarState|null[0]
     constructor <init>(kotlin/Boolean = ...) // com.davils.kiro.ui.components.sidebar/SidebarState.<init>|<init>(kotlin.Boolean){}[0]
 
@@ -8839,6 +8946,12 @@ final val com.davils.kiro.ui.components.separator/com_davils_kiro_ui_components_
 final val com.davils.kiro.ui.components.sheet/SheetStyleKey // com.davils.kiro.ui.components.sheet/SheetStyleKey|{}SheetStyleKey[0]
     final fun <get-SheetStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.components.sheet/SheetStyles> // com.davils.kiro.ui.components.sheet/SheetStyleKey.<get-SheetStyleKey>|<get-SheetStyleKey>(){}[0]
 final val com.davils.kiro.ui.components.sheet/com_davils_kiro_ui_components_sheet_SheetStyle$stableprop // com.davils.kiro.ui.components.sheet/com_davils_kiro_ui_components_sheet_SheetStyle$stableprop|#static{}com_davils_kiro_ui_components_sheet_SheetStyle$stableprop[0]
+final val com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyleKey // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyleKey|{}SidebarSearchStyleKey[0]
+    final fun <get-SidebarSearchStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyles> // com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyleKey.<get-SidebarSearchStyleKey>|<get-SidebarSearchStyleKey>(){}[0]
+final val com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchHit$stableprop // com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchHit$stableprop|#static{}com_davils_kiro_ui_components_sidebar_search_SidebarSearchHit$stableprop[0]
+final val com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchOptions$stableprop // com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchOptions$stableprop|#static{}com_davils_kiro_ui_components_sidebar_search_SidebarSearchOptions$stableprop[0]
+final val com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchState$stableprop // com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchState$stableprop|#static{}com_davils_kiro_ui_components_sidebar_search_SidebarSearchState$stableprop[0]
+final val com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchStyle$stableprop // com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchStyle$stableprop|#static{}com_davils_kiro_ui_components_sidebar_search_SidebarSearchStyle$stableprop[0]
 final val com.davils.kiro.ui.components.sidebar.tree/com_davils_kiro_ui_components_sidebar_tree_SidebarTreeState$stableprop // com.davils.kiro.ui.components.sidebar.tree/com_davils_kiro_ui_components_sidebar_tree_SidebarTreeState$stableprop|#static{}com_davils_kiro_ui_components_sidebar_tree_SidebarTreeState$stableprop[0]
 final val com.davils.kiro.ui.components.sidebar.tree/com_davils_kiro_ui_components_sidebar_tree_TreeNode_Branch$stableprop // com.davils.kiro.ui.components.sidebar.tree/com_davils_kiro_ui_components_sidebar_tree_TreeNode_Branch$stableprop|#static{}com_davils_kiro_ui_components_sidebar_tree_TreeNode_Branch$stableprop[0]
 final val com.davils.kiro.ui.components.sidebar.tree/com_davils_kiro_ui_components_sidebar_tree_TreeNode_Leaf$stableprop // com.davils.kiro.ui.components.sidebar.tree/com_davils_kiro_ui_components_sidebar_tree_TreeNode_Leaf$stableprop|#static{}com_davils_kiro_ui_components_sidebar_tree_TreeNode_Leaf$stableprop[0]
@@ -9091,6 +9204,9 @@ final fun <#A: kotlin/Any?> com.davils.kiro.ui.components.nativeselect/NativeSel
 final fun <#A: kotlin/Any?> com.davils.kiro.ui.components.radiogroup/RadioGroup(#A?, kotlin/Function1<#A, kotlin/Unit>, androidx.compose.ui/Modifier?, kotlin/Boolean, kotlin/Boolean, com.davils.kiro.ui.components/Orientation?, com.davils.kiro.ui.components.radiogroup/RadioStyle?, kotlin/Function3<com.davils.kiro.ui.components.radiogroup/RadioGroupScope<#A>, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.radiogroup/RadioGroup|RadioGroup(0:0?;kotlin.Function1<0:0,kotlin.Unit>;androidx.compose.ui.Modifier?;kotlin.Boolean;kotlin.Boolean;com.davils.kiro.ui.components.Orientation?;com.davils.kiro.ui.components.radiogroup.RadioStyle?;kotlin.Function3<com.davils.kiro.ui.components.radiogroup.RadioGroupScope<0:0>,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> com.davils.kiro.ui.components.segmentgroup/SegmentGroup(#A, kotlin/Function1<#A, kotlin/Unit>, androidx.compose.ui/Modifier?, kotlin/Boolean, com.davils.kiro.ui.components/Orientation?, com.davils.kiro.ui.components.segmentgroup/SegmentGroupVariant?, com.davils.kiro.ui.components.segmentgroup/SegmentGroupStyle?, kotlin/Function1<com.davils.kiro.ui.components.segmentgroup/SegmentGroupScope<#A>, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.segmentgroup/SegmentGroup|SegmentGroup(0:0;kotlin.Function1<0:0,kotlin.Unit>;androidx.compose.ui.Modifier?;kotlin.Boolean;com.davils.kiro.ui.components.Orientation?;com.davils.kiro.ui.components.segmentgroup.SegmentGroupVariant?;com.davils.kiro.ui.components.segmentgroup.SegmentGroupStyle?;kotlin.Function1<com.davils.kiro.ui.components.segmentgroup.SegmentGroupScope<0:0>,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> com.davils.kiro.ui.components.select/Select(#A?, kotlin/Function1<#A, kotlin/Unit>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.select/SelectSize?, kotlin/Boolean, kotlin/Boolean, com.davils.kiro.ui.components.select/SelectStyle?, kotlin/Function1<com.davils.kiro.ui.components.select/SelectScope<#A>, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.select/Select|Select(0:0?;kotlin.Function1<0:0,kotlin.Unit>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.select.SelectSize?;kotlin.Boolean;kotlin.Boolean;com.davils.kiro.ui.components.select.SelectStyle?;kotlin.Function1<com.davils.kiro.ui.components.select.SelectScope<0:0>,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> com.davils.kiro.ui.components.sidebar.search/SidebarSearchField(kotlin/String, kotlin/Function1<kotlin/String, kotlin/Unit>, com.davils.kiro.ui.components.sidebar.search/SidebarSearchState<#A>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions<#A>?, com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.sidebar.search/SidebarSearchField|SidebarSearchField(kotlin.String;kotlin.Function1<kotlin.String,kotlin.Unit>;com.davils.kiro.ui.components.sidebar.search.SidebarSearchState<0:0>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.sidebar.search.SidebarSearchOptions<0:0>?;com.davils.kiro.ui.components.sidebar.search.SidebarSearchStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> com.davils.kiro.ui.components.sidebar.search/SidebarSearchHits(kotlin.collections/List<com.davils.kiro.ui.components.sidebar.search/SidebarSearchHit<#A>>, kotlin/String, com.davils.kiro.ui.components.sidebar.search/SidebarSearchState<#A>, kotlin/Function1<#A, kotlin/Unit>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.sidebar.search/SidebarSearchOptions<#A>?, com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.sidebar.search/SidebarSearchHits|SidebarSearchHits(kotlin.collections.List<com.davils.kiro.ui.components.sidebar.search.SidebarSearchHit<0:0>>;kotlin.String;com.davils.kiro.ui.components.sidebar.search.SidebarSearchState<0:0>;kotlin.Function1<0:0,kotlin.Unit>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.sidebar.search.SidebarSearchOptions<0:0>?;com.davils.kiro.ui.components.sidebar.search.SidebarSearchStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> com.davils.kiro.ui.components.sidebar.search/rememberSidebarSearchState(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.components.sidebar.search/SidebarSearchState<#A> // com.davils.kiro.ui.components.sidebar.search/rememberSidebarSearchState|rememberSidebarSearchState(androidx.compose.runtime.Composer?;kotlin.Int){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> com.davils.kiro.ui.components.sidebar.tree/SidebarTree(com.davils.kiro.ui.components.sidebar.tree/SidebarTreeState<#A>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.sidebar/SidebarStyle?, kotlin/Function1<com.davils.kiro.ui.components.sidebar.tree/SidebarTreeScope<#A>, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.sidebar.tree/SidebarTree|SidebarTree(com.davils.kiro.ui.components.sidebar.tree.SidebarTreeState<0:0>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.sidebar.SidebarStyle?;kotlin.Function1<com.davils.kiro.ui.components.sidebar.tree.SidebarTreeScope<0:0>,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> com.davils.kiro.ui.components.sidebar.tree/rememberSidebarTreeState(#A?, kotlin.collections/Set<#A>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.davils.kiro.ui.components.sidebar.tree/SidebarTreeState<#A> // com.davils.kiro.ui.components.sidebar.tree/rememberSidebarTreeState|rememberSidebarTreeState(0:0?;kotlin.collections.Set<0:0>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> com.davils.kiro.ui.components.tableofcontents/TableOfContents(com.davils.kiro.ui.components.tableofcontents/TableOfContentsState<#A>, androidx.compose.ui/Modifier?, kotlin/String?, kotlin/Function1<#A, kotlin/Unit>?, com.davils.kiro.ui.components.tableofcontents/TableOfContentsStyle?, kotlin/Function1<com.davils.kiro.ui.components.tableofcontents/TableOfContentsScope<#A>, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.tableofcontents/TableOfContents|TableOfContents(com.davils.kiro.ui.components.tableofcontents.TableOfContentsState<0:0>;androidx.compose.ui.Modifier?;kotlin.String?;kotlin.Function1<0:0,kotlin.Unit>?;com.davils.kiro.ui.components.tableofcontents.TableOfContentsStyle?;kotlin.Function1<com.davils.kiro.ui.components.tableofcontents.TableOfContentsScope<0:0>,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>}[0]
@@ -9625,6 +9741,11 @@ final fun com.davils.kiro.ui.components.sheet/SheetHeader(androidx.compose.ui/Mo
 final fun com.davils.kiro.ui.components.sheet/SheetTitle(kotlin/String, androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.sheet/SheetStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.sheet/SheetTitle|SheetTitle(kotlin.String;androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.sheet.SheetStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.components.sheet/com_davils_kiro_ui_components_sheet_SheetStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.sheet/com_davils_kiro_ui_components_sheet_SheetStyle$stableprop_getter|com_davils_kiro_ui_components_sheet_SheetStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.sheet/sheetStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.components.sheet/SheetStyle // com.davils.kiro.ui.components.sheet/sheetStyle|sheetStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchHit$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchHit$stableprop_getter|com_davils_kiro_ui_components_sidebar_search_SidebarSearchHit$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchOptions$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchOptions$stableprop_getter|com_davils_kiro_ui_components_sidebar_search_SidebarSearchOptions$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchState$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchState$stableprop_getter|com_davils_kiro_ui_components_sidebar_search_SidebarSearchState$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.sidebar.search/com_davils_kiro_ui_components_sidebar_search_SidebarSearchStyle$stableprop_getter|com_davils_kiro_ui_components_sidebar_search_SidebarSearchStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.components.sidebar.search/sidebarSearchStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.components.sidebar.search/SidebarSearchStyle // com.davils.kiro.ui.components.sidebar.search/sidebarSearchStyle|sidebarSearchStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.components.sidebar.tree/com_davils_kiro_ui_components_sidebar_tree_SidebarTreeState$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.sidebar.tree/com_davils_kiro_ui_components_sidebar_tree_SidebarTreeState$stableprop_getter|com_davils_kiro_ui_components_sidebar_tree_SidebarTreeState$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.sidebar.tree/com_davils_kiro_ui_components_sidebar_tree_TreeNode_Branch$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.sidebar.tree/com_davils_kiro_ui_components_sidebar_tree_TreeNode_Branch$stableprop_getter|com_davils_kiro_ui_components_sidebar_tree_TreeNode_Branch$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.sidebar.tree/com_davils_kiro_ui_components_sidebar_tree_TreeNode_Leaf$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.sidebar.tree/com_davils_kiro_ui_components_sidebar_tree_TreeNode_Leaf$stableprop_getter|com_davils_kiro_ui_components_sidebar_tree_TreeNode_Leaf$stableprop_getter(){}[0]

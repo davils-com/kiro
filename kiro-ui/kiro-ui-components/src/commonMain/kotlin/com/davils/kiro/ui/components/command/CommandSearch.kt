@@ -16,7 +16,7 @@
 
 package com.davils.kiro.ui.components.command
 
-import com.davils.kiro.ui.components.command.search.ranked
+import com.davils.kiro.translation.core.search.TextSearch
 import com.davils.kiro.ui.components.menu.MenuIdentity
 import com.davils.kiro.ui.components.primitive.item.itemKeysOf
 
@@ -42,6 +42,6 @@ private fun childOf(sections: List<CommandSection>, page: CommandPage): List<Com
 
 private fun filteredGroup(section: CommandSection, query: String): CommandSection? {
     val group = section as? CommandSection.Group ?: return null
-    val items = ranked(items = group.items, query = query) { item -> item.keywords + item.label }
+    val items = TextSearch(query).rank(group.items) { item -> item.keywords + item.label }
     return group.copy(items = items).takeIf { items.isNotEmpty() }
 }

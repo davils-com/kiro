@@ -32,48 +32,51 @@ import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
 import com.davils.kiro.ui.components.sidebar.SidebarContent
 import com.davils.kiro.ui.components.sidebar.SidebarGroup
 import com.davils.kiro.ui.components.sidebar.SidebarHeader
-import com.davils.kiro.ui.components.sidebar.SidebarInput
 import com.davils.kiro.ui.components.sidebar.SidebarInset
-import com.davils.kiro.ui.components.sidebar.SidebarMenu
-import com.davils.kiro.ui.components.sidebar.SidebarMenuButton
-import com.davils.kiro.ui.components.sidebar.SidebarMenuItem
 import com.davils.kiro.ui.components.sidebar.SidebarProvider
 import com.davils.kiro.ui.components.sidebar.rememberSidebarState
+import com.davils.kiro.ui.components.sidebar.search.SidebarSearchField
+import com.davils.kiro.ui.components.sidebar.search.SidebarSearchHit
+import com.davils.kiro.ui.components.sidebar.search.SidebarSearchHits
+import com.davils.kiro.ui.components.sidebar.search.SidebarSearchOptions
+import com.davils.kiro.ui.components.sidebar.search.rememberSidebarSearchState
 import com.davils.kiro.ui.components.text.Text
 
-private val pages: List<String> = listOf(
-    "Introduction",
-    "Installation",
-    "Theming",
-    "Dark mode",
-    "Typography",
-    "Changelog",
-)
+private val pages: List<SidebarSearchHit<String>> = listOf(
+    "Introduction" to "Start",
+    "Installation" to "Start",
+    "Theming" to "Design",
+    "Dark mode" to "Design",
+    "Typography" to "Design",
+    "Changelog" to "About",
+).map { (name, group) -> SidebarSearchHit(value = name, label = name, path = listOf("Guide", group)) }
 
 @Composable
 internal fun SidebarSearchDemo() {
     var query by remember { mutableStateOf("") }
-    var page by remember { mutableStateOf(pages.first()) }
-    val matches = pages.filter { name -> name.contains(other = query, ignoreCase = true) }
-    Box(modifier = Modifier.size(width = 640.dp, height = 520.dp)) {
+    var page by remember { mutableStateOf(pages.first().value) }
+    val search = rememberSidebarSearchState<String>()
+    val options = SidebarSearchOptions<String>(placeholder = "Search pages")
+    Box(modifier = Modifier.size(width = 640.dp, height = 640.dp)) {
         SidebarProvider(state = rememberSidebarState()) {
-            Sidebar(collapsible = SidebarCollapsible.None) {
+            Sidebar(collapsible = SidebarCollapsible.Icon) {
                 SidebarHeader {
-                    SidebarInput(
-                        value = query,
-                        onValueChange = { typed -> query = typed },
-                        placeholder = "Search pages",
+                    SidebarSearchField(
+                        query = query,
+                        onQueryChange = { typed -> query = typed },
+                        state = search,
+                        options = options,
                     )
                 }
                 SidebarContent {
                     SidebarGroup {
-                        SidebarMenu {
-                            matches.forEach { name ->
-                                SidebarMenuItem {
-                                    SidebarMenuButton(onClick = { page = name }, isActive = name == page) { Text(name) }
-                                }
-                            }
-                        }
+                        SidebarSearchHits(
+                            hits = pages,
+                            query = query,
+                            state = search,
+                            onSelect = { name -> page = name },
+                            options = options,
+                        )
                     }
                 }
             }

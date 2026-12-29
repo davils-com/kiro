@@ -53,11 +53,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.translation.core.search.TextSearch
 import com.davils.kiro.ui.components.command.search.SearchField
 import com.davils.kiro.ui.components.command.search.SearchList
 import com.davils.kiro.ui.components.command.search.SearchLook
 import com.davils.kiro.ui.components.command.search.SearchSection
-import com.davils.kiro.ui.components.command.search.ranked
 import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.menu.HighlightKeeper
@@ -251,7 +251,7 @@ private fun <T> ComboboxPanel(
         optionOf(item = item, isSelected = item == selected, label = label, onPick = onPick)
     }
     val follow = {
-        val shown = ranked(items = items, query = query) { item -> listOf(label(item)) }
+        val shown = TextSearch(query).rank(items) { item -> listOf(label(item)) }
         keeper.follow(
             entries = shown.map(entryOf),
             subject = query,

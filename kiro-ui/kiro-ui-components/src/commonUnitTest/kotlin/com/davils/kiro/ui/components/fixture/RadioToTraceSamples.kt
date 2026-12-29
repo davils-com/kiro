@@ -25,6 +25,9 @@ import com.davils.kiro.ui.components.select.SelectStyles
 import com.davils.kiro.ui.components.separator.SeparatorStyles
 import com.davils.kiro.ui.components.sheet.SheetStyles
 import com.davils.kiro.ui.components.sidebar.SidebarStyles
+import com.davils.kiro.ui.components.sidebar.search.SidebarSearchHit
+import com.davils.kiro.ui.components.sidebar.search.SidebarSearchOptions
+import com.davils.kiro.ui.components.sidebar.search.SidebarSearchStyles
 import com.davils.kiro.ui.components.skeleton.SkeletonStyles
 import com.davils.kiro.ui.components.slider.SliderStyles
 import com.davils.kiro.ui.components.spinner.SpinnerStyles
@@ -52,6 +55,7 @@ private val defaults: Theme = Theme.light()
 internal fun radioToTraceSamples(): List<ValueSample> = controlSamples() +
     toggleSamples() +
     layoutSamples() +
+    searchSamples() +
     toastSamples() +
     feedbackSamples()
 
@@ -179,6 +183,31 @@ private fun layoutSamples(): List<ValueSample> {
             value = indicator,
             copy = indicator.copy(),
             changed = indicator.copy(color = Color.Red),
+        ),
+    )
+}
+
+private fun searchSamples(): List<ValueSample> {
+    val search = SidebarSearchStyles.Default.resolve(theme = defaults)
+    val searching = SidebarSearchOptions<Int>()
+    return listOf(
+        ValueSample(
+            name = "SidebarSearchStyle",
+            value = search,
+            copy = search.copy(),
+            changed = search.copy(clearLabel = "Empty"),
+        ),
+        ValueSample(
+            name = "SidebarSearchOptions",
+            value = searching,
+            copy = searching.copy(),
+            changed = searching.copy(limit = 1),
+        ),
+        ValueSample(
+            name = "SidebarSearchHit",
+            value = SidebarSearchHit(value = 1, label = "Size"),
+            copy = SidebarSearchHit(value = 1, label = "Size"),
+            changed = SidebarSearchHit(value = 1, label = "Size", path = listOf("Font")),
         ),
     )
 }
