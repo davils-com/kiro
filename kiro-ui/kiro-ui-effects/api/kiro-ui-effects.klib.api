@@ -63,6 +63,15 @@ abstract fun interface com.davils.kiro.ui.effects.marquee/MarqueeStyles { // com
     }
 }
 
+abstract fun interface com.davils.kiro.ui.effects.reveal/RevealStyles { // com.davils.kiro.ui.effects.reveal/RevealStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.effects.reveal/RevealStyle // com.davils.kiro.ui.effects.reveal/RevealStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.effects.reveal/RevealStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.effects.reveal/RevealStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.effects.reveal/RevealStyles // com.davils.kiro.ui.effects.reveal/RevealStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
 abstract fun interface com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyles { // com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyles|null[0]
     abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyle // com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
 
@@ -110,6 +119,32 @@ abstract fun interface com.davils.kiro.ui.effects.tiltpin/TiltPinStyles { // com
 
 abstract interface com.davils.kiro.ui.effects.tiltcard/TiltCardScope : com.davils.kiro.ui.components.card/CardScope { // com.davils.kiro.ui.effects.tiltcard/TiltCardScope|null[0]
     abstract fun (androidx.compose.ui/Modifier).lift(androidx.compose.ui.unit/Dp): androidx.compose.ui/Modifier // com.davils.kiro.ui.effects.tiltcard/TiltCardScope.lift|lift@androidx.compose.ui.Modifier(androidx.compose.ui.unit.Dp){}[0]
+}
+
+sealed interface com.davils.kiro.ui.effects.reveal/RevealOrigin { // com.davils.kiro.ui.effects.reveal/RevealOrigin|null[0]
+    final class At : com.davils.kiro.ui.effects.reveal/RevealOrigin { // com.davils.kiro.ui.effects.reveal/RevealOrigin.At|null[0]
+        constructor <init>(kotlin/Float, kotlin/Float) // com.davils.kiro.ui.effects.reveal/RevealOrigin.At.<init>|<init>(kotlin.Float;kotlin.Float){}[0]
+
+        final val x // com.davils.kiro.ui.effects.reveal/RevealOrigin.At.x|{}x[0]
+            final fun <get-x>(): kotlin/Float // com.davils.kiro.ui.effects.reveal/RevealOrigin.At.x.<get-x>|<get-x>(){}[0]
+        final val y // com.davils.kiro.ui.effects.reveal/RevealOrigin.At.y|{}y[0]
+            final fun <get-y>(): kotlin/Float // com.davils.kiro.ui.effects.reveal/RevealOrigin.At.y.<get-y>|<get-y>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.effects.reveal/RevealOrigin.At.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.ui.effects.reveal/RevealOrigin.At.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.ui.effects.reveal/RevealOrigin.At.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.davils.kiro.ui.effects.reveal/RevealOrigin.Companion|null[0]
+        final val Center // com.davils.kiro.ui.effects.reveal/RevealOrigin.Companion.Center|{}Center[0]
+            final fun <get-Center>(): com.davils.kiro.ui.effects.reveal/RevealOrigin // com.davils.kiro.ui.effects.reveal/RevealOrigin.Companion.Center.<get-Center>|<get-Center>(){}[0]
+    }
+
+    final object LastPress : com.davils.kiro.ui.effects.reveal/RevealOrigin { // com.davils.kiro.ui.effects.reveal/RevealOrigin.LastPress|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.effects.reveal/RevealOrigin.LastPress.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.ui.effects.reveal/RevealOrigin.LastPress.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.ui.effects.reveal/RevealOrigin.LastPress.toString|toString(){}[0]
+    }
 }
 
 final class com.davils.kiro.ui.effects.animatedbeam/AnimatedBeamStyle { // com.davils.kiro.ui.effects.animatedbeam/AnimatedBeamStyle|null[0]
@@ -311,6 +346,22 @@ final class com.davils.kiro.ui.effects.marquee/MarqueeStyle { // com.davils.kiro
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.effects.marquee/MarqueeStyle.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.effects.marquee/MarqueeStyle.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.effects.marquee/MarqueeStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.effects.reveal/RevealStyle { // com.davils.kiro.ui.effects.reveal/RevealStyle|null[0]
+    constructor <init>(kotlin.time/Duration, androidx.compose.animation.core/Easing, androidx.compose.ui.unit/Dp) // com.davils.kiro.ui.effects.reveal/RevealStyle.<init>|<init>(kotlin.time.Duration;androidx.compose.animation.core.Easing;androidx.compose.ui.unit.Dp){}[0]
+
+    final val duration // com.davils.kiro.ui.effects.reveal/RevealStyle.duration|{}duration[0]
+        final fun <get-duration>(): kotlin.time/Duration // com.davils.kiro.ui.effects.reveal/RevealStyle.duration.<get-duration>|<get-duration>(){}[0]
+    final val easing // com.davils.kiro.ui.effects.reveal/RevealStyle.easing|{}easing[0]
+        final fun <get-easing>(): androidx.compose.animation.core/Easing // com.davils.kiro.ui.effects.reveal/RevealStyle.easing.<get-easing>|<get-easing>(){}[0]
+    final val edge // com.davils.kiro.ui.effects.reveal/RevealStyle.edge|{}edge[0]
+        final fun <get-edge>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.effects.reveal/RevealStyle.edge.<get-edge>|<get-edge>(){}[0]
+
+    final fun copy(kotlin.time/Duration = ..., androidx.compose.animation.core/Easing = ..., androidx.compose.ui.unit/Dp = ...): com.davils.kiro.ui.effects.reveal/RevealStyle // com.davils.kiro.ui.effects.reveal/RevealStyle.copy|copy(kotlin.time.Duration;androidx.compose.animation.core.Easing;androidx.compose.ui.unit.Dp){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.effects.reveal/RevealStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.effects.reveal/RevealStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.effects.reveal/RevealStyle.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyle { // com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyle|null[0]
@@ -542,6 +593,11 @@ final val com.davils.kiro.ui.effects.hello/com_davils_kiro_ui_effects_hello_Hell
 final val com.davils.kiro.ui.effects.marquee/MarqueeStyleKey // com.davils.kiro.ui.effects.marquee/MarqueeStyleKey|{}MarqueeStyleKey[0]
     final fun <get-MarqueeStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.effects.marquee/MarqueeStyles> // com.davils.kiro.ui.effects.marquee/MarqueeStyleKey.<get-MarqueeStyleKey>|<get-MarqueeStyleKey>(){}[0]
 final val com.davils.kiro.ui.effects.marquee/com_davils_kiro_ui_effects_marquee_MarqueeStyle$stableprop // com.davils.kiro.ui.effects.marquee/com_davils_kiro_ui_effects_marquee_MarqueeStyle$stableprop|#static{}com_davils_kiro_ui_effects_marquee_MarqueeStyle$stableprop[0]
+final val com.davils.kiro.ui.effects.reveal/RevealStyleKey // com.davils.kiro.ui.effects.reveal/RevealStyleKey|{}RevealStyleKey[0]
+    final fun <get-RevealStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.effects.reveal/RevealStyles> // com.davils.kiro.ui.effects.reveal/RevealStyleKey.<get-RevealStyleKey>|<get-RevealStyleKey>(){}[0]
+final val com.davils.kiro.ui.effects.reveal/com_davils_kiro_ui_effects_reveal_RevealOrigin_At$stableprop // com.davils.kiro.ui.effects.reveal/com_davils_kiro_ui_effects_reveal_RevealOrigin_At$stableprop|#static{}com_davils_kiro_ui_effects_reveal_RevealOrigin_At$stableprop[0]
+final val com.davils.kiro.ui.effects.reveal/com_davils_kiro_ui_effects_reveal_RevealOrigin_LastPress$stableprop // com.davils.kiro.ui.effects.reveal/com_davils_kiro_ui_effects_reveal_RevealOrigin_LastPress$stableprop|#static{}com_davils_kiro_ui_effects_reveal_RevealOrigin_LastPress$stableprop[0]
+final val com.davils.kiro.ui.effects.reveal/com_davils_kiro_ui_effects_reveal_RevealStyle$stableprop // com.davils.kiro.ui.effects.reveal/com_davils_kiro_ui_effects_reveal_RevealStyle$stableprop|#static{}com_davils_kiro_ui_effects_reveal_RevealStyle$stableprop[0]
 final val com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyleKey // com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyleKey|{}AnimatedTestimonialsStyleKey[0]
     final fun <get-AnimatedTestimonialsStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyles> // com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyleKey.<get-AnimatedTestimonialsStyleKey>|<get-AnimatedTestimonialsStyleKey>(){}[0]
 final val com.davils.kiro.ui.effects.testimonials/com_davils_kiro_ui_effects_testimonials_AnimatedTestimonialsStyle$stableprop // com.davils.kiro.ui.effects.testimonials/com_davils_kiro_ui_effects_testimonials_AnimatedTestimonialsStyle$stableprop|#static{}com_davils_kiro_ui_effects_testimonials_AnimatedTestimonialsStyle$stableprop[0]
@@ -583,6 +639,11 @@ final fun com.davils.kiro.ui.effects.hello/helloEffectStyle(androidx.compose.run
 final fun com.davils.kiro.ui.effects.marquee/Marquee(androidx.compose.ui/Modifier?, com.davils.kiro.ui.components/Orientation?, kotlin/Boolean, com.davils.kiro.ui.effects/EffectPlayback?, com.davils.kiro.ui.effects.marquee/MarqueeStyle?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.effects.marquee/Marquee|Marquee(androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.Orientation?;kotlin.Boolean;com.davils.kiro.ui.effects.EffectPlayback?;com.davils.kiro.ui.effects.marquee.MarqueeStyle?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.effects.marquee/com_davils_kiro_ui_effects_marquee_MarqueeStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.marquee/com_davils_kiro_ui_effects_marquee_MarqueeStyle$stableprop_getter|com_davils_kiro_ui_effects_marquee_MarqueeStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.effects.marquee/marqueeStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.effects.marquee/MarqueeStyle // com.davils.kiro.ui.effects.marquee/marqueeStyle|marqueeStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.effects.reveal/Reveal(kotlin/Any?, androidx.compose.ui/Modifier?, com.davils.kiro.ui.effects.reveal/RevealOrigin?, com.davils.kiro.ui.effects.reveal/RevealStyle?, kotlin/Function3<androidx.compose.foundation.layout/BoxScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.effects.reveal/Reveal|Reveal(kotlin.Any?;androidx.compose.ui.Modifier?;com.davils.kiro.ui.effects.reveal.RevealOrigin?;com.davils.kiro.ui.effects.reveal.RevealStyle?;kotlin.Function3<androidx.compose.foundation.layout.BoxScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.effects.reveal/com_davils_kiro_ui_effects_reveal_RevealOrigin_At$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.reveal/com_davils_kiro_ui_effects_reveal_RevealOrigin_At$stableprop_getter|com_davils_kiro_ui_effects_reveal_RevealOrigin_At$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.effects.reveal/com_davils_kiro_ui_effects_reveal_RevealOrigin_LastPress$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.reveal/com_davils_kiro_ui_effects_reveal_RevealOrigin_LastPress$stableprop_getter|com_davils_kiro_ui_effects_reveal_RevealOrigin_LastPress$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.effects.reveal/com_davils_kiro_ui_effects_reveal_RevealStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.reveal/com_davils_kiro_ui_effects_reveal_RevealStyle$stableprop_getter|com_davils_kiro_ui_effects_reveal_RevealStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.effects.reveal/revealStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.effects.reveal/RevealStyle // com.davils.kiro.ui.effects.reveal/revealStyle|revealStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.effects.testimonials/AnimatedTestimonials(kotlin.collections/List<com.davils.kiro.ui.effects.testimonials/Testimonial>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.effects/EffectPlayback?, com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyle?, kotlin/Function3<com.davils.kiro.ui.effects.testimonials/Testimonial, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.effects.testimonials/AnimatedTestimonials|AnimatedTestimonials(kotlin.collections.List<com.davils.kiro.ui.effects.testimonials.Testimonial>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.effects.EffectPlayback?;com.davils.kiro.ui.effects.testimonials.AnimatedTestimonialsStyle?;kotlin.Function3<com.davils.kiro.ui.effects.testimonials.Testimonial,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.effects.testimonials/animatedTestimonialsStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyle // com.davils.kiro.ui.effects.testimonials/animatedTestimonialsStyle|animatedTestimonialsStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.effects.testimonials/com_davils_kiro_ui_effects_testimonials_AnimatedTestimonialsStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.testimonials/com_davils_kiro_ui_effects_testimonials_AnimatedTestimonialsStyle$stableprop_getter|com_davils_kiro_ui_effects_testimonials_AnimatedTestimonialsStyle$stableprop_getter(){}[0]

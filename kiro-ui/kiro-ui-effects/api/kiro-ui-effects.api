@@ -250,6 +250,63 @@ public final class com/davils/kiro/ui/effects/marquee/MarqueeStylesKt {
 	public static final fun marqueeStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/effects/marquee/MarqueeStyle;
 }
 
+public final class com/davils/kiro/ui/effects/reveal/RevealKt {
+	public static final fun Reveal (Ljava/lang/Object;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/effects/reveal/RevealOrigin;Lcom/davils/kiro/ui/effects/reveal/RevealStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public abstract interface class com/davils/kiro/ui/effects/reveal/RevealOrigin {
+	public static final field Companion Lcom/davils/kiro/ui/effects/reveal/RevealOrigin$Companion;
+}
+
+public final class com/davils/kiro/ui/effects/reveal/RevealOrigin$At : com/davils/kiro/ui/effects/reveal/RevealOrigin {
+	public static final field $stable I
+	public fun <init> (FF)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getX ()F
+	public final fun getY ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/effects/reveal/RevealOrigin$Companion {
+	public final fun getCenter ()Lcom/davils/kiro/ui/effects/reveal/RevealOrigin;
+}
+
+public final class com/davils/kiro/ui/effects/reveal/RevealOrigin$LastPress : com/davils/kiro/ui/effects/reveal/RevealOrigin {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/ui/effects/reveal/RevealOrigin$LastPress;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/effects/reveal/RevealStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JLandroidx/compose/animation/core/Easing;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-WXEkQ-k (JLandroidx/compose/animation/core/Easing;F)Lcom/davils/kiro/ui/effects/reveal/RevealStyle;
+	public static synthetic fun copy-WXEkQ-k$default (Lcom/davils/kiro/ui/effects/reveal/RevealStyle;JLandroidx/compose/animation/core/Easing;FILjava/lang/Object;)Lcom/davils/kiro/ui/effects/reveal/RevealStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDuration-UwyO8pc ()J
+	public final fun getEasing ()Landroidx/compose/animation/core/Easing;
+	public final fun getEdge-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/effects/reveal/RevealStyles {
+	public static final field Companion Lcom/davils/kiro/ui/effects/reveal/RevealStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/effects/reveal/RevealStyle;
+}
+
+public final class com/davils/kiro/ui/effects/reveal/RevealStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/effects/reveal/RevealStyles;
+}
+
+public final class com/davils/kiro/ui/effects/reveal/RevealStylesKt {
+	public static final fun getRevealStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun revealStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/effects/reveal/RevealStyle;
+}
+
 public final class com/davils/kiro/ui/effects/testimonials/AnimatedTestimonialsKt {
 	public static final fun AnimatedTestimonials (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/effects/EffectPlayback;Lcom/davils/kiro/ui/effects/testimonials/AnimatedTestimonialsStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
