@@ -260,7 +260,6 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashConfig
 }
 
 public abstract interface class com/davils/kiro/application/addon/desktop/splash/SplashContext {
-	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;
 	public abstract fun getStart ()Lkotlinx/coroutines/flow/StateFlow;
 }
 

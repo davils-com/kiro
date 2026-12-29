@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.navigation.fixture.Home
 import com.davils.kiro.application.addon.navigation.fixture.HomeRoute
 import com.davils.kiro.application.addon.navigation.fixture.Reader
 import com.davils.kiro.application.addon.navigation.fixture.Shelf
+import com.davils.kiro.application.addon.navigation.fixture.Worker
 import com.davils.kiro.application.addon.navigation.fixture.codesOf
 import com.davils.kiro.application.addon.navigation.fixture.desk
 import com.davils.kiro.application.addon.navigation.fixture.kindOf
@@ -29,15 +30,18 @@ import com.davils.kiro.application.addon.navigation.fixture.screen
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.NavigationStage
+import com.davils.kiro.application.addon.navigation.stack.internal.ForeignCall
+import com.davils.kiro.application.core.controller.ControllerLifecycle
 import com.davils.kiro.application.core.controller.NoController
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
-import kotlinx.coroutines.isActive
 
 private const val LIBRARY: String = "library"
+
+private const val BROKEN: String = "broken"
 
 private val Library: WindowKind<Shelf> = windowKind(id = LIBRARY) {
     start(Home)
@@ -60,8 +64,8 @@ class WindowControllerTest : FunSpec({
                 shelf.add()
                 shelf.context.window shouldBeSameInstanceAs first
                 shelf.context.toString() shouldBe "WindowContext(library)"
-                shelf.state.value shouldBe 1
-                checkNotNull(second.controllerOf(Library)).state.value shouldBe 0
+                shelf.state.value.books shouldBe 1
+                checkNotNull(second.controllerOf(Library)).state.value.books shouldBe 0
                 first.controllerOf(kindOf(id = LIBRARY)) shouldBe null
             }
         }
@@ -74,19 +78,33 @@ class WindowControllerTest : FunSpec({
             }
         }
 
-        test("works in a scope that ends with the window") {
+        test("starts before the first page and stops with the window") {
             desk {
                 val window = router.open(Library).shouldBeInstanceOf<WindowOpenResult.Opened>().window
-                val scope = checkNotNull(window.controllerOf(Library)).context.scope
-                scope.isActive shouldBe true
+                val shelf = checkNotNull(window.controllerOf(Library))
+                shelf.lifecycle.value shouldBe ControllerLifecycle.Started
                 router.close(window) shouldBe WindowCloseResult.Closed
-                scope.isActive shouldBe false
+                shelf.lifecycle.value shouldBe ControllerLifecycle.Stopped
+            }
+        }
+
+        test("is reported when it fails to work or to stop, and the window closes anyway") {
+            val failure = IllegalStateException(BROKEN)
+            val workshop = windowKind<Worker>(id = "workshop") {
+                start(Home)
+                controller { _ -> Worker(end = { throw failure }) }
+            }
+            desk {
+                val window = router.open(workshop).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                checkNotNull(window.controllerOf(workshop)).work { throw failure }
+                router.close(window) shouldBe WindowCloseResult.Closed
+                journal.contained.value shouldBe List(2) { ForeignCall.Controller to failure }
             }
         }
 
         test("refuses the window when it cannot be created") {
-            val failure = IllegalStateException("broken")
-            val broken = windowKind<Shelf>(id = "broken") {
+            val failure = IllegalStateException(BROKEN)
+            val broken = windowKind<Shelf>(id = BROKEN) {
                 start(Home)
                 controller { _ -> throw failure }
             }

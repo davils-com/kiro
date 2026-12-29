@@ -27,7 +27,7 @@ import kotlin.reflect.KClass
  *     val id = parameter(name = "id", type = ParameterTypes.Long)
  *     encode { server -> set(id, server.id) }
  *     decode { Server(id = get(id)) }
- *     controller { context -> ServerController(id = context.route.id, scope = context.scope) }
+ *     controller { context -> ServerController(id = context.route.id) }
  *     content { controller -> ServerPage(controller) }
  * }
  * ```
@@ -45,7 +45,7 @@ import kotlin.reflect.KClass
  *   names every problem with a code of [com.davils.kiro.application.addon.navigation.ViolationCodes].
  * @since 1.0.0
  */
-public inline fun <reified R : Route, reified C : Controller<*>> destination(
+public inline fun <reified R : Route, reified C : Controller> destination(
     id: String,
     path: String,
     noinline block: DestinationBuilder<R, C>.() -> Unit,
@@ -58,7 +58,7 @@ public inline fun <reified R : Route, reified C : Controller<*>> destination(
 )
 
 @PublishedApi
-internal fun <R : Route, C : Controller<*>> destinationOf(
+internal fun <R : Route, C : Controller> destinationOf(
     id: String,
     path: String,
     routeClass: KClass<R>,

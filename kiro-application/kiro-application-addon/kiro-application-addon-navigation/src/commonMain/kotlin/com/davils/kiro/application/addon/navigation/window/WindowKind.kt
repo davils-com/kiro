@@ -49,7 +49,7 @@ import kotlin.reflect.safeCast
  * @param C the class of the controller of a window; [NoController] for a kind without one.
  * @since 1.0.0
  */
-public class WindowKind<C : Controller<*>> internal constructor(spec: WindowKindSpec<C>) : Validatable {
+public class WindowKind<C : Controller> internal constructor(spec: WindowKindSpec<C>) : Validatable {
     private val startOrNull: Destination<*, *>? = spec.start
 
     internal val startRoute: Route? = spec.startRoute
@@ -157,7 +157,7 @@ public class WindowKind<C : Controller<*>> internal constructor(spec: WindowKind
     private companion object {
         const val MISSING_CONTROLLER: String = "The window kind has no controller"
 
-        fun <C : Controller<*>> noController(controllerClass: KClass<C>): (WindowContext) -> C {
+        fun <C : Controller> noController(controllerClass: KClass<C>): (WindowContext) -> C {
             val none = controllerClass.safeCast(NoController)
                 ?: return { _ -> throw IllegalStateException(MISSING_CONTROLLER) }
             return { _ -> none }

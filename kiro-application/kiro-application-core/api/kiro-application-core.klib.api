@@ -31,6 +31,20 @@ final enum class com.davils.kiro.application.core.activation/ActivationSource : 
     final fun values(): kotlin/Array<com.davils.kiro.application.core.activation/ActivationSource> // com.davils.kiro.application.core.activation/ActivationSource.values|values#static(){}[0]
 }
 
+final enum class com.davils.kiro.application.core.controller/ControllerLifecycle : kotlin/Enum<com.davils.kiro.application.core.controller/ControllerLifecycle> { // com.davils.kiro.application.core.controller/ControllerLifecycle|null[0]
+    enum entry Created // com.davils.kiro.application.core.controller/ControllerLifecycle.Created|null[0]
+    enum entry Failed // com.davils.kiro.application.core.controller/ControllerLifecycle.Failed|null[0]
+    enum entry Started // com.davils.kiro.application.core.controller/ControllerLifecycle.Started|null[0]
+    enum entry Starting // com.davils.kiro.application.core.controller/ControllerLifecycle.Starting|null[0]
+    enum entry Stopped // com.davils.kiro.application.core.controller/ControllerLifecycle.Stopped|null[0]
+
+    final val entries // com.davils.kiro.application.core.controller/ControllerLifecycle.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.core.controller/ControllerLifecycle> // com.davils.kiro.application.core.controller/ControllerLifecycle.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.core.controller/ControllerLifecycle // com.davils.kiro.application.core.controller/ControllerLifecycle.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.core.controller/ControllerLifecycle> // com.davils.kiro.application.core.controller/ControllerLifecycle.values|values#static(){}[0]
+}
+
 final enum class com.davils.kiro.application.core.passphrase/PassphrasePurpose : kotlin/Enum<com.davils.kiro.application.core.passphrase/PassphrasePurpose> { // com.davils.kiro.application.core.passphrase/PassphrasePurpose|null[0]
     enum entry Create // com.davils.kiro.application.core.passphrase/PassphrasePurpose.Create|null[0]
     enum entry Unlock // com.davils.kiro.application.core.passphrase/PassphrasePurpose.Unlock|null[0]
@@ -81,6 +95,8 @@ abstract interface com.davils.kiro.application.core.activation/Activations { // 
 
     abstract suspend fun activate(com.davils.kiro.application.core.activation/Activation): com.davils.kiro.application.core.activation/ActivationResult // com.davils.kiro.application.core.activation/Activations.activate|activate(com.davils.kiro.application.core.activation.Activation){}[0]
 }
+
+abstract interface com.davils.kiro.application.core.controller/ControllerState // com.davils.kiro.application.core.controller/ControllerState|null[0]
 
 abstract interface com.davils.kiro.application.core.data/DataSource // com.davils.kiro.application.core.data/DataSource|null[0]
 
@@ -214,6 +230,14 @@ final class com.davils.kiro.application.core.activation/Activation { // com.davi
     final fun toString(): kotlin/String // com.davils.kiro.application.core.activation/Activation.toString|toString(){}[0]
 }
 
+final class com.davils.kiro.application.core.controller/ControllerLifetime { // com.davils.kiro.application.core.controller/ControllerLifetime|null[0]
+    constructor <init>(com.davils.kiro.application.core.controller/Controller, kotlinx.coroutines/CoroutineScope, kotlin/Function1<kotlin/Throwable, kotlin/Unit>) // com.davils.kiro.application.core.controller/ControllerLifetime.<init>|<init>(com.davils.kiro.application.core.controller.Controller;kotlinx.coroutines.CoroutineScope;kotlin.Function1<kotlin.Throwable,kotlin.Unit>){}[0]
+
+    final fun start() // com.davils.kiro.application.core.controller/ControllerLifetime.start|start(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.controller/ControllerLifetime.toString|toString(){}[0]
+    final suspend fun stop() // com.davils.kiro.application.core.controller/ControllerLifetime.stop|stop(){}[0]
+}
+
 final class com.davils.kiro.application.core.kontext/KontextBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.core.kontext/KontextConfiguration> { // com.davils.kiro.application.core.kontext/KontextBuilder|null[0]
     final var profile // com.davils.kiro.application.core.kontext/KontextBuilder.profile|{}profile[0]
         final fun <get-profile>(): com.davils.kontext.core/Profile // com.davils.kiro.application.core.kontext/KontextBuilder.profile.<get-profile>|<get-profile>(){}[0]
@@ -321,13 +345,16 @@ final class com.davils.kiro.application.core/ApplicationConfiguration : com.davi
     final fun toString(): kotlin/String // com.davils.kiro.application.core/ApplicationConfiguration.toString|toString(){}[0]
 }
 
-open class <#A: kotlin/Any> com.davils.kiro.application.core.controller/Controller { // com.davils.kiro.application.core.controller/Controller|null[0]
-    constructor <init>(#A) // com.davils.kiro.application.core.controller/Controller.<init>|<init>(1:0){}[0]
+open class <#A: com.davils.kiro.application.core.controller/ControllerState> com.davils.kiro.application.core.controller/StatefulController : com.davils.kiro.application.core.controller/Controller { // com.davils.kiro.application.core.controller/StatefulController|null[0]
+    constructor <init>(#A) // com.davils.kiro.application.core.controller/StatefulController.<init>|<init>(1:0){}[0]
 
-    final val state // com.davils.kiro.application.core.controller/Controller.state|{}state[0]
-        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<#A> // com.davils.kiro.application.core.controller/Controller.state.<get-state>|<get-state>(){}[0]
+    final val state // com.davils.kiro.application.core.controller/StatefulController.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<#A> // com.davils.kiro.application.core.controller/StatefulController.state.<get-state>|<get-state>(){}[0]
 
-    final fun update(kotlin/Function1<#A, #A>) // com.davils.kiro.application.core.controller/Controller.update|update(kotlin.Function1<1:0,1:0>){}[0]
+    final fun <#A1: kotlin/Any?> observe(kotlinx.coroutines.flow/Flow<#A1>, kotlin/Function2<#A, #A1, #A>): kotlinx.coroutines/Job // com.davils.kiro.application.core.controller/StatefulController.observe|observe(kotlinx.coroutines.flow.Flow<0:0>;kotlin.Function2<1:0,0:0,1:0>){0§<kotlin.Any?>}[0]
+    final fun reset() // com.davils.kiro.application.core.controller/StatefulController.reset|reset(){}[0]
+    final fun update(kotlin/Function1<#A, #A>) // com.davils.kiro.application.core.controller/StatefulController.update|update(kotlin.Function1<1:0,1:0>){}[0]
+    final fun updateIf(kotlin/Function1<#A, kotlin/Boolean>, kotlin/Function1<#A, #A>): kotlin/Boolean // com.davils.kiro.application.core.controller/StatefulController.updateIf|updateIf(kotlin.Function1<1:0,kotlin.Boolean>;kotlin.Function1<1:0,1:0>){}[0]
 }
 
 open class <#A: out com.davils.kiro.application.core.data/DataSource> com.davils.kiro.application.core.data/Repository { // com.davils.kiro.application.core.data/Repository|null[0]
@@ -335,6 +362,17 @@ open class <#A: out com.davils.kiro.application.core.data/DataSource> com.davils
 
     final val source // com.davils.kiro.application.core.data/Repository.source|{}source[0]
         final fun <get-source>(): #A // com.davils.kiro.application.core.data/Repository.source.<get-source>|<get-source>(){}[0]
+}
+
+open class com.davils.kiro.application.core.controller/Controller { // com.davils.kiro.application.core.controller/Controller|null[0]
+    constructor <init>() // com.davils.kiro.application.core.controller/Controller.<init>|<init>(){}[0]
+
+    final val lifecycle // com.davils.kiro.application.core.controller/Controller.lifecycle|{}lifecycle[0]
+        final fun <get-lifecycle>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.core.controller/ControllerLifecycle> // com.davils.kiro.application.core.controller/Controller.lifecycle.<get-lifecycle>|<get-lifecycle>(){}[0]
+
+    final fun launch(kotlin.coroutines/SuspendFunction0<kotlin/Unit>): kotlinx.coroutines/Job // com.davils.kiro.application.core.controller/Controller.launch|launch(kotlin.coroutines.SuspendFunction0<kotlin.Unit>){}[0]
+    open suspend fun onStart() // com.davils.kiro.application.core.controller/Controller.onStart|onStart(){}[0]
+    open suspend fun onStop() // com.davils.kiro.application.core.controller/Controller.onStop|onStop(){}[0]
 }
 
 final object com.davils.kiro.application.core.activation/Limits { // com.davils.kiro.application.core.activation/Limits|null[0]
@@ -357,7 +395,7 @@ final object com.davils.kiro.application.core.activation/Limits { // com.davils.
         final fun <get-HANDLER_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.core.activation/Limits.HANDLER_TIMEOUT.<get-HANDLER_TIMEOUT>|<get-HANDLER_TIMEOUT>(){}[0]
 }
 
-final object com.davils.kiro.application.core.controller/NoController : com.davils.kiro.application.core.controller/Controller<kotlin/Unit> { // com.davils.kiro.application.core.controller/NoController|null[0]
+final object com.davils.kiro.application.core.controller/NoController : com.davils.kiro.application.core.controller/Controller { // com.davils.kiro.application.core.controller/NoController|null[0]
     final fun toString(): kotlin/String // com.davils.kiro.application.core.controller/NoController.toString|toString(){}[0]
 }
 

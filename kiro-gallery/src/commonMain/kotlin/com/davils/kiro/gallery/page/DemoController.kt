@@ -16,6 +16,6 @@
 
 package com.davils.kiro.gallery.page
 
-import com.davils.kiro.application.core.controller.Controller
+import com.davils.kiro.application.core.controller.StatefulController
 
-internal class DemoController(demo: GalleryDemo) : Controller<GalleryDemo>(initial = demo)
+internal class DemoController(demo: GalleryDemo) : StatefulController<DemoState>(initial = DemoState(demo))

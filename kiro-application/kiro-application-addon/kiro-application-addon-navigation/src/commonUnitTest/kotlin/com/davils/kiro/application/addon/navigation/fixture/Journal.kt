@@ -21,6 +21,7 @@ import com.davils.kiro.application.addon.navigation.guard.NavigationRequest
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
+import com.davils.kiro.application.addon.navigation.stack.internal.ForeignCall
 import com.davils.kiro.application.addon.navigation.stack.internal.NavigationObserver
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -32,7 +33,12 @@ internal class Journal : NavigationObserver {
     val revoked: MutableStateFlow<List<Entry>> = MutableStateFlow(emptyList())
     val entered: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
     val left: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
+    val contained: MutableStateFlow<List<Pair<ForeignCall, Throwable?>>> = MutableStateFlow(emptyList())
     val broken: MutableStateFlow<List<Throwable>> = MutableStateFlow(emptyList())
+
+    override fun contained(call: ForeignCall, destination: Destination<*, *>?, cause: Throwable?) {
+        contained.update { found -> found + (call to cause) }
+    }
 
     override fun conditionEntered(destination: Destination<*, *>) {
         entered.update { found -> found + destination.id }

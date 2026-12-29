@@ -43,7 +43,7 @@ internal val DemoMenu: MenuKey = menuKey(id = "demos")
 internal val Home: Destination<HomeRoute, OverviewController> = destination(id = "home", path = "") {
     decode { HomeRoute }
     title { _ -> GalleryTexts.page.overview }
-    controller { context -> OverviewController(pages = context.pages, scope = context.scope) }
+    controller { context -> OverviewController(context.pages) }
     content { controller -> OverviewScreen(controller) }
 }
 
@@ -60,15 +60,15 @@ internal val Demo: Destination<DemoRoute, DemoController> = destination(id = "de
         DemoController(demo = demoAt(category = context.route.category, slug = context.route.slug))
     }
     content { controller ->
-        val demo by controller.state.collectAsState()
-        DemoScreen(demo)
+        val state by controller.state.collectAsState()
+        DemoScreen(state.demo)
     }
 }
 
 internal val Missing: Destination<MissingRoute, MissingController> = destination(id = "missing", path = "missing") {
     decode { MissingRoute }
     title { _ -> GalleryTexts.page.missing }
-    controller { context -> MissingController(pages = context.pages, scope = context.scope) }
+    controller { context -> MissingController(context.pages) }
     content { controller -> MissingScreen(controller) }
 }
 

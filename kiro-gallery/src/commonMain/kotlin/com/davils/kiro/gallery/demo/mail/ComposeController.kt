@@ -18,12 +18,9 @@ package com.davils.kiro.gallery.demo.mail
 
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.core.controller.Controller
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
-internal class ComposeController(private val pages: PageRouter, private val scope: CoroutineScope) :
-    Controller<Unit>(initial = Unit) {
+internal class ComposeController(private val pages: PageRouter) : Controller() {
     fun send() {
-        val _ = scope.launch { val _ = pages.back() }
+        launch { val _ = pages.back() }
     }
 }

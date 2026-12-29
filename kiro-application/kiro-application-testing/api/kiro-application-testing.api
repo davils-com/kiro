@@ -1,3 +1,8 @@
+public final class com/davils/kiro/application/testing/ControllersKt {
+	public static final fun runController (Lcom/davils/kiro/application/core/controller/Controller;Lkotlin/coroutines/CoroutineContext;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun runController$default (Lcom/davils/kiro/application/core/controller/Controller;Lkotlin/coroutines/CoroutineContext;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
 public final class com/davils/kiro/application/testing/FakeWindowHandle : com/davils/kiro/application/addon/navigation/window/WindowHandle {
 	public static final field $stable I
 	public synthetic fun <init> (Lcom/davils/kiro/application/addon/navigation/window/WindowKind;Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Ljava/lang/String;Lcom/davils/kore/core/identity/UuidV7;Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;Lcom/davils/kiro/application/core/controller/Controller;ILkotlin/jvm/internal/DefaultConstructorMarker;)V

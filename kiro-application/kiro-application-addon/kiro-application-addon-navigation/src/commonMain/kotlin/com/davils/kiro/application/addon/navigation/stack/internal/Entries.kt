@@ -27,8 +27,11 @@ import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.NavigationStage
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.core.controller.Controller
+import com.davils.kiro.application.core.controller.ControllerLifetime
 import com.davils.kiro.application.core.patience.Patience
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -44,8 +47,8 @@ internal class Entries(private val environment: RouterEnvironment) {
         opened.onFailure { cause -> contained(call = ForeignCall.Controller, entry = entry, cause = cause) }
         val failure = opened.fold(
             onSuccess = { controller ->
-                entry.state.controller.value = controller
-                sectionFailureOf(entry = entry, starts = admitted.starts)
+                startFailureOf(entry = entry, controller = controller)
+                    ?: sectionFailureOf(entry = entry, starts = admitted.starts)
             },
             onFailure = { cause -> cause },
         )
@@ -86,7 +89,8 @@ internal class Entries(private val environment: RouterEnvironment) {
         if (!state.close()) return
         state.sections.value?.close(reason)
         val closers = state.closers.value
-        closers.asReversed().forEach { closer -> runCloser(entry = entry, closer = closer, reason = reason) }
+        closers.asReversed().forEach { closer -> runCloser(entry) { closer(reason) } }
+        state.lifetime.value?.let { lifetime -> runCloser(entry) { lifetime.stop() } }
         val results = state.results.value
         state.waiters.value.forEach { waiter -> waiter.deliver(results) }
         entry.scope.cancel()
@@ -104,11 +108,22 @@ internal class Entries(private val environment: RouterEnvironment) {
         created.asReversed().forEach { entry -> close(entry = entry, reason = LeaveReason.Abandoned) }
     }
 
-    private suspend fun runCloser(entry: Entry, closer: suspend (LeaveReason) -> Unit, reason: LeaveReason) {
-        val result = Patience().wait(environment.timing.timeouts.close) { closer(reason) }
+    private suspend fun runCloser(entry: Entry, closer: suspend () -> Unit) {
+        val result = Patience().wait(environment.timing.timeouts.close, closer)
         val failure = result?.exceptionOrNull()
         val isFailed = result == null || failure != null
         if (isFailed) environment.observer.closeFailed(entry = entry, cause = failure)
+    }
+
+    private fun startFailureOf(entry: Entry, controller: Controller): Throwable? {
+        val lifetime = ControllerLifetime(controller = controller, scope = entry.scope) { cause ->
+            contained(call = ForeignCall.Controller, entry = entry, cause = cause)
+        }
+        entry.state.controller.value = controller
+        entry.state.lifetime.value = lifetime
+        val started = isolated { lifetime.start() }
+        started.onFailure { cause -> contained(call = ForeignCall.Controller, entry = entry, cause = cause) }
+        return started.exceptionOrNull()
     }
 
     private suspend fun sectionFailureOf(entry: Entry, starts: List<Target?>): Throwable? {

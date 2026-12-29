@@ -23,7 +23,7 @@ import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.translation.core.message.Message
 import kotlin.reflect.KClass
 
-internal class DestinationSpec<R : Route, C : Controller<*>>(
+internal class DestinationSpec<R : Route, C : Controller>(
     val id: String,
     val path: String,
     val routeClass: KClass<R>,

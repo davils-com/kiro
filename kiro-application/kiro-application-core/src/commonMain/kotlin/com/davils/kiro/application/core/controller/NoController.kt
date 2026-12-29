@@ -13,15 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.davils.kiro.application.core.controller
 
 /**
  * Says that a page or a window has no controller, because it has neither a state nor anything the user can do.
  *
+ * It stands behind any number of pages at the same time, so it is never started and stays
+ * [ControllerLifecycle.Created].
+ *
  * @since 1.0.0
  */
-public object NoController : Controller<Unit>(initial = Unit) {
+public object NoController : Controller() {
     /**
      * Shows the name.
      *

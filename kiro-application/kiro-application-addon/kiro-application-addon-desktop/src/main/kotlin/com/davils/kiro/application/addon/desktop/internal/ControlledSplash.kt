@@ -22,19 +22,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import com.davils.kiro.application.addon.desktop.splash.SplashContext
 import com.davils.kiro.application.addon.desktop.splash.SplashStart
+import com.davils.kiro.application.addon.navigation.ui.LocalApplication
 import com.davils.kiro.application.core.controller.Controller
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 @Composable
-internal fun <C : Controller<*>> ControlledSplash(
+internal fun <C : Controller> ControlledSplash(
     start: SplashStart,
     factory: (SplashContext) -> C,
     content: @Composable (C) -> Unit,
 ) {
+    val application = LocalApplication.current
     val scope = rememberCoroutineScope()
     val starts = remember { MutableStateFlow(start) }
-    val controller = remember { factory(SplashContextImpl(start = starts.asStateFlow(), scope = scope)) }
+    val owned = remember {
+        val created = SplashController(
+            controller = factory(SplashContextImpl(starts.asStateFlow())),
+            composition = scope,
+            calls = application?.let(::Calls),
+        )
+        created.also(SplashController<C>::start)
+    }
     SideEffect { starts.value = start }
-    content(controller)
+    content(owned.controller)
 }

@@ -19,12 +19,9 @@ package com.davils.kiro.gallery.page
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.gallery.navigation.openHome
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
-internal class MissingController(private val pages: PageRouter, private val scope: CoroutineScope) :
-    Controller<Unit>(initial = Unit) {
+internal class MissingController(private val pages: PageRouter) : Controller() {
     fun openHome() {
-        val _ = scope.launch { val _ = pages.openHome() }
+        launch { val _ = pages.openHome() }
     }
 }

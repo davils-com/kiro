@@ -19,4 +19,4 @@ package com.davils.kiro.application.testing.fixture
 import com.davils.kiro.application.core.controller.Controller
 import kotlinx.coroutines.DisposableHandle
 
-internal class Editor(val handle: DisposableHandle) : Controller<Unit>(initial = Unit)
+internal class Editor(val handle: DisposableHandle) : Controller()

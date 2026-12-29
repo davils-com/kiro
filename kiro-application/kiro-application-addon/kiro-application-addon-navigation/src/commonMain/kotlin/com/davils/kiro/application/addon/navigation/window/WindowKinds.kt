@@ -25,7 +25,7 @@ import kotlin.reflect.KClass
  * ```kotlin
  * val MainWindow: WindowKind<MainWindowController> = windowKind(id = "main") {
  *     start(Home)
- *     controller { context -> MainWindowController(window = context.window, scope = context.scope) }
+ *     controller { context -> MainWindowController(window = context.window) }
  * }
  * ```
  *
@@ -39,13 +39,13 @@ import kotlin.reflect.KClass
  *   names its code of [com.davils.kiro.application.addon.navigation.ViolationCodes].
  * @since 1.0.0
  */
-public inline fun <reified C : Controller<*>> windowKind(
+public inline fun <reified C : Controller> windowKind(
     id: String,
     noinline block: WindowKindBuilder<C>.() -> Unit,
 ): WindowKind<C> = windowKindOf(id = id, controllerClass = C::class, block = block)
 
 @PublishedApi
-internal fun <C : Controller<*>> windowKindOf(
+internal fun <C : Controller> windowKindOf(
     id: String,
     controllerClass: KClass<C>,
     block: WindowKindBuilder<C>.() -> Unit,

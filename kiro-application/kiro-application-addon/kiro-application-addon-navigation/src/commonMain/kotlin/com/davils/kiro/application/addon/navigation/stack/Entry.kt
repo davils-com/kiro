@@ -108,7 +108,7 @@ public class Entry internal constructor(
      * @return the controller, or `null` if [destination] is not the destination of this entry.
      * @since 1.0.0
      */
-    public fun <C : Controller<*>> controllerOf(destination: Destination<*, C>): C? {
+    public fun <C : Controller> controllerOf(destination: Destination<*, C>): C? {
         val controller = destination.controllerClass.safeCast(state.controller.value)
         return controller.takeIf { destination === target.destination }
     }

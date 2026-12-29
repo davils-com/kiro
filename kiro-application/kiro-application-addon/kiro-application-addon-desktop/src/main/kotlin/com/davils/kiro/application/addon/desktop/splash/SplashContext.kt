@@ -16,11 +16,10 @@
 
 package com.davils.kiro.application.addon.desktop.splash
 
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * What the controller of a splash screen gets: the start it shows and a scope that ends with the splash screen.
+ * What the controller of a splash screen gets: the start it shows.
  *
  * Thread-safe.
  *
@@ -33,11 +32,4 @@ public interface SplashContext {
      * @since 1.0.0
      */
     public val start: StateFlow<SplashStart>
-
-    /**
-     * A scope that is cancelled when the splash screen closes.
-     *
-     * @since 1.0.0
-     */
-    public val scope: CoroutineScope
 }

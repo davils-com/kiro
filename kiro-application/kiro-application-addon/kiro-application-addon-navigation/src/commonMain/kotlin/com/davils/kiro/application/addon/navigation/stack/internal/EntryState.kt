@@ -21,7 +21,10 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveGuard
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.stack.EntryLifecycle
 import com.davils.kiro.application.addon.navigation.stack.ResultKey
+import com.davils.kiro.application.core.controller.Controller
+import com.davils.kiro.application.core.controller.ControllerLifetime
 import com.davils.kiro.translation.core.message.Message
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.DisposableHandle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
@@ -29,10 +32,12 @@ import kotlinx.coroutines.flow.update
 
 private const val CLOSED: String = "The entry is closed"
 
+@OptIn(DavilsInternal::class)
 internal class EntryState(title: Message) {
     val title: MutableStateFlow<Message> = MutableStateFlow(title)
     val lifecycle: MutableStateFlow<EntryLifecycle> = MutableStateFlow(EntryLifecycle.Inactive)
-    val controller: MutableStateFlow<Any?> = MutableStateFlow(null)
+    val controller: MutableStateFlow<Controller?> = MutableStateFlow(null)
+    val lifetime: MutableStateFlow<ControllerLifetime?> = MutableStateFlow(null)
     val sections: MutableStateFlow<SectionRouterImpl?> = MutableStateFlow(null)
     val leaveGuards: MutableStateFlow<List<LeaveGuard>> = MutableStateFlow(emptyList())
     private val kept: MutableStateFlow<List<DisposableHandle>> = MutableStateFlow(emptyList())

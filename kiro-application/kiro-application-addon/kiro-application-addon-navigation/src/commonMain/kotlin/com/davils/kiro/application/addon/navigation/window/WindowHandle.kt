@@ -95,5 +95,5 @@ public interface WindowHandle {
      * @return the controller, or `null` if [kind] is not the kind of this window or its controller is not created yet.
      * @since 1.0.0
      */
-    public fun <C : Controller<*>> controllerOf(kind: WindowKind<C>): C?
+    public fun <C : Controller> controllerOf(kind: WindowKind<C>): C?
 }

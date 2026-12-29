@@ -17,16 +17,11 @@
 package com.davils.kiro.application.addon.desktop.fixture
 
 import com.davils.kiro.application.addon.desktop.splash.SplashContext
-import com.davils.kiro.application.core.controller.Controller
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
+import com.davils.kiro.application.core.controller.StatefulController
 
-internal class StartController(val context: SplashContext) : Controller<Int>(initial = 0) {
-    init {
-        val _ = context.scope.launch {
-            val steps = context.start.map { start -> start.splash.steps.size }
-            steps.collect { size -> update { _ -> size } }
-        }
+internal class StartController(val context: SplashContext) : StatefulController<StepCount>(initial = StepCount()) {
+    override suspend fun onStart() {
+        observe(context.start) { _, start -> StepCount(start.splash.steps.size) }
     }
 
     fun close() {

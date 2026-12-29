@@ -59,7 +59,7 @@ private const val PAGE_MESSAGE: String = "must be shown as a page when it has se
  * @param C the class of the controller of an entry; [NoController] for a destination without one.
  * @since 1.0.0
  */
-public class Destination<R : Route, C : Controller<*>> internal constructor(spec: DestinationSpec<R, C>) : Validatable {
+public class Destination<R : Route, C : Controller> internal constructor(spec: DestinationSpec<R, C>) : Validatable {
     /**
      * The id, a dotted name in lower case of at most [Limits.MAX_ID_LENGTH] characters, such as
      * `servers.detail`.

@@ -18,4 +18,4 @@ package com.davils.kiro.application.addon.navigation.fixture
 
 import com.davils.kiro.application.core.controller.Controller
 
-internal class Reader(val shelf: Shelf?) : Controller<Unit>(initial = Unit)
+internal class Reader(val shelf: Shelf?) : Controller()

@@ -115,14 +115,46 @@ public final class com/davils/kiro/application/core/addon/KeptExtension {
 }
 
 public class com/davils/kiro/application/core/controller/Controller {
-	protected fun <init> (Ljava/lang/Object;)V
-	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
-	protected final fun update (Lkotlin/jvm/functions/Function1;)V
+	protected fun <init> ()V
+	public final fun getLifecycle ()Lkotlinx/coroutines/flow/StateFlow;
+	protected final fun launch (Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/Job;
+	protected fun onStart (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	protected fun onStop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/core/controller/ControllerLifecycle : java/lang/Enum {
+	public static final field Created Lcom/davils/kiro/application/core/controller/ControllerLifecycle;
+	public static final field Failed Lcom/davils/kiro/application/core/controller/ControllerLifecycle;
+	public static final field Started Lcom/davils/kiro/application/core/controller/ControllerLifecycle;
+	public static final field Starting Lcom/davils/kiro/application/core/controller/ControllerLifecycle;
+	public static final field Stopped Lcom/davils/kiro/application/core/controller/ControllerLifecycle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/controller/ControllerLifecycle;
+	public static fun values ()[Lcom/davils/kiro/application/core/controller/ControllerLifecycle;
+}
+
+public final class com/davils/kiro/application/core/controller/ControllerLifetime {
+	public fun <init> (Lcom/davils/kiro/application/core/controller/Controller;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;)V
+	public final fun start ()V
+	public final fun stop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/core/controller/ControllerState {
 }
 
 public final class com/davils/kiro/application/core/controller/NoController : com/davils/kiro/application/core/controller/Controller {
 	public static final field INSTANCE Lcom/davils/kiro/application/core/controller/NoController;
 	public fun toString ()Ljava/lang/String;
+}
+
+public class com/davils/kiro/application/core/controller/StatefulController : com/davils/kiro/application/core/controller/Controller {
+	protected fun <init> (Lcom/davils/kiro/application/core/controller/ControllerState;)V
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	protected final fun observe (Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/Job;
+	protected final fun reset ()V
+	protected final fun update (Lkotlin/jvm/functions/Function1;)V
+	protected final fun updateIf (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Z
 }
 
 public abstract interface class com/davils/kiro/application/core/data/DataSource {

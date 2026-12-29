@@ -16,6 +16,7 @@
 
 package com.davils.kiro.gallery.demo.mail
 
-import com.davils.kiro.application.core.controller.Controller
+import com.davils.kiro.application.core.controller.StatefulController
 
-internal class MessageController(id: Int) : Controller<String>(initial = "This is message $id.")
+internal class MessageController(id: Int) :
+    StatefulController<MessageState>(initial = MessageState(text = "This is message $id."))

@@ -55,8 +55,7 @@ internal class Bench(val scope: CoroutineScope, val environment: RouterEnvironme
 
     fun routes(): List<Route> = stack.entries.map { entry -> entry.route }
 
-    fun <C : Controller<*>> controllerOf(destination: Destination<*, C>): C =
-        checkNotNull(top.controllerOf(destination))
+    fun <C : Controller> controllerOf(destination: Destination<*, C>): C = checkNotNull(top.controllerOf(destination))
 
     suspend fun asked(): LeaveRequest {
         val questions = router.confirmation.pending

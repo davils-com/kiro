@@ -62,7 +62,7 @@ public class FakeWindowHandle(
     title: String = "",
     override val id: WindowId = WindowId(UuidV7.random()),
     geometry: WindowGeometry? = null,
-    private val controller: Controller<*>? = null,
+    private val controller: Controller? = null,
 ) : WindowHandle {
     private val titles: MutableStateFlow<Message> = MutableStateFlow(Message.of(title))
     private val states: MutableStateFlow<WindowState> = MutableStateFlow(WindowState.Open)
@@ -78,7 +78,7 @@ public class FakeWindowHandle(
 
     override val geometry: StateFlow<WindowGeometry?> = geometries.asStateFlow()
 
-    override fun <C : Controller<*>> controllerOf(kind: WindowKind<C>): C? {
+    override fun <C : Controller> controllerOf(kind: WindowKind<C>): C? {
         val found = kind.controllerClass.safeCast(controller)
         return found.takeIf { kind === this.kind }
     }

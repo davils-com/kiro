@@ -26,7 +26,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.core.controller.Controller
 import kotlin.reflect.KClass
 
-internal class WindowKindSpec<C : Controller<*>>(
+internal class WindowKindSpec<C : Controller>(
     val id: String,
     val start: Destination<*, *>?,
     val startRoute: Route?,

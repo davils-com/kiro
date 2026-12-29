@@ -44,6 +44,7 @@ import com.davils.kiro.application.addon.desktop.fixture.StartController
 import com.davils.kiro.application.addon.desktop.fixture.scoped
 import com.davils.kiro.application.addon.desktop.internal.SplashScreen
 import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
+import com.davils.kiro.application.core.controller.ControllerLifecycle
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.locale.Language
 import com.davils.kiro.translation.core.message.Message
@@ -57,7 +58,6 @@ import com.davils.kiro.ui.window.testing.DetachedWindowHost
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import kotlinx.coroutines.isActive
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -206,8 +206,8 @@ class SplashScreenTest : FunSpec({
             val screen = screenOf {
                 step(Ledger, LEDGER)
                 content(controller = { context -> StartController(context).also(made::add) }) { controller ->
-                    val steps by controller.state.collectAsState()
-                    Text(text = "$steps steps", modifier = Modifier.clickable(onClick = controller::close))
+                    val state by controller.state.collectAsState()
+                    Text(text = "${state.steps} steps", modifier = Modifier.clickable(onClick = controller::close))
                 }
             }
             val closes = mutableListOf<String>()
@@ -234,8 +234,7 @@ class SplashScreenTest : FunSpec({
                 waitForIdle()
             }
             closes.size shouldBe 1
-            val scope = made.single().context.scope
-            scope.isActive shouldBe false
+            made.single().lifecycle.value shouldBe ControllerLifecycle.Stopped
         }
 
         test("takes its icon, its style, its content and its shortest time") {

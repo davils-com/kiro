@@ -1176,7 +1176,6 @@ public abstract interface class com/davils/kiro/application/addon/navigation/sta
 	public abstract fun getEntry ()Lcom/davils/kiro/application/addon/navigation/stack/Entry;
 	public abstract fun getPages ()Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;
 	public abstract fun getRoute ()Lcom/davils/kiro/application/addon/navigation/route/Route;
-	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;
 	public abstract fun getWindow ()Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;
 	public abstract fun leaveGuard (Lcom/davils/kiro/application/addon/navigation/guard/LeaveGuard;)Lkotlinx/coroutines/DisposableHandle;
 	public abstract fun onClose (Lkotlin/jvm/functions/Function2;)V
@@ -1753,7 +1752,6 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowClo
 }
 
 public abstract interface class com/davils/kiro/application/addon/navigation/window/WindowContext {
-	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;
 	public abstract fun getWindow ()Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;
 }
 

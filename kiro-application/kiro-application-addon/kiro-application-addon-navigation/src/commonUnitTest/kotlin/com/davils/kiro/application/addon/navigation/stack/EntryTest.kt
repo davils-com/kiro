@@ -35,6 +35,7 @@ import com.davils.kiro.application.addon.navigation.guard.GuardDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.core.controller.ControllerLifecycle
 import com.davils.kiro.application.core.controller.NoController
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -45,7 +46,6 @@ import io.kotest.matchers.types.shouldBeSameInstanceAs
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.isActive
 import kotlin.time.Duration.Companion.seconds
 
 private val PICKED: ResultKey<String> = resultKey(name = "picked")
@@ -116,7 +116,7 @@ class EntryTest : FunSpec({
     }
 
     context("closing") {
-        test("runs the close handlers in reverse order and cancels the scope") {
+        test("runs the close handlers in reverse order and stops the controller") {
             val closers = Closers()
             val panels = panelsOf { panel ->
                 panel.context.onClose { reason -> closers.record(name = "first", reason = reason) }
@@ -127,7 +127,7 @@ class EntryTest : FunSpec({
                 val panel = controllerOf(panels)
                 router.back()
                 closers.calls.value shouldBe listOf("second" to LeaveReason.Back, "first" to LeaveReason.Back)
-                panel.context.scope.isActive shouldBe false
+                panel.lifecycle.value shouldBe ControllerLifecycle.Stopped
                 shouldThrow<IllegalStateException> { panel.context.onClose { } }
                 shouldThrow<IllegalStateException> { panel.context.leaveGuard(Door()) }
                 shouldThrow<IllegalStateException> { panel.context.setResult(PICKED, ANSWER) }

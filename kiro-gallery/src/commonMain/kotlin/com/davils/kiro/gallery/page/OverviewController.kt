@@ -19,12 +19,9 @@ package com.davils.kiro.gallery.page
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.gallery.navigation.openDemo
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
-internal class OverviewController(private val pages: PageRouter, private val scope: CoroutineScope) :
-    Controller<Unit>(initial = Unit) {
+internal class OverviewController(private val pages: PageRouter) : Controller() {
     fun open(demo: GalleryDemo) {
-        val _ = scope.launch { val _ = pages.openDemo(demo) }
+        launch { val _ = pages.openDemo(demo) }
     }
 }

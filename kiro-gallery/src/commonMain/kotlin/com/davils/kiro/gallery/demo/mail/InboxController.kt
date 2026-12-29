@@ -17,15 +17,11 @@
 package com.davils.kiro.gallery.demo.mail
 
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
-import com.davils.kiro.application.core.controller.Controller
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import com.davils.kiro.application.core.controller.StatefulController
 
-private const val MESSAGES: Int = 3
-
-internal class InboxController(private val pages: PageRouter, private val scope: CoroutineScope) :
-    Controller<List<Int>>(initial = List(MESSAGES) { index -> index + 1 }) {
+internal class InboxController(private val pages: PageRouter) :
+    StatefulController<InboxState>(initial = InboxState()) {
     fun open(id: Int) {
-        val _ = scope.launch { val _ = pages.navigate(Message, MessageRoute(id = id)) }
+        launch { val _ = pages.navigate(Message, MessageRoute(id = id)) }
     }
 }

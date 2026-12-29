@@ -16,10 +16,8 @@
 
 package com.davils.kiro.application.addon.navigation.window
 
-import kotlinx.coroutines.CoroutineScope
-
 /**
- * What the controller of a window gets: its window and a scope that ends with it.
+ * What the controller of a window gets: its window.
  *
  * Thread-safe.
  *
@@ -32,12 +30,4 @@ public interface WindowContext {
      * @since 1.0.0
      */
     public val window: WindowHandle
-
-    /**
-     * A scope that is cancelled when the window is closed, after its entries. Its failures reach the failure handler of
-     * the application, never the router.
-     *
-     * @since 1.0.0
-     */
-    public val scope: CoroutineScope
 }

@@ -28,14 +28,14 @@ internal class Calls(private val application: Application) {
 
     fun contained(name: String, action: () -> Unit) {
         val called = isolated { action() }
-        called.onFailure { failure -> report(name = name, failure = failure) }
+        called.onFailure { failure -> failed(name = name, failure = failure) }
     }
 
     fun withoutTray() {
         val _ = isolated { logger.log(LogLevel.Warn) { "The desktop offers no tray" } }
     }
 
-    private fun report(name: String, failure: Throwable) {
+    fun failed(name: String, failure: Throwable) {
         application.failures.submit(failure, FailureOrigin.Component(kind = ORIGIN, name = name))
         val _ = isolated {
             logger.log(LogLevel.Warn) {

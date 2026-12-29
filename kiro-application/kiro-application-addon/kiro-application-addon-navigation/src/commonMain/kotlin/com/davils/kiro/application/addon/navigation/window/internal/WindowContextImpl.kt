@@ -18,11 +18,7 @@ package com.davils.kiro.application.addon.navigation.window.internal
 
 import com.davils.kiro.application.addon.navigation.window.WindowContext
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
-import kotlinx.coroutines.CoroutineScope
 
-internal class WindowContextImpl(
-    override val window: WindowHandle,
-    override val scope: CoroutineScope,
-) : WindowContext {
+internal class WindowContextImpl(override val window: WindowHandle) : WindowContext {
     override fun toString(): String = "WindowContext(${window.kind.id})"
 }

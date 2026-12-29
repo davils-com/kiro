@@ -264,7 +264,7 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
      * @param content shows the controller.
      * @since 1.0.0
      */
-    public fun <C : Controller<*>> content(
+    public fun <C : Controller> content(
         controller: (context: SplashContext) -> C,
         content: @Composable (controller: C) -> Unit,
     ) {

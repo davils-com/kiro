@@ -18,12 +18,8 @@ package com.davils.kiro.application.addon.desktop.internal
 
 import com.davils.kiro.application.addon.desktop.splash.SplashContext
 import com.davils.kiro.application.addon.desktop.splash.SplashStart
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 
-internal class SplashContextImpl(
-    override val start: StateFlow<SplashStart>,
-    override val scope: CoroutineScope,
-) : SplashContext {
+internal class SplashContextImpl(override val start: StateFlow<SplashStart>) : SplashContext {
     override fun toString(): String = "SplashContext(${start.value})"
 }

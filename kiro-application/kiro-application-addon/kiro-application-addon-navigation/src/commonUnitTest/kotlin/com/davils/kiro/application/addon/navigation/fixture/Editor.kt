@@ -20,5 +20,5 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveGuard
 import com.davils.kiro.application.core.controller.Controller
 
 internal class Editor(door: Door) :
-    Controller<Unit>(initial = Unit),
+    Controller(),
     LeaveGuard by door

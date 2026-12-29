@@ -48,7 +48,7 @@ internal val MailMenu: MenuKey = menuKey(id = "mail")
 internal val Inbox: Destination<InboxRoute, InboxController> = destination(id = "inbox", path = "inbox") {
     decode { InboxRoute }
     title { _ -> "Inbox" }
-    controller { context -> InboxController(pages = context.pages, scope = context.scope) }
+    controller { context -> InboxController(context.pages) }
     content { controller -> MessageList(controller) }
 }
 
@@ -66,8 +66,8 @@ internal val Message: Destination<MessageRoute, MessageController> =
         title { route -> "Message ${route.id}" }
         controller { context -> MessageController(id = context.route.id) }
         content { controller ->
-            val text by controller.state.collectAsState()
-            MailPage(text)
+            val state by controller.state.collectAsState()
+            MailPage(state.text)
         }
     }
 
@@ -75,7 +75,7 @@ internal val Compose: Destination<ComposeRoute, ComposeController> = destination
     presentation = Presentation.Dialog
     decode { ComposeRoute }
     title { _ -> "New message" }
-    controller { context -> ComposeController(pages = context.pages, scope = context.scope) }
+    controller { context -> ComposeController(context.pages) }
     content { controller ->
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("New message")
@@ -114,9 +114,9 @@ internal val MailboxWindow: WindowKind<NoController> = windowKind(id = MAILBOX) 
 
 @Composable
 private fun MessageList(controller: InboxController) {
-    val messages by controller.state.collectAsState()
+    val state by controller.state.collectAsState()
     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        messages.forEach { id ->
+        state.messages.forEach { id ->
             Button(onClick = { controller.open(id) }, variant = ButtonVariant.Ghost) { Text("Message $id") }
         }
     }

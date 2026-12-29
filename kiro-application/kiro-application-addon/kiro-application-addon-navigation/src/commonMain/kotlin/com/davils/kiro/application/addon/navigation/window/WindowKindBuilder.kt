@@ -38,7 +38,7 @@ import kotlin.reflect.KClass
  * @since 1.0.0
  */
 @DavilsDsl
-public class WindowKindBuilder<C : Controller<*>> internal constructor(
+public class WindowKindBuilder<C : Controller> internal constructor(
     private val id: String,
     private val controllerClass: KClass<C>,
 ) : ValidatingBuilder<WindowKind<C>>() {

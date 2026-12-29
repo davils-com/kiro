@@ -26,7 +26,6 @@ import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.stack.ResultKey
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.translation.core.message.Message
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DisposableHandle
 
 internal class EntryContextImpl<R : Route>(
@@ -35,8 +34,6 @@ internal class EntryContextImpl<R : Route>(
     override val pages: PageRouter,
     override val window: WindowHandle?,
 ) : EntryContext<R> {
-    override val scope: CoroutineScope get() = entry.scope
-
     override fun title(text: String) {
         require(text.length <= Limits.MAX_TITLE_LENGTH) {
             "The title is longer than ${Limits.MAX_TITLE_LENGTH} characters"

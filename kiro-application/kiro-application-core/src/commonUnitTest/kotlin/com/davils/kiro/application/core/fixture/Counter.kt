@@ -13,13 +13,28 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.davils.kiro.application.core.fixture
 
-import com.davils.kiro.application.core.controller.Controller
+import com.davils.kiro.application.core.controller.StatefulController
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
-internal class Counter : Controller<Int>(initial = 1) {
+private const val FIRST: Int = 1
+
+internal class Counter(private val counts: Flow<Int> = emptyFlow()) :
+    StatefulController<CounterState>(initial = CounterState(FIRST)) {
+    override suspend fun onStart() {
+        observe(counts) { state, count -> state.copy(count = count) }
+    }
+
     fun count() {
-        update { state -> state + 1 }
+        update { state -> state.copy(count = state.count + 1) }
+    }
+
+    fun countBelow(limit: Int): Boolean =
+        updateIf(condition = { state -> state.count < limit }) { state -> state.copy(count = state.count + 1) }
+
+    fun clear() {
+        reset()
     }
 }

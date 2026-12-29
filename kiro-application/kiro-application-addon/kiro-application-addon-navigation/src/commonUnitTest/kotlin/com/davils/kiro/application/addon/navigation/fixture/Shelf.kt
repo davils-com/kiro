@@ -17,10 +17,10 @@
 package com.davils.kiro.application.addon.navigation.fixture
 
 import com.davils.kiro.application.addon.navigation.window.WindowContext
-import com.davils.kiro.application.core.controller.Controller
+import com.davils.kiro.application.core.controller.StatefulController
 
-internal class Shelf(val context: WindowContext) : Controller<Int>(initial = 0) {
+internal class Shelf(val context: WindowContext) : StatefulController<ShelfState>(initial = ShelfState()) {
     fun add() {
-        update { count -> count + 1 }
+        update { state -> state.copy(books = state.books + 1) }
     }
 }

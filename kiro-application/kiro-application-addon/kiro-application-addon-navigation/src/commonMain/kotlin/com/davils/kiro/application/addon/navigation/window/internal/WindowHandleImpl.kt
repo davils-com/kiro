@@ -38,7 +38,11 @@ import com.davils.kiro.application.addon.navigation.window.WindowId
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowState
 import com.davils.kiro.application.core.controller.Controller
+import com.davils.kiro.application.core.controller.ControllerLifetime
+import com.davils.kiro.application.core.patience.Patience
 import com.davils.kiro.translation.core.message.Message
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -57,6 +61,7 @@ import kotlin.reflect.safeCast
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
+@OptIn(DavilsInternal::class)
 internal class WindowHandleImpl(
     override val kind: WindowKind<*>,
     environment: WindowEnvironment,
@@ -65,7 +70,8 @@ internal class WindowHandleImpl(
     private val states: MutableStateFlow<WindowState> = MutableStateFlow(WindowState.Open)
     private val geometries: MutableStateFlow<WindowGeometry?> = MutableStateFlow(geometry)
     private val titles: MutableStateFlow<Message> = MutableStateFlow(Untitled)
-    private val controller: MutableStateFlow<Controller<*>?> = MutableStateFlow(null)
+    private val controller: MutableStateFlow<Controller?> = MutableStateFlow(null)
+    private val lifetime: MutableStateFlow<ControllerLifetime?> = MutableStateFlow(null)
     private val requests: MutableSharedFlow<Unit> =
         MutableSharedFlow(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
@@ -118,19 +124,18 @@ internal class WindowHandleImpl(
         scope.launch { router.stack.collectLatest(::follow) }
     }
 
-    override fun <C : Controller<*>> controllerOf(kind: WindowKind<C>): C? {
+    override fun <C : Controller> controllerOf(kind: WindowKind<C>): C? {
         val made = kind.controllerClass.safeCast(controller.value)
         return made.takeIf { kind === this.kind }
     }
 
     suspend fun begin(navigation: NavigationKind, wishes: List<Wish>): NavigationResult {
-        val opened = kind.open(WindowContextImpl(window = this, scope = scope))
-        val cause = opened.exceptionOrNull()
+        val opened = kind.open(WindowContextImpl(this))
+        val cause = opened.fold(onSuccess = ::startFailureOf, onFailure = { failure -> failure })
         if (cause != null) {
-            routing.observer.contained(call = ForeignCall.Controller, destination = null, cause = cause)
+            report(cause)
             return NavigationResult.Failed(stage = NavigationStage.Controller, cause = cause)
         }
-        controller.value = opened.getOrNull()
         watcher.watch()
         return router.replace(kind = navigation, wishes = wishes)
     }
@@ -152,10 +157,28 @@ internal class WindowHandleImpl(
     suspend fun dispose(reason: LeaveReason) {
         states.value = WindowState.Closed
         router.closeAll(reason)
+        lifetime.value?.let { found -> stop(found) }
         scope.cancel()
     }
 
     override fun toString(): String = "WindowHandle(${kind.id}, $id, ${states.value})"
+
+    private fun startFailureOf(created: Controller): Throwable? {
+        val owned = ControllerLifetime(controller = created, scope = scope, onFailure = ::report)
+        controller.value = created
+        lifetime.value = owned
+        return isolated { owned.start() }.exceptionOrNull()
+    }
+
+    private suspend fun stop(owned: ControllerLifetime) {
+        val stopped = Patience().wait(routing.timing.timeouts.close) { owned.stop() }
+        val isCompleted = stopped?.isSuccess == true
+        if (!isCompleted) report(stopped?.exceptionOrNull())
+    }
+
+    private fun report(cause: Throwable?) {
+        routing.observer.contained(call = ForeignCall.Controller, destination = null, cause = cause)
+    }
 
     private suspend fun follow(stack: BackStack) {
         val title = stack.page?.title

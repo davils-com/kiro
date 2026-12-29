@@ -18,4 +18,4 @@ package com.davils.kiro.application.addon.navigation.bench
 
 import com.davils.kiro.application.core.controller.Controller
 
-internal class Server(val id: Long) : Controller<Unit>(initial = Unit)
+internal class Server(val id: Long) : Controller()

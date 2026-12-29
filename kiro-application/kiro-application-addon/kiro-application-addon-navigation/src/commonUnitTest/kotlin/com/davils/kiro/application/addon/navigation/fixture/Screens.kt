@@ -35,7 +35,7 @@ internal fun editorsWith(door: Door): Destination<ProjectRoute, Editor> =
 internal fun panelsOf(block: (Panel) -> Unit = {}): Destination<ProjectRoute, Panel> =
     screen(id = "panels", sample = PROJECT) { controller { context -> Panel(context).also(block) } }
 
-internal inline fun <reified R : Route, reified C : Controller<*>> screen(
+internal inline fun <reified R : Route, reified C : Controller> screen(
     id: String,
     sample: R,
     noinline block: DestinationBuilder<R, C>.() -> Unit = {},

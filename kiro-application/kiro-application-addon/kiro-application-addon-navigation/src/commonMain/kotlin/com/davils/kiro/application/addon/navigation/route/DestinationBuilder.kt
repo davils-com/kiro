@@ -45,7 +45,7 @@ import kotlin.reflect.KClass
  * @since 1.0.0
  */
 @DavilsDsl
-public class DestinationBuilder<R : Route, C : Controller<*>> internal constructor(
+public class DestinationBuilder<R : Route, C : Controller> internal constructor(
     private val id: String,
     private val path: String,
     private val routeClass: KClass<R>,

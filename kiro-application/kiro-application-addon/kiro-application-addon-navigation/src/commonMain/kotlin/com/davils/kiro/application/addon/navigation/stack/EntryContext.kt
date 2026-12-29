@@ -21,11 +21,10 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.translation.core.message.Message
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DisposableHandle
 
 /**
- * What the controller of an entry gets: its route, its entry, its router and a scope that ends with it.
+ * What the controller of an entry gets: its route, its entry and its router.
  *
  * Thread-safe. Every registration fails once the entry is closed.
  *
@@ -61,14 +60,6 @@ public interface EntryContext<out R : Route> {
      * @since 1.0.0
      */
     public val window: WindowHandle?
-
-    /**
-     * A scope that is cancelled when the entry is closed. Its failures reach the failure handler of the
-     * application, never the router.
-     *
-     * @since 1.0.0
-     */
-    public val scope: CoroutineScope
 
     /**
      * Sets the title of the entry.

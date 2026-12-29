@@ -19,16 +19,17 @@ package com.davils.kiro.application.addon.navigation.stack.internal
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.RouteLink
+import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.translation.core.message.Message
 
 internal class Target private constructor(
     val destination: Destination<*, *>,
     val route: Route,
-    private val opener: (ContextSource) -> Result<Any>,
+    private val opener: (ContextSource) -> Result<Controller>,
     private val titler: () -> Result<Message>,
     private val linker: () -> RouteLink?,
 ) {
-    fun open(contexts: ContextSource): Result<Any> = opener(contexts)
+    fun open(contexts: ContextSource): Result<Controller> = opener(contexts)
 
     fun titled(): Result<Message> = titler()
 
