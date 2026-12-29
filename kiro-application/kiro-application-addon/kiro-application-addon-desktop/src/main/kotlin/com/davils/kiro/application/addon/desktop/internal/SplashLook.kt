@@ -24,5 +24,6 @@ import com.davils.kiro.ui.window.splash.SplashWindowStyle
 internal class SplashLook(
     val icon: @Composable () -> Painter?,
     val style: @Composable () -> SplashWindowStyle,
+    val isAlwaysOnTop: Boolean,
     val content: @Composable (SplashStart) -> Unit,
 )

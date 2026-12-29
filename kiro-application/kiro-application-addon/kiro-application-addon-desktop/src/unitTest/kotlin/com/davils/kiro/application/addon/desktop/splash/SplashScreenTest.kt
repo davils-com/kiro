@@ -180,6 +180,21 @@ class SplashScreenTest : FunSpec({
     }
 
     context("the window of the splash screen") {
+        test("stays above other windows only when the description says so") {
+            val shown = listOf(false, true).map { wish ->
+                val screen = screenOf { isAlwaysOnTop = wish }
+                val host = DetachedWindowHost()
+                runComposeUiTest {
+                    show(screen = screen, start = ApplicationStart(addons = emptyMap()), host = host)
+                    waitForIdle()
+                }
+                val options = host.opened.first().options
+                options.isAlwaysOnTop
+            }
+            shown shouldBe listOf(false, true)
+            SplashBuilder().isAlwaysOnTop shouldBe false
+        }
+
         test("shows a centered splash that closes the application when the start failed") {
             val screen = screenOf { name = STUDIO }
             val host = DetachedWindowHost()

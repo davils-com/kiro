@@ -41,7 +41,7 @@ import kotlin.time.Duration
  * @property minimumDuration how long the splash screen shows at least.
  * @param steps the named steps.
  * @param failure returns the text of a failed start.
- * @param look the icon, the style and the content of the window.
+ * @param look the icon, the style and the content of the window, and whether it stays above others.
  * @since 1.0.0
  */
 public class SplashConfiguration internal constructor(
@@ -56,6 +56,13 @@ public class SplashConfiguration internal constructor(
     internal val failure: (StartFailure) -> Message,
     internal val look: SplashLook,
 ) : Validatable {
+    /**
+     * Whether the splash screen stays above the windows of every application.
+     *
+     * @since 1.0.0
+     */
+    public val isAlwaysOnTop: Boolean = look.isAlwaysOnTop
+
     override fun ValidationScope.validate() {
         line(::name, name)
         line(::version, version)

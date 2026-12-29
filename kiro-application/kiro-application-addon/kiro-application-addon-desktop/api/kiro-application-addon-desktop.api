@@ -230,6 +230,8 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashBuilde
 	public final fun getVendor ()Ljava/lang/String;
 	public final fun getVersion ()Ljava/lang/String;
 	public final fun icon (Lkotlin/jvm/functions/Function2;)V
+	public final fun isAlwaysOnTop ()Z
+	public final fun setAlwaysOnTop (Z)V
 	public final fun setCopyright (Ljava/lang/String;)V
 	public final fun setEdition (Ljava/lang/String;)V
 	public final fun setMinimumDuration-LRDsOJo (J)V
@@ -255,6 +257,7 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashConfig
 	public final fun getSubtitle ()Lcom/davils/kiro/translation/core/message/Message;
 	public final fun getVendor ()Ljava/lang/String;
 	public final fun getVersion ()Ljava/lang/String;
+	public final fun isAlwaysOnTop ()Z
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
 }

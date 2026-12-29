@@ -51,6 +51,7 @@ internal class SplashScreen(
             title = shown.name,
             icon = look.icon(),
             style = look.style(),
+            isAlwaysOnTop = look.isAlwaysOnTop,
         ) { content(SplashStart(splash = shown, onClose = start.onClose)) }
     }
 

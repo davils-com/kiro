@@ -138,6 +138,18 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
         }
 
     /**
+     * Whether the splash screen stays above the windows of every application while it is open, also while it has no
+     * focus; `false` by default. A window manager may ignore it.
+     *
+     * @since 1.0.0
+     */
+    public var isAlwaysOnTop: Boolean = false
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * Describes the application in a line that follows its language; it replaces the plain [subtitle].
      *
      * @param text the translated line.
@@ -282,6 +294,6 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
         minimumDuration = minimumDuration,
         steps = steps.toList(),
         failure = failure,
-        look = SplashLook(icon = icon, style = style, content = content),
+        look = SplashLook(icon = icon, style = style, isAlwaysOnTop = isAlwaysOnTop, content = content),
     )
 }
