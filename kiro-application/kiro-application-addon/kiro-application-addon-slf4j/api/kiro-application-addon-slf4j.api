@@ -1,0 +1,4 @@
+public final class com/davils/kiro/application/addon/slf4j/Slf4jKt {
+	public static final fun getSlf4j ()Lcom/davils/kaddon/core/addon/Addon;
+}
+

@@ -79,8 +79,10 @@ knot-testing = { module = "com.davils:knot-testing", version.ref = "knot" }
 konfetti-core = { module = "com.davils:konfetti-core", version.ref = "konfetti" }
 kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
 
-# kheck: the logging engine of kiro-application-addon-logging, and the capturing sinks of its tests
+# kheck: the logging engine of kiro-application-addon-logging with the capturing sinks of its tests, and the provider of
+# SLF4J for kiro-application-addon-slf4j
 kheck-core = { module = "com.davils:kheck-core", version.ref = "kheck" }
+kheck-slf4j = { module = "com.davils:kheck-slf4j", version.ref = "kheck" }
 kheck-testing = { module = "com.davils:kheck-testing", version.ref = "kheck" }
 
 # kontext: the container of the addon Kontext and the test support of its tests

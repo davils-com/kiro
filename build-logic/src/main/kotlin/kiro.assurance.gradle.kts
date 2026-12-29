@@ -152,6 +152,7 @@ kreate {
                 ":kiro-application:kiro-application-addon:kiro-application-addon-process",
                 ":kiro-application:kiro-application-addon:kiro-application-addon-secret",
                 ":kiro-application:kiro-application-addon:kiro-application-addon-shortcut",
+                ":kiro-application:kiro-application-addon:kiro-application-addon-slf4j",
                 ":kiro-application:kiro-application-addon:kiro-application-addon-system",
                 ":kiro-application:kiro-application-addon:kiro-application-addon-translation",
                 ":kiro-gallery",
