@@ -42,12 +42,14 @@ import com.davils.kiro.ui.components.sidebar.search.SidebarSearchOptions
 import com.davils.kiro.ui.components.sidebar.search.rememberSidebarSearchState
 import com.davils.kiro.ui.components.text.Text
 
+private const val DESIGN: String = "Design"
+
 private val pages: List<SidebarSearchHit<String>> = listOf(
     "Introduction" to "Start",
     "Installation" to "Start",
-    "Theming" to "Design",
-    "Dark mode" to "Design",
-    "Typography" to "Design",
+    "Theming" to DESIGN,
+    "Dark mode" to DESIGN,
+    "Typography" to DESIGN,
     "Changelog" to "About",
 ).map { (name, group) -> SidebarSearchHit(value = name, label = name, path = listOf("Guide", group)) }
 
