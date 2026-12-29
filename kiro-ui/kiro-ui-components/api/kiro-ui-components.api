@@ -5908,6 +5908,50 @@ public final class com/davils/kiro/ui/components/questionnaire/QuestionnaireStyl
 	public static final fun questionnaireStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/questionnaire/QuestionnaireStyle;
 }
 
+public final class com/davils/kiro/ui/components/radiogroup/RadioCardStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/core/style/StateColors;FFFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFJJFLandroidx/compose/animation/core/AnimationSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-8MnjFbg (Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/core/style/StateColors;FFFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFJJFLandroidx/compose/animation/core/AnimationSpec;)Lcom/davils/kiro/ui/components/radiogroup/RadioCardStyle;
+	public static synthetic fun copy-8MnjFbg$default (Lcom/davils/kiro/ui/components/radiogroup/RadioCardStyle;Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/core/style/StateColors;FFFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFJJFLandroidx/compose/animation/core/AnimationSpec;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/radiogroup/RadioCardStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorderWidth-D9Ej5fM ()F
+	public final fun getCheckedColors ()Lcom/davils/kiro/ui/core/style/StateColors;
+	public final fun getCheckedIconColor-0d7_KjU ()J
+	public final fun getColorAnimation ()Landroidx/compose/animation/core/AnimationSpec;
+	public final fun getColors ()Lcom/davils/kiro/ui/core/style/StateColors;
+	public final fun getDescriptionColor-0d7_KjU ()J
+	public final fun getDescriptionStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getDisabledAlpha ()F
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getIconColor-0d7_KjU ()J
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getRingWidth-D9Ej5fM ()F
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getTextGap-D9Ej5fM ()F
+	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/components/radiogroup/RadioCardStyles {
+	public static final field Companion Lcom/davils/kiro/ui/components/radiogroup/RadioCardStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/components/radiogroup/RadioCardStyle;
+}
+
+public final class com/davils/kiro/ui/components/radiogroup/RadioCardStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/components/radiogroup/RadioCardStyles;
+}
+
+public final class com/davils/kiro/ui/components/radiogroup/RadioCardStylesKt {
+	public static final fun getRadioCardStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun radioCardStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/radiogroup/RadioCardStyle;
+}
+
+public final class com/davils/kiro/ui/components/radiogroup/RadioGroupCardKt {
+	public static final fun RadioGroupCard (Lcom/davils/kiro/ui/components/radiogroup/RadioGroupScope;Ljava/lang/Object;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLcom/davils/kiro/ui/components/Orientation;Lcom/davils/kiro/ui/components/radiogroup/RadioCardStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/davils/kiro/ui/components/radiogroup/RadioGroupKt {
 	public static final fun RadioGroup (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZLcom/davils/kiro/ui/components/Orientation;Lcom/davils/kiro/ui/components/radiogroup/RadioStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun RadioGroupItem (Lcom/davils/kiro/ui/components/radiogroup/RadioGroupScope;Ljava/lang/Object;Landroidx/compose/ui/Modifier;ZLcom/davils/kiro/ui/components/radiogroup/RadioStyle;Landroidx/compose/runtime/Composer;II)V

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -31,11 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.Orientation
@@ -55,9 +50,7 @@ import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.accessibility.scaledWithText
-import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.spacing.invoke
-import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
 
@@ -147,12 +140,9 @@ public fun <T> RadioGroupScope<T>.RadioGroupItem(
 ) {
     val group = this as RadioGroupState<T>
     val source = remember { MutableInteractionSource() }
-    val item = remember(value) { RadioItem(value) }
-    val select = { group.registry.choose(item) }
-    val isChecked = group.selected == value
-    val isEnabled = enabled && group.isEnabled
-    item.isEnabled = isEnabled
-    item.onSelect = { group.onSelect(value) }
+    val member = group.memberOf(value = value, enabled = enabled)
+    val isChecked = member.isSelected
+    val isEnabled = member.isEnabled
     val state = source.collectInteractionState(isDisabled = !isEnabled, isInvalid = group.isInvalid)
     val colors = paletteOf(isChecked = isChecked, style = style).animate(
         state = state,
@@ -170,26 +160,12 @@ public fun <T> RadioGroupScope<T>.RadioGroupItem(
                 .alpha(disabledAlphaOf(isDisabled = !isEnabled, alpha = style.disabledAlpha))
                 .size(style.size.scaledWithText())
                 .then(surface)
-                .then(RadioItemElement(item))
-                .focusRequester(item.requester)
-                .onFocusChanged { focus -> item.isFocused = focus.isFocused }
-                .focusProperties { canFocus = group.registry.isStop(item = item, selected = group.selected) }
-                .pressableCursor(enabled = isEnabled)
-                .fieldControl { if (isEnabled) select() }
-                .focusAnchor()
-                .selectable(
-                    selected = isChecked,
-                    interactionSource = source,
-                    indication = null,
-                    enabled = isEnabled,
-                    role = Role.RadioButton,
-                    onClick = select,
-                ),
+                .then(member.control(source)),
         ),
         contentAlignment = Alignment.Center,
     ) {
         val size = style.size.scaledWithText()
-        Target(drawn = DpSize(width = size, height = size), enabled = isEnabled, onClick = select)
+        Target(drawn = DpSize(width = size, height = size), enabled = isEnabled, onClick = member.select)
         if (isChecked) {
             val dot = Modifier.size(style.dotSize.scaledWithText())
             Box(modifier = dot.surface(shape = CircleShape, color = colors.content))
