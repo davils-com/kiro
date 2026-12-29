@@ -36,9 +36,9 @@ private val x11Buttons: Map<Int, PointerButton> = mapOf(
 )
 
 internal actual fun sideButtonOf(event: PointerEvent): PointerButton? =
-    event.awtEventOrNull?.takeIf { isLinux }?.let(::x11ButtonOf)
+    event.awtEventOrNull?.takeIf { isLinux }?.let { found -> x11ButtonOf(id = found.id, button = found.button) }
 
-internal fun x11ButtonOf(event: MouseEvent): PointerButton? {
-    if (event.id != MouseEvent.MOUSE_PRESSED) return null
-    return x11Buttons[event.button]
+internal fun x11ButtonOf(id: Int, button: Int): PointerButton? {
+    if (id != MouseEvent.MOUSE_PRESSED) return null
+    return x11Buttons[button]
 }
