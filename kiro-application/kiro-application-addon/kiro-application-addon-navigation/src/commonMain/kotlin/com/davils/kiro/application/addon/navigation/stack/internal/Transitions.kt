@@ -87,6 +87,9 @@ internal class Transitions(private val environment: RouterEnvironment, pages: Pa
         settlement: Settlement,
     ): NavigationResult {
         val isTop = entry === current.top
+        val covered = current.page.takeUnless { page -> page === entry }
+        val refusal = covered?.let { page -> leaveGuards.cover(page = page, target = step.target) }
+        if (refusal != null) return refusal
         val moved = shownWith(entries = current.entries, entry = entry)
         val reordered = current.entries.filterNot { found -> found in moved } + moved
         val forward = current.forwardTargets.takeIf { isTop }.orEmpty()
@@ -139,7 +142,9 @@ internal class Transitions(private val environment: RouterEnvironment, pages: Pa
         return piped(request = request, settlement = settlement) {
             val reason = reasonOf(plan.step.kind)
             val asked = removed.takeUnless { plan.step.isForced }
+            val covered = plan.covered.takeUnless { plan.step.isForced }
             val refusal = asked?.let { found -> leaveGuards.leave(entries = found, reason = reason) }
+                ?: covered?.let { page -> leaveGuards.cover(page = page, target = target) }
             refusal ?: admissions.createdOf(plan.admission).fold(
                 onSuccess = { created ->
                     val entry = created.single()
@@ -381,6 +386,8 @@ internal class Transitions(private val environment: RouterEnvironment, pages: Pa
         val admitted: Admitted = admission.admitted.single()
 
         val kept: List<Entry> = remaining.filterNot { entry -> overflowed.any { found -> found === entry } }
+
+        val covered: Entry? = current.page?.takeIf { page -> remaining.any { entry -> entry === page } }
 
         fun resultOf(entry: Entry): NavigationResult {
             val origin = admitted.redirectedFrom ?: return NavigationResult.Navigated(entry)

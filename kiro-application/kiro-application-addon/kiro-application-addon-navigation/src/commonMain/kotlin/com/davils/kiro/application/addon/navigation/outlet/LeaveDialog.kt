@@ -97,6 +97,7 @@ private fun leaveTitleOf(reason: LeaveReason): Message = when (reason) {
 
     LeaveReason.Navigate,
     LeaveReason.Back,
+    LeaveReason.Cover,
     LeaveReason.Revoked,
     LeaveReason.Withdrawn,
     LeaveReason.Abandoned,

@@ -45,8 +45,8 @@ public enum class Launch {
     SingleTop,
 
     /**
-     * Moves the topmost entry with the same destination and an equal route to the top, without asking a guard and
-     * without closing anything; pushes a new entry when there is none.
+     * Moves the topmost entry with the same destination and an equal route to the top, without closing
+     * anything and without asking a guard but those of the page it covers; pushes a new entry when there is none.
      *
      * @since 1.0.0
      */

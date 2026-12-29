@@ -91,6 +91,20 @@ public interface EntryContext<out R : Route> {
     public fun leaveGuard(guard: LeaveGuard): DisposableHandle
 
     /**
+     * Registers [guard] like the other overload and, while [isAskedWhenCovered], also asks it with [LeaveReason.Cover]
+     * before a navigation shows another page over the entry, such as for a form whose draft must not be left behind.
+     * A dialog or a sheet covers no page.
+     *
+     * @param guard the guard.
+     * @param isAskedWhenCovered whether the guard is also asked before another page covers the entry.
+     * @return a handle that removes the guard again.
+     * @throws IllegalStateException if the entry is closed or holds
+     *   [com.davils.kiro.application.addon.navigation.Limits.MAX_GUARDS] guards already.
+     * @since 1.0.0
+     */
+    public fun leaveGuard(guard: LeaveGuard, isAskedWhenCovered: Boolean): DisposableHandle
+
+    /**
      * Sets the result for [key], replacing an earlier one; delivered when the entry is closed to the one that opened
      * it with [PageRouter.navigateForResult] and the same key.
      *

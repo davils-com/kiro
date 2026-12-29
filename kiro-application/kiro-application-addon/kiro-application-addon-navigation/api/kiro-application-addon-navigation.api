@@ -510,6 +510,7 @@ public final class com/davils/kiro/application/addon/navigation/guard/LeaveReaso
 	public static final field Back Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
 	public static final field CloseWindow Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
 	public static final field Condition Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
+	public static final field Cover Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
 	public static final field Exit Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
 	public static final field Navigate Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
 	public static final field Overflow Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
@@ -833,7 +834,7 @@ public final class com/davils/kiro/application/addon/navigation/outlet/LeaveDial
 }
 
 public final class com/davils/kiro/application/addon/navigation/outlet/LeaveGuardKt {
-	public static final fun LeaveGuard (ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LeaveGuard (ZZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/outlet/OutletKt {
@@ -1190,6 +1191,7 @@ public abstract interface class com/davils/kiro/application/addon/navigation/sta
 	public abstract fun getRoute ()Lcom/davils/kiro/application/addon/navigation/route/Route;
 	public abstract fun getWindow ()Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;
 	public abstract fun leaveGuard (Lcom/davils/kiro/application/addon/navigation/guard/LeaveGuard;)Lkotlinx/coroutines/DisposableHandle;
+	public abstract fun leaveGuard (Lcom/davils/kiro/application/addon/navigation/guard/LeaveGuard;Z)Lkotlinx/coroutines/DisposableHandle;
 	public abstract fun onClose (Lkotlin/jvm/functions/Function2;)V
 	public abstract fun setResult (Lcom/davils/kiro/application/addon/navigation/stack/ResultKey;Ljava/lang/Object;)V
 	public abstract fun title (Lcom/davils/kiro/translation/core/message/Message;)V

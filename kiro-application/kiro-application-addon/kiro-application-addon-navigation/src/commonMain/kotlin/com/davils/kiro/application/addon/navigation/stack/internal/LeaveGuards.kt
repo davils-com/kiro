@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveGuard
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
+import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.NavigationStage
@@ -32,12 +33,18 @@ internal class LeaveGuards(private val environment: RouterEnvironment) {
     suspend fun leave(entries: List<Entry>, reason: LeaveReason): NavigationResult? =
         entries.firstNotNullOfOrNull { entry -> refusalOf(entry = entry, reason = reason) }
 
+    suspend fun cover(page: Entry, target: Target): NavigationResult? {
+        val isCovering = target.destination.presentation == Presentation.Page
+        if (!isCovering) return null
+        return leave(entries = listOf(page), reason = LeaveReason.Cover)
+    }
+
     private suspend fun refusalOf(entry: Entry, reason: LeaveReason): NavigationResult? {
         val sections = entry.state.sections.value
         val nested = sections?.entriesTopDown().orEmpty()
         val refusal = nested.firstNotNullOfOrNull { found -> refusalOf(entry = found, reason = reason) }
         val request = LeaveRequest(entry = entry, reason = reason)
-        return refusal ?: guardsOf(entry).firstNotNullOfOrNull { guard -> checked(guard = guard, request = request) }
+        return refusal ?: guardsOf(request).firstNotNullOfOrNull { guard -> checked(guard = guard, request = request) }
     }
 
     private suspend fun checked(guard: LeaveGuard, request: LeaveRequest): NavigationResult? {
@@ -58,7 +65,9 @@ internal class LeaveGuards(private val environment: RouterEnvironment) {
         ) ?: NavigationResult.TimedOut(stage).takeIf { result == null }
     }
 
-    private fun guardsOf(entry: Entry): List<LeaveGuard> {
+    private fun guardsOf(request: LeaveRequest): List<LeaveGuard> {
+        val entry = request.entry
+        if (request.reason == LeaveReason.Cover) return entry.state.coverGuards.value
         val controller = entry.state.controller.value as? LeaveGuard
         return listOfNotNull(controller) + entry.state.leaveGuards.value
     }

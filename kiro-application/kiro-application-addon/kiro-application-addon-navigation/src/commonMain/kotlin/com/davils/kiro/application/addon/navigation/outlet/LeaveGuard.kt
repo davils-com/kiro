@@ -37,18 +37,23 @@ import com.davils.kiro.application.addon.navigation.outlet.internal.LocalParkedG
  * ```
  *
  * @param isEnabled whether the entry is guarded.
+ * @param isAskedWhenCovered whether the entry is also guarded before another page is shown over it.
  * @param onLeave decides on a request; by default it asks the `LeaveConfirmation` of the page router of the entry,
  *   which the outlet shows as a [LeaveDialog].
  * @throws IllegalStateException when used outside an outlet, or when the entry holds the most leave guards it may.
  * @since 1.0.0
  */
 @Composable
-public fun LeaveGuard(isEnabled: Boolean = true, onLeave: (suspend (request: LeaveRequest) -> LeaveDecision)? = null) {
+public fun LeaveGuard(
+    isEnabled: Boolean = true,
+    isAskedWhenCovered: Boolean = false,
+    onLeave: (suspend (request: LeaveRequest) -> LeaveDecision)? = null,
+) {
     val entry = checkNotNull(LocalEntry.current) { "A leave guard needs the entry of an outlet" }
     val parked = LocalParkedGuards.current
     val decide = rememberUpdatedState(onLeave)
-    DisposableEffect(entry, isEnabled) {
-        val guard = ComposedGuard(entry = entry, decide = decide)
+    DisposableEffect(key1 = entry, key2 = isEnabled, key3 = isAskedWhenCovered) {
+        val guard = ComposedGuard(entry = entry, isAskedWhenCovered = isAskedWhenCovered, decide = decide)
         val handle = guard.takeIf { isEnabled }?.register()
         onDispose { handle?.let { found -> parked?.park(found) ?: found.dispose() } }
     }

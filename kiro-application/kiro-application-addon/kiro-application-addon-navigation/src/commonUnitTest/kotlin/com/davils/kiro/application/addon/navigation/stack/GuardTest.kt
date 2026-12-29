@@ -36,6 +36,7 @@ import com.davils.kiro.application.addon.navigation.guard.GuardDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
+import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.core.controller.NoController
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -162,6 +163,38 @@ class GuardTest : FunSpec({
                 door.reasons shouldBe listOf(LeaveReason.Navigate)
                 router.navigate(ServerPage, ServerRoute(id = 1)).shouldBeInstanceOf<NavigationResult.Navigated>()
                 door.requests.value.size shouldBe 1
+            }
+        }
+
+        test("are asked before a page covers theirs when they want to be") {
+            val door = Door(LeaveDecision.Stay)
+            val panels = screen<ProjectRoute, Panel>(id = "panels", sample = PROJECT) {
+                controller { context ->
+                    Panel(context = context, handle = context.leaveGuard(guard = door, isAskedWhenCovered = true))
+                }
+            }
+            val dialogs = screen<DialogRoute, NoController>(id = "dialogs", sample = DialogRoute) {
+                presentation = Presentation.Dialog
+            }
+            bench(panels, dialogs) {
+                router.setStack(ServerRoute(id = 1), PROJECT)
+                val entry = top
+                val covered = router.navigate(ServerPage, ServerRoute(id = 2))
+                covered.shouldBeInstanceOf<NavigationResult.Blocked>().entry shouldBeSameInstanceAs entry
+                val moved = router.navigate(ServerPage, ServerRoute(id = 1)) { launch = Launch.BringToFront }
+                moved.shouldBeInstanceOf<NavigationResult.Blocked>()
+                door.reasons shouldBe listOf(LeaveReason.Cover, LeaveReason.Cover)
+                router.navigate(dialogs, DialogRoute).shouldBeInstanceOf<NavigationResult.Navigated>()
+                router.back().shouldBeInstanceOf<NavigationResult.Navigated>()
+                door.decision.value = LeaveDecision.Leave
+                router.navigate(ServerPage, ServerRoute(id = 2)).shouldBeInstanceOf<NavigationResult.Navigated>()
+                entry.lifecycle.value shouldBe EntryLifecycle.Inactive
+                val asked = door.requests.value
+                asked.last().reason shouldBe LeaveReason.Cover
+                entry.controllerOf(panels)?.handle?.dispose()
+                router.back().shouldBeInstanceOf<NavigationResult.Navigated>()
+                router.navigate(ServerPage, ServerRoute(id = 3)).shouldBeInstanceOf<NavigationResult.Navigated>()
+                door.requests.value shouldBe asked
             }
         }
 

@@ -45,8 +45,10 @@ internal class EntryContextImpl<R : Route>(
         entry.state.title.value = message
     }
 
-    override fun leaveGuard(guard: LeaveGuard): DisposableHandle {
-        entry.state.addLeaveGuard(guard)
+    override fun leaveGuard(guard: LeaveGuard): DisposableHandle = leaveGuard(guard = guard, isAskedWhenCovered = false)
+
+    override fun leaveGuard(guard: LeaveGuard, isAskedWhenCovered: Boolean): DisposableHandle {
+        entry.state.addLeaveGuard(guard = guard, isAskedWhenCovered = isAskedWhenCovered)
         return DisposableHandle { entry.state.removeLeaveGuard(guard) }
     }
 

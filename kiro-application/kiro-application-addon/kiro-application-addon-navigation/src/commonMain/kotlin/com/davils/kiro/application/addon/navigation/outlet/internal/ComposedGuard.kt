@@ -26,6 +26,7 @@ import kotlinx.coroutines.DisposableHandle
 
 internal class ComposedGuard(
     private val entry: Entry,
+    private val isAskedWhenCovered: Boolean,
     private val decide: State<(suspend (LeaveRequest) -> LeaveDecision)?>,
 ) : LeaveGuard {
     override suspend fun check(request: LeaveRequest): LeaveDecision {
@@ -35,7 +36,7 @@ internal class ComposedGuard(
     }
 
     fun register(): DisposableHandle? {
-        val registered = runCatching { entry.context.leaveGuard(this) }
+        val registered = runCatching { entry.context.leaveGuard(guard = this, isAskedWhenCovered = isAskedWhenCovered) }
         return registered.getOrElse { cause ->
             if (entry.lifecycle.value != EntryLifecycle.Closed) throw cause
             null

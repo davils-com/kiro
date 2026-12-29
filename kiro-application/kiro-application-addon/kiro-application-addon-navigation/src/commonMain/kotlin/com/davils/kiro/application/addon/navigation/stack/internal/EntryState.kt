@@ -40,6 +40,7 @@ internal class EntryState(title: Message) {
     val lifetime: MutableStateFlow<ControllerLifetime?> = MutableStateFlow(null)
     val sections: MutableStateFlow<SectionRouterImpl?> = MutableStateFlow(null)
     val leaveGuards: MutableStateFlow<List<LeaveGuard>> = MutableStateFlow(emptyList())
+    val coverGuards: MutableStateFlow<List<LeaveGuard>> = MutableStateFlow(emptyList())
     private val kept: MutableStateFlow<List<DisposableHandle>> = MutableStateFlow(emptyList())
     val closers: MutableStateFlow<List<suspend (LeaveReason) -> Unit>> = MutableStateFlow(emptyList())
     val results: MutableStateFlow<Map<ResultKey<*>, Any>> = MutableStateFlow(emptyMap())
@@ -47,16 +48,18 @@ internal class EntryState(title: Message) {
 
     val isClosed: Boolean get() = lifecycle.value == EntryLifecycle.Closed
 
-    fun addLeaveGuard(guard: LeaveGuard) {
+    fun addLeaveGuard(guard: LeaveGuard, isAskedWhenCovered: Boolean) {
         checkOpen()
         leaveGuards.update { guards ->
             check(guards.size < Limits.MAX_GUARDS) { "The entry holds ${Limits.MAX_GUARDS} leave guards already" }
             guards + guard
         }
+        if (isAskedWhenCovered) coverGuards.update { guards -> guards + guard }
     }
 
     fun removeLeaveGuard(guard: LeaveGuard) {
         leaveGuards.update { guards -> guards.filterNot { found -> found === guard } }
+        coverGuards.update { guards -> guards.filterNot { found -> found === guard } }
     }
 
     fun keepGuards(handles: List<DisposableHandle>) {

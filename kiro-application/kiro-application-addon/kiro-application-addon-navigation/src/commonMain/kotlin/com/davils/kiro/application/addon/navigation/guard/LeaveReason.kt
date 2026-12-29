@@ -37,6 +37,14 @@ public enum class LeaveReason {
     Back,
 
     /**
+     * Another page is shown over it, while it stays open below; asked only of a guard registered with
+     * `isAskedWhenCovered`.
+     *
+     * @since 1.0.0
+     */
+    Cover,
+
+    /**
      * Its window is closed.
      *
      * @since 1.0.0
