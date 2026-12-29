@@ -57,10 +57,13 @@ internal class NumberEntry(private var frame: NumberFrame) {
 
     fun commit() {
         if (draft.text == null || isSettled) return
-        val typed = number
+        val taken = number?.let(frame.scale::settled)
         isSettled = true
-        if (isReadable) draft.drop()
-        report(typed?.let(frame.scale::settled))
+        if (isReadable) {
+            draft.drop()
+            shown = taken
+        }
+        report(taken)
     }
 
     fun step(count: Int) {

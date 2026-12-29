@@ -37,12 +37,14 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -190,6 +192,25 @@ class NumberInputTest : FunSpec({
 
             numbers.first().shouldBe(expected = 1.0)
             numbers.last().shouldBe(expected = 8.0)
+        }
+
+        test("steps from what is typed when the button takes the focus from the field") {
+            val numbers = runLoggingComposeUiTest<Double?> { log ->
+                setContent { Themed { Subject(log = log) } }
+                val field = onNode(hasSetTextAction())
+                field.performMouseInput { click() }
+                field.performTextReplacement("6")
+
+                onNodeWithContentDescription(INCREASE).performMouseInput {
+                    moveTo(center)
+                    press()
+                    release()
+                }
+
+                field.assertTextEquals("7")
+            }
+
+            numbers.last().shouldBe(expected = SEVEN)
         }
 
         test("changes nothing while it is disabled") {
