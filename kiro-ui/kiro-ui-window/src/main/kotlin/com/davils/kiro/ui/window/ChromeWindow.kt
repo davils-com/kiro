@@ -86,6 +86,7 @@ public fun ChromeWindow(
         style = shown,
         titleBarStyle = titleBarStyle(platform),
         theme = theme,
+        isFocusReleased = options.isFocusReleased,
     )
     val spec = WindowSpec(
         onCloseRequest = onCloseRequest,

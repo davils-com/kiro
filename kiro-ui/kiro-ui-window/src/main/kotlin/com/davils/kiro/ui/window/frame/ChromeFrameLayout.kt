@@ -33,6 +33,7 @@ import androidx.compose.ui.window.FrameWindowScope
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.scaledWithText
+import com.davils.kiro.ui.core.focus.releaseFocusOnPress
 import com.davils.kiro.ui.window.ChromeWindowStyle
 import com.davils.kiro.ui.window.titlebar.TitleBarLayout
 import com.davils.kiro.ui.window.titlebar.TitleBarStyle
@@ -45,6 +46,7 @@ internal fun FrameWindowScope.ChromeFrameLayout(
     frame: ChromeFrame,
     style: ChromeWindowStyle,
     titleBarStyle: TitleBarStyle,
+    isFocusReleased: Boolean,
     titleBar: WindowTitleBarScope.() -> Unit,
     content: @Composable FrameWindowScope.() -> Unit,
 ) {
@@ -72,11 +74,17 @@ internal fun FrameWindowScope.ChromeFrameLayout(
                         slots = slots,
                         actions = frame,
                         style = titleBarStyle,
-                        gestures = Modifier.titleBarGestures(frame),
+                        modifier = Modifier.releaseFocusOnPress(isEnabled = isFocusReleased, isEveryPressTaken = true),
                         chrome = frame.titleBarChrome.scaledBy(scale),
+                        gestures = Modifier.titleBarGestures(frame),
                     )
                 }
-                Box(modifier = Modifier.fillMaxWidth().weight(1f)) { content() }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .releaseFocusOnPress(isFocusReleased),
+                ) { content() }
             }
         }
         if (frame.isResizable) ResizeHandles(frame = frame, thickness = style.resizeThickness)

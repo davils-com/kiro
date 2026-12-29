@@ -61,6 +61,7 @@ internal fun FrameWindowScope.ChromeContent(
                 frame = frame,
                 style = setup.style,
                 titleBarStyle = setup.titleBarStyle,
+                isFocusReleased = setup.isFocusReleased,
                 titleBar = titleBar,
                 content = content,
             )

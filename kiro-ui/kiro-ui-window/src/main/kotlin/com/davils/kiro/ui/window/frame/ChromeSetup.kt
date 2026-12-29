@@ -27,4 +27,5 @@ internal data class ChromeSetup(
     val style: ChromeWindowStyle,
     val titleBarStyle: TitleBarStyle,
     val theme: Theme,
+    val isFocusReleased: Boolean = true,
 )

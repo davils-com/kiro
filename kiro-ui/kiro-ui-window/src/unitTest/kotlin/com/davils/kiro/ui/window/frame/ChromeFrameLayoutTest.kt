@@ -18,10 +18,20 @@
 
 package com.davils.kiro.ui.window.frame
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
@@ -53,6 +63,8 @@ import kotlinx.coroutines.flow.update
 
 private const val TITLE: String = "kiro"
 private const val CONTENT: String = "Content"
+private const val FIELD: String = "field"
+private const val SPACE: String = "space"
 private const val BETWEEN: Long = 60L
 
 private fun floating(): WindowState =
@@ -63,6 +75,7 @@ private fun runChrome(
     state: WindowState,
     api: WindowFrameMock,
     platform: DesktopPlatform = DesktopPlatform.Linux,
+    isFocusReleased: Boolean = true,
     onCloseRequest: () -> Unit = {},
     block: ComposeUiTest.() -> Unit,
 ) {
@@ -79,6 +92,7 @@ private fun runChrome(
                     style = chromeWindowStyle(platform),
                     titleBarStyle = titleBarStyle(platform),
                     theme = Theme.light(),
+                    isFocusReleased = isFocusReleased,
                 )
                 with(DetachedWindowScope) {
                     ChromeContent(
@@ -86,7 +100,16 @@ private fun runChrome(
                         setup = setup,
                         onCloseRequest = onCloseRequest,
                         titleBar = { center { WindowTitle(TITLE) } },
-                    ) { Text(CONTENT) }
+                    ) {
+                        Column {
+                            Text(CONTENT)
+                            BasicTextField(
+                                state = rememberTextFieldState("14"),
+                                modifier = Modifier.size(50.dp).testTag(FIELD),
+                            )
+                            Box(Modifier.size(50.dp).testTag(SPACE))
+                        }
+                    }
                 }
             }
         }
@@ -122,6 +145,32 @@ class ChromeFrameLayoutTest : FunSpec({
         test("leaves resizing to macOS") {
             runChrome(state = floating(), api = WindowFrameMock(), platform = DesktopPlatform.MacOs) {
                 onNodeWithTag(RESIZE_TAG_PREFIX + ResizeEdge.East.name).assertDoesNotExist()
+            }
+        }
+    }
+
+    context("focus") {
+        test("goes from a field when the title bar, its buttons or the space beside the field is pressed") {
+            runChrome(state = floating(), api = WindowFrameMock()) {
+                listOf(
+                    onNodeWithText(TITLE),
+                    onNodeWithTag(CONTROL_TAG_PREFIX + WindowButton.Minimize.name),
+                    onNodeWithTag(SPACE),
+                ).forEach { place ->
+                    onNodeWithTag(FIELD).performMouseInput { click() }
+                    onNodeWithTag(FIELD).assertIsFocused()
+                    place.performMouseInput { click() }
+                    onNodeWithTag(FIELD).assertIsNotFocused()
+                }
+            }
+        }
+
+        test("stays where the window does not release it") {
+            runChrome(state = floating(), api = WindowFrameMock(), isFocusReleased = false) {
+                onNodeWithTag(FIELD).performMouseInput { click() }
+                onNodeWithText(TITLE).performMouseInput { click() }
+                onNodeWithTag(SPACE).performMouseInput { click() }
+                onNodeWithTag(FIELD).assertIsFocused()
             }
         }
     }
