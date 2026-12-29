@@ -51,7 +51,7 @@ import io.kotest.matchers.shouldBe
 
 private const val NOTCHES: Float = 5f
 private const val FAR: Float = 40f
-private const val TURNS: Int = 12
+private const val TURNS: Int = 24
 private const val PAST: Float = 90f
 private const val CONTENT: String = "content"
 private val PAGE = 200.dp
