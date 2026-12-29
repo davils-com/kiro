@@ -198,6 +198,7 @@ class NavigationShortcutsTest : FunSpec({
             runs.value shouldBe 1
             locked.value = false
             waitUntil(timeoutMillis = WAIT) { routesOf(window).last() != HoldRoute }
+            waitUntil(timeoutMillis = WAIT) { window.pages.hold.value == null }
             waitForIdle()
             press(Key.F8)
             waitUntil(timeoutMillis = WAIT) { runs.value == 2 }
