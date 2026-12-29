@@ -453,6 +453,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     without them, and draws the whole frame on Linux, where the window manager moves, resizes, snaps and tiles it with
     its own effects. Its title stays in the middle of the window whatever the slots of
     the title bar hold, and `WindowLayout` remembers where a window was, moved back onto a screen that is still there.
+    A window without a position opens in the middle of the screen, and `centerOver` puts one over another window.
+    `ScreenRescue` says where one opens whose screen is gone, a window larger than its screen shrinks to it, and
+    `WindowOptions.isAlwaysOnTop` keeps one above all others.
   - `TitleBar`, `TitleBarButton` and `NotificationBell` with the window buttons of each system as `WindowsControls`,
     `LinuxControls` and `MacOsControls`.
   - `Tray` on every system that has one, with a template icon on macOS, notifications and a callback where the desktop
@@ -530,7 +533,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The `Desktop` addon in `kiro-application-addon-desktop`**, `com.davils.kiro.desktop`, on the JVM only:
   - `splash { }` shows the start of the application from before its first addon starts until its first window drew
     itself, with the addons that have a `step` by name and every addon in the progress, for a `minimumDuration`, with
-    any content, and stays with a text when the start fails.
+    any content, and stays with a text when the start fails. `isAlwaysOnTop` keeps it above all other windows.
   - `tray { }` shows the icon, the menu with `show`, `quit` and every entry of a Kiro menu; other addons add entries
     through `TrayEntries`. What its callbacks throw is contained and reported.
   - `notifications { }` sends the notifications of the operating system, through D-Bus on Linux, the notification center
@@ -547,13 +550,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - It logs the profile and the size of its container, a bound addon it could not declare and instances that failed to
     close.
   - A named Java module, `com.davils.kiro.application.core`, which exports no internal package.
+- `kiro-application-core` has the types an application builds its layers from. `core.domain` holds `DomainModel`,
+  `UseCase`, `WatchUseCase` and `LiveValue`, a value that is there at once and may change. `core.data` holds
+  `DataTransferObject`, `DataSource` with its `Service` and its `Mock`, `Repository`, which alone sees its source, and
+  `Mapper` with `ToDomainMapper` and `ToDtoMapper`. `ArchitectureCheck` in `kiro-application-testing` checks in a test on
+  the JVM that a module keeps its layers, and `runController` runs a controller in a test as a page would.
 - **The `Navigation` addon in `kiro-application-addon-navigation`**, `com.davils.kiro.navigation`, on the JVM and on
   WebAssembly:
   - Typed routes and destinations as top-level values, each with an explicit path template, typed path and query
     parameters, a title, a controller and its `content { }`, shown as a page, a dialog or a sheet, with sections and
     results.
-  - `Controller` in `kiro-application-core`, the one type a page, a window and a splash screen take as their controller:
-    it shows its state as a `StateFlow` and changes it only through `update`. `NoController` says that there is none.
+  - `Controller` in `kiro-application-core`, the one type a page, a window and a splash screen take as their controller.
+    It is started once before it is shown and stopped once afterwards: `onStart` begins its work, `launch` runs what the
+    user does, and `onStop` runs to its end before the rest is cancelled. It needs neither a scope nor an `init` block,
+    and its failures are reported while its other work goes on. `StatefulController` adds a `ControllerState`, shown as
+    a `StateFlow` and changed only by itself with `update`, `updateIf`, `reset` and `observe`. `NoController` says that
+    there is none.
     `windowKind` takes a `controller { }` with a `WindowContext`, found with `WindowHandle.controllerOf`, and
     `content(controller) { }` of the splash screen one with a `SplashContext`.
   - A stack of pages per window behind a serial queue, with forward history, `PopUpTo`, `Launch` modes and a
@@ -568,6 +580,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Menus with items, actions, groups, separators, badges and shortcuts, as a live `MenuTree` per window.
   - Strict deep links through `RouteLink` and `Links`, and snapshots of the open windows in a versioned text format,
     kept by the `SnapshotStore` of the application, with the `WindowGeometry` of each window since format 2.
+  - Child windows: a window of another kind than the first one opens in the middle of the window it was opened from,
+    its `WindowHandle.parent`, and its place is not recorded. `origin` and `memory` of a `windowKind` change that with
+    `WindowOrigin` and `WindowMemory`.
+  - Kept places: a window of a kind that keeps its place opens there again, also after it was closed and after a
+    restart. `rescue` with `WindowRescue` says what happens when that place is out of reach, because a screen is gone or
+    the resolution changed, and `isFitted` shrinks a window that is larger than its screen. Snapshots keep the places
+    of all kinds since format 3.
   - On screen: `Outlet` with the `LeaveDialog`, the shells `PlainShell`, `SidebarShell` and `TabbedShell`, the widgets
     `MenuSidebar` (with a filter, collapsible groups, group badges and an empty slot), `MenuBar`, `SectionTabs`,
     `HistoryButtons` and `HistoryBreadcrumb`, and `NavigationInput` for the back keys, mouse buttons and shortcuts.

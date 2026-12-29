@@ -47,7 +47,7 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-application/kiro-application-addon/kiro-application-addon-system` | `com.davils:kiro-application-addon-system` | The `System` addon: the events of the operating system and the browser, sleep and wake, lock and session, network, clock, time zone, locale and shutdown, the detector, the inhibitors behind a policy, the tasks before a sleep and the block `system()` of `Config` |
 | `kiro-application/kiro-application-addon/kiro-application-addon-shortcut` | `com.davils:kiro-application-addon-shortcut` | The `Shortcuts` addon: actions, contexts and key sequences, the keymap with its conflicts, the host that carries them out, the overview and the capture of keys; it knows nothing of the navigation, which builds on it |
 | `kiro-application/kiro-application-addon/kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: routes, destinations with their content, the stack and the guards of every window, windows, menus, links and snapshots, and on screen the outlets, shells, widgets, inputs and the hosts of the desktop and the browser |
-| `kiro-application/kiro-application-testing` | `com.davils:kiro-application-testing` | `testApplication`, and the test doubles of the navigation: a test host, recording page and window routers, scripted guards, a fake window platform and window handle and a snapshot store in memory |
+| `kiro-application/kiro-application-testing` | `com.davils:kiro-application-testing` | `testApplication`, and the test doubles of the navigation: a test host, recording page and window routers, scripted guards, a fake window platform and window handle and a snapshot store in memory; `runController` and, on the JVM, `ArchitectureCheck` |
 | `kiro-application/kiro-application-addon/kiro-application-addon-translation` | `com.davils:kiro-application-addon-translation` | The `Translation` addon: the language of an application, its choice and its change while it runs, and the block `language()` |
 | `kiro-application/kiro-application-gradle` | `com.davils:kiro-application-gradle` | The Gradle plugin `com.davils.kiro.application` for applications on Kiro; its block `translations { }` runs the compiler |
 | `kiro-translation/kiro-translation-core` | `com.davils:kiro-translation-core` | Language tags, the negotiation of a language, `Message` and the formats of CLDR, without a user interface |
@@ -157,6 +157,9 @@ These rules are what makes Kiro Kiro. A change that breaks one of them is not me
   is English without a language. Formats such as dates come from a formatter parameter or from `Formats`.
 
 ## Code rules
+
+- **Every feature is generic and configurable.** What one application asks for becomes a setting with a sensible
+  default, never a fixed behaviour of Kiro. Only an application, such as Kide, settles on one way.
 
 The code rules of Kore apply unchanged: the license header, no comments, KDoc on public API only with `@param`,
 `@return`, `@throws` and `@since`, no `else`, at most two chained calls, one top-level type per file, no package for a
@@ -851,6 +854,54 @@ A text that is wrong or missing is an error of the build, never a surprise for a
 - **The formats agree with ICU.** The tests compare them with ICU4J for every locale of CLDR. An exception is a list in
   the test with its reason, never a wider comparison.
 
+## Controllers
+
+Behind every page, window and splash screen stands a `Controller` of `kiro-application-core`. These rules are binding.
+
+- **It has one life with two functions.** `onStart` begins its work, `onStop` ends it, and both are `suspend`. The work
+  in between runs with `launch` and `observe`. Whoever shows a controller owns its life through `ControllerLifetime`:
+  the navigation for pages and windows, the addon Desktop for the splash screen, `runController` in a test. Nothing
+  else starts or stops one, and one that was used is refused.
+- **No `init` block and no scope.** A controller gets what it works with through its constructor, which only keeps it.
+  `launch` fails before the start, no context hands out a scope, and `ArchitectureCheck` reports both.
+- **The start holds nobody up, the stop is complete.** `onStart` runs undispatched up to its first suspension, so what
+  is there at once is on the first frame; the page never waits for the rest. `onStop` runs to its end within
+  `Timeouts.close`, after the handlers of `onClose` and before the scope is cancelled.
+- **State is a `ControllerState`.** A `StatefulController` alone changes its state, with `update`, `updateIf`, `reset`
+  and `observe`, each in one atomic step. All of them are `protected`: a page reads `state` and calls functions.
+  `NoController` says that there is neither.
+- **No failure is silent.** `onStart`, `onStop` and launched work run contained. The owner reports their failures and
+  the other work goes on; a foreign cancellation counts as a failure.
+- **No Compose in a controller.** `kiro-application-core` has no Compose, and a controller runs in a test without a
+  window.
+
+## Layers
+
+`core.domain` and `core.data` hold the types an application builds its layers from. The types make the compiler refuse
+what is wrong, and `ArchitectureCheck` of `kiro-application-testing` refuses in a test what the compiler cannot see.
+Both are binding for every application of Davils on Kiro.
+
+| Package of the application | Type | May know |
+|---|---|---|
+| `data.dto` | `DataTransferObject` | nothing else |
+| `data.source` | an interface that is a `DataSource` | `data.dto` |
+| `data.service` | `Service`, with its helpers | `data.source`, `data.dto`, `infrastructure` |
+| `data.mock` | `Mock`, used by tests only | `data.source`, `data.dto` |
+| `data.mapper` | `Mapper`, `ToDomainMapper` or `ToDtoMapper` | `data.dto`, `domain.model` |
+| `data.repository` | `Repository<S>`, with the interface of its source | `data.source`, `data.mapper`, `data.dto`, `domain.model` |
+| `domain.model` | `DomainModel` | nothing else |
+| `domain.usecase` | `UseCase` or `WatchUseCase`, one per action | `data.repository`, `domain.model` |
+| `infrastructure` | code without a topic of its own | nothing else |
+| `presentation` | pages, `Controller` and `ControllerState` | `domain`, `infrastructure` |
+| `app` | the wiring, the only place that names a service | everything but `data.mock` |
+
+- **The types stay small.** They hold no logic beyond the mapping of lists, know no format and no library, and gain a
+  function only when every application needs it.
+- **A value that changes is a `LiveValue`** from the repository to the controller: `current()` for the first state and
+  `changes` for `observe`. It lives in `domain`, because use cases return it.
+- **The table stands in three places**, here, in the KDoc of `ArchitectureCheck` and in its internal `Layer`. A change
+  of one changes all three.
+
 ## Navigation
 
 `Navigation` is one addon and one module. Its engine decides, its user interface only draws what the engine decided.
@@ -860,9 +911,8 @@ A text that is wrong or missing is an error of the build, never a surprise for a
   an explicit path and its `presentation`, and it carries its `content { }`; window kinds and menu keys are
   top-level values as well. Other addons contribute through the extension points `Destinations`, `WindowKinds` and
   `MenuEntries` while they run.
-- **A controller is a `Controller`.** `Destination`, `WindowKind` and the splash screen are bounded to it, so that the
-  compiler enforces the pattern: the state is a `StateFlow` that only `update` changes, and what has no controller says
-  `NoController`. Never widen the bound to `Any`, and never pass a router, a context or a value as a controller. A
+- **A controller is a `Controller`**, as the section Controllers says. `Destination`, `WindowKind` and the splash screen
+  are bounded to it. Never widen the bound to `Any`, and never pass a router, a context or a value as a controller. A
   factory runs contained, before the stack changes or the first page of the window is created.
 - **Limits before work.** Every input that grows, from the depth of a stack to the windows, the pending operations,
   the guards, the length of a link and the size of a snapshot, is checked against `Limits` before anything is done
@@ -903,6 +953,12 @@ A text that is wrong or missing is an error of the build, never a surprise for a
   the one of `Config` or the application's own; a reader refuses what it does not understand and still reads the older
   versions. The geometry of a window is what the host reported, stored as it was and restored onto a screen that is
   still there.
+- **Where a window opens and whether that is kept belongs to its kind.** `WindowOrigin` and `WindowMemory` are settings
+  of a `windowKind`. By default a window of another kind than the main one, the first of `windows(...)`, opens in the
+  middle of the window that had the focus, and `WindowRouterImpl` refuses its geometry, so that nothing records or
+  restores it. `ChildPlaces` puts it there each time it opens. `WindowPlaces` holds the kept places by the id of the
+  kind, beyond the life of a window. `WindowRescue` and `isFitted` decide what becomes of a kept place on other screens;
+  only the desktop renderer knows the screens, so the check happens there, each time a window opens.
 - **The history of the browser follows the window.** A new page is a new entry, a replaced page the same entry, the
   back and forward buttons go through the leave guards and an address that a guard keeps is restored. Every page gets
   an entry of its own, also when several open at once, and no entry is written while a step of the browser is still

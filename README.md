@@ -481,6 +481,49 @@ suspend fun main() {
   fails closes the container again. Its health is up while the container runs.
 - Everything else, from the containment of the addons to their timeouts, events and health, comes from Kaddon.
 
+## Layers
+
+`kiro-application-core` has the types an application builds its layers from, so that the compiler keeps them apart.
+`core.data` holds where the data comes from, `core.domain` what the application is about:
+
+```kotlin
+data class ServerRecord(val id: Long, val label: String) : DataTransferObject
+
+interface ServerSource : DataSource {
+    val records: StateFlow<List<ServerRecord>>
+}
+
+data class Server(val id: Long, val name: String) : DomainModel
+
+class ServerMapper : ToDomainMapper<ServerRecord, Server> {
+    override fun toDomain(dto: ServerRecord): Server = Server(id = dto.id, name = dto.label)
+}
+
+class ServerRepository(source: ServerSource, private val mapper: ServerMapper) : Repository<ServerSource>(source) {
+    val all: LiveValue<List<Server>> = source.records.asLiveValue().map(mapper::toDomainList)
+}
+
+class WatchServers(private val servers: ServerRepository) : WatchUseCase<Unit, List<Server>> {
+    override fun invoke(input: Unit): LiveValue<List<Server>> = servers.all
+}
+```
+
+- **A source has two sides.** A `Service` talks to the real thing and a `Mock` keeps everything in memory for tests.
+  The repository knows only the interface.
+- **A page knows use cases and models only.** A `UseCase` does one thing, a `WatchUseCase` shows one, and both are
+  called like a function, `watchServers()`. The controller follows the `changes` of a `LiveValue` with `observe`.
+- **A test keeps it that way.** `ArchitectureCheck` of `kiro-application-testing` reads the compiled classes and names
+  every class that is of the wrong type for its package or knows a layer it must not know:
+
+```kotlin
+class ArchitectureTest : FunSpec({
+    test("the layers are kept") {
+        val check = ArchitectureCheck(root = "com.acme.console", anchor = Server::class)
+        check.violations() shouldBe emptyList()
+    }
+})
+```
+
 ## Navigation
 
 `Navigation` in `kiro-application-addon-navigation` gives every window a stack of typed pages. Routes, destinations,
@@ -492,11 +535,22 @@ object HomeRoute : Route
 
 class ServerRoute(val id: Long) : Route
 
-class ServerController(id: Long, private val scope: CoroutineScope) :
-    Controller<ServerState>(initial = ServerState(id = id, isRestarting = false)) {
+data class ServerState(val server: Server, val isFailed: Boolean = false) : ControllerState
+
+class ServerController(
+    private val id: Long,
+    private val watchServer: WatchServer,
+    private val restartServer: RestartServer,
+) : StatefulController<ServerState>(initial = ServerState(watchServer(id).current())) {
+    override suspend fun onStart() {
+        observe(watchServer(id).changes) { state, server -> state.copy(server = server) }
+    }
+
     fun restart() {
-        update { state -> state.copy(isRestarting = true) }
-        scope.launch { restartServer(state.value.id) }
+        launch {
+            val isRestarted = restartServer(id)
+            update { state -> state.copy(isFailed = !isRestarted) }
+        }
     }
 }
 
@@ -511,7 +565,7 @@ val Server = destination<ServerRoute, ServerController>(id = "server", path = "s
     encode { route -> set(id, route.id) }
     decode { ServerRoute(id = get(id)) }
     title { route -> "Server ${route.id}" }
-    controller { context -> ServerController(id = context.route.id, scope = context.scope) }
+    controller { context -> ServerController(context.route.id, watchServer, restartServer) }
     content { controller -> ServerDetails(controller) }
 }
 
@@ -537,14 +591,18 @@ dialogs and sheets are declared on the destination; a page moves on with `pages.
 
 Behind every page stands a `Controller`, and the compiler asks for it:
 
-- **A controller holds the state and offers the actions.** `state` is a `StateFlow` that only the controller changes,
-  through `update`; the page reads it with `collectAsState` and calls the functions of the controller. No other class
-  is accepted, and a page that has neither state nor actions says so with `NoController`.
+- **A controller has one life.** The page starts it once before it is shown: `onStart` begins its work, and what is
+  there at once is on the first frame. When the page is gone, `onStop` runs to its end, within `Timeouts.close`. There
+  is no `init` block and no scope; `launch` runs what the user does, until the controller stops.
+- **It holds the state and offers the actions.** The `state` of a `StatefulController` is a `StateFlow` that only the
+  controller changes, with `update`, `updateIf`, `reset` and `observe`; the page reads it with `collectAsState` and calls
+  the functions of the controller. A page that has neither state nor actions says so with `NoController`.
+- **A failure is reported and spreads nowhere.** What the start or launched work throws reaches the failure handler,
+  and the rest of the controller goes on. One that throws while it is created fails the navigation or refuses the
+  window, and nothing else changes.
 - **A window has one as well.** `windowKind<MainController>` takes a `controller { context -> … }`, which is created
-  before the first page. The controller of a page finds it with `context.window?.controllerOf(Main)`, a shell with
-  `window.controllerOf(Main)`.
-- **It lives as long as what it stands behind.** The scope of its context ends with the page or the window. A controller
-  that throws while it is created fails the navigation or refuses the window, and nothing else changes.
+  and started before the first page. The controller of a page finds it with `context.window?.controllerOf(Main)`, a
+  shell with `window.controllerOf(Main)`.
 - **The splash screen takes one, too**, with `content(controller = { context -> … }) { controller -> … }`; its context
   has the `start` as a `StateFlow`.
 
@@ -601,8 +659,19 @@ suspend fun main() {
   changes it, and reduced motion, the scale of the texts and that of the whole interface apply to every theme. Without
   `theme { }` it is that of Kiro.
 - **Every window** is a `ChromeWindow`. With `windows()` of `Config`, or a `SnapshotStore` of its own, an application
-  opens them again where they were, on a screen that is still there. They are saved when the application stops. Closing
-  a tab of the browser stops nothing, so there the address brings the page back.
+  opens them again where they were, on a screen that is still there. Their places are saved when the application stops.
+  A window without a place opens in the middle of the screen. Closing a tab of the
+  browser stops nothing, so there the address brings the page back.
+- **Where a window opens** is a setting of its `windowKind`:
+
+  | Setting | Says | By default |
+  |---|---|---|
+  | `origin` | where it opens without a kept place: over the window it was opened from, or where `state` says | over that window, for every kind but the first |
+  | `memory` | whether its place is kept, for the next opening and the next start | for the first kind only |
+  | `rescue` | what happens when the kept place is out of reach, because a screen is gone or the resolution changed: the middle of the primary screen, the nearest screen, or as if nothing was kept | the middle |
+  | `isFitted` | whether a window larger than its screen shrinks to it | yes |
+
+  `isAlwaysOnTop` of its `WindowOptions` keeps a window above all others.
 - **Quit** asks the leave guards of every window first and then shuts the application down. When macOS asks, the process
   ends right after the shutdown, so work that must always happen belongs into a task of the shutdown.
 - **Without `ui { }`** the navigation draws nothing. An application that composes itself starts with `start()` and
@@ -1173,6 +1242,7 @@ install(Desktop) {
 - **The splash screen shows the real start.** It opens before the first addon starts. The windows are composed
   hidden behind it and take its place in one step once they are ready. An addon with a `step` is named; every addon counts for the progress. When the start fails, it says so
   and stays until the user closes it. It shows a `CenteredSplash` unless `content { }` says otherwise.
+  `isAlwaysOnTop = true` keeps it above the windows of every application.
 - **The tray** shows while the application runs, also without a window when the window kind has
   `onLastClosed = LastWindowPolicy.KeepRunning`. Other addons add entries through `TrayEntries`. On a
   desktop without a tray `unsupported { }` runs instead.
@@ -1232,7 +1302,8 @@ A web application must be served so that its deep links load:
 
 `kiro-application-testing` creates an application for a test with `testApplication`, renders a shell
 or a widget without a router through `FakeWindowHandle`, records what a page asks of its router with
-`RecordingPageRouter` and starts the navigation on a test host.
+`RecordingPageRouter` and starts the navigation on a test host. `runController` starts a controller, runs a test with it
+and stops it, and fails the test with whatever the controller would only have reported.
 
 ## Gallery
 
