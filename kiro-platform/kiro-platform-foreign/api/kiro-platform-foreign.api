@@ -972,6 +972,11 @@ public final class com/davils/kiro/platform/foreign/windows/WindowScope : java/l
 	public static fun values ()[Lcom/davils/kiro/platform/foreign/windows/WindowScope;
 }
 
+public final class com/davils/kiro/platform/foreign/windows/WindowsFolderDialog {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/windows/WindowsFolderDialog;
+	public final fun ask (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
 public final class com/davils/kiro/platform/foreign/windows/WindowsMessages {
 	public static final field ANY_PROCESS I
 	public static final field END_SESSION I

@@ -30,6 +30,8 @@ add_library(kiro_platform_foreign SHARED
     base/com.cpp
     base/java.cpp
     base/runtime.cpp
+    dialog/folder.cpp
+    dialog/folders.cpp
     media/bytes.cpp
     media/reader.cpp
     media/readers.cpp
@@ -70,6 +72,7 @@ target_link_libraries(kiro_platform_foreign PRIVATE
     propsys
     runtimeobject
     shcore
+    shell32
     shlwapi
     user32
     version
