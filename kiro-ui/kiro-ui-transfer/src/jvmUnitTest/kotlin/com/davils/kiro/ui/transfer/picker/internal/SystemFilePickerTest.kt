@@ -23,6 +23,7 @@ import com.davils.kiro.platform.foreign.dbus.DbusMessage
 import com.davils.kiro.platform.foreign.dbus.DbusMock
 import com.davils.kiro.platform.foreign.dbus.DbusWriter
 import com.davils.kiro.ui.transfer.content.path
+import com.davils.kiro.ui.transfer.picker.DirectoryRequest
 import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
 import com.davils.kore.core.annotation.DavilsInternal
@@ -94,6 +95,28 @@ class SystemFilePickerTest : FunSpec({
             }
         }
 
+        test("is asked for a directory with the place it opens in") {
+            val uris = listOf("file:///home/ada/dev")
+            withPortal(open = { call -> respond(call = call, code = 0, uris = uris) }) { bus, dialogs ->
+                val request = DirectoryRequest(title = "Project", start = "/home")
+
+                dialogs.chooseDirectory(request) shouldBe Outcome.Success(Path.of("/home/ada/dev"))
+                val call = bus.callsOf(OPEN).single()
+                val reader = call.reader()
+                reader.string() shouldBe ""
+                reader.string() shouldBe "Project"
+                val options = reader.variants()
+                options["directory"] shouldBe true
+                options["current_folder"] shouldBe "/home\u0000".toByteArray().toList()
+            }
+            withPortal(open = { call -> respond(call = call, code = 1, uris = emptyList()) }) { _, dialogs ->
+                dialogs.chooseDirectory(DirectoryRequest()) shouldBe Outcome.Success(null)
+            }
+            withPortal(open = { call -> respond(call = call, code = ENDED, uris = emptyList()) }) { _, dialogs ->
+                dialogs.chooseDirectory(DirectoryRequest()) shouldBe Outcome.Failure(FilePickerFailure.Unavailable)
+            }
+        }
+
         test("tells a person who cancelled from a dialog that failed and from no portal") {
             withPortal(open = { call -> respond(call = call, code = 1, uris = emptyList()) }) { _, dialogs ->
                 dialogs.choose(FileRequest()) shouldBe Outcome.Success(emptyList())
@@ -108,7 +131,37 @@ class SystemFilePickerTest : FunSpec({
         }
     }
 
+    context("the dialog of Windows") {
+        test("is asked for a directory on a thread of its own and never for files") {
+            val dialogs = WindowsFolderDialogs { title, start -> "/$title/$start/${Thread.currentThread().name}" }
+
+            dialogs.chooseDirectory(DirectoryRequest(title = "a", start = "b")) shouldBe
+                Outcome.Success(Path.of("/a/b/kiro-folder-dialog"))
+            dialogs.choose(FileRequest()) shouldBe null
+            "$dialogs" shouldBe "WindowsFolderDialogs"
+        }
+
+        test("tells a person who cancelled from a dialog that failed") {
+            val cancelled = WindowsFolderDialogs { _, _ -> null }
+            val broken = WindowsFolderDialogs { _, _ -> error("Windows failed") }
+
+            cancelled.chooseDirectory(DirectoryRequest()) shouldBe Outcome.Success(null)
+            broken.chooseDirectory(DirectoryRequest()) shouldBe Outcome.Failure(FilePickerFailure.Unavailable)
+        }
+    }
+
     context("the picker") {
+        test("answers with the directory of the first dialog that has one") {
+            val files = FileDialogs { Outcome.Success(listOf(Path.of(PLAN))) }
+            val folders = WindowsFolderDialogs { _, _ -> "/home/ada" }
+
+            val picked = SystemFilePicker(listOf(files, folders)).pickDirectory()
+            picked.getOrNull()?.path shouldBe Path.of("/home/ada").toAbsolutePath()
+            SystemFilePicker(listOf(files)).pickDirectory() shouldBe Outcome.Failure(FilePickerFailure.Unavailable)
+            val cancelled = WindowsFolderDialogs { _, _ -> null }
+            SystemFilePicker(listOf(cancelled)).pickDirectory() shouldBe Outcome.Success(null)
+        }
+
         test("takes the first dialog there is") {
             val absent = FileDialogs { null }
             val present = FileDialogs { Outcome.Success(listOf(Path.of(PLAN))) }

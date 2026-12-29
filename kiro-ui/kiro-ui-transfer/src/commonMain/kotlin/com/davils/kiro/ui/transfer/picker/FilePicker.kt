@@ -20,7 +20,7 @@ import com.davils.kiro.ui.transfer.content.TransferFile
 import com.davils.kore.core.outcome.Outcome
 
 /**
- * The dialog of the system in which a person picks files, such as after a click on a drop zone.
+ * The dialogs of the system in which a person picks files, such as after a click on a drop zone, or a directory.
  *
  * It is the one of the operating system, on Linux through the desktop portal wherever one runs, or the one of the
  * browser. A composable takes it from [LocalFilePicker].
@@ -40,4 +40,20 @@ public interface FilePicker {
      * @since 1.0.0
      */
     public suspend fun pick(request: FileRequest = FileRequest()): Outcome<List<TransferFile>, FilePickerFailure>
+
+    /**
+     * Opens the dialog for a directory and waits until the person closes it. Leaving the coroutine closes the dialog
+     * where the system allows it.
+     *
+     * Windows and macOS have such a dialog, and Linux has it through the desktop portal. Without one, and in a browser,
+     * the answer is [FilePickerFailure.Unavailable], so offer a field for the path beside it.
+     *
+     * @param request what the dialog shows.
+     * @return the directory, `null` when the person cancelled, or why nothing was picked. Its place on the disk is the
+     * `path` of the file.
+     * @since 1.0.0
+     */
+    public suspend fun pickDirectory(
+        request: DirectoryRequest = DirectoryRequest(),
+    ): Outcome<TransferFile?, FilePickerFailure>
 }

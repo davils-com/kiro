@@ -27,6 +27,9 @@ import io.kotest.matchers.shouldNotBe
 
 private const val ARCHIVE: String = "tar.gz"
 
+private const val TITLE: String = "Project"
+private const val HOME: String = "/home/ada"
+
 class FilePickerTest : FunSpec({
     test("a request takes extensions in every form and refuses what is none") {
         val request = FileRequest(extensions = setOf(".PDF", ARCHIVE))
@@ -50,6 +53,28 @@ class FilePickerTest : FunSpec({
         picker.requests shouldBe listOf(request)
         picker.failure = FilePickerFailure.Busy
         picker.pick() shouldBe Outcome.Failure(FilePickerFailure.Busy)
+    }
+
+    test("a request for a directory compares by its values, hides them and refuses a null character") {
+        val request = DirectoryRequest(title = TITLE, start = HOME)
+
+        request shouldBe DirectoryRequest(title = TITLE, start = HOME)
+        request.hashCode() shouldBe DirectoryRequest(title = TITLE, start = HOME).hashCode()
+        request shouldNotBe DirectoryRequest(title = TITLE)
+        "$request" shouldBe "DirectoryRequest(hasTitle=true, hasStart=true)"
+        shouldThrow<IllegalArgumentException> { DirectoryRequest(start = "/home\u0000/ada") }
+    }
+
+    test("the mock picks its directory, remembers the requests and answers with its failure") {
+        val picker = FilePickerMock(directory = MemoryTransferFile("dev"))
+        val request = DirectoryRequest(title = TITLE)
+
+        picker.pickDirectory(request) shouldBe Outcome.Success(picker.directory)
+        picker.directoryRequests shouldBe listOf(request)
+        picker.directory = null
+        picker.pickDirectory() shouldBe Outcome.Success(null)
+        picker.failure = FilePickerFailure.Unavailable
+        picker.pickDirectory() shouldBe Outcome.Failure(FilePickerFailure.Unavailable)
     }
 
     test("more files than the limit are refused") {

@@ -18,6 +18,7 @@ package com.davils.kiro.ui.transfer.picker.internal
 
 import com.davils.kiro.ui.transfer.content.TransferFile
 import com.davils.kiro.ui.transfer.content.transferFile
+import com.davils.kiro.ui.transfer.picker.DirectoryRequest
 import com.davils.kiro.ui.transfer.picker.FilePicker
 import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
@@ -28,16 +29,31 @@ import kotlinx.coroutines.sync.Mutex
 internal class SystemFilePicker(private val dialogs: List<FileDialogs>) : FilePicker {
     private val turn: Mutex = Mutex()
 
-    override suspend fun pick(request: FileRequest): Outcome<List<TransferFile>, FilePickerFailure> {
+    override suspend fun pick(request: FileRequest): Outcome<List<TransferFile>, FilePickerFailure> =
+        alone { chosen(request) }
+
+    override suspend fun pickDirectory(request: DirectoryRequest): Outcome<TransferFile?, FilePickerFailure> =
+        alone { chosen(request) }
+
+    override fun toString(): String = "SystemFilePicker(dialogs=${dialogs.size})"
+
+    private suspend fun <T> alone(ask: suspend () -> Outcome<T, FilePickerFailure>): Outcome<T, FilePickerFailure> {
         if (!turn.tryLock()) return Outcome.Failure(FilePickerFailure.Busy)
         try {
-            return chosen(request)
+            return ask()
         } finally {
             turn.unlock()
         }
     }
 
-    override fun toString(): String = "SystemFilePicker(dialogs=${dialogs.size})"
+    private suspend fun chosen(request: DirectoryRequest): Outcome<TransferFile?, FilePickerFailure> {
+        val answer = dialogs.firstNotNullOfOrNull { dialog -> dialog.chooseDirectory(request) }
+        return when (answer) {
+            null -> Outcome.Failure(FilePickerFailure.Unavailable)
+            is Outcome.Failure -> answer
+            is Outcome.Success -> Outcome.Success(answer.value?.let { path -> transferFile(path) })
+        }
+    }
 
     private suspend fun chosen(request: FileRequest): Outcome<List<TransferFile>, FilePickerFailure> {
         val answer = dialogs.firstNotNullOfOrNull { dialog -> dialog.choose(request) }

@@ -18,6 +18,7 @@
 
 package com.davils.kiro.ui.transfer.picker.internal
 
+import com.davils.kiro.ui.transfer.picker.DirectoryRequest
 import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
 import com.davils.kore.core.annotation.DavilsInternal
@@ -38,44 +39,88 @@ import kotlin.coroutines.resume
 
 private const val OS_NAME: String = "os.name"
 private const val WINDOWS: String = "windows"
+private const val MACOS: String = "mac"
+private const val DIRECTORIES: String = "apple.awt.fileDialogForDirectories"
 
 @DavilsPlatformBinding
 internal object AwtFileDialogs : FileDialogs {
     override suspend fun choose(request: FileRequest): Outcome<List<Path>, FilePickerFailure>? {
         if (GraphicsEnvironment.isHeadless()) return null
-        val paths = suspendCancellableCoroutine { continuation ->
-            EventQueue.invokeLater { continuation.resume(shown(request, continuation)) }
+        return asked { dialogOf(request) }
+    }
+
+    override suspend fun chooseDirectory(request: DirectoryRequest): Outcome<Path?, FilePickerFailure>? {
+        if (GraphicsEnvironment.isHeadless() || !isSystem(MACOS)) return null
+        return when (val answer = asked(isDirectory = true) { dialogOf(request) }) {
+            is Outcome.Failure -> answer
+            is Outcome.Success -> Outcome.Success(answer.value.firstOrNull())
         }
-        return paths?.let { found -> Outcome.Success(found) } ?: Outcome.Failure(FilePickerFailure.Unavailable)
     }
 
     override fun toString(): String = "AwtFileDialogs"
 
-    private fun shown(request: FileRequest, continuation: CancellableContinuation<List<Path>?>): List<Path>? {
+    private suspend fun asked(
+        isDirectory: Boolean = false,
+        dialog: () -> FileDialog,
+    ): Outcome<List<Path>, FilePickerFailure> {
+        val paths = suspendCancellableCoroutine { continuation ->
+            EventQueue.invokeLater { continuation.resume(shown(isDirectory, continuation, dialog)) }
+        }
+        return paths?.let { found -> Outcome.Success(found) } ?: Outcome.Failure(FilePickerFailure.Unavailable)
+    }
+
+    private fun shown(
+        isDirectory: Boolean,
+        continuation: CancellableContinuation<List<Path>?>,
+        create: () -> FileDialog,
+    ): List<Path>? {
         if (!continuation.isActive) return null
         val picked = isolated {
-            val dialog = dialogOf(request)
+            val dialog = create()
             continuation.invokeOnCancellation { EventQueue.invokeLater(dialog::dispose) }
-            dialog.isVisible = true
+            forDirectories(isDirectory) { dialog.isVisible = true }
             dialog.files.map(File::toPath)
         }
         return picked.getOrNull()
     }
 
-    private fun dialogOf(request: FileRequest): FileDialog {
+    private fun forDirectories(isDirectory: Boolean, show: () -> Unit) {
+        if (!isDirectory) return show()
+        val before = System.getProperty(DIRECTORIES).orEmpty()
+        System.setProperty(DIRECTORIES, "true")
+        try {
+            show()
+        } finally {
+            System.setProperty(DIRECTORIES, before)
+        }
+    }
+
+    private fun dialogOf(request: DirectoryRequest): FileDialog {
+        val dialog = dialogOf(request.title)
+        request.start?.let { start -> dialog.directory = start }
+        return dialog
+    }
+
+    private fun dialogOf(title: String?): FileDialog {
         val active = KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow
-        val title = request.title.orEmpty()
-        val above = (active as? Dialog)?.let { owner -> FileDialog(owner, title, FileDialog.LOAD) }
-        val dialog = above ?: FileDialog(active as? Frame, title, FileDialog.LOAD)
+        val above = (active as? Dialog)?.let { owner -> FileDialog(owner, title.orEmpty(), FileDialog.LOAD) }
+        return above ?: FileDialog(active as? Frame, title.orEmpty(), FileDialog.LOAD)
+    }
+
+    private fun dialogOf(request: FileRequest): FileDialog {
+        val dialog = dialogOf(request.title)
         dialog.isMultipleMode = request.isMultiple
         if (request.extensions.isNotEmpty()) dialog.offer(request.extensions)
         return dialog
     }
 
     private fun FileDialog.offer(extensions: Set<String>) {
-        val system = System.getProperty(OS_NAME).orEmpty()
-        val isWindows = system.startsWith(prefix = WINDOWS, ignoreCase = true)
-        if (isWindows) file = extensions.joinToString(separator = ";") { ending -> "*.$ending" }
+        if (isSystem(WINDOWS)) file = extensions.joinToString(separator = ";") { ending -> "*.$ending" }
         setFilenameFilter { _, name -> extensions.any { ending -> name.endsWith(".$ending", ignoreCase = true) } }
+    }
+
+    private fun isSystem(name: String): Boolean {
+        val system = System.getProperty(OS_NAME).orEmpty()
+        return system.startsWith(prefix = name, ignoreCase = true)
     }
 }

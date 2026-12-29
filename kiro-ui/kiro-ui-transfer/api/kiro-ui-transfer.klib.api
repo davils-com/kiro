@@ -91,6 +91,7 @@ abstract interface com.davils.kiro.ui.transfer.content/TransferFile { // com.dav
 
 abstract interface com.davils.kiro.ui.transfer.picker/FilePicker { // com.davils.kiro.ui.transfer.picker/FilePicker|null[0]
     abstract suspend fun pick(com.davils.kiro.ui.transfer.picker/FileRequest = ...): com.davils.kore.core.outcome/Outcome<kotlin.collections/List<com.davils.kiro.ui.transfer.content/TransferFile>, com.davils.kiro.ui.transfer.picker/FilePickerFailure> // com.davils.kiro.ui.transfer.picker/FilePicker.pick|pick(com.davils.kiro.ui.transfer.picker.FileRequest){}[0]
+    abstract suspend fun pickDirectory(com.davils.kiro.ui.transfer.picker/DirectoryRequest = ...): com.davils.kore.core.outcome/Outcome<com.davils.kiro.ui.transfer.content/TransferFile?, com.davils.kiro.ui.transfer.picker/FilePickerFailure> // com.davils.kiro.ui.transfer.picker/FilePicker.pickDirectory|pickDirectory(com.davils.kiro.ui.transfer.picker.DirectoryRequest){}[0]
 }
 
 final class <#A: kotlin/Any> com.davils.kiro.ui.transfer.content/TransferKey { // com.davils.kiro.ui.transfer.content/TransferKey|null[0]
@@ -189,6 +190,19 @@ final class com.davils.kiro.ui.transfer.drag/DropTargetState { // com.davils.kir
     final fun toString(): kotlin/String // com.davils.kiro.ui.transfer.drag/DropTargetState.toString|toString(){}[0]
 }
 
+final class com.davils.kiro.ui.transfer.picker/DirectoryRequest { // com.davils.kiro.ui.transfer.picker/DirectoryRequest|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ...) // com.davils.kiro.ui.transfer.picker/DirectoryRequest.<init>|<init>(kotlin.String?;kotlin.String?){}[0]
+
+    final val start // com.davils.kiro.ui.transfer.picker/DirectoryRequest.start|{}start[0]
+        final fun <get-start>(): kotlin/String? // com.davils.kiro.ui.transfer.picker/DirectoryRequest.start.<get-start>|<get-start>(){}[0]
+    final val title // com.davils.kiro.ui.transfer.picker/DirectoryRequest.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // com.davils.kiro.ui.transfer.picker/DirectoryRequest.title.<get-title>|<get-title>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.transfer.picker/DirectoryRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.transfer.picker/DirectoryRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.transfer.picker/DirectoryRequest.toString|toString(){}[0]
+}
+
 final class com.davils.kiro.ui.transfer.picker/FileRequest { // com.davils.kiro.ui.transfer.picker/FileRequest|null[0]
     constructor <init>(kotlin/String? = ..., kotlin/Boolean = ..., kotlin.collections/Set<kotlin/String> = ...) // com.davils.kiro.ui.transfer.picker/FileRequest.<init>|<init>(kotlin.String?;kotlin.Boolean;kotlin.collections.Set<kotlin.String>){}[0]
 
@@ -205,11 +219,16 @@ final class com.davils.kiro.ui.transfer.picker/FileRequest { // com.davils.kiro.
 }
 
 final class com.davils.kiro.ui.transfer.testing/FilePickerMock : com.davils.kiro.ui.transfer.picker/FilePicker { // com.davils.kiro.ui.transfer.testing/FilePickerMock|null[0]
-    constructor <init>(kotlin.collections/List<com.davils.kiro.ui.transfer.content/TransferFile> = ..., com.davils.kiro.ui.transfer.picker/FilePickerFailure? = ...) // com.davils.kiro.ui.transfer.testing/FilePickerMock.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.transfer.content.TransferFile>;com.davils.kiro.ui.transfer.picker.FilePickerFailure?){}[0]
+    constructor <init>(kotlin.collections/List<com.davils.kiro.ui.transfer.content/TransferFile> = ..., com.davils.kiro.ui.transfer.picker/FilePickerFailure? = ..., com.davils.kiro.ui.transfer.content/TransferFile? = ...) // com.davils.kiro.ui.transfer.testing/FilePickerMock.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.transfer.content.TransferFile>;com.davils.kiro.ui.transfer.picker.FilePickerFailure?;com.davils.kiro.ui.transfer.content.TransferFile?){}[0]
 
+    final val directoryRequests // com.davils.kiro.ui.transfer.testing/FilePickerMock.directoryRequests|{}directoryRequests[0]
+        final fun <get-directoryRequests>(): kotlin.collections/List<com.davils.kiro.ui.transfer.picker/DirectoryRequest> // com.davils.kiro.ui.transfer.testing/FilePickerMock.directoryRequests.<get-directoryRequests>|<get-directoryRequests>(){}[0]
     final val requests // com.davils.kiro.ui.transfer.testing/FilePickerMock.requests|{}requests[0]
         final fun <get-requests>(): kotlin.collections/List<com.davils.kiro.ui.transfer.picker/FileRequest> // com.davils.kiro.ui.transfer.testing/FilePickerMock.requests.<get-requests>|<get-requests>(){}[0]
 
+    final var directory // com.davils.kiro.ui.transfer.testing/FilePickerMock.directory|{}directory[0]
+        final fun <get-directory>(): com.davils.kiro.ui.transfer.content/TransferFile? // com.davils.kiro.ui.transfer.testing/FilePickerMock.directory.<get-directory>|<get-directory>(){}[0]
+        final fun <set-directory>(com.davils.kiro.ui.transfer.content/TransferFile?) // com.davils.kiro.ui.transfer.testing/FilePickerMock.directory.<set-directory>|<set-directory>(com.davils.kiro.ui.transfer.content.TransferFile?){}[0]
     final var failure // com.davils.kiro.ui.transfer.testing/FilePickerMock.failure|{}failure[0]
         final fun <get-failure>(): com.davils.kiro.ui.transfer.picker/FilePickerFailure? // com.davils.kiro.ui.transfer.testing/FilePickerMock.failure.<get-failure>|<get-failure>(){}[0]
         final fun <set-failure>(com.davils.kiro.ui.transfer.picker/FilePickerFailure?) // com.davils.kiro.ui.transfer.testing/FilePickerMock.failure.<set-failure>|<set-failure>(com.davils.kiro.ui.transfer.picker.FilePickerFailure?){}[0]
@@ -218,6 +237,7 @@ final class com.davils.kiro.ui.transfer.testing/FilePickerMock : com.davils.kiro
         final fun <set-files>(kotlin.collections/List<com.davils.kiro.ui.transfer.content/TransferFile>) // com.davils.kiro.ui.transfer.testing/FilePickerMock.files.<set-files>|<set-files>(kotlin.collections.List<com.davils.kiro.ui.transfer.content.TransferFile>){}[0]
 
     final suspend fun pick(com.davils.kiro.ui.transfer.picker/FileRequest): com.davils.kore.core.outcome/Outcome<kotlin.collections/List<com.davils.kiro.ui.transfer.content/TransferFile>, com.davils.kiro.ui.transfer.picker/FilePickerFailure> // com.davils.kiro.ui.transfer.testing/FilePickerMock.pick|pick(com.davils.kiro.ui.transfer.picker.FileRequest){}[0]
+    final suspend fun pickDirectory(com.davils.kiro.ui.transfer.picker/DirectoryRequest): com.davils.kore.core.outcome/Outcome<com.davils.kiro.ui.transfer.content/TransferFile?, com.davils.kiro.ui.transfer.picker/FilePickerFailure> // com.davils.kiro.ui.transfer.testing/FilePickerMock.pickDirectory|pickDirectory(com.davils.kiro.ui.transfer.picker.DirectoryRequest){}[0]
 }
 
 final class com.davils.kiro.ui.transfer.testing/TransferClipboardMock : com.davils.kiro.ui.transfer.clipboard/TransferClipboard { // com.davils.kiro.ui.transfer.testing/TransferClipboardMock|null[0]
@@ -278,6 +298,7 @@ final val com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_Drop
 final val com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropTargetState$stableprop // com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropTargetState$stableprop|#static{}com_davils_kiro_ui_transfer_drag_DropTargetState$stableprop[0]
 final val com.davils.kiro.ui.transfer.picker/LocalFilePicker // com.davils.kiro.ui.transfer.picker/LocalFilePicker|{}LocalFilePicker[0]
     final fun <get-LocalFilePicker>(): androidx.compose.runtime/ProvidableCompositionLocal<com.davils.kiro.ui.transfer.picker/FilePicker> // com.davils.kiro.ui.transfer.picker/LocalFilePicker.<get-LocalFilePicker>|<get-LocalFilePicker>(){}[0]
+final val com.davils.kiro.ui.transfer.picker/com_davils_kiro_ui_transfer_picker_DirectoryRequest$stableprop // com.davils.kiro.ui.transfer.picker/com_davils_kiro_ui_transfer_picker_DirectoryRequest$stableprop|#static{}com_davils_kiro_ui_transfer_picker_DirectoryRequest$stableprop[0]
 final val com.davils.kiro.ui.transfer.picker/com_davils_kiro_ui_transfer_picker_FileRequest$stableprop // com.davils.kiro.ui.transfer.picker/com_davils_kiro_ui_transfer_picker_FileRequest$stableprop|#static{}com_davils_kiro_ui_transfer_picker_FileRequest$stableprop[0]
 final val com.davils.kiro.ui.transfer.testing/com_davils_kiro_ui_transfer_testing_FilePickerMock$stableprop // com.davils.kiro.ui.transfer.testing/com_davils_kiro_ui_transfer_testing_FilePickerMock$stableprop|#static{}com_davils_kiro_ui_transfer_testing_FilePickerMock$stableprop[0]
 final val com.davils.kiro.ui.transfer.testing/com_davils_kiro_ui_transfer_testing_TransferClipboardMock$stableprop // com.davils.kiro.ui.transfer.testing/com_davils_kiro_ui_transfer_testing_TransferClipboardMock$stableprop|#static{}com_davils_kiro_ui_transfer_testing_TransferClipboardMock$stableprop[0]
@@ -298,6 +319,7 @@ final fun com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_Drop
 final fun com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropFilter$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropFilter$stableprop_getter|com_davils_kiro_ui_transfer_drag_DropFilter$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropTargetState$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropTargetState$stableprop_getter|com_davils_kiro_ui_transfer_drag_DropTargetState$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.transfer.drag/rememberDropTargetState(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.transfer.drag/DropTargetState // com.davils.kiro.ui.transfer.drag/rememberDropTargetState|rememberDropTargetState(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.transfer.picker/com_davils_kiro_ui_transfer_picker_DirectoryRequest$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.picker/com_davils_kiro_ui_transfer_picker_DirectoryRequest$stableprop_getter|com_davils_kiro_ui_transfer_picker_DirectoryRequest$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.transfer.picker/com_davils_kiro_ui_transfer_picker_FileRequest$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.picker/com_davils_kiro_ui_transfer_picker_FileRequest$stableprop_getter|com_davils_kiro_ui_transfer_picker_FileRequest$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.transfer.picker/systemFilePicker(): com.davils.kiro.ui.transfer.picker/FilePicker // com.davils.kiro.ui.transfer.picker/systemFilePicker|systemFilePicker(){}[0]
 final fun com.davils.kiro.ui.transfer.testing/com_davils_kiro_ui_transfer_testing_FilePickerMock$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.testing/com_davils_kiro_ui_transfer_testing_FilePickerMock$stableprop_getter|com_davils_kiro_ui_transfer_testing_FilePickerMock$stableprop_getter(){}[0]

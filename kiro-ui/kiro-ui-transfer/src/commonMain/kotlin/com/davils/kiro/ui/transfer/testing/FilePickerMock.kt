@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.transfer.testing
 
 import com.davils.kiro.ui.transfer.content.TransferFile
+import com.davils.kiro.ui.transfer.picker.DirectoryRequest
 import com.davils.kiro.ui.transfer.picker.FilePicker
 import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
@@ -29,13 +30,16 @@ import com.davils.kore.core.outcome.Outcome
  *
  * @property files what the person picks, or none for a person who cancels.
  * @property failure what every call answers instead of picking, or `null` for a dialog that works.
+ * @property directory the directory the person picks, or `null` for a person who cancels.
  * @since 1.0.0
  */
 public class FilePickerMock(
     public var files: List<TransferFile> = emptyList(),
     public var failure: FilePickerFailure? = null,
+    public var directory: TransferFile? = null,
 ) : FilePicker {
     private val asked: MutableList<FileRequest> = mutableListOf()
+    private val askedDirectories: MutableList<DirectoryRequest> = mutableListOf()
 
     /**
      * What was asked for so far, the oldest first.
@@ -44,9 +48,22 @@ public class FilePickerMock(
      */
     public val requests: List<FileRequest> get() = asked.toList()
 
+    /**
+     * The directories asked for so far, the oldest first.
+     *
+     * @since 1.0.0
+     */
+    public val directoryRequests: List<DirectoryRequest> get() = askedDirectories.toList()
+
     override suspend fun pick(request: FileRequest): Outcome<List<TransferFile>, FilePickerFailure> {
         asked += request
         val refused = failure ?: return Outcome.Success(files)
+        return Outcome.Failure(refused)
+    }
+
+    override suspend fun pickDirectory(request: DirectoryRequest): Outcome<TransferFile?, FilePickerFailure> {
+        askedDirectories += request
+        val refused = failure ?: return Outcome.Success(directory)
         return Outcome.Failure(refused)
     }
 }

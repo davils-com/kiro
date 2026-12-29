@@ -21,6 +21,7 @@ package com.davils.kiro.ui.transfer.picker.internal
 import com.davils.kiro.ui.transfer.Limits
 import com.davils.kiro.ui.transfer.content.TransferFile
 import com.davils.kiro.ui.transfer.content.internal.BrowserTransferFile
+import com.davils.kiro.ui.transfer.picker.DirectoryRequest
 import com.davils.kiro.ui.transfer.picker.FilePicker
 import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
@@ -37,6 +38,9 @@ internal object BrowserFilePicker : FilePicker {
         val count = minOf(countOf(files), Limits.MAX_FILES + 1)
         return pickedFiles(picked = List(count) { index -> fileAt(files, index) }, file = ::BrowserTransferFile)
     }
+
+    override suspend fun pickDirectory(request: DirectoryRequest): Outcome<TransferFile?, FilePickerFailure> =
+        Outcome.Failure(FilePickerFailure.Unavailable)
 
     override fun toString(): String = "BrowserFilePicker"
 }

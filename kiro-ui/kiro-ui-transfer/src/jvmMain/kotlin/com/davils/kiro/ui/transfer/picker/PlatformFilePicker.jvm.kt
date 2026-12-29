@@ -19,14 +19,22 @@
 package com.davils.kiro.ui.transfer.picker
 
 import com.davils.kiro.platform.foreign.dbus.DbusAddress
+import com.davils.kiro.platform.foreign.windows.WindowsFolderDialog
 import com.davils.kiro.ui.transfer.picker.internal.AwtFileDialogs
 import com.davils.kiro.ui.transfer.picker.internal.PortalFileDialogs
 import com.davils.kiro.ui.transfer.picker.internal.SystemFilePicker
+import com.davils.kiro.ui.transfer.picker.internal.WindowsFolderDialogs
 import com.davils.kore.core.annotation.DavilsInternal
 
 private val system: FilePicker by lazy {
     val portal = DbusAddress.of(System::getenv)?.let { bus -> PortalFileDialogs(bus) }
-    SystemFilePicker(listOfNotNull(portal, AwtFileDialogs))
+    val folders = WindowsFolderDialogs(WindowsFolderDialog::ask).takeIf { isWindows() }
+    SystemFilePicker(listOfNotNull(portal, folders, AwtFileDialogs))
 }
 
 internal actual fun platformFilePicker(): FilePicker = system
+
+private fun isWindows(): Boolean {
+    val system = System.getProperty("os.name").orEmpty()
+    return system.startsWith(prefix = "windows", ignoreCase = true)
+}

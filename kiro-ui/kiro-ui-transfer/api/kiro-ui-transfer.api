@@ -194,9 +194,23 @@ public final class com/davils/kiro/ui/transfer/drag/TransferAction : java/lang/E
 	public static fun values ()[Lcom/davils/kiro/ui/transfer/drag/TransferAction;
 }
 
+public final class com/davils/kiro/ui/transfer/picker/DirectoryRequest {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStart ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class com/davils/kiro/ui/transfer/picker/FilePicker {
 	public abstract fun pick (Lcom/davils/kiro/ui/transfer/picker/FileRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun pick$default (Lcom/davils/kiro/ui/transfer/picker/FilePicker;Lcom/davils/kiro/ui/transfer/picker/FileRequest;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun pickDirectory (Lcom/davils/kiro/ui/transfer/picker/DirectoryRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun pickDirectory$default (Lcom/davils/kiro/ui/transfer/picker/FilePicker;Lcom/davils/kiro/ui/transfer/picker/DirectoryRequest;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/davils/kiro/ui/transfer/picker/FilePickerFailure : java/lang/Enum {
@@ -230,12 +244,16 @@ public final class com/davils/kiro/ui/transfer/picker/LocalFilePickerKt {
 public final class com/davils/kiro/ui/transfer/testing/FilePickerMock : com/davils/kiro/ui/transfer/picker/FilePicker {
 	public static final field $stable I
 	public fun <init> ()V
-	public fun <init> (Ljava/util/List;Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;)V
-	public synthetic fun <init> (Ljava/util/List;Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;Lcom/davils/kiro/ui/transfer/content/TransferFile;)V
+	public synthetic fun <init> (Ljava/util/List;Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;Lcom/davils/kiro/ui/transfer/content/TransferFile;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDirectory ()Lcom/davils/kiro/ui/transfer/content/TransferFile;
+	public final fun getDirectoryRequests ()Ljava/util/List;
 	public final fun getFailure ()Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;
 	public final fun getFiles ()Ljava/util/List;
 	public final fun getRequests ()Ljava/util/List;
 	public fun pick (Lcom/davils/kiro/ui/transfer/picker/FileRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun pickDirectory (Lcom/davils/kiro/ui/transfer/picker/DirectoryRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setDirectory (Lcom/davils/kiro/ui/transfer/content/TransferFile;)V
 	public final fun setFailure (Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;)V
 	public final fun setFiles (Ljava/util/List;)V
 }
