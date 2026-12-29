@@ -1771,6 +1771,15 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowClo
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/application/addon/navigation/window/WindowClosing : java/lang/Enum {
+	public static final field All Lcom/davils/kiro/application/addon/navigation/window/WindowClosing;
+	public static final field Alone Lcom/davils/kiro/application/addon/navigation/window/WindowClosing;
+	public static final field Children Lcom/davils/kiro/application/addon/navigation/window/WindowClosing;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/window/WindowClosing;
+	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/window/WindowClosing;
+}
+
 public abstract interface class com/davils/kiro/application/addon/navigation/window/WindowContext {
 	public abstract fun getWindow ()Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;
 }
@@ -1835,6 +1844,7 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowIns
 
 public final class com/davils/kiro/application/addon/navigation/window/WindowKind : com/davils/kore/core/validation/Validatable {
 	public static final field $stable I
+	public final fun getClosing ()Lcom/davils/kiro/application/addon/navigation/window/WindowClosing;
 	public final fun getControllerClass ()Lkotlin/reflect/KClass;
 	public final fun getDestinations ()Ljava/util/Set;
 	public final fun getId ()Ljava/lang/String;
@@ -1855,6 +1865,7 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowKin
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun controller (Lkotlin/jvm/functions/Function1;)V
 	public final fun destinations ([Lcom/davils/kiro/application/addon/navigation/route/Destination;)V
+	public final fun getClosing ()Lcom/davils/kiro/application/addon/navigation/window/WindowClosing;
 	public final fun getInstances ()Lcom/davils/kiro/application/addon/navigation/window/WindowInstances;
 	public final fun getMemory ()Lcom/davils/kiro/application/addon/navigation/window/WindowMemory;
 	public final fun getOnLastClosed ()Lcom/davils/kiro/application/addon/navigation/window/LastWindowPolicy;
@@ -1864,6 +1875,7 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowKin
 	public final fun menus ([Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;)V
 	public final fun redirectWhen (Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun redirectWhen$default (Lcom/davils/kiro/application/addon/navigation/window/WindowKindBuilder;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun setClosing (Lcom/davils/kiro/application/addon/navigation/window/WindowClosing;)V
 	public final fun setFitted (Z)V
 	public final fun setInstances (Lcom/davils/kiro/application/addon/navigation/window/WindowInstances;)V
 	public final fun setMemory (Lcom/davils/kiro/application/addon/navigation/window/WindowMemory;)V

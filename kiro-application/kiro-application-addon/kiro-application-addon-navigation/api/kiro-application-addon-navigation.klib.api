@@ -228,6 +228,18 @@ final enum class com.davils.kiro.application.addon.navigation.window/LastWindowP
     final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.window/LastWindowPolicy> // com.davils.kiro.application.addon.navigation.window/LastWindowPolicy.values|values#static(){}[0]
 }
 
+final enum class com.davils.kiro.application.addon.navigation.window/WindowClosing : kotlin/Enum<com.davils.kiro.application.addon.navigation.window/WindowClosing> { // com.davils.kiro.application.addon.navigation.window/WindowClosing|null[0]
+    enum entry All // com.davils.kiro.application.addon.navigation.window/WindowClosing.All|null[0]
+    enum entry Alone // com.davils.kiro.application.addon.navigation.window/WindowClosing.Alone|null[0]
+    enum entry Children // com.davils.kiro.application.addon.navigation.window/WindowClosing.Children|null[0]
+
+    final val entries // com.davils.kiro.application.addon.navigation.window/WindowClosing.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.navigation.window/WindowClosing> // com.davils.kiro.application.addon.navigation.window/WindowClosing.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.navigation.window/WindowClosing // com.davils.kiro.application.addon.navigation.window/WindowClosing.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.window/WindowClosing> // com.davils.kiro.application.addon.navigation.window/WindowClosing.values|values#static(){}[0]
+}
+
 final enum class com.davils.kiro.application.addon.navigation.window/WindowInstances : kotlin/Enum<com.davils.kiro.application.addon.navigation.window/WindowInstances> { // com.davils.kiro.application.addon.navigation.window/WindowInstances|null[0]
     enum entry Multiple // com.davils.kiro.application.addon.navigation.window/WindowInstances.Multiple|null[0]
     enum entry Single // com.davils.kiro.application.addon.navigation.window/WindowInstances.Single|null[0]
@@ -1004,6 +1016,8 @@ final class <#A: com.davils.kiro.application.addon.navigation.route/Route, #B: c
 }
 
 final class <#A: com.davils.kiro.application.core.controller/Controller> com.davils.kiro.application.addon.navigation.window/WindowKind : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.navigation.window/WindowKind|null[0]
+    final val closing // com.davils.kiro.application.addon.navigation.window/WindowKind.closing|{}closing[0]
+        final fun <get-closing>(): com.davils.kiro.application.addon.navigation.window/WindowClosing // com.davils.kiro.application.addon.navigation.window/WindowKind.closing.<get-closing>|<get-closing>(){}[0]
     final val controllerClass // com.davils.kiro.application.addon.navigation.window/WindowKind.controllerClass|{}controllerClass[0]
         final fun <get-controllerClass>(): kotlin.reflect/KClass<#A> // com.davils.kiro.application.addon.navigation.window/WindowKind.controllerClass.<get-controllerClass>|<get-controllerClass>(){}[0]
     final val destinations // com.davils.kiro.application.addon.navigation.window/WindowKind.destinations|{}destinations[0]
@@ -1032,6 +1046,9 @@ final class <#A: com.davils.kiro.application.core.controller/Controller> com.dav
 }
 
 final class <#A: com.davils.kiro.application.core.controller/Controller> com.davils.kiro.application.addon.navigation.window/WindowKindBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.navigation.window/WindowKind<#A>> { // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder|null[0]
+    final var closing // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.closing|{}closing[0]
+        final fun <get-closing>(): com.davils.kiro.application.addon.navigation.window/WindowClosing // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.closing.<get-closing>|<get-closing>(){}[0]
+        final fun <set-closing>(com.davils.kiro.application.addon.navigation.window/WindowClosing) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.closing.<set-closing>|<set-closing>(com.davils.kiro.application.addon.navigation.window.WindowClosing){}[0]
     final var instances // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.instances|{}instances[0]
         final fun <get-instances>(): com.davils.kiro.application.addon.navigation.window/WindowInstances // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.instances.<get-instances>|<get-instances>(){}[0]
         final fun <set-instances>(com.davils.kiro.application.addon.navigation.window/WindowInstances) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.instances.<set-instances>|<set-instances>(com.davils.kiro.application.addon.navigation.window.WindowInstances){}[0]

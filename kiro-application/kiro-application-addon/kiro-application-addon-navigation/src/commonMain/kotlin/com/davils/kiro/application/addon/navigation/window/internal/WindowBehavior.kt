@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.window.internal
 
 import com.davils.kiro.application.addon.navigation.window.LastWindowPolicy
+import com.davils.kiro.application.addon.navigation.window.WindowClosing
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowMemory
 import com.davils.kiro.application.addon.navigation.window.WindowOrigin
@@ -25,6 +26,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowRescue
 internal class WindowBehavior(
     val instances: WindowInstances,
     val onLastClosed: LastWindowPolicy,
+    val closing: WindowClosing,
     val origin: WindowOrigin,
     val memory: WindowMemory,
     val rescue: WindowRescue,

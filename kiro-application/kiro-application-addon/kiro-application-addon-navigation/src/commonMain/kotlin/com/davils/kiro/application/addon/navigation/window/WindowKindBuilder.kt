@@ -75,6 +75,17 @@ public class WindowKindBuilder<C : Controller> internal constructor(
         }
 
     /**
+     * Which other windows close together with a window of the kind; [WindowClosing.Alone] by default.
+     *
+     * @since 1.0.0
+     */
+    public var closing: WindowClosing = WindowClosing.Alone
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * Where a window of the kind opens; [WindowOrigin.Automatic] by default, which puts a window of every kind but the
      * main one in the middle of the window it was opened from.
      *
@@ -217,6 +228,7 @@ public class WindowKindBuilder<C : Controller> internal constructor(
             behavior = WindowBehavior(
                 instances = instances,
                 onLastClosed = onLastClosed,
+                closing = closing,
                 origin = origin,
                 memory = memory,
                 rescue = rescue,

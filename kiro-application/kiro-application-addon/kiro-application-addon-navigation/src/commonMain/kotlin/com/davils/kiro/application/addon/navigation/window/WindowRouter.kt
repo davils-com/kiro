@@ -69,7 +69,8 @@ public interface WindowRouter {
 
     /**
      * Closes [window] once the leave guards of its entries allow it, closing every entry with
-     * [LeaveReason.CloseWindow].
+     * [LeaveReason.CloseWindow]. The windows that [WindowKind.closing] of its kind names close with it, once all
+     * of them were asked.
      *
      * @param window the window.
      * @return how it ended.

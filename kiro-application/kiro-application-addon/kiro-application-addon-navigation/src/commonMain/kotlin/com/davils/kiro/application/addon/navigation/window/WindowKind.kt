@@ -106,6 +106,13 @@ public class WindowKind<C : Controller> internal constructor(spec: WindowKindSpe
     public val onLastClosed: LastWindowPolicy = spec.behavior.onLastClosed
 
     /**
+     * Which other windows close together with a window of this kind.
+     *
+     * @since 1.0.0
+     */
+    public val closing: WindowClosing = spec.behavior.closing
+
+    /**
      * Where a window of this kind opens.
      *
      * @since 1.0.0

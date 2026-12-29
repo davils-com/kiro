@@ -92,7 +92,11 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     override suspend fun close(window: WindowHandle): WindowCloseResult {
         val found = handleOf(window)?.takeIf { handle -> handle.beginClosing() } ?: return WindowCloseResult.NotOpen
-        val farewell = Farewell(reason = LeaveReason.CloseWindow, open = { emptyList() }, onQuestion = ::focused)
+        val farewell = Farewell(
+            reason = LeaveReason.CloseWindow,
+            open = { companionsOf(window = found, windows = handles) },
+            onQuestion = ::focused,
+        )
         return closed(windows = listOf(found), farewell = farewell, reason = LeaveReason.CloseWindow)
     }
 
@@ -142,7 +146,8 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
             if (!isLeft) farewell.windows.forEach { window -> window.stayOpen() }
         }
         if (refusal != null) return WindowCloseResult.Refused(refusal)
-        removed(windows = farewell.windows, reason = reason, isGuarded = true)
+        val companions = farewell.windows - windows.toSet()
+        removed(windows = companions + windows, reason = reason, isGuarded = true)
         return WindowCloseResult.Closed
     }
 
