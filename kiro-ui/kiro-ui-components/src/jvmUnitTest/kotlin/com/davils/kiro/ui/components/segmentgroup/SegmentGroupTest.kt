@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.segmentgroup
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
@@ -36,6 +37,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -59,9 +61,11 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private const val MONTH_VALUE: String = "month"
 private const val MONTH: String = "Month"
 private const val QUARTER: Int = 4
 private const val INSET: Int = 10
+private val NARROW: Dp = 90.dp
 
 @OptIn(ExperimentalTestApi::class)
 class SegmentGroupTest : FunSpec({
@@ -151,7 +155,7 @@ class SegmentGroupTest : FunSpec({
                         ) {
                             segment(value = "day") { Text("Day") }
                             segment(value = "week", enabled = false) { Text("Week") }
-                            segment(value = "month") { Text(MONTH) }
+                            segment(value = MONTH_VALUE) { Text(MONTH) }
                         }
                     }
                 }
@@ -164,7 +168,52 @@ class SegmentGroupTest : FunSpec({
                 onNodeWithText("Day").assertIsSelected()
             }
 
-            chosen shouldBe listOf("month", "day")
+            chosen shouldBe listOf(MONTH_VALUE, "day")
+        }
+
+        test("becomes a column where its segments do not fit next to each other") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        var view by remember { mutableStateOf("day") }
+                        Box(Modifier.width(NARROW)) {
+                            SegmentGroup(selected = view, onSelectedChange = { value -> view = value }) {
+                                segment(value = "day") { Text("Day") }
+                                segment(value = MONTH_VALUE) { Text(MONTH) }
+                            }
+                        }
+                    }
+                }
+
+                val day = onNodeWithText("Day").getUnclippedBoundsInRoot()
+                val month = onNodeWithText(MONTH).getUnclippedBoundsInRoot()
+                month.left shouldBe day.left
+                (month.top >= day.bottom) shouldBe true
+                (month.right <= NARROW) shouldBe true
+                onNodeWithText("Day").requestFocus()
+                onNodeWithText("Day").performKeyInput { pressKey(Key.DirectionDown) }
+                onNodeWithText(MONTH).assertIsSelected()
+            }
+        }
+
+        test("stays a row where it is narrow when it is told to") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        Box(Modifier.width(NARROW)) {
+                            val style = segmentGroupStyle().copy(isStackedWhenNarrow = false)
+                            SegmentGroup(selected = "day", onSelectedChange = {}, style = style) {
+                                segment(value = "day") { Text("Day") }
+                                segment(value = MONTH_VALUE) { Text(MONTH) }
+                            }
+                        }
+                    }
+                }
+
+                val day = onNodeWithText("Day").getUnclippedBoundsInRoot()
+                val month = onNodeWithText(MONTH).getUnclippedBoundsInRoot()
+                month.top shouldBe day.top
+            }
         }
 
         test("chooses nothing while it is disabled") {

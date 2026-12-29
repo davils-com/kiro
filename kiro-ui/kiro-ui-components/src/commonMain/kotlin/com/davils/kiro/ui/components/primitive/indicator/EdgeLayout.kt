@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.core.layout.fittingConstraints
@@ -31,30 +32,50 @@ internal class EdgeLayout(
     private val orientation: Orientation,
     private val gap: Dp,
     private val edges: MutableState<List<IndicatorEdges>>,
+    private val stacked: MutableState<Boolean>? = null,
 ) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val gaps = gap.roundToPx() * (measurables.size - 1).coerceAtLeast(minimumValue = 0)
-        val placeables = when (orientation) {
-            Orientation.Horizontal -> measureRow(measurables = measurables, constraints = constraints, gaps = gaps)
-            Orientation.Vertical -> measureColumn(measurables = measurables, constraints = constraints)
-        }
-        val placed = edgesOf(placeables = placeables, spacing = gap.roundToPx())
-        edges.value = placed
-        val main = placeables.sumOf(::mainOf) + gaps
-        val cross = placeables.maxOfOrNull(::crossOf) ?: 0
-        return when (orientation) {
+        val isStacked = isStacked(measurables = measurables, constraints = constraints, gaps = gaps)
+        stacked?.value = isStacked
+        return when (Orientation.Vertical.takeIf { isStacked } ?: orientation) {
             Orientation.Horizontal -> {
-                layout(width = main, height = cross) {
+                val placeables = measureRow(measurables = measurables, constraints = constraints, gaps = gaps)
+                val placed = place(lengths = placeables.map { part -> part.width })
+                val width = placeables.sumOf { part -> part.width } + gaps
+                layout(width = width, height = placeables.maxOfOrNull { part -> part.height } ?: 0) {
                     placeables.forEachIndexed { index, part -> part.placeRelative(x = placed[index].start, y = 0) }
                 }
             }
 
             Orientation.Vertical -> {
-                layout(width = cross, height = main) {
+                val placeables = measureColumn(measurables = measurables, constraints = constraints)
+                val placed = place(lengths = placeables.map { part -> part.height })
+                val height = placeables.sumOf { part -> part.height } + gaps
+                layout(width = placeables.maxOfOrNull { part -> part.width } ?: 0, height = height) {
                     placeables.forEachIndexed { index, part -> part.placeRelative(x = 0, y = placed[index].start) }
                 }
             }
         }
+    }
+
+    private fun isStacked(measurables: List<Measurable>, constraints: Constraints, gaps: Int): Boolean {
+        val isRigid = stacked == null || orientation == Orientation.Vertical || constraints.hasFixedWidth
+        if (isRigid) return false
+        val wanted = measurables.sumOf { measurable -> measurable.maxIntrinsicWidth(Constraints.Infinity) } + gaps
+        return wanted > constraints.maxWidth
+    }
+
+    private fun Density.place(lengths: List<Int>): List<IndicatorEdges> {
+        val spacing = gap.roundToPx()
+        var offset = 0
+        val placed = lengths.map { length ->
+            val start = offset
+            offset += length + spacing
+            IndicatorEdges(start = start, end = start + length)
+        }
+        edges.value = placed
+        return placed
     }
 
     private fun measureRow(measurables: List<Measurable>, constraints: Constraints, gaps: Int): List<Placeable> {
@@ -81,24 +102,5 @@ internal class EdgeLayout(
             ?: widest.coerceIn(minimumValue = constraints.minWidth, maximumValue = constraints.maxWidth)
         val segment = fittingConstraints(minWidth = width, maxWidth = width)
         return measurables.map { measurable -> measurable.measure(segment) }
-    }
-
-    private fun edgesOf(placeables: List<Placeable>, spacing: Int): List<IndicatorEdges> {
-        var offset = 0
-        return placeables.map { placeable ->
-            val start = offset
-            offset += mainOf(placeable) + spacing
-            IndicatorEdges(start = start, end = start + mainOf(placeable))
-        }
-    }
-
-    private fun mainOf(placeable: Placeable): Int = when (orientation) {
-        Orientation.Horizontal -> placeable.width
-        Orientation.Vertical -> placeable.height
-    }
-
-    private fun crossOf(placeable: Placeable): Int = when (orientation) {
-        Orientation.Horizontal -> placeable.height
-        Orientation.Vertical -> placeable.width
     }
 }

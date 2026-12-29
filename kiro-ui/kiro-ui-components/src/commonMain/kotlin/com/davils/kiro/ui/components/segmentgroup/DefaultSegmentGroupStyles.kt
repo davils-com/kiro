@@ -63,6 +63,7 @@ private fun tiled(theme: Theme, control: ControlSize): SegmentGroupStyle {
     return SegmentGroupStyle(
         padding = padding,
         gap = theme.spacing(GAP_STEPS),
+        isStackedWhenNarrow = true,
         shape = theme.radii.shape(theme.radii.lg),
         trackColor = colors.fill.soft,
         trackBorder = Border(width = Dp.Hairline, color = Color.Transparent),

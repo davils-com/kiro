@@ -21,7 +21,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -70,6 +70,8 @@ import com.davils.kiro.ui.core.content.LocalTextStyle
  * [side] and out again with the motion of its style. The bar does not take the focus when it opens; its name and its
  * selection text are announced instead. It is a toolbar: the Tab key reaches it once, the arrow keys move between its
  * actions, Home and End reach the first and the last one, and Escape closes it while the focus is inside.
+ *
+ * Where its container is too narrow for all parts in one line, such as with a large font, they go on in the next one.
  *
  * @param open whether the bar is shown.
  * @param onClose called when the close button or Escape asks to close the bar, usually by giving up the selection.
@@ -128,15 +130,16 @@ private fun ActionRow(entries: List<ActionBarEntry>, style: ActionBarStyle, modi
         onTarget = roving::moveTo,
     )
     RovingFocusEffect(roving = roving, stop = stop)
-    Row(
+    FlowRow(
         modifier = modifier.then(
             Modifier
                 .then(keys)
                 .heightIn(min = style.height.scaledWithText())
-                .padding(horizontal = style.padding),
+                .padding(horizontal = style.padding, vertical = style.gap),
         ),
         horizontalArrangement = Arrangement.spacedBy(style.gap),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(style.gap, Alignment.CenterVertically),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(
             LocalContentColor provides style.contentColor,

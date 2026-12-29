@@ -6238,9 +6238,9 @@ public final class com/davils/kiro/ui/components/segmentgroup/SegmentGroupSize$S
 
 public final class com/davils/kiro/ui/components/segmentgroup/SegmentGroupStyle {
 	public static final field $stable I
-	public synthetic fun <init> (FFLandroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;FFLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/state/StateValue;JJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-PA9p6Mg (FFLandroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;FFLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/state/StateValue;JJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;F)Lcom/davils/kiro/ui/components/segmentgroup/SegmentGroupStyle;
-	public static synthetic fun copy-PA9p6Mg$default (Lcom/davils/kiro/ui/components/segmentgroup/SegmentGroupStyle;FFLandroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;FFLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/state/StateValue;JJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;FILjava/lang/Object;)Lcom/davils/kiro/ui/components/segmentgroup/SegmentGroupStyle;
+	public synthetic fun <init> (FFZLandroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;FFLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/state/StateValue;JJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-WSJTUEA (FFZLandroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;FFLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/state/StateValue;JJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;F)Lcom/davils/kiro/ui/components/segmentgroup/SegmentGroupStyle;
+	public static synthetic fun copy-WSJTUEA$default (Lcom/davils/kiro/ui/components/segmentgroup/SegmentGroupStyle;FFZLandroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;FFLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/state/StateValue;JJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;FILjava/lang/Object;)Lcom/davils/kiro/ui/components/segmentgroup/SegmentGroupStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getColorAnimation ()Landroidx/compose/animation/core/AnimationSpec;
 	public final fun getContent ()Lcom/davils/kiro/ui/core/state/StateValue;
@@ -6264,6 +6264,7 @@ public final class com/davils/kiro/ui/components/segmentgroup/SegmentGroupStyle 
 	public final fun getTrackBorder ()Lcom/davils/kiro/ui/core/style/Border;
 	public final fun getTrackColor-0d7_KjU ()J
 	public fun hashCode ()I
+	public final fun isStackedWhenNarrow ()Z
 	public fun toString ()Ljava/lang/String;
 }
 

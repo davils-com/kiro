@@ -30,6 +30,8 @@ import com.davils.kiro.ui.core.style.Border
  *
  * @property padding the space between the edge of the track and the segments.
  * @property gap the space between two segments.
+ * @property isStackedWhenNarrow whether a row becomes a column where its segments do not fit next to each other, such
+ * as with a large font; a group with a fixed width stays a row.
  * @property shape the shape of the track.
  * @property trackColor the color of the track behind the segments.
  * @property trackBorder the border of the track.
@@ -57,6 +59,7 @@ import com.davils.kiro.ui.core.style.Border
 public class SegmentGroupStyle(
     public val padding: Dp,
     public val gap: Dp,
+    public val isStackedWhenNarrow: Boolean,
     public val shape: Shape,
     public val trackColor: Color,
     public val trackBorder: Border,
@@ -85,6 +88,7 @@ public class SegmentGroupStyle(
     public fun copy(
         padding: Dp = this.padding,
         gap: Dp = this.gap,
+        isStackedWhenNarrow: Boolean = this.isStackedWhenNarrow,
         shape: Shape = this.shape,
         trackColor: Color = this.trackColor,
         trackBorder: Border = this.trackBorder,
@@ -107,6 +111,7 @@ public class SegmentGroupStyle(
     ): SegmentGroupStyle = SegmentGroupStyle(
         padding = padding,
         gap = gap,
+        isStackedWhenNarrow = isStackedWhenNarrow,
         shape = shape,
         trackColor = trackColor,
         trackBorder = trackBorder,
@@ -135,6 +140,7 @@ public class SegmentGroupStyle(
     override fun toString(): String = "SegmentGroupStyle(" +
         "padding=$padding, " +
         "gap=$gap, " +
+        "isStackedWhenNarrow=$isStackedWhenNarrow, " +
         "shape=$shape, " +
         "trackColor=$trackColor, " +
         "trackBorder=$trackBorder, " +
@@ -158,6 +164,7 @@ public class SegmentGroupStyle(
     private fun values(): List<Any?> = listOf(
         padding,
         gap,
+        isStackedWhenNarrow,
         shape,
         trackColor,
         trackBorder,

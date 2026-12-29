@@ -73,7 +73,8 @@ import com.davils.kiro.ui.icons.LocalIconStyle
  *
  * Use it to switch between a few views or modes that fit on one line, such as a list and a grid; for more options or
  * longer texts a select reads better. The group is a radio group: it takes the focus once, on the chosen segment, and
- * the arrow keys choose the neighbor. A group with a fixed width shares it equally between its segments.
+ * the arrow keys choose the neighbor. A group with a fixed width shares it equally between its segments. A row whose
+ * segments do not fit next to each other becomes a column, unless the style says otherwise.
  *
  * @param T the type of the values that identify the segments.
  * @param selected the value of the chosen segment.
@@ -103,8 +104,10 @@ public fun <T> SegmentGroup(
     val stop = rovingStop(preferred = chosen, isEnabled = available)
     val roving = rememberRovingFocus(entries.map { entry -> entry.value })
     val edges = remember { mutableStateOf(emptyList<IndicatorEdges>()) }
+    val stacked = remember(style.isStackedWhenNarrow) { mutableStateOf(false) }
+    val direction = Orientation.Vertical.takeIf { stacked.value } ?: orientation
     val keys = Modifier.rovingKeys(
-        orientation = orientation,
+        orientation = direction,
         isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl,
         isEnabled = { available },
         current = { roving.focused.takeIf { index -> index >= 0 } ?: stop },
@@ -122,7 +125,7 @@ public fun <T> SegmentGroup(
         .padding(style.padding)
         .slidingIndicator(
             target = edges.value.getOrNull(chosen),
-            orientation = orientation,
+            orientation = direction,
             mark = markOf(style),
             leading = style.indicatorLeading,
             trailing = style.indicatorTrailing,
@@ -146,8 +149,9 @@ public fun <T> SegmentGroup(
             }
         },
         modifier = modifier.then(track),
-        measurePolicy = remember(orientation, style.gap) {
-            EdgeLayout(orientation = orientation, gap = style.gap, edges = edges)
+        measurePolicy = remember(orientation, style.gap, stacked) {
+            val narrow = stacked.takeIf { style.isStackedWhenNarrow }
+            EdgeLayout(orientation = orientation, gap = style.gap, edges = edges, stacked = narrow)
         },
     )
 }

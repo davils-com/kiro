@@ -17,7 +17,9 @@
 package com.davils.kiro.ui.components.actionbar
 
 import androidx.compose.animation.core.snap
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,6 +39,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -46,6 +49,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.fixture.TAG
@@ -75,6 +79,7 @@ private const val SELECTED: String = "Selected: 3"
 private const val COUNT: Int = 3
 private const val NEAR_EDGE: Int = 3
 private const val FRAME: Long = 16L
+private val NARROW: Dp = 200.dp
 
 @Composable
 private fun Bar(open: Boolean, count: Int = COUNT, side: Side = Side.Bottom, onClose: () -> Unit = {}) {
@@ -155,6 +160,19 @@ class ActionBarTest : FunSpec({
                 announcer.announcements.last() shouldBe ("Selected: 4" to Urgency.Polite)
                 onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, NAME)).assertExists()
                 findings() shouldBe emptyList()
+            }
+        }
+
+        test("goes on in the next line where its container is too narrow") {
+            runComposeUiTest {
+                setContent { Themed(theme = reducedMotion) { Box(Modifier.width(NARROW)) { Bar(open = true) } } }
+
+                val bar = onNodeWithTag(TAG).getUnclippedBoundsInRoot()
+                val first = onNodeWithText(SELECTED).getUnclippedBoundsInRoot()
+                val last = onNodeWithText(DELETE).getUnclippedBoundsInRoot()
+                (last.top > first.bottom) shouldBe true
+                (last.right <= bar.right) shouldBe true
+                (last.bottom <= bar.bottom) shouldBe true
             }
         }
 
