@@ -125,6 +125,66 @@ public final class com/davils/kiro/application/core/controller/NoController : co
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class com/davils/kiro/application/core/data/DataSource {
+}
+
+public abstract interface class com/davils/kiro/application/core/data/DataTransferObject {
+}
+
+public abstract interface class com/davils/kiro/application/core/data/Mapper : com/davils/kiro/application/core/data/ToDomainMapper, com/davils/kiro/application/core/data/ToDtoMapper {
+}
+
+public final class com/davils/kiro/application/core/data/MappersKt {
+	public static final fun toDomainList (Lcom/davils/kiro/application/core/data/ToDomainMapper;Ljava/lang/Iterable;)Ljava/util/List;
+	public static final fun toDtoList (Lcom/davils/kiro/application/core/data/ToDtoMapper;Ljava/lang/Iterable;)Ljava/util/List;
+}
+
+public abstract interface class com/davils/kiro/application/core/data/Mock : com/davils/kiro/application/core/data/DataSource {
+}
+
+public class com/davils/kiro/application/core/data/Repository {
+	protected fun <init> (Lcom/davils/kiro/application/core/data/DataSource;)V
+	protected final fun getSource ()Lcom/davils/kiro/application/core/data/DataSource;
+}
+
+public abstract interface class com/davils/kiro/application/core/data/Service : com/davils/kiro/application/core/data/DataSource {
+}
+
+public abstract interface class com/davils/kiro/application/core/data/ToDomainMapper {
+	public abstract fun toDomain (Lcom/davils/kiro/application/core/data/DataTransferObject;)Lcom/davils/kiro/application/core/domain/DomainModel;
+}
+
+public abstract interface class com/davils/kiro/application/core/data/ToDtoMapper {
+	public abstract fun toDto (Lcom/davils/kiro/application/core/domain/DomainModel;)Lcom/davils/kiro/application/core/data/DataTransferObject;
+}
+
+public abstract interface class com/davils/kiro/application/core/domain/DomainModel {
+}
+
+public abstract interface class com/davils/kiro/application/core/domain/LiveValue {
+	public abstract fun current ()Ljava/lang/Object;
+	public abstract fun getChanges ()Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/davils/kiro/application/core/domain/LiveValuesKt {
+	public static final fun asLiveValue (Lkotlinx/coroutines/flow/StateFlow;)Lcom/davils/kiro/application/core/domain/LiveValue;
+	public static final fun liveValueOf (Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function0;)Lcom/davils/kiro/application/core/domain/LiveValue;
+	public static final fun map (Lcom/davils/kiro/application/core/domain/LiveValue;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/core/domain/LiveValue;
+}
+
+public abstract interface class com/davils/kiro/application/core/domain/UseCase {
+	public abstract fun invoke (Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/core/domain/UseCasesKt {
+	public static final fun invoke (Lcom/davils/kiro/application/core/domain/UseCase;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun invoke (Lcom/davils/kiro/application/core/domain/WatchUseCase;)Lcom/davils/kiro/application/core/domain/LiveValue;
+}
+
+public abstract interface class com/davils/kiro/application/core/domain/WatchUseCase {
+	public abstract fun invoke (Ljava/lang/Object;)Lcom/davils/kiro/application/core/domain/LiveValue;
+}
+
 public final class com/davils/kiro/application/core/failure/ApplicationFailureSinksKt {
 	public static final fun getApplicationFailureSinks ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 }

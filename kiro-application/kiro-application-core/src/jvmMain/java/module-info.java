@@ -21,6 +21,8 @@ module com.davils.kiro.application.core {
 
     exports com.davils.kiro.application.core;
     exports com.davils.kiro.application.core.controller;
+    exports com.davils.kiro.application.core.data;
+    exports com.davils.kiro.application.core.domain;
     exports com.davils.kiro.application.core.failure;
     exports com.davils.kiro.application.core.kontext;
     exports com.davils.kiro.application.core.logging;

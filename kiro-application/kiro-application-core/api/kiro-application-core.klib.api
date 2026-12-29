@@ -50,12 +50,47 @@ abstract fun interface com.davils.kiro.application.core.passphrase/PassphrasePro
     abstract suspend fun ask(com.davils.kiro.application.core.passphrase/PassphraseRequest): com.davils.kiro.application.core.passphrase/PassphraseAnswer // com.davils.kiro.application.core.passphrase/PassphrasePrompt.ask|ask(com.davils.kiro.application.core.passphrase.PassphraseRequest){}[0]
 }
 
+abstract interface <#A: com.davils.kiro.application.core.domain/DomainModel, #B: com.davils.kiro.application.core.data/DataTransferObject> com.davils.kiro.application.core.data/Mapper : com.davils.kiro.application.core.data/ToDomainMapper<#B, #A>, com.davils.kiro.application.core.data/ToDtoMapper<#A, #B> // com.davils.kiro.application.core.data/Mapper|null[0]
+
+abstract interface <#A: in com.davils.kiro.application.core.data/DataTransferObject, #B: out com.davils.kiro.application.core.domain/DomainModel> com.davils.kiro.application.core.data/ToDomainMapper { // com.davils.kiro.application.core.data/ToDomainMapper|null[0]
+    abstract fun toDomain(#A): #B // com.davils.kiro.application.core.data/ToDomainMapper.toDomain|toDomain(1:0){}[0]
+}
+
+abstract interface <#A: in com.davils.kiro.application.core.domain/DomainModel, #B: out com.davils.kiro.application.core.data/DataTransferObject> com.davils.kiro.application.core.data/ToDtoMapper { // com.davils.kiro.application.core.data/ToDtoMapper|null[0]
+    abstract fun toDto(#A): #B // com.davils.kiro.application.core.data/ToDtoMapper.toDto|toDto(1:0){}[0]
+}
+
+abstract interface <#A: in kotlin/Any?, #B: out kotlin/Any?> com.davils.kiro.application.core.domain/UseCase { // com.davils.kiro.application.core.domain/UseCase|null[0]
+    abstract suspend fun invoke(#A): #B // com.davils.kiro.application.core.domain/UseCase.invoke|invoke(1:0){}[0]
+}
+
+abstract interface <#A: in kotlin/Any?, #B: out kotlin/Any?> com.davils.kiro.application.core.domain/WatchUseCase { // com.davils.kiro.application.core.domain/WatchUseCase|null[0]
+    abstract fun invoke(#A): com.davils.kiro.application.core.domain/LiveValue<#B> // com.davils.kiro.application.core.domain/WatchUseCase.invoke|invoke(1:0){}[0]
+}
+
+abstract interface <#A: out kotlin/Any?> com.davils.kiro.application.core.domain/LiveValue { // com.davils.kiro.application.core.domain/LiveValue|null[0]
+    abstract val changes // com.davils.kiro.application.core.domain/LiveValue.changes|{}changes[0]
+        abstract fun <get-changes>(): kotlinx.coroutines.flow/Flow<#A> // com.davils.kiro.application.core.domain/LiveValue.changes.<get-changes>|<get-changes>(){}[0]
+
+    abstract fun current(): #A // com.davils.kiro.application.core.domain/LiveValue.current|current(){}[0]
+}
+
 abstract interface com.davils.kiro.application.core.activation/Activations { // com.davils.kiro.application.core.activation/Activations|null[0]
     abstract val launch // com.davils.kiro.application.core.activation/Activations.launch|{}launch[0]
         abstract fun <get-launch>(): com.davils.kiro.application.core.activation/Activation // com.davils.kiro.application.core.activation/Activations.launch.<get-launch>|<get-launch>(){}[0]
 
     abstract suspend fun activate(com.davils.kiro.application.core.activation/Activation): com.davils.kiro.application.core.activation/ActivationResult // com.davils.kiro.application.core.activation/Activations.activate|activate(com.davils.kiro.application.core.activation.Activation){}[0]
 }
+
+abstract interface com.davils.kiro.application.core.data/DataSource // com.davils.kiro.application.core.data/DataSource|null[0]
+
+abstract interface com.davils.kiro.application.core.data/DataTransferObject // com.davils.kiro.application.core.data/DataTransferObject|null[0]
+
+abstract interface com.davils.kiro.application.core.data/Mock : com.davils.kiro.application.core.data/DataSource // com.davils.kiro.application.core.data/Mock|null[0]
+
+abstract interface com.davils.kiro.application.core.data/Service : com.davils.kiro.application.core.data/DataSource // com.davils.kiro.application.core.data/Service|null[0]
+
+abstract interface com.davils.kiro.application.core.domain/DomainModel // com.davils.kiro.application.core.domain/DomainModel|null[0]
 
 abstract interface com.davils.kiro.application.core.logging/ApplicationLogging { // com.davils.kiro.application.core.logging/ApplicationLogging|null[0]
     abstract val closeTimeout // com.davils.kiro.application.core.logging/ApplicationLogging.closeTimeout|{}closeTimeout[0]
@@ -295,6 +330,13 @@ open class <#A: kotlin/Any> com.davils.kiro.application.core.controller/Controll
     final fun update(kotlin/Function1<#A, #A>) // com.davils.kiro.application.core.controller/Controller.update|update(kotlin.Function1<1:0,1:0>){}[0]
 }
 
+open class <#A: out com.davils.kiro.application.core.data/DataSource> com.davils.kiro.application.core.data/Repository { // com.davils.kiro.application.core.data/Repository|null[0]
+    constructor <init>(#A) // com.davils.kiro.application.core.data/Repository.<init>|<init>(1:0){}[0]
+
+    final val source // com.davils.kiro.application.core.data/Repository.source|{}source[0]
+        final fun <get-source>(): #A // com.davils.kiro.application.core.data/Repository.source.<get-source>|<get-source>(){}[0]
+}
+
 final object com.davils.kiro.application.core.activation/Limits { // com.davils.kiro.application.core.activation/Limits|null[0]
     final const val MAX_ARGUMENTS // com.davils.kiro.application.core.activation/Limits.MAX_ARGUMENTS|{}MAX_ARGUMENTS[0]
         final fun <get-MAX_ARGUMENTS>(): kotlin/Int // com.davils.kiro.application.core.activation/Limits.MAX_ARGUMENTS.<get-MAX_ARGUMENTS>|<get-MAX_ARGUMENTS>(){}[0]
@@ -357,4 +399,11 @@ final val com.davils.kiro.application.core.translation/ApplicationTranslations /
 final val com.davils.kiro.application.core.ui/ApplicationInterfaces // com.davils.kiro.application.core.ui/ApplicationInterfaces|{}ApplicationInterfaces[0]
     final fun <get-ApplicationInterfaces>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.core.ui/ApplicationInterface> // com.davils.kiro.application.core.ui/ApplicationInterfaces.<get-ApplicationInterfaces>|<get-ApplicationInterfaces>(){}[0]
 
+final fun <#A: com.davils.kiro.application.core.data/DataTransferObject, #B: com.davils.kiro.application.core.domain/DomainModel> (com.davils.kiro.application.core.data/ToDomainMapper<#A, #B>).com.davils.kiro.application.core.data/toDomainList(kotlin.collections/Iterable<#A>): kotlin.collections/List<#B> // com.davils.kiro.application.core.data/toDomainList|toDomainList@com.davils.kiro.application.core.data.ToDomainMapper<0:0,0:1>(kotlin.collections.Iterable<0:0>){0§<com.davils.kiro.application.core.data.DataTransferObject>;1§<com.davils.kiro.application.core.domain.DomainModel>}[0]
+final fun <#A: com.davils.kiro.application.core.domain/DomainModel, #B: com.davils.kiro.application.core.data/DataTransferObject> (com.davils.kiro.application.core.data/ToDtoMapper<#A, #B>).com.davils.kiro.application.core.data/toDtoList(kotlin.collections/Iterable<#A>): kotlin.collections/List<#B> // com.davils.kiro.application.core.data/toDtoList|toDtoList@com.davils.kiro.application.core.data.ToDtoMapper<0:0,0:1>(kotlin.collections.Iterable<0:0>){0§<com.davils.kiro.application.core.domain.DomainModel>;1§<com.davils.kiro.application.core.data.DataTransferObject>}[0]
+final fun <#A: kotlin/Any?, #B: kotlin/Any?> (com.davils.kiro.application.core.domain/LiveValue<#A>).com.davils.kiro.application.core.domain/map(kotlin/Function1<#A, #B>): com.davils.kiro.application.core.domain/LiveValue<#B> // com.davils.kiro.application.core.domain/map|map@com.davils.kiro.application.core.domain.LiveValue<0:0>(kotlin.Function1<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (com.davils.kiro.application.core.domain/WatchUseCase<kotlin/Unit, #A>).com.davils.kiro.application.core.domain/invoke(): com.davils.kiro.application.core.domain/LiveValue<#A> // com.davils.kiro.application.core.domain/invoke|invoke@com.davils.kiro.application.core.domain.WatchUseCase<kotlin.Unit,0:0>(){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (kotlinx.coroutines.flow/StateFlow<#A>).com.davils.kiro.application.core.domain/asLiveValue(): com.davils.kiro.application.core.domain/LiveValue<#A> // com.davils.kiro.application.core.domain/asLiveValue|asLiveValue@kotlinx.coroutines.flow.StateFlow<0:0>(){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> com.davils.kiro.application.core.domain/liveValueOf(kotlinx.coroutines.flow/Flow<#A>, kotlin/Function0<#A>): com.davils.kiro.application.core.domain/LiveValue<#A> // com.davils.kiro.application.core.domain/liveValueOf|liveValueOf(kotlinx.coroutines.flow.Flow<0:0>;kotlin.Function0<0:0>){0§<kotlin.Any?>}[0]
 final fun com.davils.kiro.application.core/kiro(kotlinx.coroutines/CoroutineScope = ..., kotlinx.coroutines/CoroutineDispatcher = ..., com.davils.kore.core.identity.generator/UuidGenerator<com.davils.kore.core.identity/UuidV7> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/Function1<com.davils.kiro.application.core/ApplicationBuilder, kotlin/Unit>): com.davils.kiro.application.core/Application // com.davils.kiro.application.core/kiro|kiro(kotlinx.coroutines.CoroutineScope;kotlinx.coroutines.CoroutineDispatcher;com.davils.kore.core.identity.generator.UuidGenerator<com.davils.kore.core.identity.UuidV7>;kotlin.collections.List<kotlin.String>;kotlin.Function1<com.davils.kiro.application.core.ApplicationBuilder,kotlin.Unit>){}[0]
+final suspend fun <#A: kotlin/Any?> (com.davils.kiro.application.core.domain/UseCase<kotlin/Unit, #A>).com.davils.kiro.application.core.domain/invoke(): #A // com.davils.kiro.application.core.domain/invoke|invoke@com.davils.kiro.application.core.domain.UseCase<kotlin.Unit,0:0>(){0§<kotlin.Any?>}[0]
