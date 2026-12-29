@@ -168,30 +168,78 @@ public class MenuBuilder internal constructor() {
      * Adds a group of entries, such as a submenu of the menu bar or a section of a sidebar. A group without a
      * visible entry is not shown.
      *
+     * Groups of one level with the same [id] are shown as one, also when different addons contribute them: the first
+     * one gives the label, the icon and the other settings, and the entries follow each other. A group that shows
+     * fewer entries than [minimum] is left out and its entries take its place, so that a group appears only once
+     * enough belongs together; a group inside of it counts as one entry.
+     *
      * @param label the label.
      * @param icon the icon.
+     * @param id the id, a dotted name in lower case, which joins the groups of one level that share it, or `null`
+     *   for a group of its own.
+     * @param minimum the fewest visible entries, separators not counted, with which the group is shown.
+     * @param isInitiallyOpen whether a widget that expands and collapses the group shows it open at first, or `null`
+     *   for the default of the widget; the group of the active item is always opened.
      * @param block describes the entries of the group.
      * @since 1.0.0
      */
-    public fun group(label: String, icon: IconKey? = null, block: MenuBuilder.() -> Unit) {
+    public fun group(
+        label: String,
+        icon: IconKey? = null,
+        id: String? = null,
+        minimum: Int = 1,
+        isInitiallyOpen: Boolean? = null,
+        block: MenuBuilder.() -> Unit,
+    ) {
         val builder = MenuBuilder()
         builder.block()
-        entries += MenuEntry.Group(label = Message.of(label), icon = icon, entries = builder.entries())
+        entries += MenuEntry.Group(
+            label = Message.of(label),
+            icon = icon,
+            id = id,
+            minimum = minimum,
+            isInitiallyOpen = isInitiallyOpen,
+            entries = builder.entries(),
+        )
     }
 
     /**
      * Adds a group of entries, such as a submenu of the menu bar or a section of a sidebar. A group without a
      * visible entry is not shown.
      *
+     * Groups of one level with the same [id] are shown as one, also when different addons contribute them: the first
+     * one gives the label, the icon and the other settings, and the entries follow each other. A group that shows
+     * fewer entries than [minimum] is left out and its entries take its place, so that a group appears only once
+     * enough belongs together; a group inside of it counts as one entry.
+     *
      * @param label the translated label, which follows the language of the application.
      * @param icon the icon.
+     * @param id the id, a dotted name in lower case, which joins the groups of one level that share it, or `null`
+     *   for a group of its own.
+     * @param minimum the fewest visible entries, separators not counted, with which the group is shown.
+     * @param isInitiallyOpen whether a widget that expands and collapses the group shows it open at first, or `null`
+     *   for the default of the widget; the group of the active item is always opened.
      * @param block describes the entries of the group.
      * @since 1.0.0
      */
-    public fun group(label: Message, icon: IconKey? = null, block: MenuBuilder.() -> Unit) {
+    public fun group(
+        label: Message,
+        icon: IconKey? = null,
+        id: String? = null,
+        minimum: Int = 1,
+        isInitiallyOpen: Boolean? = null,
+        block: MenuBuilder.() -> Unit,
+    ) {
         val builder = MenuBuilder()
         builder.block()
-        entries += MenuEntry.Group(label = label, icon = icon, entries = builder.entries())
+        entries += MenuEntry.Group(
+            label = label,
+            icon = icon,
+            id = id,
+            minimum = minimum,
+            isInitiallyOpen = isInitiallyOpen,
+            entries = builder.entries(),
+        )
     }
 
     /**

@@ -67,6 +67,15 @@ class MenuDescriptionTest : FunSpec({
             codesOf { menu(Sidebar) { item(ServerPage) } } shouldBe setOf(ViolationCodes.MENU_ITEM_NEEDS_ROUTE)
         }
 
+        test("is refused with a group of an invalid id or minimum") {
+            codesOf { menu(Sidebar) { group(label = "More", id = "No Id") { item(Home) } } } shouldBe
+                setOf(ViolationCodes.INVALID_ID)
+            listOf(0, Limits.MAX_MENU_ENTRIES + 1).forEach { minimum ->
+                codesOf { menu(Sidebar) { group(label = "More", minimum = minimum) { item(Home) } } } shouldBe
+                    setOf(ViolationCodes.INVALID_MINIMUM)
+            }
+        }
+
         test("is refused with invalid or duplicate actions") {
             codesOf {
                 menu(Sidebar) { action(id = "Save", label = SAVE) { _ -> } }

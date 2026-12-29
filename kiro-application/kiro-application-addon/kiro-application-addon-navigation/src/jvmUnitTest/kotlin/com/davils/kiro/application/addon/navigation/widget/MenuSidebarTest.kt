@@ -216,6 +216,39 @@ class MenuSidebarTest : FunSpec({
             }
         }
 
+        test("opens its groups as they say and keeps what the user chose while a menu comes and goes") {
+            val navigation: NavigationBuilder.() -> Unit = {
+                windows(MainWindow)
+                destinations(Home, ServerPage)
+                menu(Primary) {
+                    item(Home, label = "Home")
+                    group(label = SERVERS, id = "servers", isInitiallyOpen = false) {
+                        item(ServerRoute(id = 1), label = SERVER_ONE)
+                    }
+                }
+            }
+            benchUiTest(navigation = navigation) { bench ->
+                val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
+                var isLimited by mutableStateOf(false)
+                setContent {
+                    Themed {
+                        MenuSidebar(
+                            menu = menu,
+                            groups = MenuSidebarGroups.Collapsible,
+                            filter = { node: MenuNode -> labelOf(node) == "Home" }.takeIf { isLimited },
+                        )
+                    }
+                }
+                onNodeWithText(SERVER_ONE).assertDoesNotExist()
+                onNodeWithText(SERVERS).performClick()
+                waitFor(SERVER_ONE)
+                isLimited = true
+                waitForGone(SERVERS)
+                isLimited = false
+                waitFor(SERVER_ONE)
+            }
+        }
+
         test("takes its header, footer and badge text from its slots") {
             benchUiTest(navigation = menuNavigation) { bench ->
                 val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))

@@ -205,6 +205,13 @@ public object ViolationCodes {
     public val MENU_TOO_DEEP: ViolationCode = ViolationCode("kiro.application.navigation.menu-too-deep")
 
     /**
+     * A group of a menu asks for fewer than one or more than [Limits.MAX_MENU_ENTRIES] visible entries.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_MINIMUM: ViolationCode = ViolationCode("kiro.application.navigation.invalid-minimum")
+
+    /**
      * A menu item names a destination with parameters without a route.
      *
      * @since 1.0.0

@@ -111,7 +111,7 @@ internal class MenuTreeImpl(
     }
 
     private fun entriesOf(found: List<Menu>): List<MenuEntry> =
-        found.filter { menu -> menu.key == key }.flatMap { menu -> menu.entries }
+        joinedOf(found.filter { menu -> menu.key == key }.flatMap { menu -> menu.entries })
 
     private fun itemsOf(entries: List<MenuEntry>): List<MenuEntry.Item> =
         Menu.flattened(entries).filterIsInstance<MenuEntry.Item>()
@@ -122,17 +122,17 @@ internal class MenuTreeImpl(
     }
 
     private fun nodesOf(entries: List<MenuEntry>, prefix: String, view: View): List<MenuNode> {
-        val nodes = entries.mapIndexedNotNull { index, entry ->
-            nodeOf(entry = entry, id = "$prefix$index", view = view)
+        val nodes = entries.flatMapIndexed { index, entry ->
+            shownOf(entry = entry, position = Position(prefix = prefix, index = index), view = view)
         }
         return tidied(nodes)
     }
 
-    private fun nodeOf(entry: MenuEntry, id: String, view: View): MenuNode? = when (entry) {
-        is MenuEntry.Item -> itemOf(item = entry, id = id, view = view)
-        is MenuEntry.Group -> groupOf(group = entry, id = id, view = view)
-        is MenuEntry.Separator -> MenuNode.Separator(id)
-        is MenuEntry.Action -> actionOf(action = entry, id = id, view = view)
+    private fun shownOf(entry: MenuEntry, position: Position, view: View): List<MenuNode> = when (entry) {
+        is MenuEntry.Item -> listOfNotNull(itemOf(item = entry, id = position.id, view = view))
+        is MenuEntry.Group -> groupOf(group = entry, position = position, view = view)
+        is MenuEntry.Separator -> listOf(MenuNode.Separator(position.id))
+        is MenuEntry.Action -> listOfNotNull(actionOf(action = entry, id = position.id, view = view))
     }
 
     private fun itemOf(item: MenuEntry.Item, id: String, view: View): MenuNode.Item? {
@@ -171,17 +171,20 @@ internal class MenuTreeImpl(
         environment.observer.contained(call = call, destination = destination, cause = cause)
     }
 
-    private fun groupOf(group: MenuEntry.Group, id: String, view: View): MenuNode.Group? {
-        val children = nodesOf(entries = group.entries, prefix = "$id.", view = view)
+    private fun groupOf(group: MenuEntry.Group, position: Position, view: View): List<MenuNode> {
+        val children = nodesOf(entries = group.entries, prefix = position.insideOf(group), view = view)
+        val count = children.count { child -> child !is MenuNode.Separator }
+        if (count < group.minimum) return children
         val isActive = children.any(::isActive)
         val node = MenuNode.Group(
-            id = id,
+            id = position.of(group),
             label = group.label,
             icon = group.icon,
             children = children,
             isActive = isActive,
+            isInitiallyOpen = group.isInitiallyOpen,
         )
-        return node.takeIf { children.isNotEmpty() }
+        return listOf(node)
     }
 
     private fun actionOf(action: MenuEntry.Action, id: String, view: View): MenuNode.Action? {
@@ -211,6 +214,17 @@ internal class MenuTreeImpl(
             node !is MenuNode.Separator || isAfterEntry
         }
         return kept.dropLastWhile { node -> node is MenuNode.Separator }
+    }
+
+    private class Position(private val prefix: String, index: Int) {
+        val id: String = "$prefix$index"
+
+        fun of(group: MenuEntry.Group): String = group.id?.let { name -> "$prefix$name" } ?: id
+
+        fun insideOf(group: MenuEntry.Group): String {
+            val name = group.id ?: return "$id."
+            return "$prefix$name/"
+        }
     }
 
     private class View(val principal: Principal?, val top: Entry?, val hold: PageHold?)

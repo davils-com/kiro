@@ -36,6 +36,13 @@ internal fun groupIdsOf(nodes: List<MenuNode>): Set<String> {
     return groups.flatMap { group -> listOf(group.id) + groupIdsOf(group.children) }.toSet()
 }
 
+internal fun openIdsOf(nodes: List<MenuNode>, isOpen: Boolean): Set<String> {
+    val groups = nodes.filterIsInstance<MenuNode.Group>()
+    val nested = groups.flatMap { group -> openIdsOf(nodes = group.children, isOpen = isOpen) }
+    val open = groups.filter { group -> group.isInitiallyOpen ?: isOpen }
+    return open.map { group -> group.id }.toSet() + nested
+}
+
 private fun keptOf(node: MenuNode, filter: (MenuNode) -> Boolean): MenuNode? = when (node) {
     is MenuNode.Item, is MenuNode.Action -> node.takeIf(filter)
     is MenuNode.Group -> node.takeIf(filter) ?: narrowed(group = node, filter = filter)
@@ -52,5 +59,6 @@ private fun narrowed(group: MenuNode.Group, filter: (MenuNode) -> Boolean): Menu
         icon = group.icon,
         children = children,
         isActive = group.isActive,
+        isInitiallyOpen = group.isInitiallyOpen,
     )
 }

@@ -35,6 +35,7 @@ import com.davils.kiro.application.addon.navigation.widget.internal.activeIdOf
 import com.davils.kiro.application.addon.navigation.widget.internal.blocksOf
 import com.davils.kiro.application.addon.navigation.widget.internal.filteredOf
 import com.davils.kiro.application.addon.navigation.widget.internal.groupIdsOf
+import com.davils.kiro.application.addon.navigation.widget.internal.openIdsOf
 import com.davils.kiro.ui.components.sidebar.Sidebar
 import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
 import com.davils.kiro.ui.components.sidebar.SidebarContent
@@ -55,6 +56,10 @@ import com.davils.kiro.ui.core.translation.text
  * top are lines between them. With [MenuSidebarGroups.Collapsible] the whole menu is one tree in which every group is
  * a branch that expands and collapses. Nested groups are always branches. The active item of the window is selected,
  * its groups expand to show it, each item shows its badge and each branch the text of [groupBadge].
+ *
+ * A branch is shown at first as [MenuNode.Group.isInitiallyOpen] says; without it, the branches of
+ * [MenuSidebarGroups.Collapsible] are open and those of [MenuSidebarGroups.Labelled] closed. A group with an id keeps
+ * its state while entries before it come and go.
  *
  * A [filter] narrows the menu while it is set: a node for which it returns `true` is shown, a group with all its
  * children; a group for which it returns `false` shows only its children that pass, and is left out when none does;
@@ -158,23 +163,34 @@ private fun Block(block: MenuBlock, view: TreeView) {
 
 @Composable
 private fun rememberBranches(menu: MenuTree, nodes: List<MenuNode>, view: TreeView): SidebarTreeState<String> {
-    val state = remember(menu) { SidebarTreeState(selected = view.active, expanded = groupIdsOf(nodes)) }
-    Follow(nodes = nodes, state = state, view = view)
+    val state = remember(menu) {
+        SidebarTreeState(selected = view.active, expanded = openIdsOf(nodes = nodes, isOpen = true))
+    }
+    Follow(nodes = nodes, state = state, view = view, isOpen = true)
     return state
 }
 
 @Composable
 private fun Tree(nodes: List<MenuNode>, view: TreeView) {
-    val state = remember { SidebarTreeState(selected = view.active) }
-    Follow(nodes = nodes, state = state, view = view)
+    val state = remember {
+        SidebarTreeState(selected = view.active, expanded = openIdsOf(nodes = nodes, isOpen = false))
+    }
+    Follow(nodes = nodes, state = state, view = view, isOpen = false)
     Tree(nodes = nodes, state = state, looks = view.looks)
 }
 
 @Composable
-private fun Follow(nodes: List<MenuNode>, state: SidebarTreeState<String>, view: TreeView) {
+private fun Follow(nodes: List<MenuNode>, state: SidebarTreeState<String>, view: TreeView, isOpen: Boolean) {
     val groups = groupIdsOf(nodes)
+    val known = remember(state) { groups.toMutableSet() }
+    val initial = openIdsOf(nodes = nodes, isOpen = isOpen)
     val opened = groups.takeIf { view.isFiltered }.orEmpty()
     LaunchedEffect(state, view.active) { view.active?.let(state::select) ?: state.clearSelection() }
+    LaunchedEffect(state, groups) {
+        val arrived = initial - known
+        arrived.forEach(state::expand)
+        known += groups
+    }
     LaunchedEffect(state, opened) { opened.forEach(state::expand) }
 }
 

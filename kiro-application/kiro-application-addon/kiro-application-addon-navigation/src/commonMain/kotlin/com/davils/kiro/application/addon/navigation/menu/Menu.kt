@@ -60,6 +60,7 @@ public class Menu internal constructor(public val key: MenuKey, entries: List<Me
         val isTooDeep = depthOf(entries) > Limits.MAX_MENU_DEPTH
         if (isTooDeep) fail("must nest at most ${Limits.MAX_MENU_DEPTH} levels", ViolationCodes.MENU_TOO_DEEP)
         validateEntries(all)
+        validateGroups(all.filterIsInstance<MenuEntry.Group>())
         validateActions(all.filterIsInstance<MenuEntry.Action>())
         validateItems(all.filterIsInstance<MenuEntry.Item>())
         validateShortcuts(all.mapNotNull { entry -> entry.shortcut })
@@ -89,6 +90,15 @@ public class Menu internal constructor(public val key: MenuKey, entries: List<Me
         val icons = all.mapNotNull { entry -> entry.icon }
         val areIconsValid = icons.all { icon -> Names.DESTINATION.matches(icon.name) }
         if (!areIconsValid) fail("must name icons as dotted names in lower case", ViolationCodes.INVALID_ICON)
+    }
+
+    private fun ValidationScope.validateGroups(groups: List<MenuEntry.Group>) {
+        val areIdsValid = groups.mapNotNull { group -> group.id }.all { id -> Names.DESTINATION.matches(id) }
+        if (!areIdsValid) fail("must name groups as dotted names in lower case", ViolationCodes.INVALID_ID)
+        val areMinimumsValid = groups.all { group -> group.minimum in 1..Limits.MAX_MENU_ENTRIES }
+        if (!areMinimumsValid) {
+            fail("must show groups from 1 to ${Limits.MAX_MENU_ENTRIES} entries on", ViolationCodes.INVALID_MINIMUM)
+        }
     }
 
     private fun ValidationScope.validateItems(items: List<MenuEntry.Item>) {

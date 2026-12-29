@@ -46,8 +46,24 @@ internal sealed interface MenuEntry {
         override fun toString(): String = "Item(${destination?.id.orEmpty()})"
     }
 
-    class Group(override val label: Message, override val icon: IconKey?, val entries: List<MenuEntry>) : MenuEntry {
+    class Group(
+        override val label: Message,
+        override val icon: IconKey?,
+        val id: String?,
+        val minimum: Int,
+        val isInitiallyOpen: Boolean?,
+        val entries: List<MenuEntry>,
+    ) : MenuEntry {
         override val shortcut: Shortcut? get() = null
+
+        fun withEntries(entries: List<MenuEntry>): Group = Group(
+            label = label,
+            icon = icon,
+            id = id,
+            minimum = minimum,
+            isInitiallyOpen = isInitiallyOpen,
+            entries = entries,
+        )
 
         override fun toString(): String = "Group(entries=${entries.size})"
     }

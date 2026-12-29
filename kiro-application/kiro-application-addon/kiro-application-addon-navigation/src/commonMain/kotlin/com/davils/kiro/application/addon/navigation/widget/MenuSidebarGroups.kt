@@ -31,8 +31,8 @@ public enum class MenuSidebarGroups {
     Labelled,
 
     /**
-     * The whole menu is one tree in which each group is a branch that expands and collapses, open at first and
-     * opened again by a filter that shows something in it.
+     * The whole menu is one tree in which each group is a branch that expands and collapses, open at first unless the
+     * group says otherwise, and opened again by a filter that shows something in it.
      *
      * @since 1.0.0
      */

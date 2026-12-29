@@ -28,7 +28,8 @@ import com.davils.kiro.translation.core.message.Message
  */
 public sealed interface MenuNode {
     /**
-     * The id of the entry: its position in the menu, such as `2.0`, stable while the menu is shown.
+     * The id of the entry: its position in the menu, such as `2.0`, or the id of a group that has one. It is stable
+     * while the menu is shown; that of a named group and of what it holds does not depend on the entries before it.
      *
      * @since 1.0.0
      */
@@ -73,6 +74,7 @@ public sealed interface MenuNode {
      * @property icon the icon.
      * @property children the visible entries.
      * @property isActive whether one of its items is active.
+     * @property isInitiallyOpen whether a widget shows it open at first, or `null` for the default of the widget.
      * @since 1.0.0
      */
     public class Group internal constructor(
@@ -81,6 +83,7 @@ public sealed interface MenuNode {
         public val icon: IconKey?,
         public val children: List<MenuNode>,
         public val isActive: Boolean,
+        public val isInitiallyOpen: Boolean?,
     ) : MenuNode {
         /**
          * Shows the id, the count of the children and the state, never the label.
