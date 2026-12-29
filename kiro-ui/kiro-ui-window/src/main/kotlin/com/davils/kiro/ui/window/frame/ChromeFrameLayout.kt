@@ -72,7 +72,7 @@ internal fun FrameWindowScope.ChromeFrameLayout(
                         slots = slots,
                         actions = frame,
                         style = titleBarStyle,
-                        modifier = Modifier.titleBarGestures(frame),
+                        gestures = Modifier.titleBarGestures(frame),
                         chrome = frame.titleBarChrome.scaledBy(scale),
                     )
                 }

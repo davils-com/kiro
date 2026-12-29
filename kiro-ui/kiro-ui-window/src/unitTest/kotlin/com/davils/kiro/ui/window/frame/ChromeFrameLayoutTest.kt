@@ -38,6 +38,8 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.window.ChromeWindowState
 import com.davils.kiro.ui.window.FramePreference
 import com.davils.kiro.ui.window.chromeWindowStyle
+import com.davils.kiro.ui.window.controls.CONTROL_TAG_PREFIX
+import com.davils.kiro.ui.window.controls.WindowButton
 import com.davils.kiro.ui.window.fixture.Themed
 import com.davils.kiro.ui.window.testing.DetachedWindowScope
 import com.davils.kiro.ui.window.testing.WindowFrameMock
@@ -46,9 +48,12 @@ import com.davils.kiro.ui.window.titlebar.titleBarStyle
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 private const val TITLE: String = "kiro"
 private const val CONTENT: String = "Content"
+private const val BETWEEN: Long = 60L
 
 private fun floating(): WindowState =
     WindowState(position = WindowPosition(x = 100.dp, y = 100.dp), size = DpSize(width = 800.dp, height = 600.dp))
@@ -58,6 +63,7 @@ private fun runChrome(
     state: WindowState,
     api: WindowFrameMock,
     platform: DesktopPlatform = DesktopPlatform.Linux,
+    onCloseRequest: () -> Unit = {},
     block: ComposeUiTest.() -> Unit,
 ) {
     runComposeUiTest {
@@ -78,7 +84,7 @@ private fun runChrome(
                     ChromeContent(
                         api = api,
                         setup = setup,
-                        onCloseRequest = {},
+                        onCloseRequest = onCloseRequest,
                         titleBar = { center { WindowTitle(TITLE) } },
                     ) { Text(CONTENT) }
                 }
@@ -140,6 +146,64 @@ class ChromeFrameLayoutTest : FunSpec({
             }
 
             (state.position.x > 100.dp) shouldBe true
+        }
+
+        test("closes the window by a click on its button while the pointer moves a little") {
+            val state = floating()
+            val api = WindowFrameMock(isSystemMoving = true)
+            val requests = MutableStateFlow(0)
+
+            runChrome(state = state, api = api, onCloseRequest = { requests.update { count -> count + 1 } }) {
+                onNodeWithTag(CONTROL_TAG_PREFIX + WindowButton.Close.name).performMouseInput {
+                    moveTo(center)
+                    press()
+                    moveBy(Offset(x = 2f, y = 1f))
+                    moveBy(Offset(x = 1f, y = 0f))
+                    release()
+                }
+                waitForIdle()
+            }
+
+            requests.value shouldBe 1
+            api.systemMoves shouldBe 0
+        }
+
+        test("maximizes the window by a double click on the title bar while the pointer moves a little") {
+            val state = floating()
+            val api = WindowFrameMock(isSystemMoving = true)
+
+            runChrome(state = state, api = api) {
+                onNodeWithText(TITLE).performMouseInput {
+                    moveTo(center)
+                    repeat(2) {
+                        press()
+                        moveBy(Offset(x = 1f, y = 0f))
+                        advanceEventTime(BETWEEN)
+                        release()
+                        advanceEventTime(BETWEEN)
+                    }
+                }
+                waitForIdle()
+            }
+
+            state.placement shouldBe WindowPlacement.Maximized
+            api.systemMoves shouldBe 0
+        }
+
+        test("hands the move to the system once the pointer has gone far enough") {
+            val api = WindowFrameMock(isSystemMoving = true)
+
+            runChrome(state = floating(), api = api) {
+                onNodeWithText(TITLE).performMouseInput {
+                    moveTo(center)
+                    press()
+                    repeat(2) { moveBy(Offset(x = 3f, y = 0f)) }
+                    release()
+                }
+                waitForIdle()
+            }
+
+            api.systemMoves shouldBe 1
         }
 
         test("resizes the window by dragging an edge") {

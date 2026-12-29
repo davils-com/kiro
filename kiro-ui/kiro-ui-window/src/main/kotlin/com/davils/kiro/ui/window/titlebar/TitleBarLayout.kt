@@ -55,6 +55,7 @@ internal fun TitleBarLayout(
     style: TitleBarStyle,
     modifier: Modifier = Modifier,
     chrome: TitleBarChrome = TitleBarChrome.Drawn,
+    gestures: Modifier = Modifier,
 ) {
     val isActive = LocalWindowInfo.current.isWindowFocused
     val background = animateColor(targetValue = backgroundOf(style, isActive), animationSpec = style.colorAnimation)
@@ -65,7 +66,8 @@ internal fun TitleBarLayout(
             .fillMaxWidth()
             .height(style.height.scaledWithText())
             .drawBehind { drawBar(color = background.value, divider = style.divider) }
-            .then(maximizeOnDoubleTap(actions = actions, chrome = chrome)),
+            .then(maximizeOnDoubleTap(actions = actions, chrome = chrome))
+            .then(gestures),
     )
     CompositionLocalProvider(LocalContentColor provides content.value, LocalTextStyle provides style.titleStyle) {
         Layout(
