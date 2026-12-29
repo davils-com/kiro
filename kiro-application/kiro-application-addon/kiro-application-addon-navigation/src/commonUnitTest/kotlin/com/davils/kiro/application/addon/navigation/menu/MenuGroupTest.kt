@@ -58,6 +58,12 @@ private fun outlined(nodes: List<MenuNode>): String = nodes.joinToString(separat
     }
 }
 
+private fun labelOf(node: MenuNode): String = when (node) {
+    is MenuNode.Item -> node.label.literal.orEmpty()
+    is MenuNode.Group -> node.label.literal.orEmpty()
+    is MenuNode.Action, is MenuNode.Separator -> ""
+}
+
 private fun idsOf(nodes: List<MenuNode>): List<String> = nodes.flatMap { node ->
     listOf(node.id) + idsOf((node as? MenuNode.Group)?.children.orEmpty())
 }
@@ -150,6 +156,26 @@ class MenuGroupTest : FunSpec({
                 val admins = nodes.first().shouldBeInstanceOf<MenuNode.Group>()
                 val home = admins.children.first().shouldBeInstanceOf<MenuNode.Item>()
                 tree.select(home).isSuccess shouldBe true
+            }
+        }
+
+        test("are the way to an item") {
+            val sidebar = menu(Sidebar) {
+                group(label = OUTER) {
+                    server(1)
+                    group(label = INNER) { server(2) }
+                }
+                action(id = "save", label = "save") { _ -> }
+                server(3)
+            }
+            desk {
+                val window = router.open(kindOf()).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                val nodes = treeOf(window, sidebar).nodes.value
+                val trail = nodes.trailTo { item -> item.route == ServerRoute(id = 2) }
+                trail.map(::labelOf) shouldBe listOf(OUTER, INNER, "s2")
+                val alone = nodes.trailTo { item -> item.route == ServerRoute(id = 3) }
+                alone.map(::labelOf) shouldBe listOf("s3")
+                nodes.trailTo { item -> item.isActive } shouldBe emptyList()
             }
         }
 

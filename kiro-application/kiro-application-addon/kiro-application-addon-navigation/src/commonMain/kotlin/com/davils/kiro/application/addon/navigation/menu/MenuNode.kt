@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.menu
 
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuEntry
+import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.translation.core.message.Message
 
@@ -44,6 +45,7 @@ public sealed interface MenuNode {
      * @property shortcut what its keys start, or null when it has no keys; the keymap knows them.
      * @property isActive whether the window shows the destination of the item as its top page.
      * @property isEnabled whether the window may show the destination of the item.
+     * @property route the route the item opens, or null while its destination is unknown.
      * @since 1.0.0
      */
     public class Item internal constructor(
@@ -54,6 +56,7 @@ public sealed interface MenuNode {
         public val shortcut: ShortcutAction?,
         public val isActive: Boolean,
         public val isEnabled: Boolean,
+        public val route: Route?,
         entry: MenuEntry.Item,
     ) : MenuNode {
         internal val entry: MenuEntry.Item = entry

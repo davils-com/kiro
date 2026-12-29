@@ -68,6 +68,16 @@ class NavigationDemoTest : FunSpec({
             }
         }
 
+        test("show the place of a page in the menu and lead to the pages next to it") {
+            shown(content = { MenuBreadcrumbDemo() }) {
+                waitFor("Mail")
+                click("Mail")
+                waitFor(ARCHIVE)
+                click(ARCHIVE)
+                waitFor(ARCHIVED)
+            }
+        }
+
         test("walk the history with a breadcrumb and with buttons") {
             shown(content = { HistoryBreadcrumbDemo() }) {
                 waitFor(FIRST)

@@ -766,6 +766,7 @@ public final class com/davils/kiro/application/addon/navigation/menu/MenuNode$It
 	public final fun getIcon ()Lcom/davils/kiro/application/addon/navigation/menu/IconKey;
 	public fun getId ()Ljava/lang/String;
 	public final fun getLabel ()Lcom/davils/kiro/translation/core/message/Message;
+	public final fun getRoute ()Lcom/davils/kiro/application/addon/navigation/route/Route;
 	public final fun getShortcut ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
 	public final fun isActive ()Z
 	public final fun isEnabled ()Z
@@ -776,6 +777,10 @@ public final class com/davils/kiro/application/addon/navigation/menu/MenuNode$Se
 	public static final field $stable I
 	public fun getId ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/navigation/menu/MenuTrailKt {
+	public static final fun trailTo (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
 }
 
 public abstract interface class com/davils/kiro/application/addon/navigation/menu/MenuTree {
@@ -1662,6 +1667,10 @@ public final class com/davils/kiro/application/addon/navigation/widget/MenuBarSt
 public final class com/davils/kiro/application/addon/navigation/widget/MenuBarStylesKt {
 	public static final fun getMenuBarStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
 	public static final fun menuBarStyle (Lcom/davils/kiro/ui/components/menubar/MenubarVariant;Landroidx/compose/runtime/Composer;II)Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/MenuBreadcrumbKt {
+	public static final fun MenuBreadcrumb (Lcom/davils/kiro/application/addon/navigation/menu/MenuTree;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLcom/davils/kiro/application/addon/navigation/widget/IconResolver;Lcom/davils/kiro/ui/components/breadcrumb/BreadcrumbStyle;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/widget/MenuSidebarGroups : java/lang/Enum {

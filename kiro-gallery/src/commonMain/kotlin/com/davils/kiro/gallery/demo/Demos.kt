@@ -130,6 +130,7 @@ internal val demos: List<GalleryDemo> = listOf(
                 name = "Breadcrumb Dropdown",
                 title = "Breadcrumb · With a dropdown",
             ) { BreadcrumbDropdownDemo() },
+            DemoSection(name = "Menu Breadcrumb") { MenuBreadcrumbDemo() },
             DemoSection(name = "History Breadcrumb") { HistoryBreadcrumbDemo() },
             DemoSection(name = "History Buttons") { HistoryButtonsDemo() },
         ),

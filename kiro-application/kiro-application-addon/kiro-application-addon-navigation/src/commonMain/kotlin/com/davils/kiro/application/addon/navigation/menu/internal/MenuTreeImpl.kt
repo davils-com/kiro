@@ -154,6 +154,7 @@ internal class MenuTreeImpl(
             shortcut = shortcuts(item),
             isActive = isActive,
             isEnabled = target != null && isKnown,
+            route = target?.route,
             entry = item,
         )
         return node.takeIf { isPermitted && isAllowed }
