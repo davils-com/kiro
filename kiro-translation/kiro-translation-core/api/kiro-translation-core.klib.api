@@ -302,6 +302,19 @@ final enum class com.davils.kiro.translation.core.plural/PluralCategory : kotlin
     final fun values(): kotlin/Array<com.davils.kiro.translation.core.plural/PluralCategory> // com.davils.kiro.translation.core.plural/PluralCategory.values|values#static(){}[0]
 }
 
+final enum class com.davils.kiro.translation.core.search/MatchRank : kotlin/Enum<com.davils.kiro.translation.core.search/MatchRank> { // com.davils.kiro.translation.core.search/MatchRank|null[0]
+    enum entry Exact // com.davils.kiro.translation.core.search/MatchRank.Exact|null[0]
+    enum entry Inside // com.davils.kiro.translation.core.search/MatchRank.Inside|null[0]
+    enum entry Prefix // com.davils.kiro.translation.core.search/MatchRank.Prefix|null[0]
+    enum entry Word // com.davils.kiro.translation.core.search/MatchRank.Word|null[0]
+
+    final val entries // com.davils.kiro.translation.core.search/MatchRank.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.search/MatchRank> // com.davils.kiro.translation.core.search/MatchRank.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.search/MatchRank // com.davils.kiro.translation.core.search/MatchRank.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.search/MatchRank> // com.davils.kiro.translation.core.search/MatchRank.values|values#static(){}[0]
+}
+
 final class <#A: kotlin/Any> com.davils.kiro.translation.core.message/TextCatalogs { // com.davils.kiro.translation.core.message/TextCatalogs|null[0]
     constructor <init>(com.davils.kiro.translation.core.message/TextCatalog<#A>, kotlin.collections/List<com.davils.kiro.translation.core.message/TextCatalog<#A>>) // com.davils.kiro.translation.core.message/TextCatalogs.<init>|<init>(com.davils.kiro.translation.core.message.TextCatalog<1:0>;kotlin.collections.List<com.davils.kiro.translation.core.message.TextCatalog<1:0>>){}[0]
 
@@ -568,6 +581,28 @@ final class com.davils.kiro.translation.core.plural/PluralRules { // com.davils.
     final object Companion { // com.davils.kiro.translation.core.plural/PluralRules.Companion|null[0]
         final fun of(kotlin.collections/Map<com.davils.kiro.translation.core.plural/PluralCategory, kotlin/String>): com.davils.kiro.translation.core.plural/PluralRules // com.davils.kiro.translation.core.plural/PluralRules.Companion.of|of(kotlin.collections.Map<com.davils.kiro.translation.core.plural.PluralCategory,kotlin.String>){}[0]
     }
+}
+
+final class com.davils.kiro.translation.core.search/TextMatch { // com.davils.kiro.translation.core.search/TextMatch|null[0]
+    final val range // com.davils.kiro.translation.core.search/TextMatch.range|{}range[0]
+        final fun <get-range>(): kotlin.ranges/IntRange // com.davils.kiro.translation.core.search/TextMatch.range.<get-range>|<get-range>(){}[0]
+    final val rank // com.davils.kiro.translation.core.search/TextMatch.rank|{}rank[0]
+        final fun <get-rank>(): com.davils.kiro.translation.core.search/MatchRank // com.davils.kiro.translation.core.search/TextMatch.rank.<get-rank>|<get-rank>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.search/TextMatch.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.search/TextMatch.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.search/TextMatch.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.translation.core.search/TextSearch { // com.davils.kiro.translation.core.search/TextSearch|null[0]
+    constructor <init>(kotlin/String) // com.davils.kiro.translation.core.search/TextSearch.<init>|<init>(kotlin.String){}[0]
+
+    final val isEmpty // com.davils.kiro.translation.core.search/TextSearch.isEmpty|{}isEmpty[0]
+        final fun <get-isEmpty>(): kotlin/Boolean // com.davils.kiro.translation.core.search/TextSearch.isEmpty.<get-isEmpty>|<get-isEmpty>(){}[0]
+
+    final fun <#A1: kotlin/Any?> rank(kotlin.collections/List<#A1>, kotlin/Function1<#A1, kotlin.collections/List<kotlin/String>>): kotlin.collections/List<#A1> // com.davils.kiro.translation.core.search/TextSearch.rank|rank(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.collections.List<kotlin.String>>){0§<kotlin.Any?>}[0]
+    final fun find(kotlin/String): com.davils.kiro.translation.core.search/TextMatch? // com.davils.kiro.translation.core.search/TextSearch.find|find(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.search/TextSearch.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.translation.core.tag/LanguageTag { // com.davils.kiro.translation.core.tag/LanguageTag|null[0]

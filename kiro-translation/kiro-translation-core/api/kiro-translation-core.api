@@ -480,6 +480,32 @@ public final class com/davils/kiro/translation/core/plural/PluralRules$Companion
 	public final fun of (Ljava/util/Map;)Lcom/davils/kiro/translation/core/plural/PluralRules;
 }
 
+public final class com/davils/kiro/translation/core/search/MatchRank : java/lang/Enum {
+	public static final field Exact Lcom/davils/kiro/translation/core/search/MatchRank;
+	public static final field Inside Lcom/davils/kiro/translation/core/search/MatchRank;
+	public static final field Prefix Lcom/davils/kiro/translation/core/search/MatchRank;
+	public static final field Word Lcom/davils/kiro/translation/core/search/MatchRank;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/search/MatchRank;
+	public static fun values ()[Lcom/davils/kiro/translation/core/search/MatchRank;
+}
+
+public final class com/davils/kiro/translation/core/search/TextMatch {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRange ()Lkotlin/ranges/IntRange;
+	public final fun getRank ()Lcom/davils/kiro/translation/core/search/MatchRank;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/search/TextSearch {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun find (Ljava/lang/String;)Lcom/davils/kiro/translation/core/search/TextMatch;
+	public final fun isEmpty ()Z
+	public final fun rank (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kiro/translation/core/tag/LanguageTag {
 	public static final field Companion Lcom/davils/kiro/translation/core/tag/LanguageTag$Companion;
 	public fun equals (Ljava/lang/Object;)Z

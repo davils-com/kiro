@@ -24,5 +24,6 @@ module com.davils.kiro.translation.core {
     exports com.davils.kiro.translation.core.message;
     exports com.davils.kiro.translation.core.number;
     exports com.davils.kiro.translation.core.plural;
+    exports com.davils.kiro.translation.core.search;
     exports com.davils.kiro.translation.core.tag;
 }
