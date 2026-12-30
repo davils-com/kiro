@@ -39,7 +39,7 @@ public:
 };
 
 HWND ownWindow() {
-    HWND const front = GetForegroundWindow();
+    auto* const front = GetForegroundWindow();
     DWORD process = 0;
     GetWindowThreadProcessId(front, &process);
     return process == GetCurrentProcessId() ? front : nullptr;
