@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.shortcut.dispatch
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.SideEffect
@@ -60,11 +61,17 @@ public val LocalKeymap: ProvidableCompositionLocal<Keymap?> = staticCompositionL
  *
  * @param keymap the keymap.
  * @param modifier the modifier of the box around [content].
+ * @param state the state that takes keys from elements beside the host, see [shortcutKeys].
  * @param content the content of the window.
  * @since 1.0.0
  */
 @Composable
-public fun ShortcutHost(keymap: Keymap, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+public fun ShortcutHost(
+    keymap: Keymap,
+    modifier: Modifier = Modifier,
+    state: ShortcutHostState = rememberShortcutHostState(),
+    content: @Composable () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val claims = remember { KeyClaims() }
     val dispatcher = remember(keymap) { KeyDispatcher(keymap = keymap.impl, claims = claims, scope = scope) }
@@ -72,6 +79,10 @@ public fun ShortcutHost(keymap: Keymap, modifier: Modifier = Modifier, content: 
     val focus = rememberFocusScopeState()
     val level = remember(dispatcher, layer, focus) {
         ShortcutLevel(context = null, parent = null, layer = layer, focus = focus)
+    }
+    DisposableEffect(state, dispatcher, level) {
+        state.connect(dispatcher = dispatcher, level = level)
+        onDispose { state.disconnect() }
     }
     val modality = LocalInputModality.current
     SideEffect { dispatcher.modality = modality }

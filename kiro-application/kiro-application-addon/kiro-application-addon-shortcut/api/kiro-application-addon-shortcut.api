@@ -228,8 +228,29 @@ public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutH
 }
 
 public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutHostKt {
-	public static final fun ShortcutHost (Lcom/davils/kiro/application/addon/shortcut/keymap/Keymap;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ShortcutHost (Lcom/davils/kiro/application/addon/shortcut/keymap/Keymap;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/shortcut/dispatch/ShortcutHostState;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun getLocalKeymap ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutHostState {
+	public static final field $stable I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutHostStateKt {
+	public static final fun rememberShortcutHostState (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/shortcut/dispatch/ShortcutHostState;
+	public static final fun shortcutKeys (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/shortcut/dispatch/ShortcutHostState;)Landroidx/compose/ui/Modifier;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutRunner {
+	public static final field $stable I
+	public final fun getActions ()Ljava/util/List;
+	public final fun run (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutRunnerKt {
+	public static final fun rememberShortcutRunner (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/shortcut/dispatch/ShortcutRunner;
 }
 
 public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutScopesKt {

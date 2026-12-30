@@ -89,6 +89,17 @@ internal class KeyDispatcher(
         return actions.filter { action -> isHandled(action = action, level = level) }
     }
 
+    fun start(action: ShortcutAction, level: ShortcutLevel, event: KeyEvent?): Boolean {
+        val composed = level.handlerOf(action)
+        val global = keymap.runner.handlingOf(action).takeIf { action.context == null }
+        val scope = composed?.scope ?: global?.scope ?: return false
+        val isIgnored = event?.let(::isRepetition) == true && !action.isRepeatable
+        val trigger = composed?.let { handler -> suspend { handler.run() } } ?: global?.run { onTrigger }
+        val run = trigger?.let { block -> ActionRun(action = action, owner = composed ?: action, onTrigger = block) }
+        run?.takeUnless { isIgnored }?.let { found -> keymap.runner.run(run = found, scope = scope) }
+        return true
+    }
+
     fun cancel() {
         waiting?.cancel()
         waiting = null
@@ -190,17 +201,6 @@ internal class KeyDispatcher(
         val levels = begun.level.layerPath.asSequence()
         val found = levels.firstNotNullOfOrNull { level -> matchAt(level = level, strokes = strokes) }
         val _ = apply(found = found, strokes = strokes, event = event, level = begun.level)
-    }
-
-    private fun start(action: ShortcutAction, level: ShortcutLevel, event: KeyEvent?): Boolean {
-        val composed = level.handlerOf(action)
-        val global = keymap.runner.handlingOf(action).takeIf { action.context == null }
-        val scope = composed?.scope ?: global?.scope ?: return false
-        val isIgnored = event?.let(::isRepetition) == true && !action.isRepeatable
-        val trigger = composed?.let { handler -> suspend { handler.run() } } ?: global?.run { onTrigger }
-        val run = trigger?.let { block -> ActionRun(action = action, owner = composed ?: action, onTrigger = block) }
-        run?.takeUnless { isIgnored }?.let { found -> keymap.runner.run(run = found, scope = scope) }
-        return true
     }
 
     private fun isHandled(action: ShortcutAction, level: ShortcutLevel): Boolean =
