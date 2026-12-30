@@ -593,6 +593,10 @@ public final class com/davils/kiro/ui/icons/lucide/BadgeMinusKt {
 	public static final fun getBadgeMinus (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
+public final class com/davils/kiro/ui/icons/lucide/BadgeOffKt {
+	public static final fun getBadgeOff (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
 public final class com/davils/kiro/ui/icons/lucide/BadgePercentKt {
 	public static final fun getBadgePercent (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
@@ -1281,8 +1285,20 @@ public final class com/davils/kiro/ui/icons/lucide/CalendarCogKt {
 	public static final fun getCalendarCog (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
+public final class com/davils/kiro/ui/icons/lucide/CalendarDayFirstKt {
+	public static final fun getCalendarDayFirst (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
+public final class com/davils/kiro/ui/icons/lucide/CalendarDayLastKt {
+	public static final fun getCalendarDayLast (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
 public final class com/davils/kiro/ui/icons/lucide/CalendarDaysKt {
 	public static final fun getCalendarDays (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
+public final class com/davils/kiro/ui/icons/lucide/CalendarDotKt {
+	public static final fun getCalendarDot (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
 public final class com/davils/kiro/ui/icons/lucide/CalendarFoldKt {
@@ -1413,8 +1429,16 @@ public final class com/davils/kiro/ui/icons/lucide/CarKt {
 	public static final fun getCar (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
+public final class com/davils/kiro/ui/icons/lucide/CarPlugKt {
+	public static final fun getCarPlug (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
 public final class com/davils/kiro/ui/icons/lucide/CarTaxiFrontKt {
 	public static final fun getCarTaxiFront (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
+public final class com/davils/kiro/ui/icons/lucide/CarZapKt {
+	public static final fun getCarZap (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
 public final class com/davils/kiro/ui/icons/lucide/CaravanKt {
@@ -4353,6 +4377,14 @@ public final class com/davils/kiro/ui/icons/lucide/LaptopMinimalKt {
 	public static final fun getLaptopMinimal (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
+public final class com/davils/kiro/ui/icons/lucide/LaptopMinimalOffKt {
+	public static final fun getLaptopMinimalOff (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
+public final class com/davils/kiro/ui/icons/lucide/LaptopMinimalXKt {
+	public static final fun getLaptopMinimalX (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
 public final class com/davils/kiro/ui/icons/lucide/LaserKt {
 	public static final fun getLaser (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
@@ -4451,6 +4483,10 @@ public final class com/davils/kiro/ui/icons/lucide/LeafyGreenKt {
 
 public final class com/davils/kiro/ui/icons/lucide/LeatherKt {
 	public static final fun getLeather (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
+public final class com/davils/kiro/ui/icons/lucide/LeatherOffKt {
+	public static final fun getLeatherOff (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
 public final class com/davils/kiro/ui/icons/lucide/LecternKt {
@@ -5738,6 +5774,10 @@ public final class com/davils/kiro/ui/icons/lucide/PaperclipKt {
 	public static final fun getPaperclip (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
+public final class com/davils/kiro/ui/icons/lucide/ParallelogramKt {
+	public static final fun getParallelogram (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
 public final class com/davils/kiro/ui/icons/lucide/ParasolKt {
 	public static final fun getParasol (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
@@ -6568,6 +6608,10 @@ public final class com/davils/kiro/ui/icons/lucide/SearchExclamationPointKt {
 
 public final class com/davils/kiro/ui/icons/lucide/SearchKt {
 	public static final fun getSearch (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
+public final class com/davils/kiro/ui/icons/lucide/SearchPlusKt {
+	public static final fun getSearchPlus (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
 public final class com/davils/kiro/ui/icons/lucide/SearchSlashKt {
@@ -7810,6 +7854,10 @@ public final class com/davils/kiro/ui/icons/lucide/TabletsKt {
 	public static final fun getTablets (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
+public final class com/davils/kiro/ui/icons/lucide/TagCogKt {
+	public static final fun getTagCog (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
 public final class com/davils/kiro/ui/icons/lucide/TagKt {
 	public static final fun getTag (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
@@ -8130,6 +8178,10 @@ public final class com/davils/kiro/ui/icons/lucide/TrashOffKt {
 	public static final fun getTrashOff (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
+public final class com/davils/kiro/ui/icons/lucide/TrashRotateCcwKt {
+	public static final fun getTrashRotateCcw (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
 public final class com/davils/kiro/ui/icons/lucide/TreeDeciduousKt {
 	public static final fun getTreeDeciduous (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
@@ -8278,6 +8330,10 @@ public final class com/davils/kiro/ui/icons/lucide/UserCheckKt {
 	public static final fun getUserCheck (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
+public final class com/davils/kiro/ui/icons/lucide/UserClockKt {
+	public static final fun getUserClock (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
 public final class com/davils/kiro/ui/icons/lucide/UserCogKt {
 	public static final fun getUserCog (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
@@ -8410,12 +8466,20 @@ public final class com/davils/kiro/ui/icons/lucide/UsersKt {
 	public static final fun getUsers (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
+public final class com/davils/kiro/ui/icons/lucide/UsersPlusKt {
+	public static final fun getUsersPlus (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
 public final class com/davils/kiro/ui/icons/lucide/UsersRoundCollaborationKt {
 	public static final fun getUsersRoundCollaboration (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
 public final class com/davils/kiro/ui/icons/lucide/UsersRoundKt {
 	public static final fun getUsersRound (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
+public final class com/davils/kiro/ui/icons/lucide/UsersRoundPlusKt {
+	public static final fun getUsersRoundPlus (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }
 
 public final class com/davils/kiro/ui/icons/lucide/UtensilsCrossedKt {

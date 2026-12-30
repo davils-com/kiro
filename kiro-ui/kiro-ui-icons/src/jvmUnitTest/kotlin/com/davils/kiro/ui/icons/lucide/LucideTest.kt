@@ -25,7 +25,7 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 
-private const val NON_DEPRECATED_ICONS: Int = 2180
+private const val NON_DEPRECATED_ICONS: Int = 2196
 
 @OptIn(ExperimentalTestApi::class)
 class LucideTest : FunSpec({
@@ -33,7 +33,7 @@ class LucideTest : FunSpec({
     val names = entries.map { entry -> entry.icon.name }
 
     context("entries") {
-        test("lists every icon of Lucide 1.94.0 that is not deprecated") {
+        test("lists every icon of Lucide 1.97.0 that is not deprecated") {
             entries.size shouldBe NON_DEPRECATED_ICONS
         }
 

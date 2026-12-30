@@ -65,7 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The sizes of controls as tokens**: `Theme.sizes` holds the height, padding, gap and icon size of four steps, scaled
   by a `ControlDensity` that is compact, regular or comfortable.
 - **Motion tokens for press, indicator, morph and stagger** in `Motion`.
-- **The Lucide icons in `kiro-ui-icons`.** Every icon of Lucide 1.94.0 that is not deprecated, generated from its SVG
+- **The Lucide icons in `kiro-ui-icons`.** Every icon of Lucide 1.97.0 that is not deprecated, generated from its SVG
   by the build, with the `Icon` composable and a catalog for search.
 - **The components of Kiro in `kiro-ui-components`**, migrated from the user interface of Kide to Compose
   Multiplatform for the JVM and WebAssembly, without Material.
@@ -817,9 +817,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The shuffle of the audio player draws from `SecureEntropy` of Kore**, by Fisher and Yates, instead of
   sorting by random UUIDs.
 - **`DesktopPlatform.current()` asks Knot** for the operating system; the platforms it reports are unchanged.
-- **Built with Kreate 5.12.0 and Gradle 9.9.4 on Kotlin 2.5.0, Kore 3.4.1, Knot 4.0.0 and Compose Multiplatform
+- **Built with Kreate 5.12.2 and Gradle 9.9.4 on Kotlin 2.5.0, Kore 3.5.0, Knot 4.0.1 and Compose Multiplatform
   1.13.0**, in the pipeline of kotlin-workflow 2.2.0 on Linux, Windows and macOS.
-- **kotlinx-datetime 0.9.0**, which kron needs; `LocalTimeZone` reads the zone of the system through `TimeZoneContext`.
+- **kotlinx-datetime 0.9.1**, which kron needs; `LocalTimeZone` reads the zone of the system through `TimeZoneContext`.
 - The tray of Linux is native: a `StatusNotifierItem` with its menu on the session bus instead of the tray of AWT, which
   no Wayland desktop shows. It registers again after its shell started again, and `unsupported { }` and `trayVisibility`
   follow whether a shell really shows it. macOS and Windows keep the tray of the JDK. `TrayState` takes the id of the

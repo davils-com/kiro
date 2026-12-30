@@ -1,22 +1,22 @@
 [versions]
 # build
 kotlin = "2.5.0"
-kreate = "5.12.0"
+kreate = "5.12.2"
 
 # davils
-kore = "3.4.1"
-knot = "4.0.0"
-kontext = "2.0.0"
-kaddon = "1.1.0"
-konfetti = "2.1.1"
-kollect = "3.0.0"
-kheck = "3.0.0"
-katalog = "2.0.1"
-konfig = "2.1.0"
-kaml = "1.2.1"
-krypt = "2.0.0"
+kore = "3.5.0"
+knot = "4.0.1"
+kontext = "2.0.1"
+kaddon = "1.2.0"
+konfetti = "2.1.2"
+kollect = "3.1.0"
+kheck = "3.0.1"
+katalog = "2.0.2"
+konfig = "2.2.0"
+kaml = "1.3.0"
+krypt = "2.1.1"
 kron = "2.1.0"
-konnect = "2.1.0"
+konnect = "2.3.0"
 
 # compose
 compose = "1.13.0"
@@ -28,21 +28,21 @@ coroutines = "1.11.0"
 atomicfu = "0.33.0"
 kotlinx-io = "0.9.3"
 jetbrains-annotations = "23.0.0"
-datetime = "0.9.0"
+datetime = "0.9.1"
 serialization = "1.13.0"
 
 # jetbrains runtime
 jbr-api = "1.12.0"
 
 # lucide, read by kiro.lucide through findVersion
-lucide = "1.94.0"
+lucide = "1.97.0"
 
 # cldr, read by kiro.language-data through findVersion
-cldr = "49.0.0"
+cldr = "49.1.0"
 icu4j = "79.1"
 
 # webview2, the headers and the loader of the web engine kiro-platform-foreign is built with on Windows
-webview2 = "1.0.4402.50"
+webview2 = "1.0.4443.33"
 
 # generators of build-logic
 kotlinpoet = "2.5.0"
@@ -60,7 +60,7 @@ tooling-opentelemetry = "1.69.1"
 #noinspection UnusedVersionCatalogEntry
 tooling-guava = "33.8.0-jre"
 #noinspection UnusedVersionCatalogEntry
-tooling-lz4 = "1.16.0"
+tooling-lz4 = "1.17.1"
 
 [libraries]
 # kore: the foundation of every module

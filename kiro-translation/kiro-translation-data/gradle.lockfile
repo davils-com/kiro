@@ -2,10 +2,10 @@
 # Manual edits can break the build and are not advised.
 # This file is expected to be part of source control.
 # To regenerate this file, run: ./gradlew :kiro-translation:kiro-translation-data:dependencies --write-locks
-at.yawk.lz4:lz4-java:1.16.0=detekt,detektPlugins
-com.davils:kore-core-jvm:3.4.1=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
-com.davils:kore-core:3.4.1=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
-com.davils:kreate-detekt-rules:5.12.0=detektPlugins
+at.yawk.lz4:lz4-java:1.17.1=detekt,detektPlugins
+com.davils:kore-core-jvm:3.5.0=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
+com.davils:kore-core:3.5.0=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
+com.davils:kreate-detekt-rules:5.12.2=detektPlugins
 com.fasterxml.jackson.core:jackson-annotations:2.23=dokkaHtmlGeneratorRuntimeResolver~internal
 com.fasterxml.jackson.core:jackson-core:2.23.1=dokkaHtmlGeneratorRuntimeResolver~internal
 com.fasterxml.jackson.core:jackson-databind:2.23.1=dokkaHtmlGeneratorRuntimeResolver~internal
@@ -208,5 +208,5 @@ org.slf4j:slf4j-api:2.0.20=detektPlugins
 org.slf4j:slf4j-nop:2.0.20=detektPlugins
 org.snakeyaml:snakeyaml-engine:3.2=detekt
 oro:oro:2.0.8=detekt,detektPlugins
-unicode-org:cldr-json:49.0.0=cldrArchive
+unicode-org:cldr-json:49.1.0=cldrArchive
 empty=annotationProcessor,dokkaHtmlModuleOutputDirectoriesResolver~internal,dokkaHtmlPublicationPluginResolver~internal,kotlinCompilerPluginClasspath,kotlinNativeCompilerPluginClasspath,kotlinScriptDefExtensions,koverExternalArtifacts,koverExternalArtifactsJvm,testAnnotationProcessor,testKotlinScriptDefExtensions,unitTestAnnotationProcessor,unitTestKotlinScriptDefExtensions

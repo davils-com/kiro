@@ -2,18 +2,18 @@
 # Manual edits can break the build and are not advised.
 # This file is expected to be part of source control.
 # To regenerate this file, run: ./gradlew :kiro-platform:kiro-platform-foreign:dependencies --write-locks
-at.yawk.lz4:lz4-java:1.16.0=detekt,detektPlugins
-com.davils:katalog-files-jvm:2.0.1=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
-com.davils:katalog-files-linux-aarch64:2.0.1=runtimeClasspath,testRuntimeClasspath,unitTestRuntimeClasspath
-com.davils:katalog-files-linux-x86_64:2.0.1=runtimeClasspath,testRuntimeClasspath,unitTestRuntimeClasspath
-com.davils:katalog-files-macos-aarch64:2.0.1=runtimeClasspath,testRuntimeClasspath,unitTestRuntimeClasspath
-com.davils:katalog-files-windows-x86_64:2.0.1=runtimeClasspath,testRuntimeClasspath,unitTestRuntimeClasspath
-com.davils:katalog-files:2.0.1=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
-com.davils:knot-platform-jvm:4.0.0=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
-com.davils:knot-platform:4.0.0=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
-com.davils:kore-core-jvm:3.4.1=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
-com.davils:kore-core:3.4.1=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
-com.davils:kreate-detekt-rules:5.12.0=detektPlugins
+at.yawk.lz4:lz4-java:1.17.1=detekt,detektPlugins
+com.davils:katalog-files-jvm:2.0.2=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
+com.davils:katalog-files-linux-aarch64:2.0.2=runtimeClasspath,testRuntimeClasspath,unitTestRuntimeClasspath
+com.davils:katalog-files-linux-x86_64:2.0.2=runtimeClasspath,testRuntimeClasspath,unitTestRuntimeClasspath
+com.davils:katalog-files-macos-aarch64:2.0.2=runtimeClasspath,testRuntimeClasspath,unitTestRuntimeClasspath
+com.davils:katalog-files-windows-x86_64:2.0.2=runtimeClasspath,testRuntimeClasspath,unitTestRuntimeClasspath
+com.davils:katalog-files:2.0.2=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
+com.davils:knot-platform-jvm:4.0.1=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
+com.davils:knot-platform:4.0.1=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
+com.davils:kore-core-jvm:3.5.0=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
+com.davils:kore-core:3.5.0=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath,unitTestCompileClasspath,unitTestRuntimeClasspath
+com.davils:kreate-detekt-rules:5.12.2=detektPlugins
 com.fasterxml.jackson.core:jackson-annotations:2.23=dokkaHtmlGeneratorRuntimeResolver~internal
 com.fasterxml.jackson.core:jackson-core:2.23.1=dokkaHtmlGeneratorRuntimeResolver~internal
 com.fasterxml.jackson.core:jackson-databind:2.23.1=dokkaHtmlGeneratorRuntimeResolver~internal
@@ -100,7 +100,7 @@ io.opentelemetry:opentelemetry-context:1.69.1=detekt
 io.vavr:vavr-match:0.10.4=detekt,detektPlugins
 io.vavr:vavr:0.10.4=detekt,detektPlugins
 javax.inject:javax.inject:1=detekt,detektPlugins
-microsoft:microsoft.web.webview2:1.0.4402.50=webview2Archive
+microsoft:microsoft.web.webview2:1.0.4443.33=webview2Archive
 net.bytebuddy:byte-buddy-agent:1.17.6=unitTestRuntimeClasspath
 net.bytebuddy:byte-buddy:1.17.6=unitTestRuntimeClasspath
 net.java.dev.jna:jna-platform:5.9.0=unitTestCompileClasspath,unitTestRuntimeClasspath
