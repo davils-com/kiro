@@ -26,9 +26,11 @@ import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DelegatingNode
 import androidx.compose.ui.node.SemanticsModifierNode
 import androidx.compose.ui.node.TraversableNode
+import androidx.compose.ui.node.TraversableNode.Companion.TraverseDescendantsAction
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.invalidateSemantics
 import androidx.compose.ui.node.traverseAncestors
+import androidx.compose.ui.node.traverseDescendants
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
@@ -132,9 +134,22 @@ internal class FocusScopeNode(
         initials -= initial
     }
 
-    private fun settle(): Boolean {
+    private fun settle(): Boolean = settleHere() || settleWithin()
+
+    private fun settleHere(): Boolean {
         val mark = state.mark ?: return begin()
         return restore(mark)
+    }
+
+    private fun settleWithin(): Boolean {
+        var isSettled = false
+        traverseDescendants(Key) { node ->
+            val inner = (node as? FocusScopeNode)?.takeIf { found -> found.isEnabled }
+            isSettled = inner?.settle() == true
+            val next = TraverseDescendantsAction.SkipSubtreeAndContinueTraversal
+            TraverseDescendantsAction.CancelTraversal.takeIf { isSettled } ?: next
+        }
+        return isSettled
     }
 
     private fun restore(mark: FocusMark): Boolean {

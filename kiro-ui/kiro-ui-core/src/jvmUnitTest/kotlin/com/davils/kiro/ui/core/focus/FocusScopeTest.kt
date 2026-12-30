@@ -122,6 +122,35 @@ class FocusScopeTest : FunSpec({
             }
         }
 
+        test("goes on to the scope inside it that has an element with the initial focus") {
+            val outer = FocusScopeState()
+            val closed = FocusScopeState()
+            val inner = FocusScopeState()
+
+            runComposeUiTest {
+                setContent {
+                    ThemeProvider(theme = Theme.light()) {
+                        Column {
+                            Column(Modifier.focusScope(outer)) {
+                                Target(FIRST)
+                                Column(Modifier.focusScope(closed, isEnabled = false)) {
+                                    Target(GONE, Modifier.initialFocus())
+                                }
+                                Column(Modifier.focusScope(inner)) {
+                                    Target(INITIAL, Modifier.initialFocus())
+                                }
+                            }
+                            Target(OUTSIDE)
+                        }
+                    }
+                }
+                onNodeWithTag(OUTSIDE).requestFocus()
+                waitForIdle()
+                runOnIdle { outer.requestFocus() shouldBe true }
+                onNodeWithTag(INITIAL).assertIsFocused()
+            }
+        }
+
         test("leaves the focus of an element alone that took it first") {
             val state = FocusScopeState()
             var isLoaded by mutableStateOf(false)

@@ -36,7 +36,8 @@ public fun rememberFocusScopeState(): FocusScopeState =
  * Keeps the focus of the keyboard in order around its content, such as a window, a page or a dialog:
  *
  * - **Enter.** With [isEntered] the scope takes the focus when it appears, as [FocusScopeState.requestFocus] does,
- *   unless an element in it already has the focus.
+ *   unless an element in it already has the focus. Where neither an element that had it nor one with an initial focus
+ *   belongs to the scope itself, a scope inside it that has one takes it, such as the page inside a tab.
  * - **Keep.** When the element with the focus disappears or is disabled, such as a button that is disabled while it
  *   saves, the innermost scope around it takes the focus, so that the keyboard never goes dead. Nothing happens while
  *   another element, another window or an embedded component has the focus.
