@@ -27,6 +27,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
@@ -186,6 +187,30 @@ class SidebarTest : FunSpec({
 
             clicked shouldBe HOME
             state.isOpen shouldBe true
+        }
+
+        test("is out of reach of the keyboard once it has left the window, and gives up the focus") {
+            val state = SidebarState()
+
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        SidebarProvider(state = state) {
+                            Sidebar { Button(onClick = {}, modifier = Modifier.testTag(INBOX)) { Text(INBOX) } }
+                            Button(onClick = {}, modifier = Modifier.testTag(HOME)) { Text(HOME) }
+                        }
+                    }
+                }
+                onNodeWithTag(INBOX).requestFocus()
+                runOnIdle { state.show(isOpen = false) }
+                onNodeWithTag(INBOX).assertDoesNotExist()
+                repeat(2) {
+                    onRoot().performKeyInput { pressKey(Key.Tab) }
+                    onNodeWithTag(HOME).assertIsFocused()
+                }
+                runOnIdle { state.show(isOpen = true) }
+                onNodeWithTag(INBOX).assertIsDisplayed()
+            }
         }
 
         test("leaves the shortcut to an element that uses it, such as an editor for bold text") {

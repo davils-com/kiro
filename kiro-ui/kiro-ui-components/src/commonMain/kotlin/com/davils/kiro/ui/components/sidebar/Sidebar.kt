@@ -160,7 +160,9 @@ public fun Sidebar(
         LocalTextStyle provides style.textStyle,
     ) {
         Box(modifier = modifier.animatedWidth(width).fillMaxHeight()) {
-            Box(modifier = Modifier.matchParentSize().clipToBounds()) {
+            val isGone = !isOpen && collapsible == SidebarCollapsible.Offcanvas
+            val panel = Modifier.matchParentSize().clipToBounds()
+            Box(modifier = panel.leavingWindow(isGone = isGone, width = width)) {
                 val unbounded = Modifier.wrapContentWidth(align = alignment, unbounded = true)
                 Box(modifier = unbounded.then(panelWidth).fillMaxHeight()) {
                     SidebarPanel(variant = context.variant, side = side, style = style, content = content)

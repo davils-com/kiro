@@ -23,7 +23,8 @@ package com.davils.kiro.ui.components.sidebar
  */
 public enum class SidebarCollapsible {
     /**
-     * The sidebar shrinks to no width and leaves the window.
+     * The sidebar shrinks to no width and leaves the window. The keyboard and a screen reader reach nothing in it then,
+     * and it gives up the focus.
      *
      * @since 1.0.0
      */
