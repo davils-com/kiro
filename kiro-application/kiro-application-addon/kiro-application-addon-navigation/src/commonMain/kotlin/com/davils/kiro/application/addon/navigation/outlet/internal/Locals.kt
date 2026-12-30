@@ -23,5 +23,7 @@ import com.davils.kiro.application.addon.navigation.stack.Entry
 
 internal val LocalEntry: ProvidableCompositionLocal<Entry?> = staticCompositionLocalOf { null }
 
+internal val LocalIsEmbedded: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
+
 internal val LocalHostedConfirmation: ProvidableCompositionLocal<LeaveConfirmation?> =
     staticCompositionLocalOf { null }

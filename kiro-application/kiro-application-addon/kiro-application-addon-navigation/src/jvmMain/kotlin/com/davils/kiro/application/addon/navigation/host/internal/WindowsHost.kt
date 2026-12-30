@@ -30,6 +30,8 @@ import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.widget.internal.FrameWindow
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowState
+import com.davils.kiro.application.addon.navigation.workspace.part
+import com.davils.kiro.application.addon.shortcut.dispatch.rememberShortcutHostState
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.window.ChromeWindow
@@ -37,6 +39,7 @@ import com.davils.kiro.ui.window.ChromeWindowState
 import com.davils.kiro.ui.window.ChromeWindowStyle
 import com.davils.kiro.ui.window.WindowOptions
 import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
+import com.davils.kiro.ui.window.titlebar.titleBarStyle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -53,29 +56,38 @@ internal class WindowsHost(
     private val scope: CoroutineScope,
 ) {
     @Composable
-    fun Window(window: WindowHandle, chrome: ChromeWindowState, onFailure: (Throwable) -> WindowRecovery) {
+    fun Window(window: WindowHandle, chrome: ChromeWindowState, most: Int, onFailure: (Throwable) -> WindowRecovery) {
         val state by window.state.collectAsState()
         if (state == WindowState.Closed) return
         val message by window.title.collectAsState()
         val shown = title(window, message.text())
         FocusBridge(windows = router.windows, window = window, chrome = chrome)
         GeometryReport(windows = router.windows, window = window, chrome = chrome)
-        val rebuilds = remember(window) { WindowRebuilds() }
+        val rebuilds = remember(window, most) { WindowRebuilds(most) }
         rebuilds.Rebuilt(onFailure = onFailure) {
             Frame(window = window, chrome = chrome, title = shown)
         }
     }
 
     @Composable
+    private fun focusOptionsOf(window: WindowHandle): WindowOptions {
+        val shown = options(window)
+        val isWanted = remember(window) { window.part == null || router.windows.focused.value === window }
+        return shown.copy(isFocusedOnOpen = shown.isFocusedOnOpen && isWanted)
+    }
+
+    @Composable
     private fun Frame(window: WindowHandle, chrome: ChromeWindowState, title: String) {
+        val keys = rememberShortcutHostState()
+        val bar = titleBarStyle(platform)
         ChromeWindow(
             onCloseRequest = { val _ = scope.launch { val _ = router.windows.close(window) } },
             title = title,
             state = chrome,
-            options = options(window),
+            options = focusOptionsOf(window),
             platform = platform,
             style = style,
-            titleBar = { titleBar(window, title) },
+            titleBar = { KeyedTitleBar(bar = this, keys = keys, gap = bar.gap).titleBar(window, title) },
         ) {
             FrameWindow(platform = platform) {
                 WindowContent(
@@ -84,6 +96,7 @@ internal class WindowsHost(
                     shell = shell,
                     shortcuts = shortcuts,
                     leaveDialog = leaveDialog,
+                    keys = keys,
                 )
             }
         }

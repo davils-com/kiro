@@ -43,7 +43,9 @@ import com.davils.kiro.application.addon.navigation.widget.ForwardButton
 import com.davils.kiro.application.addon.navigation.widget.HistoryBreadcrumb
 import com.davils.kiro.application.addon.navigation.widget.IconResolver
 import com.davils.kiro.application.addon.navigation.widget.MenuBar
+import com.davils.kiro.application.addon.navigation.widget.MenuBreadcrumb
 import com.davils.kiro.application.addon.navigation.widget.MenuSidebar
+import com.davils.kiro.application.addon.navigation.widget.MenuSidebarGroups
 import com.davils.kiro.application.addon.navigation.widget.SectionTabs
 import com.davils.kiro.application.addon.navigation.widget.badgeText
 import com.davils.kiro.application.addon.navigation.widget.historyBreadcrumbStyle
@@ -51,7 +53,12 @@ import com.davils.kiro.application.addon.navigation.widget.historyButtonStyle
 import com.davils.kiro.application.addon.navigation.widget.menuBarStyle
 import com.davils.kiro.application.addon.navigation.widget.menuSidebarStyle
 import com.davils.kiro.application.addon.navigation.widget.sectionTabsStyle
+import com.davils.kiro.application.addon.navigation.workspace.area.ViewPlaceholder
+import com.davils.kiro.application.addon.navigation.workspace.area.viewPlaceholderStyle
+import com.davils.kiro.application.addon.navigation.workspace.fixture.WaitingView
 import com.davils.kiro.application.addon.shortcut.key.shortcutText
+import com.davils.kiro.ui.components.breadcrumb.breadcrumbStyle
+import com.davils.kiro.ui.components.menubar.MenubarVariant
 import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
 import com.davils.kiro.ui.components.text.Text
 import io.kotest.core.spec.style.FunSpec
@@ -61,12 +68,39 @@ private const val ROUNDS: Int = 3
 private const val FIXED: String = "fixed"
 
 @Composable
+private fun Menus(menu: MenuTree, label: String, isOdd: Boolean) {
+    MenuSidebar(
+        menu = menu,
+        modifier = Modifier,
+        collapsible = SidebarCollapsible.Offcanvas,
+        groups = MenuSidebarGroups.Labelled,
+        filter = { _ -> isOdd },
+        icons = IconResolver.Lucide,
+        badge = ::badgeText,
+        groupBadge = { _, count -> "$count".takeIf { isOdd } },
+        style = menuSidebarStyle(),
+        header = { Text(label) },
+        empty = { Text(label) },
+        footer = null,
+    )
+    MenuBreadcrumb(
+        menu = menu,
+        modifier = Modifier,
+        root = label,
+        isBranching = isOdd,
+        icons = IconResolver.Lucide,
+        style = breadcrumbStyle(),
+    )
+}
+
+@Composable
 private fun Everything(bench: Bench, menu: MenuTree, sections: SectionRouter, label: String, isOdd: Boolean) {
     Column(modifier = Modifier) {
         NavigationInput(
             pages = bench.pages,
             modifier = Modifier,
             menus = listOf(menu),
+            keymap = null,
             isEnabled = !isOdd,
             isSystemBackEnabled = isOdd,
         ) { Text(label) }
@@ -86,22 +120,15 @@ private fun Everything(bench: Bench, menu: MenuTree, sections: SectionRouter, la
                 )
             },
         )
-        MenuSidebar(
-            menu = menu,
-            modifier = Modifier,
-            collapsible = SidebarCollapsible.Offcanvas,
-            icons = IconResolver.Lucide,
-            badge = ::badgeText,
-            style = menuSidebarStyle(),
-            header = { Text(label) },
-            footer = null,
-        )
+        Menus(menu = menu, label = label, isOdd = isOdd)
+        ViewPlaceholder(view = WaitingView, onReload = {}, modifier = Modifier, style = viewPlaceholderStyle())
         MenuBar(
             menu = menu,
             modifier = Modifier,
             icons = IconResolver.None,
             shortcut = { binding -> shortcutText(binding) },
             looseLabel = label,
+            variant = MenubarVariant.Default,
             style = menuBarStyle(),
         )
         HistoryBreadcrumb(
@@ -129,6 +156,7 @@ private fun Windows(bench: Bench, label: String) {
         modifier = Modifier,
         menus = { _ -> null },
         shortcuts = emptySet(),
+        keymap = null,
         leaveDialog = { _, _ -> Text(label) },
     )
     WindowContent(

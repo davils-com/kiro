@@ -16,9 +16,12 @@
 
 package com.davils.kiro.application.addon.navigation.widget
 
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.davils.kiro.application.addon.navigation.bench.Editor
@@ -36,12 +39,14 @@ import com.davils.kiro.application.addon.navigation.bench.menuNavigation
 import com.davils.kiro.application.addon.navigation.bench.waitFor
 import com.davils.kiro.application.addon.navigation.bench.waitForGone
 import com.davils.kiro.application.addon.navigation.stack.navigate
+import com.davils.kiro.ui.components.breadcrumb.breadcrumbStyle
 import io.kotest.core.spec.style.FunSpec
 
 private const val SERVERS: String = "Servers"
 
 private const val SERVER_TWO: String = "Server two"
 
+private const val TRAIL: String = "trail"
 private const val ROOT: String = "Everything"
 
 @OptIn(ExperimentalTestApi::class)
@@ -90,9 +95,21 @@ class MenuBreadcrumbTest : FunSpec({
         test("shows plain steps when it does not branch") {
             benchUiTest(navigation = menuNavigation) { bench ->
                 val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
-                setContent { Themed { MenuBreadcrumb(menu = menu, root = ROOT, isBranching = false) } }
+                setContent {
+                    Themed {
+                        MenuBreadcrumb(
+                            menu = menu,
+                            modifier = Modifier.testTag(TRAIL),
+                            root = ROOT,
+                            isBranching = false,
+                            icons = IconResolver.None,
+                            style = breadcrumbStyle(),
+                        )
+                    }
+                }
                 val _ = bench.real { pages.navigate(ServerPage, ServerRoute(id = 1)) {} }
                 waitFor(SERVER_ONE)
+                onNodeWithTag(TRAIL).assertExists()
                 onNodeWithText(ROOT).assertHasNoClickAction()
                 onNodeWithText(SERVERS).assertHasNoClickAction()
             }

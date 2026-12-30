@@ -21,22 +21,25 @@ import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.guard.internal.PendingConfirmation
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.addon.navigation.stack.BackStack
+import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.NavigationStage
-import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.stack.internal.ConditionWatcher
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationLookup
 import com.davils.kiro.application.addon.navigation.stack.internal.ForeignCall
 import com.davils.kiro.application.addon.navigation.stack.internal.Holding
 import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImpl
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
+import com.davils.kiro.application.addon.navigation.stack.internal.TargetRouter
 import com.davils.kiro.application.addon.navigation.stack.internal.Wish
+import com.davils.kiro.application.addon.navigation.stack.internal.child
 import com.davils.kiro.application.addon.navigation.stack.internal.rootRouterOf
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
-import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowId
 import com.davils.kiro.application.addon.navigation.window.WindowKind
-import com.davils.kiro.application.addon.navigation.window.WindowState
+import com.davils.kiro.application.addon.navigation.workspace.WorkspaceStore
+import com.davils.kiro.application.addon.navigation.workspace.internal.WorkspaceImpl
+import com.davils.kiro.application.addon.navigation.workspace.internal.WorkspaceWindows
 import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.application.core.controller.ControllerLifetime
 import com.davils.kiro.application.core.patience.Patience
@@ -44,17 +47,10 @@ import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.failure.isolated
-import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -66,20 +62,15 @@ import kotlin.time.Duration.Companion.milliseconds
 internal class WindowHandleImpl(
     override val kind: WindowKind<*>,
     environment: WindowEnvironment,
+    windows: WorkspaceWindows,
     geometry: WindowGeometry? = null,
-    override val parent: WindowId? = null,
-) : WindowHandle {
-    private val states: MutableStateFlow<WindowState> = MutableStateFlow(WindowState.Open)
-    private val geometries: MutableStateFlow<WindowGeometry?> = MutableStateFlow(geometry)
+    over: OpenWindow? = null,
+) : OpenWindow(geometry) {
     private val titles: MutableStateFlow<Message> = MutableStateFlow(Untitled)
     private val controller: MutableStateFlow<Controller?> = MutableStateFlow(null)
     private val lifetime: MutableStateFlow<ControllerLifetime?> = MutableStateFlow(null)
-    private val requests: MutableSharedFlow<Unit> =
-        MutableSharedFlow(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    override val id: WindowId = WindowId(UuidV7.random())
-
-    val scope: CoroutineScope = childOf(environment.pages.scope)
+    override val scope: CoroutineScope = environment.pages.scope.child()
 
     private val fixed: List<RedirectCondition> = environment.conditions + kind.conditions
 
@@ -91,12 +82,12 @@ internal class WindowHandleImpl(
     private val confirmation: PendingConfirmation = PendingConfirmation(
         source = environment.pages.timing.source,
         rest = ANSWER_REST,
-        isHidden = holding::isHidden,
+        isHidden = ::isHidden,
     )
 
-    val questions: Int get() = confirmation.questions
+    override val questions: Int get() = confirmation.questions
 
-    val routing: RouterEnvironment = environment.pages.copy(
+    override val routing: RouterEnvironment = environment.pages.copy(
         scope = scope,
         destinations = lookup,
         observer = environment.observer.pagesOf(window = this, base = environment.pages.observer),
@@ -110,21 +101,25 @@ internal class WindowHandleImpl(
 
     val watcher: ConditionWatcher = ConditionWatcher(router = router, environment = routing, fixed = fixed)
 
-    val isMain: Boolean = environment.isMain(kind)
+    override val host: WindowHandleImpl get() = this
 
-    val isKept: Boolean = environment.isKept(kind)
+    override val parent: WindowId? = over?.id
 
-    override val pages: PageRouter get() = router
+    override val owner: WindowId? = over?.run { host.id }
 
-    override val title: StateFlow<Message> = titles.asStateFlow()
+    override val isMain: Boolean = environment.isMain(kind)
 
-    override val state: StateFlow<WindowState> = states.asStateFlow()
+    override val isKept: Boolean = environment.isKept(kind)
 
-    override val focusRequests: SharedFlow<Unit> = requests.asSharedFlow()
+    override val workspace: WorkspaceImpl? = kind.workspace?.let { settings ->
+        WorkspaceImpl(settings = settings, host = this, environment = environment, windows = windows)
+    }
 
-    override val geometry: StateFlow<WindowGeometry?> = geometries.asStateFlow()
+    override val front: TargetRouter get() = workspace?.front ?: router
 
-    val isClosing: Boolean get() = states.value != WindowState.Open
+    override val title: StateFlow<Message> = workspace?.run { front.title } ?: titles.asStateFlow()
+
+    val rootTitle: Message get() = titles.value
 
     init {
         scope.launch { router.stack.collectLatest(::follow) }
@@ -144,31 +139,38 @@ internal class WindowHandleImpl(
             return NavigationResult.Failed(stage = NavigationStage.Controller, cause = cause)
         }
         watcher.watch()
-        return router.replace(kind = navigation, wishes = wishes)
+        return workspace?.begin(store = storeOf(), navigation = navigation, wishes = wishes)
+            ?: router.replace(kind = navigation, wishes = wishes)
     }
 
-    fun requestFocus() {
-        val _ = requests.tryEmit(Unit)
+    fun start() {
+        watcher.start()
+        workspace?.start()
     }
 
-    fun place(geometry: WindowGeometry) {
-        geometries.value = geometry
+    suspend fun withdraw() {
+        router.withdraw()
+        workspace?.refresh()
     }
 
-    fun beginClosing(): Boolean = states.compareAndSet(expect = WindowState.Open, update = WindowState.Closing)
+    override suspend fun asked(reason: LeaveReason): NavigationResult? =
+        router.asked(reason) ?: workspace?.asked(reason)
 
-    fun stayOpen() {
-        val _ = states.compareAndSet(expect = WindowState.Closing, update = WindowState.Open)
-    }
-
-    suspend fun dispose(reason: LeaveReason) {
-        states.value = WindowState.Closed
+    override suspend fun dispose(reason: LeaveReason) {
+        end()
+        workspace?.finish(reason)
         router.closeAll(reason)
         lifetime.value?.let { found -> stop(found) }
         scope.cancel()
     }
 
-    override fun toString(): String = "WindowHandle(${kind.id}, $id, ${states.value})"
+    private fun isHidden(entry: Entry): Boolean = workspace?.hides(entry) ?: holding.isHidden(entry)
+
+    private fun storeOf(): WorkspaceStore? {
+        val found = controller.value?.let(kind::storeOf)
+        found?.onFailure(::report)
+        return found?.getOrNull()
+    }
 
     private fun startFailureOf(created: Controller): Throwable? {
         val owned = ControllerLifetime(controller = created, scope = scope, onFailure = ::report)
@@ -190,20 +192,20 @@ internal class WindowHandleImpl(
     private suspend fun follow(stack: BackStack) {
         val title = stack.page?.title
         if (title == null) {
-            titles.value = Untitled
+            retitled(Untitled)
             return
         }
-        title.collect { message -> titles.value = message }
+        title.collect(::retitled)
+    }
+
+    private fun retitled(message: Message) {
+        titles.value = message
+        workspace?.retitled()
     }
 
     private companion object {
         private val Untitled: Message = Message.of("")
 
         private val ANSWER_REST: Duration = 300.milliseconds
-
-        fun childOf(parent: CoroutineScope): CoroutineScope {
-            val context = parent.coroutineContext
-            return CoroutineScope(context + SupervisorJob(context[Job]))
-        }
     }
 }

@@ -46,16 +46,21 @@ import com.davils.kiro.application.addon.navigation.widget.historyButtonStyle
 import com.davils.kiro.application.addon.navigation.widget.menuBarStyle
 import com.davils.kiro.application.addon.navigation.widget.menuSidebarStyle
 import com.davils.kiro.application.addon.navigation.widget.sectionTabsStyle
+import com.davils.kiro.application.addon.navigation.workspace.area.ViewPlaceholderStyleKey
+import com.davils.kiro.application.addon.navigation.workspace.area.ViewPlaceholderStyles
+import com.davils.kiro.application.addon.navigation.workspace.area.viewPlaceholderStyle
 import com.davils.kiro.ui.components.alertdialog.AlertDialogSize
 import com.davils.kiro.ui.components.breadcrumb.BreadcrumbStyleKey
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.dialog.DialogStyleKey
+import com.davils.kiro.ui.components.empty.EmptyStyleKey
 import com.davils.kiro.ui.components.menubar.MenubarStyleKey
 import com.davils.kiro.ui.components.menubar.MenubarVariant
 import com.davils.kiro.ui.components.sheet.SheetStyleKey
 import com.davils.kiro.ui.components.sidebar.SidebarStyleKey
+import com.davils.kiro.ui.components.spinner.SpinnerStyleKey
 import com.davils.kiro.ui.components.tabs.TabsStyleKey
 import com.davils.kiro.ui.components.tabs.TabsVariant
 import com.davils.kiro.ui.core.Theme
@@ -72,6 +77,8 @@ import io.kotest.matchers.string.shouldStartWith
 import kotlin.time.Duration.Companion.seconds
 
 private const val DEFAULT_ITEMS: Int = 4
+
+private const val NOTICES: Int = 3
 
 private val light: Theme = Theme.light()
 
@@ -183,6 +190,25 @@ class StylesTest : FunSpec({
             val changed = style.copy(gap = light.spacing(4f))
             valueChecks(style = style, changed = changed, name = "SectionTabsStyle")
             readThrough(SectionTabsStyleKey, SectionTabsStyles { _ -> changed }) { sectionTabsStyle() } shouldBe changed
+        }
+    }
+
+    context("the placeholder style") {
+        test("uses the empty state and the spinner of the theme and says what is wrong") {
+            val style = ViewPlaceholderStyles.Default.resolve(light)
+            style.empty shouldBe light.components.resolve(key = EmptyStyleKey, theme = light).resolve(light)
+            style.loading shouldBe light.components.resolve(key = SpinnerStyleKey, theme = light).resolve(light)
+            style.reloadVariant shouldBe ButtonVariant.Outline
+            setOf(style.missing, style.refused, style.failed).size shouldBe NOTICES
+            val notice = style.failed.copy(icon = null, title = "Broken")
+            valueChecks(style = style.failed, changed = notice, name = "ViewNotice")
+            style.failed.copy() shouldBe style.failed
+            val changed = style.copy(loadingDelay = 1.seconds, failed = notice)
+            valueChecks(style = style, changed = changed, name = "ViewPlaceholderStyle")
+            style.copy() shouldBe style
+            readThrough(ViewPlaceholderStyleKey, ViewPlaceholderStyles { _ -> changed }) {
+                viewPlaceholderStyle()
+            } shouldBe changed
         }
     }
 

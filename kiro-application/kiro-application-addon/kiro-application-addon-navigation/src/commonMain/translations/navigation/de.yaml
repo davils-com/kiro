@@ -28,8 +28,27 @@ menu:
 
 leave:
   page: 'Diese Seite verlassen?'
+  view: 'Diesen Tab schließen?'
   window: 'Dieses Fenster schließen?'
   application: 'Anwendung beenden?'
   description: Nicht gespeicherte Änderungen gehen verloren.
   confirm: Verlassen
   stay: Bleiben
+
+workspace:
+  close: Tab schließen
+  next: Nächster Tab
+  previous: Vorheriger Tab
+  beside: Tab daneben stellen
+  below: Tab darunter stellen
+  detach: Tab in eigenem Fenster öffnen
+  attach: Zurück ins Hauptfenster
+  hide: Werkzeugfenster ausblenden
+  reload: Neu laden
+  loading: Wird geladen
+  missing: Dieser Inhalt fehlt gerade
+  missingText: Er erscheint, sobald der Teil geladen ist, zu dem er gehört.
+  refused: Dieser Inhalt lässt sich nicht öffnen
+  refusedText: Vielleicht fehlt eine Berechtigung, oder das Laden ist fehlgeschlagen.
+  failed: Dieser Inhalt ist abgestürzt
+  failedText: Alles andere läuft weiter.

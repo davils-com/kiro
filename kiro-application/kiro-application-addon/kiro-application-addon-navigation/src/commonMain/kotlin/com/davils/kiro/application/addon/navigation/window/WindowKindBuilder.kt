@@ -24,6 +24,8 @@ import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.internal.routeWithoutParameters
 import com.davils.kiro.application.addon.navigation.window.internal.WindowBehavior
 import com.davils.kiro.application.addon.navigation.window.internal.WindowKindSpec
+import com.davils.kiro.application.addon.navigation.workspace.WorkspaceBuilder
+import com.davils.kiro.application.addon.navigation.workspace.internal.WorkspaceSettings
 import com.davils.kiro.application.core.controller.Controller
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
@@ -49,6 +51,7 @@ public class WindowKindBuilder<C : Controller> internal constructor(
     private val destinations: MutableSet<Destination<*, *>> = linkedSetOf()
     private val conditions: MutableList<RedirectCondition> = mutableListOf()
     private val menus: MutableSet<MenuKey> = linkedSetOf()
+    private var workspace: WorkspaceSettings<C>? = null
 
     override val subject: String get() = "window kind"
 
@@ -219,6 +222,24 @@ public class WindowKindBuilder<C : Controller> internal constructor(
         menus += keys
     }
 
+    /**
+     * Gives every window of the kind a [com.davils.kiro.application.addon.navigation.workspace.Workspace], replacing
+     * one declared before: its pages become tabs that the user splits, moves and takes out as windows of their own, and
+     * destinations with a [com.davils.kiro.application.addon.navigation.workspace.Tool] become tool windows.
+     *
+     * The start stays the page a window shows while no tab is open. Without this call a window shows one page at a
+     * time.
+     *
+     * @param block describes the workspace.
+     * @throws IllegalStateException if the kind was built already.
+     * @since 1.0.0
+     */
+    public fun workspace(block: WorkspaceBuilder<C>.() -> Unit = {}) {
+        checkOpen()
+        val builder = WorkspaceBuilder<C>().apply(block)
+        workspace = builder.build()
+    }
+
     override fun assemble(): WindowKind<C> = WindowKind(
         WindowKindSpec(
             id = id,
@@ -238,6 +259,7 @@ public class WindowKindBuilder<C : Controller> internal constructor(
             menus = menus.toSet(),
             controllerClass = controllerClass,
             controller = controller,
+            workspace = workspace,
         ),
     )
 }

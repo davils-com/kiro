@@ -40,11 +40,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
 import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.addon.navigation.outlet.internal.LocalEntry
-import com.davils.kiro.application.addon.navigation.outlet.internal.LocalHostedConfirmation
+import com.davils.kiro.application.addon.navigation.outlet.internal.LocalIsEmbedded
 import com.davils.kiro.application.addon.navigation.outlet.internal.LocalParkedGuards
 import com.davils.kiro.application.addon.navigation.outlet.internal.OverlayFrame
 import com.davils.kiro.application.addon.navigation.outlet.internal.PageFrame
 import com.davils.kiro.application.addon.navigation.outlet.internal.ParkedGuards
+import com.davils.kiro.application.addon.navigation.outlet.internal.Questioned
 import com.davils.kiro.application.addon.navigation.outlet.internal.Shown
 import com.davils.kiro.application.addon.navigation.outlet.internal.dismiss
 import com.davils.kiro.application.addon.navigation.outlet.internal.framesOf
@@ -55,7 +56,6 @@ import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.EntryId
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
-import com.davils.kiro.application.addon.shortcut.dispatch.KeyCover
 import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutLayer
 import com.davils.kiro.ui.components.dialog.Dialog
 import com.davils.kiro.ui.components.sheet.Sheet
@@ -107,11 +107,9 @@ public fun Outlet(
     },
 ) {
     val holder = rememberSaveableStateHolder()
-    val confirmation = pages.confirmation
-    val isHosted = LocalHostedConfirmation.current === confirmation
     LaunchedEffect(pages, holder) { released(pages = pages, holder = holder) }
     val focus = rememberFocusScopeState()
-    CompositionLocalProvider(LocalHostedConfirmation provides confirmation) {
+    Questioned(confirmation = pages.confirmation, leaveDialog = leaveDialog) {
         Box(modifier = modifier.focusScope(focus)) {
             PageLayer(
                 pages = pages,
@@ -121,11 +119,6 @@ public fun Outlet(
                 isFocusMoved = isFocusMoved,
             )
             OverlayLayer(pages = pages, holder = holder, style = style)
-        }
-        if (!isHosted) {
-            val request by confirmation.pending.collectAsState()
-            if (request != null) KeyCover()
-            leaveDialog(request, confirmation)
         }
     }
 }
@@ -142,7 +135,7 @@ private fun PageLayer(
     val frame by frames.collectAsState(initial = PageFrame.of(pages.stack.value))
     val isReduced = Theme.current.motion.isReduced
     val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val isNested = LocalEntry.current != null
+    val isNested = LocalEntry.current != null || LocalIsEmbedded.current
     AnimatedContent(
         targetState = frame,
         modifier = Modifier.fillMaxSize(),

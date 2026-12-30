@@ -19,10 +19,13 @@ package com.davils.kiro.application.addon.navigation.widget
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.davils.kiro.application.addon.navigation.NavigationBuilder
@@ -44,6 +47,7 @@ import com.davils.kiro.application.addon.navigation.bench.waitForGone
 import com.davils.kiro.application.addon.navigation.menu.Badge
 import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
+import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.entries
@@ -62,6 +66,12 @@ private const val SERVER_TWO: String = "Server two"
 private const val SERVERS: String = "Servers"
 
 private const val NOTHING: String = "Nothing found"
+
+private const val MENU: String = "menu"
+
+private const val HOME: String = "Home"
+
+private const val TOGGLE: String = "Toggle"
 
 private fun labelOf(node: MenuNode): String = when (node) {
     is MenuNode.Item -> node.label.literal.orEmpty()
@@ -83,6 +93,14 @@ private val disabledNavigation: NavigationBuilder.() -> Unit = {
                 item(ServerRoute(id = 2), label = SERVER_TWO)
             }
         }
+    }
+}
+
+private val actionNavigation: NavigationBuilder.() -> Unit = {
+    windows(MainWindow)
+    destinations(Home)
+    menu(Primary) {
+        action(id = "toggle", label = TOGGLE, onSelect = {})
     }
 }
 
@@ -112,7 +130,7 @@ class MenuSidebarTest : FunSpec({
                 setContent { Themed { MenuSidebar(menu = menu) } }
                 onNodeWithText(SERVERS).assertExists()
                 onNodeWithText("3").assertExists()
-                onNodeWithText("Home").assertIsSelected()
+                onNodeWithText(HOME).assertIsSelected()
                 onNodeWithText(SERVER_ONE).performClick()
                 waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 1)) }
                 waitUntil(timeoutMillis = WAIT) {
@@ -130,11 +148,21 @@ class MenuSidebarTest : FunSpec({
             benchUiTest(navigation = menuNavigation) { bench ->
                 val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
                 setContent { Themed { MenuSidebar(menu = menu) } }
-                onNodeWithText("Home").assertIsSelected()
+                onNodeWithText(HOME).assertIsSelected()
                 val _ = bench.real { pages.setStack(listOf(ServerRoute(id = 99))) }
                 waitUntil(timeoutMillis = WAIT) {
-                    runCatching { onNodeWithText("Home").assertIsNotSelected() }.isSuccess
+                    runCatching { onNodeWithText(HOME).assertIsNotSelected() }.isSuccess
                 }
+            }
+        }
+
+        test("selects no entry on a click while the page that is shown is not in the menu") {
+            benchUiTest(navigation = actionNavigation) { bench ->
+                val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
+                setContent { Themed { MenuSidebar(menu = menu) } }
+                onNodeWithText(TOGGLE).performClick()
+                waitForIdle()
+                onNodeWithText(TOGGLE).assertIsNotSelected()
             }
         }
 
@@ -168,17 +196,17 @@ class MenuSidebarTest : FunSpec({
                 }
                 waitFor(SERVER_TWO)
                 onNodeWithText(SERVERS).assertExists()
-                onNodeWithText("Home").assertDoesNotExist()
+                onNodeWithText(HOME).assertDoesNotExist()
                 onNodeWithText(SERVER_ONE).assertDoesNotExist()
                 onNodeWithText("Open drawer").assertDoesNotExist()
                 query = SERVERS
                 waitFor(SERVER_ONE)
-                onNodeWithText("Home").assertDoesNotExist()
+                onNodeWithText(HOME).assertDoesNotExist()
                 query = "no such entry"
                 waitFor(NOTHING)
                 onNodeWithText(SERVERS).assertDoesNotExist()
                 query = null
-                waitFor("Home")
+                waitFor(HOME)
                 onNodeWithText(NOTHING).assertDoesNotExist()
                 onNodeWithText(SERVER_ONE).performClick()
                 waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 1)) }
@@ -203,7 +231,7 @@ class MenuSidebarTest : FunSpec({
                 waitFor(SERVER_TWO)
                 onNodeWithText("Servers has 4").assertExists()
                 onNodeWithText("More has 2").assertExists()
-                onNodeWithText("Home").assertIsSelected()
+                onNodeWithText(HOME).assertIsSelected()
                 onNodeWithText(SERVERS).performClick()
                 waitForGone(SERVER_ONE)
                 query = "one"
@@ -256,13 +284,21 @@ class MenuSidebarTest : FunSpec({
                     Themed {
                         MenuSidebar(
                             menu = menu,
+                            modifier = Modifier.testTag(MENU),
+                            collapsible = SidebarCollapsible.None,
+                            groups = MenuSidebarGroups.Labelled,
+                            filter = { _ -> true },
                             icons = IconResolver.None,
                             badge = { badge -> "Badge ${badgeText(badge)}" },
+                            groupBadge = { _, count -> "$count inside" },
+                            style = menuSidebarStyle(),
                             header = { Text("Top") },
+                            empty = { Text(NOTHING) },
                             footer = { Text("Bottom") },
                         )
                     }
                 }
+                onNodeWithTag(MENU).assertExists()
                 onNodeWithText("Top").assertExists()
                 onNodeWithText("Bottom").assertExists()
                 onNodeWithText("Badge 3").assertExists()

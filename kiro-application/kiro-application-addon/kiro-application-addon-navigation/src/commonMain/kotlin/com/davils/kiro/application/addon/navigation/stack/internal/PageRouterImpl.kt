@@ -31,7 +31,6 @@ import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.PageHold
 import com.davils.kiro.application.addon.navigation.stack.PageResult
-import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.stack.ResultKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,7 +40,7 @@ private val UNREFUSED: NavigationResult = NavigationResult.NoHistory
 
 private val INTERRUPTED: Set<NavigationResult> = setOf(NavigationResult.Cancelled, HELD)
 
-internal class PageRouterImpl(private val environment: RouterEnvironment) : PageRouter {
+internal class PageRouterImpl(private val environment: RouterEnvironment) : TargetRouter {
     private val requests: Requests = Requests(principal = environment.principal, onSuccess = ::revoke)
     private val transitions: Transitions = Transitions(environment = environment, pages = this)
     private val stacks: MutableStateFlow<BackStack> get() = transitions.stacks
@@ -52,6 +51,7 @@ internal class PageRouterImpl(private val environment: RouterEnvironment) : Page
 
     override val confirmation: LeaveConfirmation get() = environment.confirmation
 
+    override val holding: Holding get() = environment.holding
     override val hold: StateFlow<PageHold?> get() = environment.holding.hold
 
     override suspend fun <R : Route> navigate(
@@ -115,13 +115,17 @@ internal class PageRouterImpl(private val environment: RouterEnvironment) : Page
         }
     }
 
-    suspend fun replace(targets: List<Target>, kind: NavigationKind): NavigationResult =
+    override suspend fun replace(targets: List<Target>, kind: NavigationKind): NavigationResult =
         replace(kind = kind, wishes = targets.map { target -> Wish(target) })
 
     suspend fun replace(kind: NavigationKind, wishes: List<Wish>): NavigationResult =
         requests.submit { settlement -> transitions.replaced(wishes = wishes, kind = kind, settlement = settlement) }
 
-    suspend fun navigateTo(target: Target, options: NavigationOptions, kind: NavigationKind): NavigationResult {
+    override suspend fun navigateTo(
+        target: Target,
+        options: NavigationOptions,
+        kind: NavigationKind,
+    ): NavigationResult {
         val known = target.takeIf { found -> environment.destinations.isKnown(found.destination) }
         val found = known ?: return NavigationResult.NotFound
         val step = Step(target = found, options = options, kind = kind)

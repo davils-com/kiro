@@ -16,17 +16,28 @@
 
 package com.davils.kiro.application.addon.navigation.fixture
 
+import com.davils.kiro.application.addon.navigation.link.internal.LinkResolver
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.route.RouteLink
 import com.davils.kiro.application.addon.navigation.route.destination
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationIndex
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationLookup
+import com.davils.kiro.application.addon.navigation.stack.internal.Target
+import com.davils.kiro.application.addon.navigation.workspace.internal.DestinationDirectory
 import kotlinx.coroutines.flow.StateFlow
 
 internal class Directory(
-    private val index: DestinationIndex,
+    private val known: List<Destination<*, *>>,
     private val gone: StateFlow<Set<Destination<*, *>>>,
-) : DestinationLookup {
+) : DestinationLookup, DestinationDirectory {
+    private val index: DestinationIndex = DestinationIndex(known)
+    private val resolver: LinkResolver = LinkResolver(known)
+    override val all: List<Destination<*, *>> get() = known.filter { found -> found !in gone.value }
+
+    override fun targetOf(link: RouteLink): Target? =
+        resolver.targetOf(link)?.takeIf { found -> found.destination !in gone.value }
+
     override fun destinationOf(route: Route): Destination<*, *>? =
         index.destinationOf(route)?.takeIf { found -> found !in gone.value }
 

@@ -128,6 +128,22 @@ class AccessTest : FunSpec({
     }
 
     context("revocation") {
+        test("closes a page again whose role is gone by the time it is made") {
+            val access = Access(principal = principal(ALICE, ADMIN))
+            val editors = screen<ProjectRoute, Editor>(id = "late", sample = PROJECT) {
+                requires(ADMIN)
+                controller { _ ->
+                    access.principal.value = principal(ALICE)
+                    Editor(Door())
+                }
+            }
+            bench(editors, access = access) {
+                router.setStack(HomeRoute)
+                router.navigate(editors, PROJECT) shouldBe DENIED
+                routes() shouldBe listOf(HomeRoute)
+            }
+        }
+
         test("closes revoked entries by force and opens the fallback") {
             val door = Door(LeaveDecision.Stay)
             val editors = screen<ProjectRoute, Editor>(id = "editors", sample = PROJECT) {

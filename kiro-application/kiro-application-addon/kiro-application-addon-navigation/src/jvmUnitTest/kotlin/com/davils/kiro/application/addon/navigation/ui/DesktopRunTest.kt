@@ -161,6 +161,7 @@ class DesktopRunTest : FunSpec({
                     runCatching { stage.windows.fail(state = stage.windows.stateTitled(HOME), failure = failure) }
                 }
                 thrown.isFailure shouldBe true
+                stage.uncaught.failures shouldBe listOf(failure)
                 waitForIdle()
                 stage.windows.visibilities.size shouldBe shown
             }

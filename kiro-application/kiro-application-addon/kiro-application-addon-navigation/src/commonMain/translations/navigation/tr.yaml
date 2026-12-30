@@ -28,8 +28,27 @@ menu:
 
 leave:
   page: 'Bu sayfadan ayrılınsın mı?'
+  view: 'Bu sekme kapatılsın mı?'
   window: 'Bu pencere kapatılsın mı?'
   application: 'Uygulamadan çıkılsın mı?'
   description: Kaydedilmemiş değişiklikler kaybolacak.
   confirm: Ayrıl
   stay: Kal
+
+workspace:
+  close: Sekmeyi kapat
+  next: Sonraki sekme
+  previous: Önceki sekme
+  beside: Sekmeyi yana yerleştir
+  below: Sekmeyi alta yerleştir
+  detach: Sekmeyi kendi penceresinde aç
+  attach: Ana pencereye geri al
+  hide: Araç pencerelerini gizle
+  reload: Yeniden yükle
+  loading: Yükleniyor
+  missing: Bu içerik şu anda yok
+  missingText: Ait olduğu bölüm yüklenir yüklenmez görünür.
+  refused: Bu içerik açılamıyor
+  refusedText: Bir izin eksik olabilir ya da yükleme başarısız olmuş olabilir.
+  failed: Bu içerik çöktü
+  failedText: Diğer her şey çalışmaya devam ediyor.

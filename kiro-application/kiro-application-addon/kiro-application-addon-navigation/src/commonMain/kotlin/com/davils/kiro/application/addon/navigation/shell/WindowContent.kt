@@ -28,6 +28,8 @@ import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.outlet.LeaveDialog
 import com.davils.kiro.application.addon.navigation.shell.internal.ShellScopeImpl
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHostState
+import com.davils.kiro.application.addon.shortcut.dispatch.rememberShortcutHostState
 import com.davils.kiro.application.addon.shortcut.keymap.Keymap
 
 /**
@@ -44,6 +46,7 @@ import com.davils.kiro.application.addon.shortcut.keymap.Keymap
  * @param shortcuts the keys of further menus whose shortcuts are bound.
  * @param keymap the keymap, or null for the keys the menus are described with.
  * @param leaveDialog shows the pending question of the leave confirmation of the window, or `null` while none is.
+ * @param keys the state that takes keys from elements beside the content, such as the title bar.
  * @since 1.0.0
  */
 @Composable
@@ -57,15 +60,16 @@ public fun WindowContent(
     leaveDialog: @Composable (request: LeaveRequest?, confirmation: LeaveConfirmation) -> Unit = { request, asked ->
         LeaveDialog(request = request, onLeave = asked::confirm, onStay = asked::cancel)
     },
+    keys: ShortcutHostState = rememberShortcutHostState(),
 ) {
     val scope = remember(window, menus, leaveDialog) {
         ShellScopeImpl(window = window, menus = menus, leaveDialog = leaveDialog)
     }
     val bound = remember(window, menus, shortcuts) {
-        val keys = window.kind.menus + shortcuts
-        keys.mapNotNull(menus)
+        val wanted = window.kind.menus + shortcuts
+        wanted.mapNotNull(menus)
     }
-    NavigationInput(pages = window.pages, modifier = modifier, menus = bound, keymap = keymap) {
+    NavigationInput(pages = window.pages, modifier = modifier, menus = bound, keymap = keymap, keys = keys) {
         with(shell) { scope.Content() }
     }
 }
@@ -79,6 +83,7 @@ public fun WindowContent(
  * @param modifier the modifier of the content.
  * @param shortcuts the keys of further menus whose shortcuts are bound.
  * @param leaveDialog shows the pending question of the leave confirmation of the window, or `null` while none is.
+ * @param keys the state that takes keys from elements beside the content, such as the title bar.
  * @since 1.0.0
  */
 @Composable
@@ -91,6 +96,7 @@ public fun WindowContent(
     leaveDialog: @Composable (request: LeaveRequest?, confirmation: LeaveConfirmation) -> Unit = { request, asked ->
         LeaveDialog(request = request, onLeave = asked::confirm, onStay = asked::cancel)
     },
+    keys: ShortcutHostState = rememberShortcutHostState(),
 ) {
     val menus = remember(router, window) { { key: MenuKey -> router.menuOf(window = window, key = key) } }
     WindowContent(
@@ -101,5 +107,6 @@ public fun WindowContent(
         shortcuts = shortcuts,
         keymap = router.keymap,
         leaveDialog = leaveDialog,
+        keys = keys,
     )
 }

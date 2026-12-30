@@ -24,7 +24,7 @@ import com.davils.kiro.application.addon.navigation.route.RouteLink
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
-import com.davils.kiro.application.addon.navigation.window.internal.WindowHandleImpl
+import com.davils.kiro.application.addon.navigation.window.internal.OpenWindow
 import com.davils.kiro.application.addon.navigation.window.internal.WindowRouterImpl
 import com.davils.kore.core.outcome.fold
 
@@ -57,16 +57,18 @@ internal class LinksImpl(
 
     override fun linkOf(window: WindowHandle): RouteLink? {
         val handle = windows.handleOf(window) ?: return null
-        val entries = handle.router.stack.value.entries
-        val origin = handle.watcher.base?.origin
-        val shown = entries.firstOrNull { entry -> entry.id == origin } ?: handle.router.stack.value.page
+        val front = handle.front
+        val stack = front.stack.value
+        val covering = front.holding.engaged
+        val origin = covering.firstOrNull()?.origin
+        val shown = stack.entries.firstOrNull { entry -> entry.id == origin } ?: stack.page
         return shown?.run { target.linkOf() }
     }
 
-    override fun toString(): String = "Links(windows=${windows.handles.size})"
+    override fun toString(): String = "Links(windows=${windows.all.size})"
 
     private suspend fun focused(targets: List<Target>): LinkResult {
-        val window = windows.handles.firstOrNull { found -> found === windows.focused.value }
+        val window = windows.all.firstOrNull { found -> found === windows.focused.value }
         val isAllowed = window != null && window.kind.allows(targets.last().destination)
         return when (isAllowed) {
             true -> windowed(window = window, targets = targets)
@@ -74,7 +76,7 @@ internal class LinksImpl(
         }
     }
 
-    private suspend fun windowed(window: WindowHandleImpl?, targets: List<Target>): LinkResult {
+    private suspend fun windowed(window: OpenWindow?, targets: List<Target>): LinkResult {
         val found = window ?: return LinkResult.NotOpen
         val isAllowed = found.kind.allows(targets.last().destination)
         return when (isAllowed) {
@@ -83,10 +85,10 @@ internal class LinksImpl(
         }
     }
 
-    private suspend fun navigated(window: WindowHandleImpl, targets: List<Target>): LinkResult {
+    private suspend fun navigated(window: OpenWindow, targets: List<Target>): LinkResult {
         val _ = windows.focus(window)
         val stack = stackFor(kind = window.kind, targets = targets)
-        val result = window.router.replace(targets = stack, kind = KIND)
+        val result = window.front.replace(targets = stack, kind = KIND)
         return LinkResult.Navigated(window = window, navigation = result)
     }
 
@@ -97,8 +99,8 @@ internal class LinksImpl(
         return LinkResult.Opened(windows.openWith(kind = kind, targets = stack, navigation = KIND))
     }
 
-    private fun handleOf(target: LinkTarget.Window): WindowHandleImpl? =
-        windows.handles.firstOrNull { found -> found.id == target.id }
+    private fun handleOf(target: LinkTarget.Window): OpenWindow? =
+        windows.all.firstOrNull { found -> found.id == target.id }
 
     private fun stackFor(kind: WindowKind<*>, targets: List<Target>): List<Target> {
         val allowed = targets.filter { target -> kind.allows(target.destination) }

@@ -17,11 +17,14 @@
 package com.davils.kiro.application.addon.navigation.window.internal
 
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
+import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
+import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowMemory
 import com.davils.kiro.application.addon.navigation.window.WindowOrigin
 import com.davils.kiro.application.addon.navigation.window.WindowPlatform
+import com.davils.kiro.application.addon.navigation.workspace.internal.DestinationDirectory
 
 internal class WindowEnvironment(
     val pages: RouterEnvironment,
@@ -33,7 +36,13 @@ internal class WindowEnvironment(
     val exit: suspend () -> Unit = {},
     val closingLast: () -> Unit = {},
     val conditions: List<RedirectCondition> = emptyList(),
+    val directory: DestinationDirectory = DestinationDirectory.EMPTY,
 ) {
+    fun targetOf(kind: WindowKind<*>, route: Route): Target? {
+        val lookup = WindowDestinations(base = pages.destinations, kind = kind)
+        return lookup.targetOf(route)
+    }
+
     fun isMain(kind: WindowKind<*>): Boolean = main == null || kind === main
 
     fun isOverParent(kind: WindowKind<*>): Boolean = when (kind.origin) {

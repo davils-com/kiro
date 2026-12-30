@@ -34,8 +34,13 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
+internal const val MOST_REBUILDS: Int = 3
+
 @OptIn(ExperimentalComposeUiApi::class)
-internal class WindowRebuilds(private val time: TimeSource.WithComparableMarks = TimeSource.Monotonic) {
+internal class WindowRebuilds(
+    private val most: Int = MOST_REBUILDS,
+    private val time: TimeSource.WithComparableMarks = TimeSource.Monotonic,
+) {
     private val rebuilt: ArrayDeque<ComparableTimeMark> = ArrayDeque()
 
     var generation: Int by mutableIntStateOf(0)
@@ -65,7 +70,7 @@ internal class WindowRebuilds(private val time: TimeSource.WithComparableMarks =
     private fun isRebuilt(recovery: () -> WindowRecovery): Boolean {
         val decided = runCatching(recovery).getOrDefault(WindowRecovery.Fail)
         rebuilt.removeAll { mark -> mark.elapsedNow() > PERIOD }
-        val isTaken = decided == WindowRecovery.Rebuild && rebuilt.size < MOST
+        val isTaken = decided == WindowRecovery.Rebuild && rebuilt.size < most
         if (isTaken) {
             rebuilt += time.markNow()
             generation += 1
@@ -74,8 +79,6 @@ internal class WindowRebuilds(private val time: TimeSource.WithComparableMarks =
     }
 
     private companion object {
-        const val MOST: Int = 3
-
         val PERIOD: Duration = 10.seconds
     }
 }

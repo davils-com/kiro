@@ -34,5 +34,6 @@ internal class FrameSettings(
     val options: @Composable (WindowHandle) -> WindowOptions,
     val state: @Composable (WindowHandle) -> ChromeWindowState,
     val titleBar: WindowTitleBarScope.(DesktopSession, WindowHandle, String) -> Unit,
+    val rebuilds: Int,
     val onFailure: (WindowHandle, Throwable) -> WindowRecovery,
 )

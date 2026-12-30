@@ -28,9 +28,9 @@ import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.PageHold
 import com.davils.kiro.application.addon.navigation.stack.internal.ForeignCall
-import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImpl
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
+import com.davils.kiro.application.addon.navigation.stack.internal.TargetRouter
 import com.davils.kiro.application.addon.navigation.stack.internal.isPermittedFor
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.translation.core.message.Message
@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
 internal class MenuTreeImpl(
     override val key: MenuKey,
     private val menus: StateFlow<List<Menu>>,
-    private val pages: PageRouterImpl,
+    private val pages: TargetRouter,
     private val environment: RouterEnvironment,
     private val runs: MenuRuns,
     private val shortcuts: (MenuEntry) -> ShortcutAction?,
@@ -77,16 +77,19 @@ internal class MenuTreeImpl(
     }
 
     override suspend fun select(item: MenuNode.Item): NavigationResult {
-        val isOwn = itemsOf(entriesOf(menus.value)).any { found -> found === item.entry }
-        val target = targetOf(item.entry)?.takeIf { isOwn } ?: return NavigationResult.NotFound
-        val options = NavigationOptions(launch = Launch.SingleTop)
-        return pages.navigateTo(target = target, options = options, kind = NavigationKind.Navigate)
+        val target = ownTargetOf(item) ?: return NavigationResult.NotFound
+        return pages.navigateTo(target = target, options = OPTIONS, kind = NavigationKind.Navigate)
+    }
+
+    override suspend fun selectBeside(item: MenuNode.Item): NavigationResult {
+        val target = ownTargetOf(item) ?: return NavigationResult.NotFound
+        return pages.navigateBeside(target = target, options = OPTIONS, kind = NavigationKind.Navigate)
     }
 
     override suspend fun run(action: MenuNode.Action): Boolean {
         val entry = action.entry
         val principal = environment.principal.value
-        val isHeld = environment.holding.current?.allowsAction(entry.id) == false
+        val isHeld = pages.holding.current?.allowsAction(entry.id) == false
         val isOwn = Menu.flattened(entriesOf(menus.value)).any { found -> found === entry }
         val isPermitted = entry.roles.isEmpty() || principal?.hasAllRoles(entry.roles) == true
         if (!isOwn || !isPermitted || isHeld) return false
@@ -94,6 +97,11 @@ internal class MenuTreeImpl(
     }
 
     override fun toString(): String = "MenuTree(${key.id}, entries=${entriesOf(menus.value).size})"
+
+    private fun ownTargetOf(item: MenuNode.Item): Target? {
+        val isOwn = itemsOf(entriesOf(menus.value)).any { found -> found === item.entry }
+        return targetOf(item.entry)?.takeIf { isOwn }
+    }
 
     private suspend fun selected(entry: MenuEntry.Action): Boolean {
         val result = attempted { entry.onSelect(pages) }
@@ -105,7 +113,7 @@ internal class MenuTreeImpl(
         val view = View(
             principal = environment.principal.value,
             top = pages.stack.value.page,
-            hold = environment.holding.current,
+            hold = pages.holding.current,
         )
         current.value = nodesOf(entries = entriesOf(menus.value), prefix = "", view = view)
     }
@@ -229,4 +237,8 @@ internal class MenuTreeImpl(
     }
 
     private class View(val principal: Principal?, val top: Entry?, val hold: PageHold?)
+
+    private companion object {
+        val OPTIONS: NavigationOptions = NavigationOptions(launch = Launch.SingleTop)
+    }
 }

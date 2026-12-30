@@ -25,15 +25,15 @@ import kotlinx.coroutines.launch
 
 internal class Farewell(
     private val reason: LeaveReason,
-    private val open: () -> List<WindowHandleImpl>,
-    private val onQuestion: (WindowHandleImpl) -> Unit,
+    private val open: () -> List<OpenWindow>,
+    private val onQuestion: (OpenWindow) -> Unit,
 ) {
-    private val begun: LinkedHashSet<WindowHandleImpl> = LinkedHashSet()
-    private val confirmed: MutableSet<WindowHandleImpl> = mutableSetOf()
+    private val begun: LinkedHashSet<OpenWindow> = LinkedHashSet()
+    private val confirmed: MutableSet<OpenWindow> = mutableSetOf()
 
-    val windows: List<WindowHandleImpl> get() = begun.toList()
+    val windows: List<OpenWindow> get() = begun.toList()
 
-    suspend fun refusalOf(windows: List<WindowHandleImpl>): NavigationResult? {
+    suspend fun refusalOf(windows: List<OpenWindow>): NavigationResult? {
         begun += windows
         var refusal: NavigationResult?
         do {
@@ -58,14 +58,14 @@ internal class Farewell(
         return undecided.firstNotNullOfOrNull { window -> asked(window) }
     }
 
-    private suspend fun asked(window: WindowHandleImpl): NavigationResult? = coroutineScope {
+    private suspend fun asked(window: OpenWindow): NavigationResult? = coroutineScope {
         val before = window.questions
         val question = launch(start = CoroutineStart.UNDISPATCHED) {
             val confirmation = window.pages.confirmation
             val _ = confirmation.pending.first { request -> request != null }
             onQuestion(window)
         }
-        val refusal = window.router.asked(reason)
+        val refusal = window.asked(reason)
         question.cancel()
         if (window.questions > before) confirmed += window
         refusal

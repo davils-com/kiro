@@ -45,6 +45,13 @@ public enum class LeaveReason {
     Cover,
 
     /**
+     * Its view in a workspace is closed, such as its tab.
+     *
+     * @since 1.0.0
+     */
+    CloseView,
+
+    /**
      * Its window is closed.
      *
      * @since 1.0.0

@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import com.davils.katalog.files.FilePath
 import com.davils.kiro.application.addon.navigation.host.WindowRecovery
+import com.davils.kiro.application.addon.navigation.host.internal.MOST_REBUILDS
 import com.davils.kiro.application.addon.navigation.link.LinkResult
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
 import com.davils.kiro.application.addon.navigation.ui.internal.FrameSettings
@@ -58,6 +59,7 @@ public class DesktopInterfaceBuilder internal constructor() : ValidatingBuilder<
     private var titleBar: WindowTitleBarScope.(DesktopSession, WindowHandle, String) -> Unit = { _, _, text ->
         center { WindowTitle(text) }
     }
+    private var rebuilds: Int = MOST_REBUILDS
     private var onFailure: (WindowHandle, Throwable) -> WindowRecovery = { _, _ -> WindowRecovery.Fail }
     private var about: (suspend DesktopSession.() -> Unit)? = null
     private var settings: (suspend DesktopSession.() -> Unit)? = null
@@ -168,11 +170,19 @@ public class DesktopInterfaceBuilder internal constructor() : ValidatingBuilder<
      * goes on with the pages it had. The failure is then reported nowhere else, and its message may hold what the user
      * typed.
      *
+     * @param rebuilds how often a window is built anew within ten seconds; one that fails once more ends as with
+     *   [WindowRecovery.Fail]. An application whose windows show many parts of others allows more of them.
      * @param onFailure called on the thread of the interface; what it throws counts as [WindowRecovery.Fail].
+     * @throws IllegalArgumentException if [rebuilds] is negative.
      * @since 1.0.0
      */
-    public fun failure(onFailure: (window: WindowHandle, failure: Throwable) -> WindowRecovery) {
+    public fun failure(
+        rebuilds: Int = MOST_REBUILDS,
+        onFailure: (window: WindowHandle, failure: Throwable) -> WindowRecovery,
+    ) {
         checkOpen()
+        require(rebuilds >= 0) { "A window cannot be built anew $rebuilds times" }
+        this.rebuilds = rebuilds
         this.onFailure = onFailure
     }
 
@@ -235,6 +245,7 @@ public class DesktopInterfaceBuilder internal constructor() : ValidatingBuilder<
             options = options,
             state = state,
             titleBar = titleBar,
+            rebuilds = rebuilds,
             onFailure = onFailure,
         ),
         actions = MenuActions(

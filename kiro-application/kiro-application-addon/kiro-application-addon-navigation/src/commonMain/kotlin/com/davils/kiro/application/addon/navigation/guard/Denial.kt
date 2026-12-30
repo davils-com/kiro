@@ -73,6 +73,20 @@ public class Denial(public val code: String) {
         public val TOO_MANY_REDIRECTS: Denial = Denial("navigation.too-many-redirects")
 
         /**
+         * The workspace holds [Limits.MAX_VIEWS] tabs already.
+         *
+         * @since 1.0.0
+         */
+        public val WORKSPACE_FULL: Denial = Denial("navigation.workspace-full")
+
+        /**
+         * One more window of a workspace would exceed [Limits.MAX_WINDOWS].
+         *
+         * @since 1.0.0
+         */
+        public val TOO_MANY_WINDOWS: Denial = Denial("navigation.too-many-windows")
+
+        /**
          * The stack would hold more than [Limits.MAX_STACK_DEPTH] entries.
          *
          * @since 1.0.0

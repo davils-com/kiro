@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.window
 
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.addon.navigation.workspace.Workspace
 import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.translation.core.message.Message
 import kotlinx.coroutines.flow.SharedFlow
@@ -97,6 +98,14 @@ public interface WindowHandle {
      * @since 1.0.0
      */
     public val focusRequests: SharedFlow<Unit>
+
+    /**
+     * The workspace the window shows, its own one or, for a window that views were moved to, that of its owner; `null`
+     * for a window whose kind declares none.
+     *
+     * @since 1.0.0
+     */
+    public val workspace: Workspace? get() = null
 
     /**
      * Returns the controller of the window, checked against the controller class of [kind].

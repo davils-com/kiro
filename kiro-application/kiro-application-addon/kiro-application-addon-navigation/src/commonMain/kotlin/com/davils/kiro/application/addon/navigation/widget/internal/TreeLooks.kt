@@ -24,7 +24,6 @@ import com.davils.kiro.application.addon.navigation.widget.IconResolver
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.ui.components.sidebar.SidebarStyle
 import com.davils.kiro.ui.components.sidebar.tree.SidebarTreeScope
-import com.davils.kiro.ui.components.sidebar.tree.SidebarTreeState
 import com.davils.kiro.ui.icons.IconGraphic
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -36,9 +35,10 @@ internal class TreeLooks(
     private val formats: Formats,
     private val badge: (Badge) -> String,
     private val groupBadge: (MenuNode.Group, Int) -> String?,
+    private val isBeside: () -> Boolean,
     val style: SidebarStyle,
 ) {
-    fun SidebarTreeScope<String>.add(node: MenuNode, state: SidebarTreeState<String>) {
+    fun SidebarTreeScope<String>.add(node: MenuNode) {
         when (node) {
             is MenuNode.Item -> {
                 val text = node.badge?.let(badge)
@@ -48,12 +48,12 @@ internal class TreeLooks(
                     icon = iconOf(node.icon),
                     badge = text,
                     enabled = node.isEnabled,
-                ) { launch(state) { menu.select(node) } }
+                ) { launch { open(node) } }
             }
 
             is MenuNode.Action -> {
                 item(value = node.id, label = node.label.text(formats), icon = iconOf(node.icon)) {
-                    launch(state) { menu.run(node) }
+                    launch { val _ = menu.run(node) }
                 }
             }
 
@@ -64,7 +64,7 @@ internal class TreeLooks(
                     icon = iconOf(node.icon),
                     badge = groupBadge(node, countOf(node)),
                 ) {
-                    node.children.forEach { child -> add(node = child, state = state) }
+                    node.children.forEach { child -> add(child) }
                 }
             }
 
@@ -78,10 +78,14 @@ internal class TreeLooks(
 
     private fun iconOf(key: IconKey?): IconGraphic? = key?.let(icons::resolve)
 
-    private fun launch(state: SidebarTreeState<String>, block: suspend () -> Unit) {
-        scope.launch {
-            block()
-            activeIdOf(menu.nodes.value)?.let(state::select)
+    private suspend fun open(node: MenuNode.Item) {
+        val _ = when (isBeside()) {
+            true -> menu.selectBeside(node)
+            false -> menu.select(node)
         }
+    }
+
+    private fun launch(block: suspend () -> Unit) {
+        val _ = scope.launch { block() }
     }
 }

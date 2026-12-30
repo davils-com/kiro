@@ -23,9 +23,11 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.outlet.Outlet
+import com.davils.kiro.application.addon.navigation.outlet.internal.Questioned
 import com.davils.kiro.application.addon.navigation.shell.ShellScope
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.workspace.internal.isAskedHere
 
 internal class ShellScopeImpl(
     override val window: WindowHandle,
@@ -39,6 +41,16 @@ internal class ShellScopeImpl(
     @Composable
     override fun Outlet(modifier: Modifier, isFocusMoved: Boolean) {
         Outlet(pages = pages, modifier = modifier, isFocusMoved = isFocusMoved, leaveDialog = leaveDialog)
+    }
+
+    @Composable
+    override fun LeaveQuestions(content: @Composable () -> Unit) {
+        Questioned(
+            confirmation = pages.confirmation,
+            leaveDialog = leaveDialog,
+            isAskedHere = window::isAskedHere,
+            content = content,
+        )
     }
 
     override fun toString(): String = "ShellScope(${window.kind.id})"

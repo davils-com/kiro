@@ -30,6 +30,7 @@ import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
 import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.addon.navigation.host.internal.ChildPlaces
+import com.davils.kiro.application.addon.navigation.host.internal.MOST_REBUILDS
 import com.davils.kiro.application.addon.navigation.host.internal.WindowsHost
 import com.davils.kiro.application.addon.navigation.host.internal.isLastClosed
 import com.davils.kiro.application.addon.navigation.host.internal.restoredStateOf
@@ -68,6 +69,9 @@ import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
  * - **Children.** A window with a [WindowHandle.parent] opens in the middle of it, whatever position [state] names, on
  *   the screen of its parent. The `origin` and the `memory` of its kind decide whether it has a parent and whether a
  *   snapshot keeps where it was; a window restored to a kept place opens there instead.
+ * - **Popped-out views.** A window that a view of a workspace was moved to opens where it was dropped or was before,
+ *   moved onto its screen as far as it takes, and in the middle of the window it belongs to when its screen is gone. It
+ *   takes the keyboard only when the user opened it, never when it comes back with the workspace.
  * - **Last window.** When the last window closes and its kind exits on the last window, [onLastClosed] runs, which
  *   ends the application by default. The navigation stops its host in the same moment; an application that stops the
  *   host itself calls `application(exitProcessOnExit = false)` and stops the host after it returns.
@@ -90,6 +94,8 @@ import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
  * @param leaveDialog shows the pending question of the leave confirmation of a window, or `null` while none is.
  * @param titleBar fills the slots of the title bar of a window with its title, the [WindowTitle] in the center by
  *   default.
+ * @param rebuilds how often a window whose content failed is built anew within ten seconds, `0` or more; a window that
+ *   fails once more ends as with [WindowRecovery.Fail].
  * @param onFailure called on the thread of the interface when the content of a window failed; says whether the window
  *   is built anew. What it throws counts as [WindowRecovery.Fail].
  * @since 1.0.0
@@ -113,6 +119,7 @@ public fun ApplicationScope.Windows(
     titleBar: WindowTitleBarScope.(window: WindowHandle, title: String) -> Unit = { _, text ->
         center { WindowTitle(text) }
     },
+    rebuilds: Int = MOST_REBUILDS,
     onFailure: (window: WindowHandle, failure: Throwable) -> WindowRecovery = { _, _ -> WindowRecovery.Fail },
 ) {
     val scope = rememberCoroutineScope()
@@ -146,7 +153,7 @@ public fun ApplicationScope.Windows(
                 chrome = restored ?: state(window),
                 isRestored = restored != null,
             )
-            host.Window(window = window, chrome = chrome) { failure -> onFailure(window, failure) }
+            host.Window(window = window, chrome = chrome, most = rebuilds) { failure -> onFailure(window, failure) }
         }
     }
 }

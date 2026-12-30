@@ -21,6 +21,7 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.route.LinkRefusal
 import com.davils.kiro.application.addon.navigation.window.WindowId
+import com.davils.kiro.application.addon.navigation.workspace.ViewChange
 import com.davils.kore.core.identity.UuidV7
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -41,6 +42,7 @@ private fun eventsOf(window: WindowId): List<NavigationEvent> = listOf(
     NavigationEvent.Restored(windows = 3),
     NavigationEvent.ConditionEntered(window = window, destination = HOME),
     NavigationEvent.ConditionLeft(window = window, destination = HOME),
+    NavigationEvent.ViewChanged(window = window, destination = HOME, change = ViewChange.Opened),
 )
 
 class NavigationEventTest : FunSpec({
@@ -70,6 +72,7 @@ class NavigationEventTest : FunSpec({
                 "Restored",
                 "ConditionEntered",
                 "ConditionLeft",
+                "ViewChanged",
             )
             NavigationEvent.TOPIC.name.value shouldBe "kiro.navigation"
         }

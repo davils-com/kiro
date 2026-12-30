@@ -31,6 +31,7 @@ import com.davils.kiro.application.addon.navigation.fixture.SearchRoute
 import com.davils.kiro.application.addon.navigation.fixture.TabsRoute
 import com.davils.kiro.application.addon.navigation.fixture.awaiting
 import com.davils.kiro.application.addon.navigation.fixture.hosted
+import com.davils.kiro.application.addon.navigation.fixture.officeKind
 import com.davils.kiro.application.addon.navigation.fixture.panelsOf
 import com.davils.kiro.application.addon.navigation.fixture.router
 import com.davils.kiro.application.addon.navigation.fixture.screen
@@ -43,13 +44,16 @@ import com.davils.kiro.application.addon.navigation.route.LinkRefusal
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.window.LastWindowPolicy
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.addon.navigation.workspace.ViewChange
 import com.davils.kiro.application.core.controller.NoController
 import com.davils.konfetti.testing.EventRecorder
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.principal.principal
+import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,6 +62,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private const val SECRET: String = "s3cr3t"
+private const val FIRST_VIEW: String = "#1"
 
 private val LOCKED: Denial = Denial("servers.locked")
 
@@ -231,6 +236,40 @@ class NavigationTelemetryTest : FunSpec({
                 val results = tracer.spans.map { span -> "${span.attributes["kiro.navigation.result"]}" }
                 results shouldContainAll listOf("navigated", "redirected")
                 tracer.spans.joinToString { span -> "${span.attributes}" } shouldNotContain SECRET
+            }
+        }
+
+        test("tells what happens to the views of a workspace and nothing of what they show") {
+            hosted { scope ->
+                val logger = RecordingLogger()
+                val host = testHost(scope) {
+                    this.logger = logger
+                    install(Navigation) {
+                        windows(officeKind())
+                        destinations(Home, Search)
+                    }
+                }
+                val events = recorderOf(scope, host.events, NavigationEvent.TOPIC)
+                host.start().failureOrNull() shouldBe null
+                val window = host.router.windows.windows
+                    .awaiting { found -> found.size == 1 }
+                    .single()
+                val workspace = checkNotNull(window.workspace)
+                workspace.open(SearchRoute(text = SECRET, page = null)).isSuccess shouldBe true
+                workspace.fail(FIRST_VIEW) shouldBe true
+                val expected = listOf(ViewChange.Opened, ViewChange.Failed).map { change ->
+                    NavigationEvent.ViewChanged(window = window.id, destination = Search.id, change = change)
+                }
+                val recorded = events.awaitPayloads { payloads -> payloads.containsAll(expected) }
+                recorded shouldContainAll expected
+                val _ = host.stop()
+                val changes = logger.records.filter { record -> record.message == "A view of a workspace changed" }
+                val text = changes.joinToString { record -> "${record.level} ${record.fields}" }
+                text shouldContain ViewChange.Opened.name
+                text shouldContain FIRST_VIEW
+                val warned = changes.filter { record -> record.level == LogLevel.Warn }
+                warned.joinToString { record -> "${record.fields}" } shouldContain ViewChange.Failed.name
+                text shouldNotContain SECRET
             }
         }
 

@@ -20,10 +20,12 @@ package com.davils.kiro.application.addon.navigation.ui.fixture
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.window.ApplicationScope
+import androidx.compose.ui.window.LocalWindowExceptionHandlerFactory
 import com.davils.kaddon.core.HostState
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
@@ -54,6 +56,8 @@ internal class Stage(
 
     val desktop: DesktopMock = DesktopMock()
 
+    val uncaught: UncaughtFailures = UncaughtFailures()
+
     @Volatile
     var hasExited: Boolean = false
         private set
@@ -74,9 +78,14 @@ internal class Stage(
         hasExited = true
     }
 
+    @OptIn(ExperimentalComposeUiApi::class)
     @Composable
     fun Show() {
-        CompositionLocalProvider(LocalWindowHost provides windows, LocalDesktopHandlers provides desktop) {
+        CompositionLocalProvider(
+            LocalWindowHost provides windows,
+            LocalDesktopHandlers provides desktop,
+            LocalWindowExceptionHandlerFactory provides uncaught,
+        ) {
             with(run) { Content() }
         }
     }

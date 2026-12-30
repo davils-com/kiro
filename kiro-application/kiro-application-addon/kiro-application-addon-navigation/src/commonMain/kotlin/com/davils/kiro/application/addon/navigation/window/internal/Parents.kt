@@ -19,24 +19,31 @@ package com.davils.kiro.application.addon.navigation.window.internal
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.window.WindowClosing
 
-internal fun parentOf(
-    windows: List<WindowHandleImpl>,
-    focused: WindowHandleImpl?,
-    navigation: NavigationKind,
-): WindowHandleImpl? {
+internal fun parentOf(windows: List<OpenWindow>, focused: OpenWindow?, navigation: NavigationKind): OpenWindow? {
     val main = windows.firstOrNull { window -> window.isMain }
     return main.takeIf { navigation == NavigationKind.Restore } ?: focused
 }
 
-internal fun companionsOf(window: WindowHandleImpl, windows: List<WindowHandleImpl>): List<WindowHandleImpl> =
-    when (window.kind.closing) {
-        WindowClosing.Alone -> emptyList()
+internal fun companionsOf(window: OpenWindow, windows: List<OpenWindow>): List<OpenWindow> {
+    val companions = when (window.kind.closing) {
+        WindowClosing.Alone -> listOf(window)
         WindowClosing.Children -> descendantsOf(window = window, windows = windows)
         WindowClosing.All -> windows
     }
+    return withParts(windows = companions, open = windows)
+}
 
-private fun descendantsOf(window: WindowHandleImpl, windows: List<WindowHandleImpl>): List<WindowHandleImpl> {
+internal fun withParts(windows: List<OpenWindow>, open: List<OpenWindow>): List<OpenWindow> {
+    val hosts = windows.map { window -> window.host }.toSet()
+    val parts = open.filter { window -> window is PartWindow && window.host in hosts }
+    return (parts + windows).distinct()
+}
+
+private fun descendantsOf(window: OpenWindow, windows: List<OpenWindow>): List<OpenWindow> {
     val found = mutableSetOf(window)
-    windows.forEach { candidate -> if (found.any { parent -> parent.id == candidate.parent }) found += candidate }
+    windows.forEach { candidate ->
+        val isDescendant = found.any { parent -> parent.id == candidate.parent || parent.id == candidate.owner }
+        if (isDescendant) found += candidate
+    }
     return found.toList()
 }

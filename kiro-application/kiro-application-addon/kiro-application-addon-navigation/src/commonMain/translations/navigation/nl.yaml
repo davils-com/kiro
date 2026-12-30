@@ -28,8 +28,27 @@ menu:
 
 leave:
   page: 'Deze pagina verlaten?'
+  view: 'Dit tabblad sluiten?'
   window: 'Dit venster sluiten?'
   application: 'De toepassing afsluiten?'
   description: Wijzigingen die niet zijn opgeslagen, gaan verloren.
   confirm: Verlaten
   stay: Blijven
+
+workspace:
+  close: Tabblad sluiten
+  next: Volgend tabblad
+  previous: Vorig tabblad
+  beside: Tabblad ernaast plaatsen
+  below: Tabblad eronder plaatsen
+  detach: Tabblad in een eigen venster openen
+  attach: Terug naar het hoofdvenster
+  hide: Hulpvensters verbergen
+  reload: Opnieuw laden
+  loading: Wordt geladen
+  missing: Deze inhoud ontbreekt op dit moment
+  missingText: Hij verschijnt zodra het onderdeel is geladen waar hij bij hoort.
+  refused: Deze inhoud kan niet worden geopend
+  refusedText: Misschien ontbreekt een machtiging of is het laden mislukt.
+  failed: Deze inhoud is vastgelopen
+  failedText: Al het andere blijft werken.

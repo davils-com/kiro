@@ -17,7 +17,6 @@
 package com.davils.kiro.application.addon.navigation.fixture
 
 import com.davils.kiro.application.addon.navigation.route.Destination
-import com.davils.kiro.application.addon.navigation.stack.internal.DestinationIndex
 import com.davils.kiro.application.addon.navigation.stack.internal.Homes
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
@@ -68,9 +67,10 @@ internal suspend fun desk(
         val exits = MutableStateFlow(0)
         val closings = MutableStateFlow(0)
         val known = listOf(Home, ServerPage) + destinations
+        val directory = Directory(known = known, gone = options.gone)
         val pages = RouterEnvironment(
             scope = scope,
-            destinations = Directory(index = DestinationIndex(known), gone = options.gone),
+            destinations = directory,
             timing = Timing(timeouts = options.timeouts),
             observer = journal,
             principal = options.access.principal,
@@ -86,6 +86,7 @@ internal suspend fun desk(
             exit = { exits.update { count -> count + 1 } },
             closingLast = { closings.update { count -> count + 1 } },
             conditions = options.conditions,
+            directory = directory,
         )
         val desk = Desk(
             scope = scope,

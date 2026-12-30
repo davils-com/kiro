@@ -35,6 +35,8 @@ menu:
 leave:
   # Asks whether a page may be left.
   page: 'Leave this page?'
+  # Asks whether a tab of a window may be closed.
+  view: 'Close this tab?'
   # Asks whether a window may be closed.
   window: 'Close this window?'
   # Asks whether the application may end.
@@ -45,3 +47,37 @@ leave:
   confirm: Leave
   # The button that stays.
   stay: Stay
+
+workspace:
+  # The name of the shortcut that closes the tab in front.
+  close: Close tab
+  # The name of the shortcut that shows the next tab.
+  next: Next tab
+  # The name of the shortcut that shows the previous tab.
+  previous: Previous tab
+  # The name of the shortcut that puts the tab into a group of its own beside the others.
+  beside: Put tab beside
+  # The name of the shortcut that puts the tab into a group of its own below the others.
+  below: Put tab below
+  # The name of the shortcut that opens the tab in a window of its own.
+  detach: Open tab in its own window
+  # The name of the shortcut that puts what a window of its own shows back into the main one.
+  attach: Back to the main window
+  # The name of the shortcut that hides every open tool window.
+  hide: Hide tool windows
+  # The button that shows a tab again after it failed.
+  reload: Reload
+  # The spoken label while the content of a tab is loaded.
+  loading: Loading
+  # The title in place of a tab whose part of the application, such as a plugin, is not there.
+  missing: This content is missing right now
+  # What the user can expect of a tab whose part of the application is not there.
+  missingText: It appears as soon as the part it belongs to is loaded.
+  # The title in place of a tab that was not allowed to open.
+  refused: This content cannot be opened
+  # What the user can do about a tab that was not allowed to open.
+  refusedText: You may lack a permission, or it failed to load.
+  # The title in place of a tab whose content crashed.
+  failed: This content crashed
+  # What a crash of a tab means for the rest.
+  failedText: Everything else keeps running.

@@ -49,6 +49,16 @@ public interface MenuTree {
     public suspend fun select(item: MenuNode.Item): NavigationResult
 
     /**
+     * Opens the destination of [item] like [select], in a window with a workspace beside the page in use instead of as
+     * one more tab of its group. In any other window it is the same as [select].
+     *
+     * @param item an item of this tree.
+     * @return the result, as for [select].
+     * @since 1.0.0
+     */
+    public suspend fun selectBeside(item: MenuNode.Item): NavigationResult = select(item)
+
+    /**
      * Runs [action], contained, and waits for it. However it is started, by a click, by its keys or by this call, the
      * action belongs to the navigation and not to who started it: it goes on when the caller is cancelled, when its
      * entry disappears and when the window closes, and while it runs it does not start a second time in this window.

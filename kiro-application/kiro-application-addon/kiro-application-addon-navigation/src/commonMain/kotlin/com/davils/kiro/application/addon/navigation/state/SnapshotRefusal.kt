@@ -92,6 +92,13 @@ public enum class SnapshotRefusal {
     InvalidGeometry,
 
     /**
+     * A workspace holds more views than [com.davils.kiro.application.addon.navigation.Limits.MAX_VIEWS].
+     *
+     * @since 1.0.0
+     */
+    TooManyViews,
+
+    /**
      * The focused window is no window of the snapshot.
      *
      * @since 1.0.0

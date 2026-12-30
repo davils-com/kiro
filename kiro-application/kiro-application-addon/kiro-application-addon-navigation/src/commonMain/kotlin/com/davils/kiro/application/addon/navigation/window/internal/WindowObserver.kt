@@ -16,15 +16,26 @@
 
 package com.davils.kiro.application.addon.navigation.window.internal
 
+import com.davils.kiro.application.addon.navigation.guard.Denial
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.stack.internal.NavigationObserver
+import com.davils.kiro.application.addon.navigation.state.SnapshotRefusal
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.workspace.internal.ViewSummary
 
 internal interface WindowObserver {
     fun opened(window: WindowHandle, count: Int) = Unit
 
     fun closed(window: WindowHandle, reason: LeaveReason, count: Int) = Unit
+
+    fun viewChanged(window: WindowHandle, view: ViewSummary) = Unit
+
+    fun viewDenied(window: WindowHandle, destination: String, denial: Denial) = Unit
+
+    fun storeFailed(operation: String, cause: Throwable?) = Unit
+
+    fun refused(refusal: SnapshotRefusal) = Unit
 
     fun externalFailed(destination: Destination<*, *>, cause: Throwable) = Unit
 

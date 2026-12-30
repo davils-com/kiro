@@ -28,8 +28,27 @@ menu:
 
 leave:
   page: 'Lasciare questa pagina?'
+  view: 'Chiudere questa scheda?'
   window: 'Chiudere questa finestra?'
   application: 'Uscire dall’applicazione?'
   description: Le modifiche non salvate andranno perse.
   confirm: Lascia
   stay: Resta
+
+workspace:
+  close: Chiudi scheda
+  next: Scheda successiva
+  previous: Scheda precedente
+  beside: Metti la scheda accanto
+  below: Metti la scheda sotto
+  detach: Apri la scheda in una finestra propria
+  attach: Torna alla finestra principale
+  hide: Nascondi le finestre degli strumenti
+  reload: Ricarica
+  loading: Caricamento
+  missing: Questo contenuto al momento manca
+  missingText: Appare non appena viene caricata la parte a cui appartiene.
+  refused: Impossibile aprire questo contenuto
+  refusedText: Forse manca un’autorizzazione o il caricamento non è riuscito.
+  failed: Questo contenuto si è bloccato
+  failedText: Tutto il resto continua a funzionare.

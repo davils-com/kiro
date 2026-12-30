@@ -25,6 +25,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.davils.kiro.application.addon.navigation.menu.Badge
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
@@ -35,6 +36,7 @@ import com.davils.kiro.application.addon.navigation.widget.internal.activeIdOf
 import com.davils.kiro.application.addon.navigation.widget.internal.blocksOf
 import com.davils.kiro.application.addon.navigation.widget.internal.filteredOf
 import com.davils.kiro.application.addon.navigation.widget.internal.groupIdsOf
+import com.davils.kiro.application.addon.navigation.widget.internal.isBeside
 import com.davils.kiro.application.addon.navigation.widget.internal.openIdsOf
 import com.davils.kiro.ui.components.sidebar.Sidebar
 import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
@@ -67,8 +69,10 @@ import com.davils.kiro.ui.core.translation.text
  * and [empty] takes the place of the menu when nothing is left.
  *
  * Selecting an item navigates through `MenuTree.select` and an action runs through `MenuTree.run`; when the router
- * refuses, the selection returns to the active item. A disabled item is drawn with the disabled opacity of
- * [MenuSidebarStyle.sidebar] and does nothing. A separator inside a group, at any depth, is a line of its tree.
+ * refuses, the selection returns to the active item. With Control held, or Command on Apple platforms, an item opens
+ * through `MenuTree.selectBeside`, which a window with a workspace shows beside its other tabs. A disabled item is
+ * drawn with the disabled opacity of [MenuSidebarStyle.sidebar] and does nothing. A separator inside a group, at any
+ * depth, is a line of its tree.
  *
  * @param menu the menu.
  * @param modifier the modifier of the sidebar.
@@ -103,6 +107,7 @@ public fun MenuSidebar(
     val nodes by menu.nodes.collectAsState()
     val scope = rememberCoroutineScope()
     val sidebar = style.sidebar
+    val info = LocalWindowInfo.current
     val looks = TreeLooks(
         menu = menu,
         scope = scope,
@@ -110,6 +115,7 @@ public fun MenuSidebar(
         formats = LocalFormats.current,
         badge = badge,
         groupBadge = groupBadge,
+        isBeside = { info.keyboardModifiers.isBeside() },
         style = sidebar,
     )
     val shown = filter?.let { found -> filteredOf(nodes = nodes, filter = found) } ?: nodes
@@ -196,7 +202,7 @@ private fun Follow(nodes: List<MenuNode>, state: SidebarTreeState<String>, view:
 
 @Composable
 private fun Tree(nodes: List<MenuNode>, state: SidebarTreeState<String>, looks: TreeLooks) {
-    SidebarTree(state = state, style = looks.style) {
-        with(looks) { nodes.forEach { node -> add(node = node, state = state) } }
+    SidebarTree(state = state, isSelectedOnClick = false, style = looks.style) {
+        with(looks) { nodes.forEach { node -> add(node) } }
     }
 }

@@ -52,6 +52,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowRequest
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.kiro.application.addon.navigation.window.internal.WindowEnvironment
 import com.davils.kiro.application.addon.navigation.window.internal.WindowRouterImpl
+import com.davils.kiro.application.addon.navigation.workspace.area.WorkspaceActions
 import com.davils.kiro.application.addon.shortcut.keymap.Keymap
 import com.davils.kiro.application.core.patience.Patience
 import com.davils.kore.core.annotation.DavilsInternal
@@ -105,6 +106,7 @@ internal class RouterImpl(
             exit = ::exit,
             closingLast = ::retain,
             conditions = configuration.conditions,
+            directory = catalog,
         ),
     )
     private val snapshots: Snapshots = Snapshots(
@@ -170,7 +172,9 @@ internal class RouterImpl(
         val changes = combine(keys.keymaps, catalog.shortcuts) { keymap, found -> keymap to found }
         val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             changes.collectLatest { [keymap, found] ->
-                val registration = keymap?.register(NavigationActions.ALL + found.all)
+                val isArranged = catalog.kinds.any { kind -> kind.workspace != null }
+                val views = WorkspaceActions.ALL.takeIf { isArranged }.orEmpty()
+                val registration = keymap?.register(NavigationActions.ALL + views + found.all)
                 try {
                     awaitCancellation()
                 } finally {
@@ -205,12 +209,12 @@ internal class RouterImpl(
         val created = MenuTreeImpl(
             key = key,
             menus = catalog.menus,
-            pages = handle.router,
+            pages = handle.front,
             environment = handle.routing,
             runs = runs,
             shortcuts = { entry -> catalog.shortcuts.value.of(entry) },
         )
-        val open = router.handles.map { found -> found.id }.toSet()
+        val open = router.all.map { found -> found.id }.toSet()
         val stored = trees.updateAndGet { found ->
             val kept = found.filterKeys { tree -> tree.window in open }
             kept + (id to (kept[id] ?: created))
@@ -246,7 +250,7 @@ internal class RouterImpl(
         val handles = router.handles
         val gone = handles.filterNot { handle -> catalog.isKnown(handle.kind) }
         router.closeByForce(windows = gone, reason = LeaveReason.Withdrawn)
-        handles.filter { handle -> catalog.isKnown(handle.kind) }.forEach { handle -> handle.router.withdraw() }
+        handles.filter { handle -> catalog.isKnown(handle.kind) }.forEach { handle -> handle.withdraw() }
     }
 
     private suspend fun restoredFrom(store: SnapshotStore): List<WindowHandle> {

@@ -156,6 +156,21 @@ public object Limits {
     public const val MAX_PLACES: Int = 64
 
     /**
+     * The most tabs a workspace holds, those in windows of their own included. Opening one more is denied with
+     * [com.davils.kiro.application.addon.navigation.guard.Denial.WORKSPACE_FULL].
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_VIEWS: Int = 64
+
+    /**
+     * The most characters the text of a workspace has.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_WORKSPACE_LENGTH: Int = 512 * 1_024
+
+    /**
      * The largest distance of a window from the origin of the screens, and its largest width and height, in dp.
      *
      * @since 1.0.0

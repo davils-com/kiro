@@ -25,6 +25,8 @@ import com.davils.kiro.application.addon.navigation.route.internal.CodecSpec
 import com.davils.kiro.application.addon.navigation.route.internal.DestinationSpec
 import com.davils.kiro.application.addon.navigation.route.internal.EntrySpec
 import com.davils.kiro.application.addon.navigation.stack.EntryContext
+import com.davils.kiro.application.addon.navigation.workspace.Tool
+import com.davils.kiro.application.addon.navigation.workspace.ToolBuilder
 import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.annotation.DavilsDsl
@@ -57,6 +59,7 @@ public class DestinationBuilder<R : Route, C : Controller> internal constructor(
     private var title: ((R) -> Message)? = null
     private var controller: ((EntryContext<R>) -> C)? = null
     private var content: (@Composable (C) -> Unit)? = null
+    private var tool: Tool<C>? = null
     private val guards: MutableList<RouteGuard> = mutableListOf()
     private var sections: List<Section> = emptyList()
     private val roles: MutableSet<String> = linkedSetOf()
@@ -183,6 +186,20 @@ public class DestinationBuilder<R : Route, C : Controller> internal constructor(
     }
 
     /**
+     * Makes the destination a tool window in every window with a workspace, replacing what was declared before. It must
+     * be a page without parameters. In other windows it stays a page like every other one.
+     *
+     * @param block describes its button, its header and the edge it comes to first.
+     * @throws IllegalStateException if the destination was built already.
+     * @since 1.0.0
+     */
+    public fun tool(block: ToolBuilder<C>.() -> Unit = {}) {
+        checkOpen()
+        val builder = ToolBuilder<C>().apply(block)
+        tool = builder.build()
+    }
+
+    /**
      * Declares what an entry of the destination shows, replacing content declared before. Required for every
      * destination.
      *
@@ -266,7 +283,7 @@ public class DestinationBuilder<R : Route, C : Controller> internal constructor(
             presentation = presentation,
             codec = CodecSpec(parameters = parameters, encoder = encoder, decoder = decoder),
             title = title,
-            entry = EntrySpec(controller = controller, content = content),
+            entry = EntrySpec(controller = controller, content = content, tool = tool),
             admission = AdmissionSpec(
                 guards = guards.toList(),
                 roles = roles.toSet(),

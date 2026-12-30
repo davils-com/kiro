@@ -23,10 +23,13 @@ import com.davils.kiro.application.addon.navigation.menu.internal.MenuEntry
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuShortcuts
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.route.RouteLink
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationIndex
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationLookup
+import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.internal.KindLookup
+import com.davils.kiro.application.addon.navigation.workspace.internal.DestinationDirectory
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,7 +37,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 @OptIn(DavilsInternal::class)
-internal class Catalog(private val configuration: NavigationConfiguration) : DestinationLookup, KindLookup {
+internal class Catalog(private val configuration: NavigationConfiguration) :
+    DestinationLookup, KindLookup, DestinationDirectory {
     private val contents: MutableStateFlow<Contents> =
         MutableStateFlow(Contents(destinations = configuration.destinations, kinds = configuration.kinds))
     private val menuList: MutableStateFlow<List<Menu>> = MutableStateFlow(configuration.menus)
@@ -52,6 +56,8 @@ internal class Catalog(private val configuration: NavigationConfiguration) : Des
     val kinds: List<WindowKind<*>> get() = contents.value.kinds
 
     val resolver: LinkResolver get() = contents.value.resolver
+
+    override val all: List<Destination<*, *>> get() = contents.value.destinations
 
     fun update(destinations: List<Destination<*, *>>, kinds: List<WindowKind<*>>, menus: List<Menu>) {
         val ids = configuration.destinations.map { destination -> destination.id }.toSet()
@@ -71,6 +77,8 @@ internal class Catalog(private val configuration: NavigationConfiguration) : Des
     }
 
     override fun destinationOf(route: Route): Destination<*, *>? = contents.value.index.destinationOf(route)
+
+    override fun targetOf(link: RouteLink): Target? = resolver.targetOf(link)
 
     override fun isKnown(destination: Destination<*, *>): Boolean = contents.value.index.isKnown(destination)
 

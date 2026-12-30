@@ -28,6 +28,7 @@ import com.davils.kiro.application.addon.navigation.route.internal.DestinationSp
 import com.davils.kiro.application.addon.navigation.stack.EntryContext
 import com.davils.kiro.application.addon.navigation.stack.internal.ContextSource
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
+import com.davils.kiro.application.addon.navigation.workspace.Tool
 import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.translation.core.message.Message
@@ -46,6 +47,7 @@ private const val MISSING_DECODER: String = "The destination has no decoder"
 private const val MISSING_CONTROLLER: String = "The destination has no controller"
 
 private const val PAGE_MESSAGE: String = "must be shown as a page when it has sections"
+private const val TOOL_MESSAGE: String = "must be shown as a page when it is a tool window"
 
 /**
  * A destination of the navigation: what a route of the class [R] opens, with its path, codec, presentation and the
@@ -105,6 +107,13 @@ public class Destination<R : Route, C : Controller> internal constructor(spec: D
      * @since 1.0.0
      */
     public val content: @Composable (controller: C) -> Unit = spec.entry.content ?: { _ -> }
+
+    /**
+     * What makes this destination a tool window in a window with a workspace, or `null` for a page.
+     *
+     * @since 1.0.0
+     */
+    public val tool: Tool<C>? = spec.entry.tool
 
     internal val guards: List<RouteGuard> = spec.admission.guards.immutableList()
 
@@ -208,6 +217,7 @@ public class Destination<R : Route, C : Controller> internal constructor(spec: D
         val hasTooManyGuards = guards.size > Limits.MAX_GUARDS
         if (hasTooManyGuards) fail("must have at most ${Limits.MAX_GUARDS} guards", ViolationCodes.TOO_MANY)
         validateSections()
+        validateTool()
         validateRoles()
         val hasTooManyConditions = conditions.size > Limits.MAX_CONDITIONS
         if (hasTooManyConditions) {
@@ -259,6 +269,15 @@ public class Destination<R : Route, C : Controller> internal constructor(spec: D
         if (!arePages) fail(::sections, "must be shown as pages", ViolationCodes.INVALID_PRESENTATION)
         val arePublic = destinations.all { destination -> destination.roles.isEmpty() }
         if (!arePublic) fail(::sections, "must start without a role", ViolationCodes.START_REQUIRES_ROLE)
+    }
+
+    private fun ValidationScope.validateTool() {
+        if (tool == null) return
+        val isPage = presentation == Presentation.Page
+        if (!isPage) fail(::presentation, TOOL_MESSAGE, ViolationCodes.INVALID_PRESENTATION)
+        if (parameters.isNotEmpty()) {
+            fail(::parameters, "must be empty for a tool window", ViolationCodes.TOOL_WITH_PARAMETERS)
+        }
     }
 
     private fun ValidationScope.validateRoles() {

@@ -306,6 +306,8 @@ class HoldTest : FunSpec({
                 hold.shown(entries) shouldBe entries.takeLast(1)
                 hold.shown(entries.dropLast(1)) shouldBe entries.subList(fromIndex = 1, toIndex = 2)
                 hold.toString() shouldBe "PageHold(destinations=2, actions=1)"
+                val again = checkNotNull(window.pages.hold.value)
+                again.hashCode() shouldBe hold.hashCode()
                 locked.value = false
                 testCoroutineScheduler.runCurrent()
                 window.pages.hold.value shouldBe null

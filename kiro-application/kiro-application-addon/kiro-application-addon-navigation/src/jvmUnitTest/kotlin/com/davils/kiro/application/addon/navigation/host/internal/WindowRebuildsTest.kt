@@ -33,14 +33,14 @@ private fun WindowRebuilds.fail(recovery: () -> WindowRecovery): Boolean =
 class WindowRebuildsTest : FunSpec({
     context("a window that failed") {
         test("ends as Compose does it unless the application says otherwise") {
-            val rebuilds = WindowRebuilds(TestTimeSource())
+            val rebuilds = WindowRebuilds(time = TestTimeSource())
             rebuilds.fail { WindowRecovery.Fail } shouldBe false
             rebuilds.fail { error("The answer fails too") } shouldBe false
             rebuilds.generation shouldBe 0
         }
 
         test("is built anew once, however often its old content still fails") {
-            val rebuilds = WindowRebuilds(TestTimeSource())
+            val rebuilds = WindowRebuilds(time = TestTimeSource())
             val answers = List(size = 5) { rebuilds.isTaken(generation = 0) { WindowRecovery.Rebuild } }
             answers.distinct() shouldBe listOf(true)
             rebuilds.generation shouldBe 1
@@ -48,14 +48,20 @@ class WindowRebuildsTest : FunSpec({
 
         test("ends when building it anew does not help, and may fail again later") {
             val time = TestTimeSource()
-            val rebuilds = WindowRebuilds(time)
+            val rebuilds = WindowRebuilds(time = time)
             List(size = 4) { rebuilds.fail { WindowRecovery.Rebuild } } shouldBe listOf(true, true, true, false)
             time += 11.seconds
             rebuilds.fail { WindowRecovery.Rebuild } shouldBe true
         }
 
+        test("is built anew as often as the application allows") {
+            val rebuilds = WindowRebuilds(most = 5, time = TestTimeSource())
+            List(size = 6) { rebuilds.fail { WindowRecovery.Rebuild } } shouldBe List(size = 5) { true } + false
+            WindowRebuilds(most = 0).fail { WindowRecovery.Rebuild } shouldBe false
+        }
+
         test("shows its content from the beginning") {
-            val rebuilds = WindowRebuilds(TestTimeSource())
+            val rebuilds = WindowRebuilds(time = TestTimeSource())
             val built = AtomicInteger()
             runComposeUiTest {
                 setContent {

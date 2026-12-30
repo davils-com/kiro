@@ -28,8 +28,27 @@ menu:
 
 leave:
   page: 'Quitter cette page ?'
+  view: 'Fermer cet onglet ?'
   window: 'Fermer cette fenêtre ?'
   application: 'Quitter l’application ?'
   description: Les modifications non enregistrées seront perdues.
   confirm: Quitter
   stay: Rester
+
+workspace:
+  close: Fermer l’onglet
+  next: Onglet suivant
+  previous: Onglet précédent
+  beside: Placer l’onglet à côté
+  below: Placer l’onglet en dessous
+  detach: Ouvrir l’onglet dans sa propre fenêtre
+  attach: Revenir à la fenêtre principale
+  hide: Masquer les fenêtres d’outils
+  reload: Recharger
+  loading: Chargement
+  missing: Ce contenu est absent pour le moment
+  missingText: Il apparaît dès que l’élément dont il dépend est chargé.
+  refused: Impossible d’ouvrir ce contenu
+  refusedText: Il manque peut-être une autorisation, ou le chargement a échoué.
+  failed: Ce contenu a planté
+  failedText: Tout le reste continue de fonctionner.

@@ -34,6 +34,8 @@ import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHandler
 import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHost
+import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHostState
+import com.davils.kiro.application.addon.shortcut.dispatch.rememberShortcutHostState
 import com.davils.kiro.application.addon.shortcut.keymap
 import com.davils.kiro.application.addon.shortcut.keymap.Keymap
 import com.davils.kiro.ui.core.focus.LocalFocusRegions
@@ -60,6 +62,7 @@ import kotlinx.coroutines.launch
  * @param keymap the keymap, or null for the keys the actions are described with.
  * @param isEnabled whether the inputs are bound.
  * @param isSystemBackEnabled whether the system back goes back in [pages].
+ * @param keys the state that takes keys from elements beside [content], such as the title bar.
  * @param content the content of the window.
  * @since 1.0.0
  */
@@ -71,6 +74,7 @@ public fun NavigationInput(
     keymap: Keymap? = null,
     isEnabled: Boolean = true,
     isSystemBackEnabled: Boolean = true,
+    keys: ShortcutHostState = rememberShortcutHostState(),
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -84,6 +88,7 @@ public fun NavigationInput(
     ShortcutHost(
         keymap = keymap ?: described,
         modifier = modifier.mouseHistory(pages = pages, isEnabled = isEnabled, scope = scope),
+        state = keys,
     ) {
         Regions(isEnabled)
         ShortcutHandler(NavigationActions.Back, isEnabled = isEnabled) { val _ = pages.back() }

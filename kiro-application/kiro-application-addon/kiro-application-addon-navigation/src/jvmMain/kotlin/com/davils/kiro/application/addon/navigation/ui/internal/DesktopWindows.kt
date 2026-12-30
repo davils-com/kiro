@@ -69,6 +69,7 @@ internal class DesktopWindows(
             onLastClosed = {},
             leaveDialog = configuration.leaveDialog,
             titleBar = { window, title -> titleBar(session, window, title) },
+            rebuilds = frame.rebuilds,
             onFailure = frame.onFailure,
         )
     }

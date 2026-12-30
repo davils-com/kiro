@@ -28,6 +28,8 @@ import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.window.internal.WindowKindSpec
+import com.davils.kiro.application.addon.navigation.workspace.WorkspaceStore
+import com.davils.kiro.application.addon.navigation.workspace.internal.WorkspaceSettings
 import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.annotation.DavilsInternal
@@ -53,6 +55,7 @@ public class WindowKind<C : Controller> internal constructor(spec: WindowKindSpe
     private val startOrNull: Destination<*, *>? = spec.start
 
     internal val startRoute: Route? = spec.startRoute
+    internal val workspace: WorkspaceSettings<C>? = spec.workspace
 
     internal val conditions: List<RedirectCondition> = spec.conditions.immutableList()
 
@@ -157,6 +160,12 @@ public class WindowKind<C : Controller> internal constructor(spec: WindowKindSpe
     }
 
     internal fun open(context: WindowContext): Result<C> = isolated { controller(context) }
+
+    internal fun storeOf(controller: Controller): Result<WorkspaceStore?> = isolated {
+        val typed = controllerClass.safeCast(controller)
+        val stored = workspace?.store
+        typed?.let { found -> stored?.invoke(found) }
+    }
 
     override fun ValidationScope.validate() {
         if (!Names.DESTINATION.matches(id)) fail(::id, "must be a dotted name in lower case", ViolationCodes.INVALID_ID)

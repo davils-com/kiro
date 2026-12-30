@@ -91,6 +91,8 @@ private fun leaveDescriptions(): (request: LeaveRequest) -> String {
 }
 
 private fun leaveTitleOf(reason: LeaveReason): Message = when (reason) {
+    LeaveReason.CloseView -> NavigationTexts.leave.view
+
     LeaveReason.CloseWindow -> NavigationTexts.leave.window
 
     LeaveReason.Exit -> NavigationTexts.leave.application

@@ -28,8 +28,27 @@ menu:
 
 leave:
   page: '¿Salir de esta página?'
+  view: '¿Cerrar esta pestaña?'
   window: '¿Cerrar esta ventana?'
   application: '¿Salir de la aplicación?'
   description: Los cambios que no se hayan guardado se perderán.
   confirm: Salir
   stay: Quedarse
+
+workspace:
+  close: Cerrar pestaña
+  next: Pestaña siguiente
+  previous: Pestaña anterior
+  beside: Poner la pestaña al lado
+  below: Poner la pestaña debajo
+  detach: Abrir la pestaña en su propia ventana
+  attach: Volver a la ventana principal
+  hide: Ocultar las ventanas de herramientas
+  reload: Recargar
+  loading: Cargando
+  missing: Este contenido falta en este momento
+  missingText: Aparece en cuanto se carga la parte a la que pertenece.
+  refused: No se puede abrir este contenido
+  refusedText: Puede que falte un permiso o que la carga haya fallado.
+  failed: Este contenido ha fallado
+  failedText: Todo lo demás sigue funcionando.

@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.internal
 
 import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kiro.application.addon.navigation.NavigationEvent
+import com.davils.kiro.application.addon.navigation.guard.Denial
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.NavigationRequest
 import com.davils.kiro.application.addon.navigation.link.internal.LinkObserver
@@ -32,6 +33,9 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.addon.navigation.window.WindowRequest
 import com.davils.kiro.application.addon.navigation.window.internal.WindowObserver
+import com.davils.kiro.application.addon.navigation.workspace.ViewChange
+import com.davils.kiro.application.addon.navigation.workspace.internal.ViewSummary
+import com.davils.kiro.application.addon.navigation.workspace.part
 import com.davils.knot.failure.FailureOrigin
 import com.davils.kollect.core.trace.Span
 import com.davils.kollect.core.trace.SpanOutcome
@@ -67,6 +71,28 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
         }
     }
 
+    override fun viewChanged(window: WindowHandle, view: ViewSummary) {
+        emit { NavigationEvent.ViewChanged(window = window.id, destination = view.destination, change = view.change) }
+        val level = LogLevel.Warn.takeIf { view.change in FAILURES } ?: LogLevel.Info
+        write(level) {
+            window(window)
+            field(name = VIEW, value = view.id)
+            field(name = DESTINATION, value = view.destination)
+            field(name = CHANGE, value = view.change.name)
+            "A view of a workspace changed"
+        }
+    }
+
+    override fun viewDenied(window: WindowHandle, destination: String, denial: Denial) {
+        emit { NavigationEvent.Denied(window = window.id, destination = destination, denial = denial) }
+        write(LogLevel.Info) {
+            window(window)
+            field(name = DESTINATION, value = destination)
+            field(name = DENIAL, value = denial.code)
+            "A navigation was denied"
+        }
+    }
+
     override fun pagesOf(window: WindowHandle, base: NavigationObserver): NavigationObserver = Pages(window)
 
     override fun rejected(refusal: LinkRefusal) {
@@ -89,7 +115,7 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
         }
     }
 
-    fun refused(refusal: SnapshotRefusal) {
+    override fun refused(refusal: SnapshotRefusal) {
         write(LogLevel.Warn) {
             field(name = REFUSAL, value = refusal.name)
             "A snapshot was refused"
@@ -117,7 +143,7 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
         }
     }
 
-    fun storeFailed(operation: String, cause: Throwable?) {
+    override fun storeFailed(operation: String, cause: Throwable?) {
         write(LogLevel.Warn) {
             field(name = OPERATION, value = operation)
             field(name = CAUSE, value = shownCause(cause))
@@ -198,6 +224,7 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
     private fun LogEventBuilder.window(window: WindowHandle) {
         field(name = WINDOW, value = window.id.value.toString())
         field(name = KIND, value = window.kind.id)
+        window.part?.let { part -> field(name = PART, value = part) }
     }
 
     private inner class Pages(private val window: WindowHandle) : NavigationObserver {
@@ -223,7 +250,7 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
                 }
 
                 is NavigationResult.Denied -> {
-                    denied(destination = destination, result = result)
+                    viewDenied(window = window, destination = destination, denial = result.denial)
                 }
 
                 is NavigationResult.Blocked -> {
@@ -297,16 +324,6 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
             }
         }
 
-        private fun denied(destination: String, result: NavigationResult.Denied) {
-            emit { NavigationEvent.Denied(window = window.id, destination = destination, denial = result.denial) }
-            write(LogLevel.Info) {
-                window(window)
-                field(name = DESTINATION, value = destination)
-                field(name = DENIAL, value = result.denial.code)
-                "A navigation was denied"
-            }
-        }
-
         private fun cut(entries: Int, message: String) {
             write(LogLevel.Info) {
                 window(window)
@@ -348,6 +365,10 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
         const val DESTINATION: String = "destination"
         const val DENIAL: String = "denial"
         const val ENTRIES: String = "entries"
+        const val VIEW: String = "view"
+        const val CHANGE: String = "change"
+        const val PART: String = "part"
+        val FAILURES: Set<ViewChange> = setOf(ViewChange.Failed, ViewChange.Refused)
 
         fun shownCause(cause: Throwable?): String {
             val failure = cause ?: return TIMEOUT

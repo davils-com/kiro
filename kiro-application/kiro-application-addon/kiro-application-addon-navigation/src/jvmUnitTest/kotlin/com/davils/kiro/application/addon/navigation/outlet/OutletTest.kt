@@ -19,10 +19,13 @@ package com.davils.kiro.application.addon.navigation.outlet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -81,6 +84,8 @@ private const val SLOW: Int = 10
 
 private const val DRAWER_PAGE: String = "Drawer page"
 
+private const val DIALOG: String = "dialog"
+private const val DETAILS: String = "Own details"
 private const val QUIT: String = "Quit the application?"
 
 private const val CLOSE: String = "Close this window?"
@@ -343,11 +348,20 @@ class OutletTest : FunSpec({
                 setContent {
                     Themed {
                         val request by confirmation.pending.collectAsState()
-                        LeaveDialog(request = request, onLeave = confirmation::confirm, onStay = confirmation::cancel)
+                        LeaveDialog(
+                            request = request,
+                            onLeave = confirmation::confirm,
+                            onStay = confirmation::cancel,
+                            modifier = Modifier.testTag(DIALOG),
+                            description = { _ -> DETAILS },
+                            style = leaveDialogStyle(),
+                        )
                     }
                 }
                 val leaving = bench.async { confirmation.ask(LeaveRequest(entry = entry, reason = LeaveReason.Exit)) }
                 waitFor(QUIT)
+                onNodeWithTag(DIALOG).assertExists()
+                onNodeWithText(DETAILS).assertExists()
                 leaving.isActive shouldBe true
                 onNodeWithText(LEAVE).performClick()
                 leaving.await() shouldBe LeaveDecision.Leave

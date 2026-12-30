@@ -64,4 +64,15 @@ public interface ShellScope {
      */
     @Composable
     public fun Outlet(modifier: Modifier, isFocusMoved: Boolean = true)
+
+    /**
+     * Shows [content] and the question of the leave confirmation of [window], for a shell that draws pages by itself,
+     * such as with more than one outlet. The outlets in [content] leave the question to it. In the windows of a
+     * workspace a question appears in the one that shows what it is about.
+     *
+     * @param content the content.
+     * @since 1.0.0
+     */
+    @Composable
+    public fun LeaveQuestions(content: @Composable () -> Unit)
 }

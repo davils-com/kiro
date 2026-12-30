@@ -21,6 +21,7 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.route.LinkRefusal
 import com.davils.kiro.application.addon.navigation.window.WindowId
+import com.davils.kiro.application.addon.navigation.workspace.ViewChange
 import com.davils.konfetti.core.Event
 import com.davils.konfetti.core.TopicKey
 
@@ -107,6 +108,22 @@ public sealed class NavigationEvent : Event {
         public val denial: Denial,
     ) : NavigationEvent() {
         override val parts: List<Any?> get() = listOf(window, destination, denial)
+    }
+
+    /**
+     * A view of a workspace changed, such as a tab that opened or a tool window that failed.
+     *
+     * @property window the window that owns the workspace.
+     * @property destination the id of the destination the view began with, or the id of the view if nobody declares it.
+     * @property change what happened to the view.
+     * @since 1.0.0
+     */
+    public class ViewChanged(
+        public val window: WindowId,
+        public val destination: String,
+        public val change: ViewChange,
+    ) : NavigationEvent() {
+        override val parts: List<Any?> get() = listOf(window, destination, change)
     }
 
     /**

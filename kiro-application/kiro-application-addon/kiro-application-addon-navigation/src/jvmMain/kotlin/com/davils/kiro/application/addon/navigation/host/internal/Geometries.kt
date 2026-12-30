@@ -30,10 +30,10 @@ import androidx.compose.ui.window.WindowPlacement
 import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
-import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowMode
 import com.davils.kiro.application.addon.navigation.window.WindowRescue
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
+import com.davils.kiro.application.addon.navigation.workspace.part
 import com.davils.kiro.ui.window.ChromeWindowState
 import com.davils.kiro.ui.window.WindowLayout
 import com.davils.kiro.ui.window.chromeWindowStateOf
@@ -52,7 +52,7 @@ internal fun restoredStateOf(window: WindowHandle, screens: ScreenApi, minimumVi
     remember(window) {
         window.geometry.value?.let { geometry ->
             restoredStateOf(
-                kind = window.kind,
+                window = window,
                 layout = layoutOf(geometry),
                 screens = screens.screens(),
                 minimumVisible = minimumVisible,
@@ -61,22 +61,31 @@ internal fun restoredStateOf(window: WindowHandle, screens: ScreenApi, minimumVi
     }
 
 private fun restoredStateOf(
-    kind: WindowKind<*>,
+    window: WindowHandle,
     layout: WindowLayout,
     screens: List<Screen>,
     minimumVisible: DpSize,
 ): ChromeWindowState? {
     val isWithinReach = isReachable(bounds = layout.bounds, screens = screens, minimumVisible = minimumVisible)
-    val rescue = rescueOf(kind.rescue)
+    val rescue = rescueOf(window = window, bounds = layout.bounds, screens = screens)
     if (!isWithinReach && rescue == null) return null
     return chromeWindowStateOf(
         layout = layout,
         screens = screens,
         minimumVisible = minimumVisible,
         rescue = rescue ?: ScreenRescue.Center,
-        isFitted = kind.isFitted,
+        isFitted = window.kind.isFitted,
     )
 }
+
+private fun rescueOf(window: WindowHandle, bounds: DpRect, screens: List<Screen>): ScreenRescue? {
+    if (window.part == null) return rescueOf(window.kind.rescue)
+    val isOnScreen = screens.any { screen -> screen.bounds.overlaps(bounds) }
+    return ScreenRescue.Nearest.takeIf { isOnScreen }
+}
+
+private fun DpRect.overlaps(other: DpRect): Boolean =
+    left < other.right && other.left < right && top < other.bottom && other.top < bottom
 
 private fun rescueOf(rescue: WindowRescue): ScreenRescue? = when (rescue) {
     WindowRescue.Center -> ScreenRescue.Center

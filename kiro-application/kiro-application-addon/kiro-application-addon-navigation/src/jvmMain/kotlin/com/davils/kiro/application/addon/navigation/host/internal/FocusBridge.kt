@@ -21,17 +21,22 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
+import com.davils.kiro.application.addon.navigation.workspace.part
 import com.davils.kiro.ui.window.ChromeWindowState
 
 @Composable
 internal fun FocusBridge(windows: WindowRouter, window: WindowHandle, chrome: ChromeWindowState) {
-    LaunchedEffect(window, chrome) {
+    LaunchedEffect(windows, window, chrome) {
+        if (isAwaited(windows = windows, window = window)) raise(chrome)
         window.focusRequests.collect { _ -> raise(chrome) }
     }
     LaunchedEffect(windows, window, chrome) {
         snapshotFlow { chrome.isFocused }.collect { isFocused -> report(windows = windows, window = window, isFocused) }
     }
 }
+
+private fun isAwaited(windows: WindowRouter, window: WindowHandle): Boolean =
+    window.part != null && windows.focused.value === window
 
 internal fun raise(chrome: ChromeWindowState) {
     if (!chrome.isFocused) chrome.requestFocus()

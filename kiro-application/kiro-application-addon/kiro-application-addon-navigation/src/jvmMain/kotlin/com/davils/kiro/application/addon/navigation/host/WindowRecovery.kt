@@ -37,8 +37,8 @@ public enum class WindowRecovery {
      * The window is built anew at the same place, with the pages it had and their controllers. Whatever its content
      * remembered itself is lost.
      *
-     * Whoever answers with it first takes away what failed, or the window fails again. After three times within ten
-     * seconds the window ends as with [Fail].
+     * Whoever answers with it first takes away what failed, or the window fails again. A window that was built anew too
+     * often within ten seconds ends as with [Fail]; three times are allowed unless the application says otherwise.
      *
      * @since 1.0.0
      */

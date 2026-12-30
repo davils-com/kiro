@@ -28,8 +28,27 @@ menu:
 
 leave:
   page: 'Opuścić tę stronę?'
+  view: 'Zamknąć tę kartę?'
   window: 'Zamknąć to okno?'
   application: 'Zakończyć działanie aplikacji?'
   description: Niezapisane zmiany zostaną utracone.
   confirm: Opuść
   stay: Zostań
+
+workspace:
+  close: Zamknij kartę
+  next: Następna karta
+  previous: Poprzednia karta
+  beside: Umieść kartę obok
+  below: Umieść kartę poniżej
+  detach: Otwórz kartę we własnym oknie
+  attach: Wróć do głównego okna
+  hide: Ukryj okna narzędzi
+  reload: Wczytaj ponownie
+  loading: Wczytywanie
+  missing: Tej zawartości teraz brakuje
+  missingText: Pojawi się, gdy tylko zostanie wczytana część, do której należy.
+  refused: Nie można otworzyć tej zawartości
+  refusedText: Być może brakuje uprawnienia albo wczytywanie się nie powiodło.
+  failed: Ta zawartość uległa awarii
+  failedText: Cała reszta działa dalej.

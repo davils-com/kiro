@@ -20,6 +20,7 @@ import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.link.internal.LinkResolver
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
+import com.davils.kiro.application.addon.navigation.stack.internal.links
 import com.davils.kiro.application.addon.navigation.state.NavigationSnapshot
 import com.davils.kiro.application.addon.navigation.state.WindowSnapshot
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
@@ -64,7 +65,8 @@ internal class Snapshots(
         captured: List<Pair<WindowHandleImpl, WindowSnapshot>>,
         places: Map<String, WindowGeometry>,
     ): NavigationSnapshot {
-        val focus = captured.indexOfFirst { pair -> pair.first === windows.focused.value }
+        val focused = windows.focused.value?.let(windows::handleOf)
+        val focus = captured.indexOfFirst { pair -> pair.first === focused?.host }
         return NavigationSnapshot(
             windows = captured.map { pair -> pair.second },
             focus = focus.coerceAtLeast(0),
@@ -73,16 +75,9 @@ internal class Snapshots(
     }
 
     private fun windowOf(handle: WindowHandleImpl): WindowSnapshot? {
-        val entries = handle.router.stack.value.entries
-        val covered = handle.watcher.base?.covered
-        val kept = entries.takeWhile { entry -> covered == null || entry.id in covered }.ifEmpty { entries }
-        val links = kept.map { entry -> entry.target.linkOf() }.takeWhileNotNull()
+        val links = handle.router.links()
         return links.takeIf { found -> found.isNotEmpty() }?.let { found ->
-            WindowSnapshot(
-                kind = handle.kind.id,
-                links = found.take(Limits.MAX_STACK_DEPTH),
-                geometry = handle.geometry.value,
-            )
+            WindowSnapshot(kind = handle.kind.id, links = found, geometry = handle.geometry.value)
         }
     }
 

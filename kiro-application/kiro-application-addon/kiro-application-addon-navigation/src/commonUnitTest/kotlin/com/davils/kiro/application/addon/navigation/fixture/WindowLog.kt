@@ -16,15 +16,39 @@
 
 package com.davils.kiro.application.addon.navigation.fixture
 
+import com.davils.kiro.application.addon.navigation.guard.Denial
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
+import com.davils.kiro.application.addon.navigation.state.SnapshotRefusal
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.internal.WindowObserver
+import com.davils.kiro.application.addon.navigation.workspace.internal.ViewSummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
 internal class WindowLog : WindowObserver {
     val opened: MutableStateFlow<List<WindowHandle>> = MutableStateFlow(emptyList())
     val closed: MutableStateFlow<List<Pair<WindowHandle, LeaveReason>>> = MutableStateFlow(emptyList())
+
+    val views: MutableStateFlow<List<ViewSummary>> = MutableStateFlow(emptyList())
+    val denied: MutableStateFlow<List<Denial>> = MutableStateFlow(emptyList())
+    val failures: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
+    val refusals: MutableStateFlow<List<SnapshotRefusal>> = MutableStateFlow(emptyList())
+
+    override fun viewChanged(window: WindowHandle, view: ViewSummary) {
+        views.update { found -> found + view }
+    }
+
+    override fun viewDenied(window: WindowHandle, destination: String, denial: Denial) {
+        denied.update { found -> found + denial }
+    }
+
+    override fun storeFailed(operation: String, cause: Throwable?) {
+        failures.update { found -> found + operation }
+    }
+
+    override fun refused(refusal: SnapshotRefusal) {
+        refusals.update { found -> found + refusal }
+    }
 
     override fun opened(window: WindowHandle, count: Int) {
         opened.update { found -> found + window }

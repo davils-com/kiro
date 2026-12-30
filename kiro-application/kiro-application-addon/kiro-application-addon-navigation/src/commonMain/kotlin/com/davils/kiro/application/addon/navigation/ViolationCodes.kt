@@ -304,4 +304,12 @@ public object ViolationCodes {
      * @since 1.0.0
      */
     public val UNKNOWN_ADDON: ViolationCode = ViolationCode("kiro.application.navigation.unknown-addon")
+
+    /**
+     * A tool window has parameters, so that nobody could open it from its button.
+     *
+     * @since 1.0.0
+     */
+    public val TOOL_WITH_PARAMETERS: ViolationCode =
+        ViolationCode("kiro.application.navigation.tool-with-parameters")
 }

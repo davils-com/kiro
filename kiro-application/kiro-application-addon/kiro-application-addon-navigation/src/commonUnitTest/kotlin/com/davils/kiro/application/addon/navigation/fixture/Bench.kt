@@ -23,7 +23,6 @@ import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.BackStack
 import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.StackOverflow
-import com.davils.kiro.application.addon.navigation.stack.internal.DestinationIndex
 import com.davils.kiro.application.addon.navigation.stack.internal.Homes
 import com.davils.kiro.application.addon.navigation.stack.internal.NavigationPipeline
 import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImpl
@@ -77,7 +76,7 @@ internal suspend fun bench(
         val journal = Journal()
         val environment = RouterEnvironment(
             scope = scope,
-            destinations = Directory(index = DestinationIndex(listOf(Home, ServerPage) + destinations), gone = gone),
+            destinations = Directory(known = listOf(Home, ServerPage) + destinations, gone = gone),
             timing = Timing(timeouts = timeouts),
             observer = journal,
             pipeline = pipeline,
