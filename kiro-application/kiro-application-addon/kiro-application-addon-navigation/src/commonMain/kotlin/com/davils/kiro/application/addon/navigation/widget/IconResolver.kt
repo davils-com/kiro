@@ -18,12 +18,8 @@ package com.davils.kiro.application.addon.navigation.widget
 
 import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.ui.icons.IconGraphic
-import com.davils.kiro.ui.icons.lucide.Lucide
-import com.davils.kiro.ui.icons.lucide.entries
-
-private val lucideByName: Map<String, IconGraphic> by lazy {
-    Lucide.entries.associate { entry -> entry.icon.name to entry.icon }
-}
+import com.davils.kiro.ui.icons.lucide.find
+import com.davils.kiro.ui.icons.lucide.Lucide as LucideIcons
 
 /**
  * Turns the [IconKey] of a menu node into the graphic a menu draws.
@@ -50,12 +46,12 @@ public fun interface IconResolver {
      */
     public companion object {
         /**
-         * Resolves a key by the name of a Lucide icon, such as `IconKey("server")`; the catalog of Lucide is read once,
-         * on the first key.
+         * Resolves a key by the name of a Lucide icon, such as `IconKey("server")`; only the icons that are
+         * asked for are read.
          *
          * @since 1.0.0
          */
-        public val Lucide: IconResolver = IconResolver { key -> lucideByName[key.name] }
+        public val Lucide: IconResolver = IconResolver { key -> LucideIcons.find(key.name) }
 
         /**
          * Resolves no key, for menus without icons.

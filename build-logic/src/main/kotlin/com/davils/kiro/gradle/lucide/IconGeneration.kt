@@ -22,6 +22,7 @@ import com.davils.kiro.gradle.lucide.svg.SvgReader
 import com.davils.kiro.gradle.lucide.svg.toPathData
 import com.davils.kiro.gradle.lucide.writer.CatalogWriter
 import com.davils.kiro.gradle.lucide.writer.IconFileWriter
+import com.davils.kiro.gradle.lucide.writer.LookupWriter
 import com.davils.kiro.gradle.lucide.writer.Provenance
 import com.squareup.kotlinpoet.FileSpec
 
@@ -31,7 +32,9 @@ internal object IconGeneration {
         requireUniqueProperties(named)
         val icons = withDistinctFileNames(named)
         val iconFiles = icons.map { icon -> IconFileWriter.write(icon = icon, packageName = packageName, provenance = provenance) }
-        return iconFiles + CatalogWriter.write(icons = icons, packageName = packageName, provenance = provenance)
+        val catalog = CatalogWriter.write(icons = icons, packageName = packageName, provenance = provenance)
+        val lookup = LookupWriter.write(icons = icons, packageName = packageName, provenance = provenance)
+        return iconFiles + catalog + lookup
     }
 
     private fun iconOf(source: LucideSource): LucideIcon? {

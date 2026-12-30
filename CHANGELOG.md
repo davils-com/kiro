@@ -73,7 +73,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   by a `ControlDensity` that is compact, regular or comfortable.
 - **Motion tokens for press, indicator, morph and stagger** in `Motion`.
 - **The Lucide icons in `kiro-ui-icons`.** Every icon of Lucide 1.97.0 that is not deprecated, generated from its SVG
-  by the build, with the `Icon` composable and a catalog for search.
+  by the build, with the `Icon` composable, a catalog for search and `Lucide.find`, which finds an icon by its name
+  and reads no other for it. The menus of `kiro-application-addon-navigation` use it.
 - **The components of Kiro in `kiro-ui-components`**, migrated from the user interface of Kide to Compose
   Multiplatform for the JVM and WebAssembly, without Material.
 - **New components in `kiro-ui-components`**, each with a style, a `StyleKey`, translated texts and examples in the

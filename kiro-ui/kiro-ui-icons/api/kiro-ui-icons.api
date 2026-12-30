@@ -4866,6 +4866,10 @@ public final class com/davils/kiro/ui/icons/lucide/LucideCatalogKt {
 	public static final fun getEntries (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Ljava/util/List;
 }
 
+public final class com/davils/kiro/ui/icons/lucide/LucideLookupKt {
+	public static final fun find (Lcom/davils/kiro/ui/icons/lucide/Lucide;Ljava/lang/String;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
 public final class com/davils/kiro/ui/icons/lucide/LuggageKt {
 	public static final fun getLuggage (Lcom/davils/kiro/ui/icons/lucide/Lucide;)Lcom/davils/kiro/ui/icons/IconGraphic;
 }

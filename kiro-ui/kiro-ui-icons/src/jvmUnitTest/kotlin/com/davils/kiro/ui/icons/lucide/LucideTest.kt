@@ -23,6 +23,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 
 private const val NON_DEPRECATED_ICONS: Int = 2196
@@ -58,6 +59,17 @@ class LucideTest : FunSpec({
             val markers = entries.flatMap { entry -> entry.tags + entry.categories }
 
             markers.filter { value -> value.startsWith("\$group:") || value.startsWith("\$extends:") }.shouldBeEmpty()
+        }
+    }
+
+    context("find") {
+        test("finds every icon of the catalog by its name") {
+            entries.filter { entry -> Lucide.find(entry.icon.name) !== entry.icon }.shouldBeEmpty()
+        }
+
+        test("finds nothing for an unknown and for a deprecated name") {
+            Lucide.find("no-such-icon").shouldBeNull()
+            Lucide.find("badge-cent").shouldBeNull()
         }
     }
 

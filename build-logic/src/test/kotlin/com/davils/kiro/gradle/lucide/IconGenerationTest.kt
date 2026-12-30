@@ -21,12 +21,12 @@ import com.davils.kiro.gradle.lucide.fixture.ARROW_METADATA
 import com.davils.kiro.gradle.lucide.fixture.ARROW_SVG
 import com.davils.kiro.gradle.lucide.fixture.DEPRECATED_METADATA
 import com.davils.kiro.gradle.lucide.writer.CATALOG_FILE
+import com.davils.kiro.gradle.lucide.writer.LOOKUP_FILE
 import com.davils.kiro.gradle.lucide.writer.Provenance
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import io.kotest.matchers.string.shouldNotContain
 
 private const val PACKAGE: String = "com.example.icons"
 
@@ -35,7 +35,7 @@ private const val ARROW: String = "arrow"
 
 class IconGenerationTest : FunSpec({
     context("generate") {
-        test("writes one file per icon in name order and the catalog last") {
+        test("writes one file per icon in name order and the catalog and the lookup last") {
             val sources = listOf(
                 LucideSource(name = "zap", svg = ARROW_SVG, metadata = ARROW_METADATA),
                 LucideSource(name = ARROW, svg = ARROW_SVG, metadata = ARROW_METADATA),
@@ -43,7 +43,7 @@ class IconGenerationTest : FunSpec({
 
             val files = IconGeneration.generate(sources = sources, packageName = PACKAGE, provenance = PROVENANCE)
 
-            files.map { file -> file.name } shouldBe listOf("Arrow", "Zap", CATALOG_FILE)
+            files.map { file -> file.name } shouldBe listOf("Arrow", "Zap", CATALOG_FILE, LOOKUP_FILE)
         }
 
         test("turns every shape into path data and keeps its fill") {
@@ -65,8 +65,8 @@ class IconGenerationTest : FunSpec({
 
             val files = IconGeneration.generate(sources = sources, packageName = PACKAGE, provenance = PROVENANCE)
 
-            files.map { file -> file.name } shouldBe listOf("Arrow", CATALOG_FILE)
-            files.last().toString() shouldNotContain "BadgeCent"
+            files.map { file -> file.name } shouldBe listOf("Arrow", CATALOG_FILE, LOOKUP_FILE)
+            files.none { file -> "BadgeCent" in file.toString() } shouldBe true
         }
 
         test("names the files of icons that differ only in case after their words") {
@@ -78,7 +78,7 @@ class IconGenerationTest : FunSpec({
 
             val files = IconGeneration.generate(sources = sources, packageName = PACKAGE, provenance = PROVENANCE)
 
-            files.map { file -> file.name } shouldBe listOf("Arrow", "Letter_S", "Letters", CATALOG_FILE)
+            files.map { file -> file.name } shouldBe listOf("Arrow", "Letter_S", "Letters", CATALOG_FILE, LOOKUP_FILE)
             files[1].toString() shouldContain "Lucide.LetterS"
         }
 
