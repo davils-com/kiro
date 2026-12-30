@@ -137,8 +137,10 @@ internal class VaultSession(
 
     fun waitOn() {
         val waiting = VaultState.Unusable(SecretFailure.Locked)
-        isWaiting = current.compareAndSet(expect = VaultState.Locked, update = waiting)
-        if (isWaiting) telemetry.waiting()
+        isWaiting = true
+        val isShown = current.compareAndSet(expect = VaultState.Locked, update = waiting)
+        if (isShown) return telemetry.waiting()
+        isWaiting = false
     }
 
     suspend fun lock() {
@@ -214,6 +216,7 @@ internal class VaultSession(
         protection = opened.guard.protection
         isBlind = opened.guarded.ledger == null
         val isNew = current.value != VaultState.Open
+        isWaiting = false
         current.value = VaultState.Open
         if (isNew) telemetry.opened(vault = opened, isWatched = !isBlind)
         locking?.cancel()

@@ -26,13 +26,18 @@ import com.davils.kiro.application.addon.secret.fixture.text
 import com.davils.kiro.application.addon.secret.fixture.vault
 import com.davils.kiro.application.addon.secret.keychain.KeychainFailure
 import com.davils.kiro.application.core.Application
+import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -50,6 +55,14 @@ private suspend fun waiting(studio: Studio, scope: CoroutineScope): Application 
     describe = { openWithin = 100.milliseconds },
 )
 
+private fun CoroutineScope.textOnceOpen(
+    vault: SecretVault,
+    dispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
+): Deferred<Outcome<String, SecretFailure>> = async(dispatcher) {
+    val _ = vault.state.first { state -> state == VaultState.Open }
+    vault.text()
+}
+
 class WaitingKeychainTest : FunSpec({
     context("a keychain that waits for the user") {
         test("does not hold up the start, and the vault opens when the user answers") {
@@ -66,6 +79,21 @@ class WaitingKeychainTest : FunSpec({
                 val _ = withTimeout(10.seconds) { application.vault.state.first { state -> state == VaultState.Open } }
                 application.host.health().status shouldBe HealthStatus.Up
                 application.vault.text().getOrNull() shouldBe "a"
+                application.stop().isClean shouldBe true
+            }
+        }
+
+        test("answers from the moment the vault is open") {
+            scoped { scope ->
+                val studio = Studio()
+                studio.opened(scope) { vault -> vault.put("a") }
+                val gate = CompletableDeferred<Unit>()
+                studio.keychain.onAccess = { gate.await() }
+                val application = waiting(studio, scope)
+                val vault = application.vault
+                val answer = scope.textOnceOpen(vault)
+                val _ = gate.complete(Unit)
+                withTimeout(10.seconds) { answer.await() }.getOrNull() shouldBe "a"
                 application.stop().isClean shouldBe true
             }
         }
