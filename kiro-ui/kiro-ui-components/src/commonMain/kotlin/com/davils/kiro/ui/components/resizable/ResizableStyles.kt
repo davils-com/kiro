@@ -91,5 +91,6 @@ internal fun defaultResizableStyle(theme: Theme): ResizableStyle = ResizableStyl
     gripColor = theme.colors.stroke.default,
     keyboardStep = KEYBOARD_STEP,
     contentMargin = CONTENT_MARGIN,
+    snapDistance = theme.spacing(steps = 2f),
     junctionLabel = ComponentTexts.resizable.junction.text(theme.formats),
 )

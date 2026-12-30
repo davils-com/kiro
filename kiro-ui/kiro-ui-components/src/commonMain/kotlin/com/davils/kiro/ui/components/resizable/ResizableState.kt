@@ -134,6 +134,12 @@ public class ResizableState(initialSizes: List<Float>) {
         sizes = moved(from = start, handle = handle, delta = delta)
     }
 
+    internal fun reachOf(handle: Int, delta: Float): Float {
+        val start = origin ?: sizes
+        val reached = moved(from = start, handle = handle, delta = delta)
+        return reached.take(handle + 1).sum() - start.take(handle + 1).sum()
+    }
+
     internal fun end() {
         origin = null
         isDragging = false

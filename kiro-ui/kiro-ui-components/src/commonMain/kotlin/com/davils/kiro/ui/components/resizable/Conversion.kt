@@ -18,5 +18,11 @@ package com.davils.kiro.ui.components.resizable
 
 import androidx.compose.runtime.Immutable
 
+private const val TOTAL: Float = 100f
+
 @Immutable
 internal data class Conversion(val sign: Float, val available: Float, val step: Float)
+
+internal fun Conversion.percentOf(pixels: Float): Float = sign * pixels / available * TOTAL
+
+internal fun Conversion.pixelsOf(percent: Float): Float = sign * percent / TOTAL * available

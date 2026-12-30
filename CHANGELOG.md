@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   place of the menu, at most ten hits by default, each with its path and the characters that match, and are moved
   through and taken with the keyboard. `SidebarSearchOptions` changes the limit, the filter and the texts, and while the
   sidebar is collapsed to its icons a button opens it for the search.
+- **The junctions of a `ResizablePanelGroup` snap together.** One that is released or clicked within
+  `ResizableStyle.snapDistance` of another one on the same handle joins it, and one junction then moves all three
+  handles. Both light up while a release would join them. Dragging one of the opposite handles or a double click takes
+  them apart until the next click near the other; Enter and the space bar do both from the keyboard.
 - **`TextSearch` in `kiro-translation-core`** finds texts without regard to case and accents, ranks them and tells which
   characters match.
 - **`MenuBreadcrumb` in `kiro-application-addon-navigation`** shows where the active page stands in a menu; its root and
@@ -963,8 +967,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Application.exit()` ends the process after `run()` or `stop()` as well**, with the exit code of that shutdown. It
   threw an `IllegalStateException`, although `Process` was installed. After a start that failed the exit code is that of
   a failure, with and without a user interface.
-- **The junctions of a `ResizablePanelGroup` no longer merge.** Two that came near each other became one, which ended
-  the drag; now each one moves only its own two handles.
+- **The junctions of a `ResizablePanelGroup` no longer merge while they are dragged.** Two that came near each other
+  became one, which ended the drag; now they join only once the pointer is released.
+- **The handles of a `ResizablePanelGroup` in a column have junctions as well**, where the handles of a nested row end on
+  them.
 - **A `DropZone` no longer flickers when the system reports a leave and an enter in a row**: `Modifier.dropTarget` shows
   a leave only after a moment.
 - **The content of a `Card` of a fixed height stays within its spacing**, so that it can be centered.

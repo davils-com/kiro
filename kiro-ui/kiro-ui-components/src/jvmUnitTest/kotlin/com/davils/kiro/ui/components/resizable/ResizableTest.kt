@@ -98,6 +98,7 @@ class ResizableTest : FunSpec({
             style.thickness shouldBe light.borders.thin
             style.hitArea shouldBe light.spacing(steps = 3f)
             style.gripLength shouldBe light.spacing(steps = 6f)
+            style.snapDistance shouldBe light.spacing(steps = 2f)
             style.gripThickness shouldBe light.spacing(1f)
             style.color shouldBe light.colors.stroke.default
             style.hoverColor shouldBe light.colors.accent.solid

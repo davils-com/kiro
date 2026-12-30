@@ -54,8 +54,13 @@ private const val TOTAL: Float = 100f
  * Lays out panels in a row or a column, separated by handles that the user drags to share the space between them.
  *
  * The sizes of the panels come from [state], in percent of the space that the handles leave. A handle can also be
- * focused and moved with the arrow keys. Where the handles of nested groups meet, a junction moves both at once.
- * Changes of the sizes animate, except while a handle is dragged.
+ * focused and moved with the arrow keys. Changes of the sizes animate, except while a handle is dragged.
+ *
+ * Where the handles of nested groups meet, a junction moves both at once. A junction that is released or clicked within
+ * [ResizableStyle.snapDistance] of another one on the same handle snaps to it, and both become one junction that moves
+ * all three handles. Dragging one of the two opposite handles beside the junction or a double click on it takes them
+ * apart, and they stay apart until one of the junctions is released or clicked near the other again. The Enter key and
+ * the space bar join and part the focused junction.
  *
  * @param state the sizes of the panels, one for each panel that [content] declares.
  * @param modifier the modifier of the group.
@@ -88,12 +93,9 @@ public fun ResizablePanelGroup(
     val conversion = rememberUpdatedState(
         Conversion(sign = sign, available = maxOf(a = length.floatValue - handles, b = 1f), step = style.keyboardStep),
     )
-    val actions = remember(
-        state,
-        panels.size,
-    ) { List(panels.size - 1) { index -> actionsOf(state, index, conversion) } }
-    DisposableEffect(coordinator, actions) { onDispose { actions.forEach(coordinator::remove) } }
     val shown = animatedSizes(target = state.sizes, isInstant = state.isDragging, spec = theme.spatialSpring())
+    val actions = rememberActions(state = state, count = panels.size - 1, conversion = conversion, shown = shown)
+    DisposableEffect(coordinator, actions) { onDispose { actions.forEach(coordinator::remove) } }
     val root = Modifier.onGloballyPositioned(coordinator::anchor).takeIf { parent == null } ?: Modifier
     CompositionLocalProvider(LocalResizableCoordinator provides coordinator) {
         Box(modifier = modifier.then(root)) {
@@ -107,7 +109,7 @@ public fun ResizablePanelGroup(
                             ResizableHandle(
                                 orientation = orientation,
                                 isGripShown = isGripShown,
-                                actions = handle,
+                                actions = coordinator.loosening(handle),
                                 onPlaced = { layout ->
                                     coordinator.place(
                                         isVerticalLine = isHorizontal,
@@ -142,17 +144,36 @@ private fun keptOf(panels: List<ResizablePanel>, state: ResizableState, style: R
         onMeasure = { contents -> state.contentSizes = contents },
     )
 
-private fun actionsOf(state: ResizableState, index: Int, conversion: State<Conversion>): HandleActions = HandleActions(
+@Composable
+private fun rememberActions(
+    state: ResizableState,
+    count: Int,
+    conversion: State<Conversion>,
+    shown: State<List<Float>>,
+): List<HandleActions> = remember(state, count) {
+    List(count) { index -> actionsOf(state = state, index = index, conversion = conversion, shown = shown) }
+}
+
+private fun actionsOf(
+    state: ResizableState,
+    index: Int,
+    conversion: State<Conversion>,
+    shown: State<List<Float>>,
+): HandleActions = HandleActions(
     begin = state::begin,
-    dragTo = { pixels ->
-        val current = conversion.value
-        state.dragTo(handle = index, delta = current.sign * pixels / current.available * TOTAL)
-    },
+    dragTo = { pixels -> state.dragTo(handle = index, delta = conversion.value.percentOf(pixels)) },
     end = state::end,
     nudge = { direction ->
         val current = conversion.value
         state.resize(handle = index, delta = current.sign * direction * current.step)
     },
+    moveBy = { pixels -> state.resize(handle = index, delta = conversion.value.percentOf(pixels)) },
+    reachOf = { pixels ->
+        val current = conversion.value
+        current.pixelsOf(state.reachOf(handle = index, delta = current.percentOf(pixels)))
+    },
+    step = { conversion.value.available * conversion.value.step / TOTAL },
+    isResting = { !state.isDragging && shown.value == state.sizes },
 )
 
 @Composable
@@ -182,6 +203,7 @@ private suspend fun transition(
     animate(initialValue = 0f, targetValue = 1f, animationSpec = spec) { progress, _ ->
         onFrame(from.zip(to) { start, end -> start + (end - start) * progress })
     }
+    onFrame(to)
 }
 
 private fun signOf(isReversed: Boolean): Float {

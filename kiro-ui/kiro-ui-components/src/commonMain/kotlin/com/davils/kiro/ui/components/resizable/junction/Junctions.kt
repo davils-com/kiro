@@ -16,38 +16,24 @@
 
 package com.davils.kiro.ui.components.resizable.junction
 
-import androidx.compose.ui.geometry.Offset
-import kotlin.math.abs
-
-internal fun junctionsOf(spots: List<HandleSpot>, tolerance: Float): List<Junction> {
-    val columns = spots.filter { spot -> spot.isVerticalLine }
-    val rows = spots.filterNot { spot -> spot.isVerticalLine }
-    return columns.flatMap { column ->
-        rows.mapNotNull { row -> junctionOf(column = column, row = row, tolerance = tolerance) }
+internal fun junctionsOf(
+    crossings: List<Crossing>,
+    joined: Set<Set<HandleActions>> = emptySet(),
+    lead: Set<HandleActions> = emptySet(),
+): List<Junction> {
+    val groups = crossings.fold(emptyList<List<Crossing>>()) { known, crossing ->
+        val group = known.firstOrNull { members -> isMember(crossing = crossing, members = members, joined = joined) }
+        known.minusElement(group.orEmpty()).plusElement(group.orEmpty() + crossing)
     }
+    return groups.map { members -> junctionOf(members = members, lead = lead) }
 }
 
-private fun junctionOf(column: HandleSpot, row: HandleSpot, tolerance: Float): Junction? {
-    val point = Offset(x = column.bounds.center.x, y = row.bounds.center.y)
-    val isMeeting = isOnColumn(point = point, column = column, tolerance = tolerance) &&
-        isOnRow(point = point, row = row, tolerance = tolerance)
-    val isEnd = isEnd(point = point, row = row, tolerance = tolerance)
-    val isJoined = isEnd || isCrossing(point = point, column = column, row = row)
-    if (!(isMeeting && isJoined)) return null
-    return Junction(point = point, column = column.actions, row = row.actions)
-}
+private fun isMember(crossing: Crossing, members: List<Crossing>, joined: Set<Set<HandleActions>>): Boolean =
+    members.any { member -> bondOf(from = member, to = crossing)?.lines in joined }
 
-private fun isOnColumn(point: Offset, column: HandleSpot, tolerance: Float): Boolean =
-    point.y >= column.bounds.top - tolerance && point.y <= column.bounds.bottom + tolerance
-
-private fun isOnRow(point: Offset, row: HandleSpot, tolerance: Float): Boolean =
-    point.x >= row.bounds.left - tolerance && point.x <= row.bounds.right + tolerance
-
-private fun isEnd(point: Offset, row: HandleSpot, tolerance: Float): Boolean =
-    abs(row.bounds.left - point.x) <= tolerance || abs(row.bounds.right - point.x) <= tolerance
-
-private fun isCrossing(point: Offset, column: HandleSpot, row: HandleSpot): Boolean {
-    val isInsideRow = point.x > row.bounds.left && point.x < row.bounds.right
-    val isInsideColumn = point.y > column.bounds.top && point.y < column.bounds.bottom
-    return isInsideRow && isInsideColumn
+private fun junctionOf(members: List<Crossing>, lead: Set<HandleActions>): Junction {
+    val first = members.firstOrNull { member -> member.lines == lead } ?: members.first()
+    val columns = members.map { member -> member.column.actions }
+    val rows = members.map { member -> member.row.actions }
+    return Junction(key = first.lines, point = first.point, columns = columns.distinct(), rows = rows.distinct())
 }

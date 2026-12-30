@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.Dp
  * @property keyboardStep how far an arrow key moves a handle, in percent.
  * @property contentMargin the margin a handle keeps to the content of a panel that is kept, as a share of the size
  * of that content on each side.
+ * @property snapDistance how near a junction has to be released or clicked to another one to snap to it, so that both
+ * become one that moves all of their handles; `0.dp` never snaps.
  * @property junctionLabel the text that describes a junction to assistive technologies.
  * @since 1.0.0
  */
@@ -54,6 +56,7 @@ public class ResizableStyle(
     public val gripColor: Color,
     public val keyboardStep: Float,
     public val contentMargin: Float,
+    public val snapDistance: Dp,
     public val junctionLabel: String,
 ) {
     /**
@@ -74,6 +77,7 @@ public class ResizableStyle(
         gripColor: Color = this.gripColor,
         keyboardStep: Float = this.keyboardStep,
         contentMargin: Float = this.contentMargin,
+        snapDistance: Dp = this.snapDistance,
         junctionLabel: String = this.junctionLabel,
     ): ResizableStyle = ResizableStyle(
         thickness = thickness,
@@ -88,6 +92,7 @@ public class ResizableStyle(
         gripColor = gripColor,
         keyboardStep = keyboardStep,
         contentMargin = contentMargin,
+        snapDistance = snapDistance,
         junctionLabel = junctionLabel,
     )
 
@@ -108,6 +113,7 @@ public class ResizableStyle(
         "gripColor=$gripColor, " +
         "keyboardStep=$keyboardStep, " +
         "contentMargin=$contentMargin, " +
+        "snapDistance=$snapDistance, " +
         "junctionLabel=$junctionLabel)"
 
     private fun values(): List<Any?> = listOf(
@@ -123,6 +129,7 @@ public class ResizableStyle(
         gripColor,
         keyboardStep,
         contentMargin,
+        snapDistance,
         junctionLabel,
     )
 }

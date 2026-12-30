@@ -24,4 +24,8 @@ internal data class HandleActions(
     val dragTo: (Float) -> Unit,
     val end: () -> Unit,
     val nudge: (Float) -> Unit,
+    val moveBy: (Float) -> Unit,
+    val reachOf: (Float) -> Float,
+    val step: () -> Float,
+    val isResting: () -> Boolean,
 )
