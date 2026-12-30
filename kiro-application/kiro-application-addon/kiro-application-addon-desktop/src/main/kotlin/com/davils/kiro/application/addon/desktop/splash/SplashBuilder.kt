@@ -23,6 +23,7 @@ import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kiro.application.addon.desktop.internal.ControlledSplash
 import com.davils.kiro.application.addon.desktop.internal.SplashLook
+import com.davils.kiro.application.addon.desktop.internal.SplashTimes
 import com.davils.kiro.application.addon.desktop.internal.Step
 import com.davils.kiro.application.addon.desktop.texts.DesktopTexts
 import com.davils.kiro.application.core.controller.Controller
@@ -132,6 +133,21 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
      * @since 1.0.0
      */
     public var minimumDuration: Duration = 1.seconds
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * How long the splash screen goes on undisturbed once the addons run, before the windows are built behind it; they
+     * are built at once by default.
+     *
+     * Building the first window holds the interface up for a moment. A content that moves sets the time until it is at
+     * rest, so that nobody sees it stop.
+     *
+     * @since 1.0.0
+     */
+    public var settleDuration: Duration = Duration.ZERO
         set(value) {
             checkOpen()
             field = value
@@ -291,7 +307,7 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
         edition = edition,
         vendor = vendor,
         copyright = copyright,
-        minimumDuration = minimumDuration,
+        times = SplashTimes(minimum = minimumDuration, settle = settleDuration),
         steps = steps.toList(),
         failure = failure,
         look = SplashLook(icon = icon, style = style, isAlwaysOnTop = isAlwaysOnTop, content = content),

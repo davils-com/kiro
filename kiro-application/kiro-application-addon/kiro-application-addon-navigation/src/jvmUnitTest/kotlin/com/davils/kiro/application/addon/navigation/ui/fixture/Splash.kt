@@ -29,6 +29,7 @@ import kotlin.time.Duration
 internal class Splash(
     override val minimumDuration: Duration = Duration.ZERO,
     override val addons: Set<AddonId> = emptySet(),
+    override val settleDuration: Duration = Duration.ZERO,
 ) : StartScreen {
     @Volatile
     var start: ApplicationStart? = null

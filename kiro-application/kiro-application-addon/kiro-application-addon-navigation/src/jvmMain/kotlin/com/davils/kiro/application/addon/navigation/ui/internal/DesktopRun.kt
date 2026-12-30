@@ -64,6 +64,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -185,9 +186,30 @@ internal class DesktopRun(
 
     private suspend fun ran(begun: TimeMark, isConcluded: Boolean): Outcome<ShutdownReport, StartFailure> {
         if (isConcluded) return concluded()
+        if (isSettled()) open(begun)
+        return Outcome.Success(application.shutdown.awaitTermination())
+    }
+
+    private suspend fun isSettled(): Boolean {
+        val settling = screen?.settleDuration ?: Duration.ZERO
+        if (settling <= Duration.ZERO) return true
+        rest(settling)
+        return !dismissed.isCompleted && !application.shutdown.isStarted
+    }
+
+    private suspend fun rest(settling: Duration) = coroutineScope {
+        val resting = launch { delay(settling) }
+        val closing = launch {
+            dismissed.await()
+            resting.cancel()
+        }
+        resting.join()
+        closing.cancel()
+    }
+
+    private suspend fun open(begun: TimeMark) {
         isOpen = true
         if (isStartShown) handOver(begun)
-        return Outcome.Success(application.shutdown.awaitTermination())
     }
 
     private suspend fun concluded(): Outcome<ShutdownReport, StartFailure> {

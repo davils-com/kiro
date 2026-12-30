@@ -175,6 +175,7 @@ class DesktopTest : FunSpec({
                     vendor = "a\nb"
                     copyright = "a".repeat(Limits.MAX_TEXT_LENGTH + 1)
                     minimumDuration = 1.hours
+                    settleDuration = -1.hours
                     step(Billing, "")
                     step(Billing.id, "Again")
                 }
@@ -183,6 +184,7 @@ class DesktopTest : FunSpec({
                 "splash.vendor" to ViolationCodes.INVALID_TEXT.value,
                 "splash.copyright" to ViolationCodes.INVALID_TEXT.value,
                 "splash.minimumDuration" to ViolationCodes.INVALID_DURATION.value,
+                "splash.settleDuration" to ViolationCodes.INVALID_DURATION.value,
                 "splash.steps[0].label" to ViolationCodes.INVALID_TEXT.value,
                 "splash.steps" to ViolationCodes.DUPLICATE_STEP.value,
             )

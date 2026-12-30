@@ -39,6 +39,8 @@ internal class SplashScreen(
 ) : StartScreen {
     override val minimumDuration: Duration get() = splash.minimumDuration
 
+    override val settleDuration: Duration get() = splash.settleDuration
+
     override val addons: Set<AddonId> = splash.steps.map { step -> step.addon }.toSet()
 
     @Composable

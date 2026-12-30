@@ -20,11 +20,13 @@ import com.davils.kaddon.core.StartFailure
 import com.davils.kiro.application.addon.desktop.Limits
 import com.davils.kiro.application.addon.desktop.ViolationCodes
 import com.davils.kiro.application.addon.desktop.internal.SplashLook
+import com.davils.kiro.application.addon.desktop.internal.SplashTimes
 import com.davils.kiro.application.addon.desktop.internal.Step
 import com.davils.kiro.application.addon.desktop.internal.line
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
+import kotlin.reflect.KProperty
 import kotlin.time.Duration
 
 /**
@@ -38,7 +40,7 @@ import kotlin.time.Duration
  * @property edition the edition, or `null` for none.
  * @property vendor the name of the vendor, or `null` for none.
  * @property copyright the copyright notice, or `null` for none.
- * @property minimumDuration how long the splash screen shows at least.
+ * @param times how long the splash screen shows at least and goes on once the addons run.
  * @param steps the named steps.
  * @param failure returns the text of a failed start.
  * @param look the icon, the style and the content of the window, and whether it stays above others.
@@ -51,11 +53,25 @@ public class SplashConfiguration internal constructor(
     public val edition: String?,
     public val vendor: String?,
     public val copyright: String?,
-    public val minimumDuration: Duration,
+    times: SplashTimes,
     internal val steps: List<Step>,
     internal val failure: (StartFailure) -> Message,
     internal val look: SplashLook,
 ) : Validatable {
+    /**
+     * How long the splash screen shows at least.
+     *
+     * @since 1.0.0
+     */
+    public val minimumDuration: Duration = times.minimum
+
+    /**
+     * How long the splash screen goes on once the addons run, before the windows are built behind it.
+     *
+     * @since 1.0.0
+     */
+    public val settleDuration: Duration = times.settle
+
     /**
      * Whether the splash screen stays above the windows of every application.
      *
@@ -70,14 +86,8 @@ public class SplashConfiguration internal constructor(
         line(::edition, edition)
         line(::vendor, vendor)
         line(::copyright, copyright)
-        val isAllowed = minimumDuration in Duration.ZERO..Limits.MAX_MINIMUM_DURATION
-        if (!isAllowed) {
-            fail(
-                ::minimumDuration,
-                "must not be negative or longer than ${Limits.MAX_MINIMUM_DURATION}",
-                ViolationCodes.INVALID_DURATION,
-            )
-        }
+        duration(::minimumDuration, minimumDuration)
+        duration(::settleDuration, settleDuration)
         validateSteps()
     }
 
@@ -88,6 +98,16 @@ public class SplashConfiguration internal constructor(
      * @since 1.0.0
      */
     override fun toString(): String = "SplashConfiguration(steps=${steps.size}, minimumDuration=$minimumDuration)"
+
+    private fun ValidationScope.duration(property: KProperty<*>, value: Duration) {
+        val isAllowed = value in Duration.ZERO..Limits.MAX_MINIMUM_DURATION
+        if (isAllowed) return
+        fail(
+            property,
+            "must not be negative or longer than ${Limits.MAX_MINIMUM_DURATION}",
+            ViolationCodes.INVALID_DURATION,
+        )
+    }
 
     private fun ValidationScope.validateSteps() {
         each(::steps, steps) { step -> line(step::label, step.label.literal) }

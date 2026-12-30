@@ -578,7 +578,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The `Desktop` addon in `kiro-application-addon-desktop`**, `com.davils.kiro.desktop`, on the JVM only:
   - `splash { }` shows the start of the application from before its first addon starts until its first window drew
     itself, with the addons that have a `step` by name and every addon in the progress, for a `minimumDuration`, with
-    any content, and stays with a text when the start fails. `isAlwaysOnTop` keeps it above all other windows.
+    any content, and stays with a text when the start fails. `isAlwaysOnTop` keeps it above all other windows, and
+    `settleDuration` lets an animated splash come to rest before the windows are built behind it.
   - `tray { }` shows the icon, the menu with `show`, `quit` and every entry of a Kiro menu; other addons add entries
     through `TrayEntries`. What its callbacks throw is contained and reported.
   - `notifications { }` sends the notifications of the operating system, through D-Bus on Linux, the notification center

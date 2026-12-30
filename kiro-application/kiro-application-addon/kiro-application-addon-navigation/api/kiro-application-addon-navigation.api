@@ -1573,6 +1573,7 @@ public abstract interface class com/davils/kiro/application/addon/navigation/ui/
 	public abstract fun Content (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/ui/ApplicationStart;Landroidx/compose/runtime/Composer;I)V
 	public abstract fun getAddons ()Ljava/util/Set;
 	public abstract fun getMinimumDuration-UwyO8pc ()J
+	public fun getSettleDuration-UwyO8pc ()J
 }
 
 public final class com/davils/kiro/application/addon/navigation/widget/BadgesKt {

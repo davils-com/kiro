@@ -38,6 +38,16 @@ public interface StartScreen {
     public val minimumDuration: Duration
 
     /**
+     * How long the screen goes on undisturbed once the addons run, before the windows are built behind it.
+     *
+     * Building the first window holds the interface up for a moment, and an animation of the screen with it. A screen
+     * that moves asks for the time until it is at rest. The windows are built at once by default.
+     *
+     * @since 1.0.0
+     */
+    public val settleDuration: Duration get() = Duration.ZERO
+
+    /**
      * The addons the screen names, such as those it shows as steps. An application that does not install one of them
      * is refused.
      *

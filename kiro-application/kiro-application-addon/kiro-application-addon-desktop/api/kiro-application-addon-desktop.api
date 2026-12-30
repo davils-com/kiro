@@ -225,6 +225,7 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashBuilde
 	public final fun getEdition ()Ljava/lang/String;
 	public final fun getMinimumDuration-UwyO8pc ()J
 	public final fun getName ()Ljava/lang/String;
+	public final fun getSettleDuration-UwyO8pc ()J
 	protected fun getSubject ()Ljava/lang/String;
 	public final fun getSubtitle ()Ljava/lang/String;
 	public final fun getVendor ()Ljava/lang/String;
@@ -236,6 +237,7 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashBuilde
 	public final fun setEdition (Ljava/lang/String;)V
 	public final fun setMinimumDuration-LRDsOJo (J)V
 	public final fun setName (Ljava/lang/String;)V
+	public final fun setSettleDuration-LRDsOJo (J)V
 	public final fun setSubtitle (Ljava/lang/String;)V
 	public final fun setVendor (Ljava/lang/String;)V
 	public final fun setVersion (Ljava/lang/String;)V
@@ -254,6 +256,7 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashConfig
 	public final fun getEdition ()Ljava/lang/String;
 	public final fun getMinimumDuration-UwyO8pc ()J
 	public final fun getName ()Ljava/lang/String;
+	public final fun getSettleDuration-UwyO8pc ()J
 	public final fun getSubtitle ()Lcom/davils/kiro/translation/core/message/Message;
 	public final fun getVendor ()Ljava/lang/String;
 	public final fun getVersion ()Ljava/lang/String;

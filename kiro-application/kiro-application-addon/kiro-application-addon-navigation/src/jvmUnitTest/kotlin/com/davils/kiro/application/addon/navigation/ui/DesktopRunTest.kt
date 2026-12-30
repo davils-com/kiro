@@ -190,6 +190,36 @@ class DesktopRunTest : FunSpec({
             }
         }
 
+        test("builds its windows only once its start screen had the time it asks for") {
+            val splash = Splash(settleDuration = SHORTEST)
+            stageUiTest(describe = { addons = { install(splashAddon(splash)) } }) { stage ->
+                mainClock.autoAdvance = false
+                waitUntil(timeoutMillis = WAIT) { stage.isRunning }
+                mainClock.advanceTimeBy(SECOND)
+                onNodeWithText(SPLASH).assertExists()
+                stage.windows.visibilities shouldBe emptyList()
+                waitUntil(timeoutMillis = WAIT) {
+                    mainClock.advanceTimeBy(SECOND)
+                    stage.windows.titles == listOf(HOME)
+                }
+                mainClock.autoAdvance = true
+                waitForGone(SPLASH)
+            }
+        }
+
+        test("never builds its windows when the user closes the start screen before") {
+            val splash = Splash(settleDuration = SHORTEST)
+            stageUiTest(describe = { addons = { install(splashAddon(splash)) } }) { stage ->
+                mainClock.autoAdvance = false
+                waitUntil(timeoutMillis = WAIT) { stage.isRunning }
+                mainClock.advanceTimeBy(SECOND)
+                runOnIdle { checkNotNull(splash.start).onClose() }
+                mainClock.autoAdvance = true
+                waitUntil(timeoutMillis = WAIT) { stage.hasExited }
+                stage.windows.visibilities shouldBe emptyList()
+            }
+        }
+
         test("never shows its windows when the user closes the start screen while they wait behind it") {
             val splash = Splash(minimumDuration = SHORTEST)
             stageUiTest(describe = { addons = { install(splashAddon(splash)) } }) { stage ->

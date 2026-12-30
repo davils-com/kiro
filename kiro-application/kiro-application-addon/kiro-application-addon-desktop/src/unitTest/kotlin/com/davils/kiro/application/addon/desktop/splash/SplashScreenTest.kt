@@ -257,11 +257,13 @@ class SplashScreenTest : FunSpec({
             val size = DpSize(width = 320.dp, height = 200.dp)
             val screen = screenOf {
                 minimumDuration = 3.seconds
+                settleDuration = 2.seconds
                 icon { icon }
                 style { splashWindowStyle().copy(size = size) }
                 content { start -> Text(text = "$start") }
             }
             screen.minimumDuration shouldBe 3.seconds
+            screen.settleDuration shouldBe 2.seconds
             val host = DetachedWindowHost()
             runComposeUiTest {
                 show(screen = screen, start = ApplicationStart(addons = emptyMap()), host = host)
@@ -271,6 +273,7 @@ class SplashScreenTest : FunSpec({
             spec.options.icon shouldBe icon
             spec.state.size shouldBe size
             screenOf { minimumDuration = Duration.ZERO }.minimumDuration shouldBe Duration.ZERO
+            screenOf {}.settleDuration shouldBe Duration.ZERO
         }
     }
 })
