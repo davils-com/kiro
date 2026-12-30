@@ -6741,7 +6741,7 @@ public final class com/davils/kiro/ui/components/sidebar/search/SidebarSearchSty
 }
 
 public final class com/davils/kiro/ui/components/sidebar/tree/SidebarTreeKt {
-	public static final fun SidebarTree (Lcom/davils/kiro/ui/components/sidebar/tree/SidebarTreeState;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/sidebar/SidebarStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun SidebarTree (Lcom/davils/kiro/ui/components/sidebar/tree/SidebarTreeState;Landroidx/compose/ui/Modifier;ZLcom/davils/kiro/ui/components/sidebar/SidebarStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
 public abstract interface class com/davils/kiro/ui/components/sidebar/tree/SidebarTreeScope {

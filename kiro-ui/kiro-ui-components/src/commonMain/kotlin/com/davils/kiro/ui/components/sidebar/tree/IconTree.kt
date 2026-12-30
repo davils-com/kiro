@@ -71,12 +71,7 @@ private fun <T> IconNode(node: TreeNode<T>, state: SidebarTreeState<T>, style: S
     when (node) {
         is TreeNode.Leaf<T> -> {
             SidebarMenuButton(
-                onClick = {
-                    if (node.isEnabled) {
-                        state.select(node.value)
-                        node.onClick()
-                    }
-                },
+                onClick = { if (node.isEnabled) node.onClick() },
                 modifier = named(node.label).then(dimmed(isEnabled = node.isEnabled, style = style)),
                 isActive = isActive,
                 tooltip = node.label,
@@ -143,10 +138,7 @@ private fun <T> MenuScope.nodeOf(node: TreeNode<T>, state: SidebarTreeState<T>) 
         is TreeNode.Leaf<T> -> {
             item(
                 label = node.label,
-                onClick = {
-                    state.select(node.value)
-                    node.onClick()
-                },
+                onClick = node.onClick,
                 enabled = node.isEnabled,
                 icon = node.icon,
             )

@@ -74,13 +74,16 @@ private const val QUARTER_TURN: Float = 90f
  * A tree of navigation items in a [com.davils.kiro.ui.components.sidebar.Sidebar], with branches that expand and
  * collapse.
  *
- * Clicking an item selects it, clicking a branch expands or collapses it. The arrow keys move the focus between the
- * visible rows and expand, enter, collapse or leave branches. While the sidebar is collapsed to its icons, the tree
- * shows one icon button per top-level node, and a branch opens its children in a menu at its end.
+ * Clicking an item selects it, clicking a branch expands or collapses it. Where something else decides which item is
+ * the current one, such as a navigation that can be refused, turn [isSelectedOnClick] off and select the item through
+ * the state. The arrow keys move the focus between the visible rows and expand, enter, collapse or leave branches.
+ * While the sidebar is collapsed to its icons, the tree shows one icon button per top-level node, and a branch opens
+ * its children in a menu at its end.
  *
  * @param T the type of the values that identify the nodes.
  * @param state the selected node and the expanded branches.
  * @param modifier the modifier of the tree.
+ * @param isSelectedOnClick whether a click on an item selects it. If `false`, a click only calls the item.
  * @param style the style of the sidebar, by default the style of the theme.
  * @param content declares the items and the branches of the tree.
  * @since 1.0.0
@@ -89,10 +92,12 @@ private const val QUARTER_TURN: Float = 90f
 public fun <T> SidebarTree(
     state: SidebarTreeState<T>,
     modifier: Modifier = Modifier,
+    isSelectedOnClick: Boolean = true,
     style: SidebarStyle = sidebarStyle(),
     content: SidebarTreeScope<T>.() -> Unit,
 ) {
-    val items = TreeScope<T>().apply(content).items
+    val onSelect: (T) -> Unit = { value -> if (isSelectedOnClick) state.select(value) }
+    val items = TreeScope(onSelect).apply(content).items
     SideEffect {
         state.parents = parentsOf(items)
         state.branches = branchesOf(items)
@@ -162,10 +167,8 @@ private fun <T> TreeNodeView(node: TreeNode<T>, depth: Int, context: TreeContext
                 focus = focus,
                 context = context,
                 isEnabled = node.isEnabled,
-            ) {
-                context.state.select(node.value)
-                node.onClick()
-            }
+                onClick = node.onClick,
+            )
         }
 
         is TreeNode.Branch<T> -> {

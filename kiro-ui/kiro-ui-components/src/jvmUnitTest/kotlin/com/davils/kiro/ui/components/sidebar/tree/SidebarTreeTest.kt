@@ -139,6 +139,31 @@ class SidebarTreeTest : FunSpec({
             }
         }
 
+        test("leaves the selection to its caller when a click is not to select") {
+            val state = SidebarTreeState(selected = HOME)
+            val opened = runRecordingComposeUiTest(initial = "") { record ->
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        SidebarProvider(state = SidebarState()) {
+                            Sidebar {
+                                SidebarContent {
+                                    SidebarTree(state = state, isSelectedOnClick = false) { workspace { record(it) } }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                onNodeWithText(PROJECTS).performClick()
+                waitForIdle()
+                onNodeWithText(KIDE).performClick()
+                waitForIdle()
+            }
+
+            opened shouldBe KIDE
+            state.selected shouldBe HOME
+        }
+
         test("opens nested branches, selects leaves and walks the tree with the keyboard") {
             val state = SidebarTreeState<String>(selected = KIDE)
             val opened = runRecordingComposeUiTest(initial = "") { record ->

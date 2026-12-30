@@ -18,7 +18,7 @@ package com.davils.kiro.ui.components.sidebar.tree
 
 import com.davils.kiro.ui.icons.IconGraphic
 
-internal class TreeScope<T> : SidebarTreeScope<T> {
+internal class TreeScope<T>(private val onSelect: (T) -> Unit) : SidebarTreeScope<T> {
     private val collected = mutableListOf<TreeItem<T>>()
 
     val items: List<TreeItem<T>>
@@ -38,7 +38,10 @@ internal class TreeScope<T> : SidebarTreeScope<T> {
             icon = icon,
             badge = badge,
             isEnabled = enabled,
-            onClick = onClick,
+            onClick = {
+                onSelect(value)
+                onClick()
+            },
         )
     }
 
@@ -49,7 +52,7 @@ internal class TreeScope<T> : SidebarTreeScope<T> {
         badge: String?,
         content: SidebarTreeScope<T>.() -> Unit,
     ) {
-        val children = TreeScope<T>().apply(content).items
+        val children = TreeScope(onSelect).apply(content).items
         collected += TreeNode.Branch(value = value, label = label, icon = icon, badge = badge, children = children)
     }
 
