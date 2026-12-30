@@ -110,6 +110,27 @@ datePicker:
 dialog:
   close: إغلاق
 
+docking:
+  close: إغلاق
+  closeOthers: إغلاق البقية
+  closeAll: إغلاق الكل
+  splitRight: تقسيم إلى اليمين
+  splitLeft: تقسيم إلى اليسار
+  splitDown: تقسيم إلى الأسفل
+  nextGroup: نقل إلى المجموعة التالية
+  toTabs: نقل إلى علامات التبويب
+  toRight: نقل إلى الحافة اليمنى
+  toLeft: نقل إلى الحافة اليسرى
+  toBottom: نقل إلى الحافة السفلية
+  detach: فتح في نافذة مستقلة
+  attach: العودة إلى النافذة الرئيسية
+  hide: إخفاء
+  hideIcon: إخفاء الأيقونة
+  icons: اختيار الأيقونات المعروضة
+  tabs: كل علامات التبويب
+  actions: 'إجراءات {$name}'
+  closeNamed: 'إغلاق {$name}'
+
 drawer:
   resize: تغيير الارتفاع
 

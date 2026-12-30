@@ -26,12 +26,13 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.positionChange
 import com.davils.kore.core.annotation.DavilsInternal
 
 /**
- * Follows a pointer that drags something out of a content that scrolls. A mouse drags as soon as it moves, a finger
- * after a long press, so that one that scrolls the page moves nothing.
+ * Follows a pointer that drags something out of a content that scrolls. A mouse drags as soon as it moves with its
+ * primary button, a finger after a long press, so that one that scrolls the page moves nothing.
  *
  * @param onStart called when the drag begins.
  * @param onEnd called when the drag ends, with whether the pointer was lifted; `false` when another gesture took it.
@@ -47,7 +48,8 @@ public suspend fun PointerInputScope.detectHeldDrags(
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         var amount = Offset.Zero
-        val held = awaitHold(down) { over -> amount = over }
+        val isDragging = down.type != PointerType.Mouse || currentEvent.buttons.isPrimaryPressed
+        val held = down.takeIf { isDragging }?.let { found -> awaitHold(found) { over -> amount = over } }
         if (held != null) {
             onStart()
             onDrag(held, amount)

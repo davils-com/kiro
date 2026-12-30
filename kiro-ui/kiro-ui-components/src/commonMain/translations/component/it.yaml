@@ -110,6 +110,27 @@ datePicker:
 dialog:
   close: Chiudi
 
+docking:
+  close: Chiudi
+  closeOthers: Chiudi le altre
+  closeAll: Chiudi tutto
+  splitRight: Dividi a destra
+  splitLeft: Dividi a sinistra
+  splitDown: Dividi in basso
+  nextGroup: Sposta nel gruppo successivo
+  toTabs: Sposta tra le schede
+  toRight: Sposta sul bordo destro
+  toLeft: Sposta sul bordo sinistro
+  toBottom: Sposta sul bordo inferiore
+  detach: Apri in una finestra propria
+  attach: Torna alla finestra principale
+  hide: Nascondi
+  hideIcon: Nascondi icona
+  icons: Scegli le icone
+  tabs: Tutte le schede
+  actions: 'Azioni per {$name}'
+  closeNamed: 'Chiudi {$name}'
+
 drawer:
   resize: Cambia l'altezza
 

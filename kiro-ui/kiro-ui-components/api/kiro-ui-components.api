@@ -2942,6 +2942,412 @@ public final class com/davils/kiro/ui/components/dock/DockStylesKt {
 	public static final fun getDockStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
 }
 
+public final class com/davils/kiro/ui/components/docking/DockAreaKt {
+	public static final fun DockArea (Lcom/davils/kiro/ui/components/docking/layout/DockLayout;Lcom/davils/kiro/ui/components/docking/DockState;Landroidx/compose/ui/Modifier;Ljava/lang/Integer;Lcom/davils/kiro/ui/components/docking/style/DockAreaStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/components/docking/DockItem {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;ZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;ZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getActions ()Lkotlin/jvm/functions/Function3;
+	public final fun getBadge ()Ljava/lang/String;
+	public final fun getContent ()Lkotlin/jvm/functions/Function2;
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun isClosable ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/DockState {
+	public static final field $stable I
+	public fun <init> (Lkotlin/jvm/functions/Function1;ZLjava/util/Set;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;ZLjava/util/Set;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun focus (Ljava/lang/String;)V
+	public final fun forget (Ljava/lang/String;)V
+	public final fun getDragged ()Ljava/lang/String;
+	public final fun getEdges ()Ljava/util/Set;
+	public final fun isDetachable ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/DockStateKt {
+	public static final fun rememberDockState (Lkotlin/jvm/functions/Function1;ZLjava/util/Set;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/components/docking/DockState;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockEdge : java/lang/Enum {
+	public static final field Bottom Lcom/davils/kiro/ui/components/docking/layout/DockEdge;
+	public static final field End Lcom/davils/kiro/ui/components/docking/layout/DockEdge;
+	public static final field Start Lcom/davils/kiro/ui/components/docking/layout/DockEdge;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/components/docking/layout/DockEdge;
+	public static fun values ()[Lcom/davils/kiro/ui/components/docking/layout/DockEdge;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockGroup : com/davils/kiro/ui/components/docking/layout/DockNode {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActive ()Ljava/lang/String;
+	public fun getId ()I
+	public final fun getViews ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockLayout {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/ui/components/docking/layout/DockLayout$Companion;
+	public final fun allows (Ljava/lang/String;Lcom/davils/kiro/ui/components/docking/layout/DockTarget;)Z
+	public final fun attach (I)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public final fun close (Ljava/lang/String;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCurrent ()Ljava/lang/Integer;
+	public final fun getEdgeSizes ()Ljava/util/Map;
+	public final fun getGroups ()Ljava/util/List;
+	public final fun getHomes ()Ljava/util/Map;
+	public final fun getLimits ()Ljava/util/Map;
+	public final fun getPanels ()Ljava/util/List;
+	public final fun getRoot ()Lcom/davils/kiro/ui/components/docking/layout/DockNode;
+	public final fun getRules ()Lcom/davils/kiro/ui/components/docking/layout/DockRules;
+	public final fun getShown ()Ljava/util/Set;
+	public final fun getViews ()Ljava/util/List;
+	public final fun getWindows ()Ljava/util/List;
+	public final fun groupOf (Ljava/lang/String;)Lcom/davils/kiro/ui/components/docking/layout/DockGroup;
+	public fun hashCode ()I
+	public final fun move (Ljava/lang/String;Lcom/davils/kiro/ui/components/docking/layout/DockTarget;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public final fun open (Ljava/lang/String;Z)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public static synthetic fun open$default (Lcom/davils/kiro/ui/components/docking/layout/DockLayout;Ljava/lang/String;ZILjava/lang/Object;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public final fun panelOf (Ljava/lang/String;)Lcom/davils/kiro/ui/components/docking/layout/DockPanel;
+	public final fun place (ILcom/davils/kiro/ui/components/docking/layout/DockPlace;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public final fun remove (Ljava/lang/String;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public final fun resize (ILjava/util/List;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public final fun resize (Lcom/davils/kiro/ui/components/docking/layout/DockEdge;F)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public final fun ruled (Lcom/davils/kiro/ui/components/docking/layout/DockRules;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public final fun settle (Ljava/lang/String;Lcom/davils/kiro/ui/components/docking/layout/DockEdge;ZLjava/util/Set;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public static synthetic fun settle$default (Lcom/davils/kiro/ui/components/docking/layout/DockLayout;Ljava/lang/String;Lcom/davils/kiro/ui/components/docking/layout/DockEdge;ZLjava/util/Set;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public final fun showIcon (Ljava/lang/String;Z)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public static synthetic fun showIcon$default (Lcom/davils/kiro/ui/components/docking/layout/DockLayout;Ljava/lang/String;ZILjava/lang/Object;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public fun toString ()Ljava/lang/String;
+	public final fun toggle (Ljava/lang/String;ZZ)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public static synthetic fun toggle$default (Lcom/davils/kiro/ui/components/docking/layout/DockLayout;Ljava/lang/String;ZZILjava/lang/Object;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public final fun windowOf (Ljava/lang/String;)Lcom/davils/kiro/ui/components/docking/layout/DockWindow;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockLayout$Companion {
+	public final fun getEMPTY ()Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public final fun of (Lcom/davils/kiro/ui/components/docking/layout/DockNode;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Lcom/davils/kiro/ui/components/docking/layout/DockRules;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+	public static synthetic fun of$default (Lcom/davils/kiro/ui/components/docking/layout/DockLayout$Companion;Lcom/davils/kiro/ui/components/docking/layout/DockNode;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Lcom/davils/kiro/ui/components/docking/layout/DockRules;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/docking/layout/DockLayout;
+}
+
+public abstract interface class com/davils/kiro/ui/components/docking/layout/DockNode {
+	public abstract fun getId ()I
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockPanel {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lcom/davils/kiro/ui/components/docking/layout/DockEdge;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kiro/ui/components/docking/layout/DockEdge;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEdge ()Lcom/davils/kiro/ui/components/docking/layout/DockEdge;
+	public final fun getView ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isIconShown ()Z
+	public final fun isOpen ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockPlace {
+	public static final field $stable I
+	public fun <init> (IILjava/lang/Integer;Ljava/lang/Integer;Z)V
+	public synthetic fun <init> (IILjava/lang/Integer;Ljava/lang/Integer;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()Ljava/lang/Integer;
+	public final fun getWidth ()Ljava/lang/Integer;
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public final fun isMaximized ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockRules {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (ZZ)V
+	public synthetic fun <init> (ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun isToolTabbed ()Z
+	public final fun isWindowShared ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockSide : java/lang/Enum {
+	public static final field Bottom Lcom/davils/kiro/ui/components/docking/layout/DockSide;
+	public static final field End Lcom/davils/kiro/ui/components/docking/layout/DockSide;
+	public static final field Start Lcom/davils/kiro/ui/components/docking/layout/DockSide;
+	public static final field Top Lcom/davils/kiro/ui/components/docking/layout/DockSide;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getOrientation ()Lcom/davils/kiro/ui/components/Orientation;
+	public final fun isBefore ()Z
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/components/docking/layout/DockSide;
+	public static fun values ()[Lcom/davils/kiro/ui/components/docking/layout/DockSide;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockSplit : com/davils/kiro/ui/components/docking/layout/DockNode {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/components/Orientation;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/Orientation;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getId ()I
+	public final fun getOrientation ()Lcom/davils/kiro/ui/components/Orientation;
+	public final fun getParts ()Ljava/util/List;
+	public final fun getSizes ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/components/docking/layout/DockTarget {
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockTarget$Beside : com/davils/kiro/ui/components/docking/layout/DockTarget {
+	public static final field $stable I
+	public fun <init> (ILcom/davils/kiro/ui/components/docking/layout/DockSide;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGroup ()I
+	public final fun getSide ()Lcom/davils/kiro/ui/components/docking/layout/DockSide;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockTarget$Rim : com/davils/kiro/ui/components/docking/layout/DockTarget {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/components/docking/layout/DockSide;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/docking/layout/DockSide;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSide ()Lcom/davils/kiro/ui/components/docking/layout/DockSide;
+	public final fun getWindow ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockTarget$Stripe : com/davils/kiro/ui/components/docking/layout/DockTarget {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/components/docking/layout/DockEdge;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/docking/layout/DockEdge;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEdge ()Lcom/davils/kiro/ui/components/docking/layout/DockEdge;
+	public final fun getIndex ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockTarget$Tab : com/davils/kiro/ui/components/docking/layout/DockTarget {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGroup ()Ljava/lang/Integer;
+	public final fun getIndex ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockTarget$Window : com/davils/kiro/ui/components/docking/layout/DockTarget {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/ui/components/docking/layout/DockPlace;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/docking/layout/DockPlace;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlace ()Lcom/davils/kiro/ui/components/docking/layout/DockPlace;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/layout/DockWindow {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/components/docking/layout/DockNode;Lcom/davils/kiro/ui/components/docking/layout/DockPlace;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/docking/layout/DockNode;Lcom/davils/kiro/ui/components/docking/layout/DockPlace;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()I
+	public final fun getPlace ()Lcom/davils/kiro/ui/components/docking/layout/DockPlace;
+	public final fun getRoot ()Lcom/davils/kiro/ui/components/docking/layout/DockNode;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/style/DockAreaStyle {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/components/docking/style/DockTabStyle;Lcom/davils/kiro/ui/components/docking/style/DockStripeStyle;Lcom/davils/kiro/ui/components/docking/style/DockPanelStyle;Lcom/davils/kiro/ui/components/docking/style/DockBadgeStyle;Lcom/davils/kiro/ui/components/docking/style/DockDropStyle;Lcom/davils/kiro/ui/components/resizable/ResizableStyle;FLcom/davils/kiro/ui/components/contextmenu/ContextMenuStyle;Lcom/davils/kiro/ui/components/docking/style/DockTexts;)V
+	public final fun copy (Lcom/davils/kiro/ui/components/docking/style/DockTabStyle;Lcom/davils/kiro/ui/components/docking/style/DockStripeStyle;Lcom/davils/kiro/ui/components/docking/style/DockPanelStyle;Lcom/davils/kiro/ui/components/docking/style/DockBadgeStyle;Lcom/davils/kiro/ui/components/docking/style/DockDropStyle;Lcom/davils/kiro/ui/components/resizable/ResizableStyle;FLcom/davils/kiro/ui/components/contextmenu/ContextMenuStyle;Lcom/davils/kiro/ui/components/docking/style/DockTexts;)Lcom/davils/kiro/ui/components/docking/style/DockAreaStyle;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/components/docking/style/DockAreaStyle;Lcom/davils/kiro/ui/components/docking/style/DockTabStyle;Lcom/davils/kiro/ui/components/docking/style/DockStripeStyle;Lcom/davils/kiro/ui/components/docking/style/DockPanelStyle;Lcom/davils/kiro/ui/components/docking/style/DockBadgeStyle;Lcom/davils/kiro/ui/components/docking/style/DockDropStyle;Lcom/davils/kiro/ui/components/resizable/ResizableStyle;FLcom/davils/kiro/ui/components/contextmenu/ContextMenuStyle;Lcom/davils/kiro/ui/components/docking/style/DockTexts;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/docking/style/DockAreaStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBadge ()Lcom/davils/kiro/ui/components/docking/style/DockBadgeStyle;
+	public final fun getDividers ()Lcom/davils/kiro/ui/components/resizable/ResizableStyle;
+	public final fun getDrop ()Lcom/davils/kiro/ui/components/docking/style/DockDropStyle;
+	public final fun getLeastShare ()F
+	public final fun getMenu ()Lcom/davils/kiro/ui/components/contextmenu/ContextMenuStyle;
+	public final fun getPanels ()Lcom/davils/kiro/ui/components/docking/style/DockPanelStyle;
+	public final fun getStripes ()Lcom/davils/kiro/ui/components/docking/style/DockStripeStyle;
+	public final fun getTabs ()Lcom/davils/kiro/ui/components/docking/style/DockTabStyle;
+	public final fun getTexts ()Lcom/davils/kiro/ui/components/docking/style/DockTexts;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/components/docking/style/DockAreaStyles {
+	public static final field Companion Lcom/davils/kiro/ui/components/docking/style/DockAreaStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/components/docking/style/DockAreaStyle;
+}
+
+public final class com/davils/kiro/ui/components/docking/style/DockAreaStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/components/docking/style/DockAreaStyles;
+}
+
+public final class com/davils/kiro/ui/components/docking/style/DockAreaStylesKt {
+	public static final fun dockAreaStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/docking/style/DockAreaStyle;
+	public static final fun getDockAreaStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/components/docking/style/DockBadgeStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JJLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-cksL4HA (JJLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;)Lcom/davils/kiro/ui/components/docking/style/DockBadgeStyle;
+	public static synthetic fun copy-cksL4HA$default (Lcom/davils/kiro/ui/components/docking/style/DockBadgeStyle;JJLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/docking/style/DockBadgeStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getContent-0d7_KjU ()J
+	public final fun getHeight-D9Ej5fM ()F
+	public final fun getHorizontalPadding-D9Ej5fM ()F
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/style/DockDropStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;FFLcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;Landroidx/compose/ui/text/TextStyle;FLandroidx/compose/animation/core/AnimationSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-mczQv38 (JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;FFLcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;Landroidx/compose/ui/text/TextStyle;FLandroidx/compose/animation/core/AnimationSpec;)Lcom/davils/kiro/ui/components/docking/style/DockDropStyle;
+	public static synthetic fun copy-mczQv38$default (Lcom/davils/kiro/ui/components/docking/style/DockDropStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;FFLcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;Landroidx/compose/ui/text/TextStyle;FLandroidx/compose/animation/core/AnimationSpec;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/docking/style/DockDropStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnimation ()Landroidx/compose/animation/core/AnimationSpec;
+	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getGhost ()Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;
+	public final fun getGhostOffset-D9Ej5fM ()F
+	public final fun getGhostTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getLine ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getRim-D9Ej5fM ()F
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getStrip-D9Ej5fM ()F
+	public final fun getStripContainer-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/style/DockPanelStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JJFFFLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-sZ65UzM (JJFFFLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;)Lcom/davils/kiro/ui/components/docking/style/DockPanelStyle;
+	public static synthetic fun copy-sZ65UzM$default (Lcom/davils/kiro/ui/components/docking/style/DockPanelStyle;JJFFFLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/docking/style/DockPanelStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getControls ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getHeaderContainer-0d7_KjU ()J
+	public final fun getHeaderGap-D9Ej5fM ()F
+	public final fun getHeaderHeight-D9Ej5fM ()F
+	public final fun getHeaderLine ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getHeaderPadding-D9Ej5fM ()F
+	public final fun getHideIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getMoreIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getTitleColor-0d7_KjU ()J
+	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/style/DockStripeStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JLcom/davils/kiro/ui/core/style/Border;FFFLandroidx/compose/ui/graphics/Shape;FLcom/davils/kiro/ui/core/style/StateColors;FLcom/davils/kiro/ui/components/tooltip/TooltipStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/animation/core/AnimationSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-ZxeJL0I (JLcom/davils/kiro/ui/core/style/Border;FFFLandroidx/compose/ui/graphics/Shape;FLcom/davils/kiro/ui/core/style/StateColors;FLcom/davils/kiro/ui/components/tooltip/TooltipStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/animation/core/AnimationSpec;)Lcom/davils/kiro/ui/components/docking/style/DockStripeStyle;
+	public static synthetic fun copy-ZxeJL0I$default (Lcom/davils/kiro/ui/components/docking/style/DockStripeStyle;JLcom/davils/kiro/ui/core/style/Border;FFFLandroidx/compose/ui/graphics/Shape;FLcom/davils/kiro/ui/core/style/StateColors;FLcom/davils/kiro/ui/components/tooltip/TooltipStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/animation/core/AnimationSpec;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/docking/style/DockStripeStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getButtonShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getButtonSize-D9Ej5fM ()F
+	public final fun getColorAnimation ()Landroidx/compose/animation/core/AnimationSpec;
+	public final fun getColors ()Lcom/davils/kiro/ui/core/style/StateColors;
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getLine ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getMore ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getMoreIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getRingWidth-D9Ej5fM ()F
+	public final fun getTooltip ()Lcom/davils/kiro/ui/components/tooltip/TooltipStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/style/DockTabStyle {
+	public static final field $stable I
+	public synthetic fun <init> (FJLcom/davils/kiro/ui/core/style/Border;FFFLandroidx/compose/ui/text/TextStyle;FLcom/davils/kiro/ui/core/style/StateColors;FLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/animation/core/AnimationSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-v5g1FKI (FJLcom/davils/kiro/ui/core/style/Border;FFFLandroidx/compose/ui/text/TextStyle;FLcom/davils/kiro/ui/core/style/StateColors;FLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/animation/core/AnimationSpec;)Lcom/davils/kiro/ui/components/docking/style/DockTabStyle;
+	public static synthetic fun copy-v5g1FKI$default (Lcom/davils/kiro/ui/components/docking/style/DockTabStyle;FJLcom/davils/kiro/ui/core/style/Border;FFFLandroidx/compose/ui/text/TextStyle;FLcom/davils/kiro/ui/core/style/StateColors;FLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/animation/core/AnimationSpec;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/docking/style/DockTabStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClose ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getCloseIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getColorAnimation ()Landroidx/compose/animation/core/AnimationSpec;
+	public final fun getColors ()Lcom/davils/kiro/ui/core/style/StateColors;
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getHeight-D9Ej5fM ()F
+	public final fun getHorizontalPadding-D9Ej5fM ()F
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getIndicator ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getLine ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getListIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getMaxWidth-D9Ej5fM ()F
+	public final fun getRestingIndicator ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getRingWidth-D9Ej5fM ()F
+	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/docking/style/DockTexts {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/ui/components/docking/style/DockTexts;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/components/docking/style/DockTexts;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/docking/style/DockTexts;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActions ()Lkotlin/jvm/functions/Function1;
+	public final fun getAttach ()Ljava/lang/String;
+	public final fun getClose ()Ljava/lang/String;
+	public final fun getCloseAll ()Ljava/lang/String;
+	public final fun getCloseNamed ()Lkotlin/jvm/functions/Function1;
+	public final fun getCloseOthers ()Ljava/lang/String;
+	public final fun getDetach ()Ljava/lang/String;
+	public final fun getHide ()Ljava/lang/String;
+	public final fun getHideIcon ()Ljava/lang/String;
+	public final fun getIcons ()Ljava/lang/String;
+	public final fun getNextGroup ()Ljava/lang/String;
+	public final fun getSplitDown ()Ljava/lang/String;
+	public final fun getSplitLeft ()Ljava/lang/String;
+	public final fun getSplitRight ()Ljava/lang/String;
+	public final fun getTabs ()Ljava/lang/String;
+	public final fun getToBottom ()Ljava/lang/String;
+	public final fun getToLeft ()Ljava/lang/String;
+	public final fun getToRight ()Ljava/lang/String;
+	public final fun getToTabs ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kiro/ui/components/drawer/DrawerKt {
 	public static final fun Drawer-UcWoP3I (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/primitive/overlay/Side;Landroidx/compose/ui/unit/Dp;Lcom/davils/kiro/ui/components/drawer/DrawerStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun DrawerBody (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/drawer/DrawerStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V

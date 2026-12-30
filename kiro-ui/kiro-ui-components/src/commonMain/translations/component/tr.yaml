@@ -110,6 +110,27 @@ datePicker:
 dialog:
   close: Kapat
 
+docking:
+  close: Kapat
+  closeOthers: Diğerlerini kapat
+  closeAll: Tümünü kapat
+  splitRight: Sağa böl
+  splitLeft: Sola böl
+  splitDown: Aşağıya böl
+  nextGroup: Sonraki gruba taşı
+  toTabs: Sekmelere taşı
+  toRight: Sağ kenara taşı
+  toLeft: Sol kenara taşı
+  toBottom: Alt kenara taşı
+  detach: Kendi penceresinde aç
+  attach: Ana pencereye geri al
+  hide: Gizle
+  hideIcon: Simgeyi gizle
+  icons: Simgeleri seç
+  tabs: Tüm sekmeler
+  actions: '{$name} için işlemler'
+  closeNamed: '{$name} sekmesini kapat'
+
 drawer:
   resize: Yüksekliği değiştir
 

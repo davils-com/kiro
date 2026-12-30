@@ -172,6 +172,44 @@ dialog:
   # The spoken label of the button that closes a dialog.
   close: Close
 
+docking:
+  # The menu entry that closes a tab.
+  close: Close
+  # The menu entry that closes every tab of a group but one.
+  closeOthers: Close others
+  # The menu entry that closes every tab of a group.
+  closeAll: Close all
+  # The menu entry that puts a tab into a group of its own at the right.
+  splitRight: Split right
+  # The menu entry that puts a tab into a group of its own at the left.
+  splitLeft: Split left
+  # The menu entry that puts a tab into a group of its own below.
+  splitDown: Split down
+  # The menu entry that moves a tab into the next group of tabs.
+  nextGroup: Move to the next group
+  # The menu entry that moves a tool window among the tabs.
+  toTabs: Move to the tabs
+  # The menu entry that moves a tab or a tool window to the row of icons at the right edge.
+  toRight: Move to the right edge
+  # The menu entry that moves a tab or a tool window to the row of icons at the left edge.
+  toLeft: Move to the left edge
+  # The menu entry that moves a tab or a tool window to the row of icons at the lower edge.
+  toBottom: Move to the lower edge
+  # The menu entry that opens a tab or a tool window in a window of its own.
+  detach: Open in its own window
+  # The menu entry that brings a tab or a tool window back from its own window into the main one.
+  attach: Back to the main window
+  # The menu entry and the spoken label of the button that hide a tool window.
+  hide: Hide
+  hideIcon: Hide icon
+  icons: Choose icons
+  # The spoken label of the button that lists all tabs of a group.
+  tabs: All tabs
+  # The spoken label of the button that opens the menu of a tool window.
+  actions: 'Actions for {$name}'
+  # The spoken label of the button that closes a tab.
+  closeNamed: 'Close {$name}'
+
 drawer:
   # The spoken label of the handle that changes the height of a drawer.
   resize: Change the height

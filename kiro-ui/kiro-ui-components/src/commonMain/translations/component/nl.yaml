@@ -110,6 +110,27 @@ datePicker:
 dialog:
   close: Sluiten
 
+docking:
+  close: Sluiten
+  closeOthers: Andere sluiten
+  closeAll: Alles sluiten
+  splitRight: Naar rechts splitsen
+  splitLeft: Naar links splitsen
+  splitDown: Naar beneden splitsen
+  nextGroup: Naar de volgende groep verplaatsen
+  toTabs: Naar de tabbladen verplaatsen
+  toRight: Naar de rechterrand verplaatsen
+  toLeft: Naar de linkerrand verplaatsen
+  toBottom: Naar de onderrand verplaatsen
+  detach: In een eigen venster openen
+  attach: Terug naar het hoofdvenster
+  hide: Verbergen
+  hideIcon: Pictogram verbergen
+  icons: Pictogrammen kiezen
+  tabs: Alle tabbladen
+  actions: 'Acties voor {$name}'
+  closeNamed: '{$name} sluiten'
+
 drawer:
   resize: Hoogte wijzigen
 

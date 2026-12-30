@@ -21,6 +21,7 @@ internal fun valueSamples(): List<ValueSample> = accordionToCheckboxSamples() +
     circularToStatusSamples() +
     dialSamples() +
     displaySamples() +
+    dockingSamples() +
     floatingSamples() +
     kbdToQuestionnaireSamples() +
     listingSamples() +

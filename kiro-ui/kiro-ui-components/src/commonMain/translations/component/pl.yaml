@@ -110,6 +110,27 @@ datePicker:
 dialog:
   close: Zamknij
 
+docking:
+  close: Zamknij
+  closeOthers: Zamknij pozostałe
+  closeAll: Zamknij wszystkie
+  splitRight: Podziel w prawo
+  splitLeft: Podziel w lewo
+  splitDown: Podziel w dół
+  nextGroup: Przenieś do następnej grupy
+  toTabs: Przenieś do kart
+  toRight: Przenieś do prawej krawędzi
+  toLeft: Przenieś do lewej krawędzi
+  toBottom: Przenieś do dolnej krawędzi
+  detach: Otwórz we własnym oknie
+  attach: Wróć do głównego okna
+  hide: Ukryj
+  hideIcon: Ukryj ikonę
+  icons: Wybierz ikony
+  tabs: Wszystkie karty
+  actions: 'Działania: {$name}'
+  closeNamed: 'Zamknij: {$name}'
+
 drawer:
   resize: Zmień wysokość
 

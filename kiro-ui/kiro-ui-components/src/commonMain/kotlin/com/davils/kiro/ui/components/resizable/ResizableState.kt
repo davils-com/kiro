@@ -124,6 +124,11 @@ public class ResizableState(initialSizes: List<Float>) {
         return abs(size - target.collapsedSize) < TOLERANCE
     }
 
+    internal fun follow(sizes: List<Float>) {
+        val isFitting = !isDragging && sizes.size == this.sizes.size
+        if (isFitting) this.sizes = sizes
+    }
+
     internal fun begin() {
         origin = sizes
         isDragging = true
