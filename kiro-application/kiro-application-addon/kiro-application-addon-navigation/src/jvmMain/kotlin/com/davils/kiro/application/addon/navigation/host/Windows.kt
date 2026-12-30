@@ -90,6 +90,8 @@ import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
  * @param leaveDialog shows the pending question of the leave confirmation of a window, or `null` while none is.
  * @param titleBar fills the slots of the title bar of a window with its title, the [WindowTitle] in the center by
  *   default.
+ * @param onFailure called on the thread of the interface when the content of a window failed; says whether the window
+ *   is built anew. What it throws counts as [WindowRecovery.Fail].
  * @since 1.0.0
  */
 @Composable
@@ -111,6 +113,7 @@ public fun ApplicationScope.Windows(
     titleBar: WindowTitleBarScope.(window: WindowHandle, title: String) -> Unit = { _, text ->
         center { WindowTitle(text) }
     },
+    onFailure: (window: WindowHandle, failure: Throwable) -> WindowRecovery = { _, _ -> WindowRecovery.Fail },
 ) {
     val scope = rememberCoroutineScope()
     val windows by router.windows.windows.collectAsState()
@@ -143,7 +146,7 @@ public fun ApplicationScope.Windows(
                 chrome = restored ?: state(window),
                 isRestored = restored != null,
             )
-            host.Window(window = window, chrome = chrome)
+            host.Window(window = window, chrome = chrome) { failure -> onFailure(window, failure) }
         }
     }
 }

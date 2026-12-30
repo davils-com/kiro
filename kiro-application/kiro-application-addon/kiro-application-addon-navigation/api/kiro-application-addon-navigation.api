@@ -566,8 +566,16 @@ public final class com/davils/kiro/application/addon/navigation/host/Application
 	public static final fun ApplicationMenu (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/Router;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/application/addon/navigation/link/LinkTarget;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/davils/kiro/application/addon/navigation/host/WindowRecovery : java/lang/Enum {
+	public static final field Fail Lcom/davils/kiro/application/addon/navigation/host/WindowRecovery;
+	public static final field Rebuild Lcom/davils/kiro/application/addon/navigation/host/WindowRecovery;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/host/WindowRecovery;
+	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/host/WindowRecovery;
+}
+
 public final class com/davils/kiro/application/addon/navigation/host/WindowsKt {
-	public static final fun Windows-iRFG6Wk (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/Router;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;Lcom/davils/kiro/ui/window/ChromeWindowStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lcom/davils/kiro/ui/window/screen/ScreenApi;JLjava/util/Set;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun Windows-LwtgYVw (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/Router;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;Lcom/davils/kiro/ui/window/ChromeWindowStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lcom/davils/kiro/ui/window/screen/ScreenApi;JLjava/util/Set;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/input/NavigationActions {
@@ -1500,6 +1508,7 @@ public final class com/davils/kiro/application/addon/navigation/ui/DesktopInterf
 	public static final field $stable I
 	public final fun about (Lkotlin/jvm/functions/Function2;)V
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun failure (Lkotlin/jvm/functions/Function2;)V
 	public final fun getMinimumVisible-rqqXlrw ()Landroidx/compose/ui/unit/DpSize;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPlatform ()Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;

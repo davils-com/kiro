@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a `minimum` of entries below which the group gives way to them, and `isInitiallyOpen`.
 - **Leave guards that also speak when their page is covered.** `isAskedWhenCovered` of `leaveGuard` and `LeaveGuard` asks
   before another page is shown over the entry, with `LeaveReason.Cover`, so that a form is not left with a draft.
+- **Windows that survive a failure.** `failure` of `desktop` and `onFailure` of `Windows` tell the application that the
+  content of a window failed. It answers with a `WindowRecovery`: `Rebuild` shows the window again at its place with its
+  pages, at most three times within ten seconds, and `Fail` ends it as before, which stays the default.
 - **Windows that close together.** `closing` of a window kind takes a `WindowClosing`: a window closes alone, with its
   children or with every open window. All of them are asked before the first one closes.
 - **`releaseFocusOnPress` in `kiro-ui-core`** takes the focus from a field when the user presses beside it, so that the

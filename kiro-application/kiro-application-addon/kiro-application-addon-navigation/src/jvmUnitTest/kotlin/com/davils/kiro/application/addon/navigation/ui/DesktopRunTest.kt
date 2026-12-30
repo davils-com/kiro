@@ -25,6 +25,7 @@ import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.waitFor
 import com.davils.kiro.application.addon.navigation.bench.waitForGone
+import com.davils.kiro.application.addon.navigation.host.WindowRecovery
 import com.davils.kiro.application.addon.navigation.ui.fixture.BROKEN
 import com.davils.kiro.application.addon.navigation.ui.fixture.GATE_ID
 import com.davils.kiro.application.addon.navigation.ui.fixture.KeptMode
@@ -47,6 +48,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private const val HOME: String = "Home"
+
+private const val CAUSE: String = "broken"
 
 private const val SECOND: Long = 1_000L
 
@@ -127,6 +130,42 @@ class DesktopRunTest : FunSpec({
             }
         }
 
+        test("shows a window again at its place when its content failed and the application says so") {
+            val failures = mutableListOf<String?>()
+            stageUiTest(
+                describe = {
+                    desktop = {
+                        failure { _, failure ->
+                            failures += failure.message
+                            WindowRecovery.Rebuild
+                        }
+                    }
+                },
+            ) { stage ->
+                waitUntil(timeoutMillis = WAIT) { stage.windows.titles == listOf(HOME) }
+                val shown = stage.windows.visibilities.size
+                val place = stage.windows.stateTitled(HOME)
+                runOnIdle { stage.windows.fail(state = place, failure = IllegalStateException(CAUSE)) }
+                waitUntil(timeoutMillis = WAIT) { stage.windows.visibilities.size > shown }
+                stage.windows.stateTitled(HOME) shouldBe place
+                failures shouldBe listOf(CAUSE)
+            }
+        }
+
+        test("leaves a window that failed to Compose unless the application says otherwise") {
+            stageUiTest { stage ->
+                waitUntil(timeoutMillis = WAIT) { stage.windows.titles == listOf(HOME) }
+                val shown = stage.windows.visibilities.size
+                val failure = IllegalStateException(CAUSE)
+                val thrown = runOnIdle {
+                    runCatching { stage.windows.fail(state = stage.windows.stateTitled(HOME), failure = failure) }
+                }
+                thrown.isFailure shouldBe true
+                waitForIdle()
+                stage.windows.visibilities.size shouldBe shown
+            }
+        }
+
         test("shows its windows without a start screen") {
             stageUiTest { stage ->
                 waitUntil(timeoutMillis = WAIT) { stage.windows.titles == listOf(HOME) }
@@ -178,7 +217,7 @@ class DesktopRunTest : FunSpec({
                 },
             ) { stage ->
                 waitFor(SPLASH)
-                gate.completeExceptionally(IllegalStateException("broken")) shouldBe true
+                gate.completeExceptionally(IllegalStateException(CAUSE)) shouldBe true
                 waitFor(BROKEN)
                 stage.application.host.state.value shouldBe HostState.Failed
                 stage.hasExited shouldBe false
@@ -210,7 +249,7 @@ class DesktopRunTest : FunSpec({
 
         test("ends at once without a start screen") {
             val gate = CompletableDeferred<Unit>()
-            gate.completeExceptionally(IllegalStateException("broken")) shouldBe true
+            gate.completeExceptionally(IllegalStateException(CAUSE)) shouldBe true
             stageUiTest(describe = { addons = { install(gateAddon(gate)) } }) { stage ->
                 waitUntil(timeoutMillis = WAIT) { stage.hasExited }
                 stage.outcome shouldContain "AddonFailed"

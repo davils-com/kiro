@@ -19,9 +19,11 @@ package com.davils.kiro.application.addon.navigation.host.internal
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
 import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
+import com.davils.kiro.application.addon.navigation.host.WindowRecovery
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
@@ -51,21 +53,29 @@ internal class WindowsHost(
     private val scope: CoroutineScope,
 ) {
     @Composable
-    fun Window(window: WindowHandle, chrome: ChromeWindowState) {
+    fun Window(window: WindowHandle, chrome: ChromeWindowState, onFailure: (Throwable) -> WindowRecovery) {
         val state by window.state.collectAsState()
         if (state == WindowState.Closed) return
         val message by window.title.collectAsState()
         val shown = title(window, message.text())
         FocusBridge(windows = router.windows, window = window, chrome = chrome)
         GeometryReport(windows = router.windows, window = window, chrome = chrome)
+        val rebuilds = remember(window) { WindowRebuilds() }
+        rebuilds.Rebuilt(onFailure = onFailure) {
+            Frame(window = window, chrome = chrome, title = shown)
+        }
+    }
+
+    @Composable
+    private fun Frame(window: WindowHandle, chrome: ChromeWindowState, title: String) {
         ChromeWindow(
             onCloseRequest = { val _ = scope.launch { val _ = router.windows.close(window) } },
-            title = shown,
+            title = title,
             state = chrome,
             options = options(window),
             platform = platform,
             style = style,
-            titleBar = { titleBar(window, shown) },
+            titleBar = { titleBar(window, title) },
         ) {
             FrameWindow(platform = platform) {
                 WindowContent(

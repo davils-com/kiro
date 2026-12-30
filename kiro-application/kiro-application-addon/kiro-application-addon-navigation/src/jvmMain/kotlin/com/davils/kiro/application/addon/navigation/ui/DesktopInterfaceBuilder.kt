@@ -19,6 +19,7 @@ package com.davils.kiro.application.addon.navigation.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import com.davils.katalog.files.FilePath
+import com.davils.kiro.application.addon.navigation.host.WindowRecovery
 import com.davils.kiro.application.addon.navigation.link.LinkResult
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
 import com.davils.kiro.application.addon.navigation.ui.internal.FrameSettings
@@ -57,6 +58,7 @@ public class DesktopInterfaceBuilder internal constructor() : ValidatingBuilder<
     private var titleBar: WindowTitleBarScope.(DesktopSession, WindowHandle, String) -> Unit = { _, _, text ->
         center { WindowTitle(text) }
     }
+    private var onFailure: (WindowHandle, Throwable) -> WindowRecovery = { _, _ -> WindowRecovery.Fail }
     private var about: (suspend DesktopSession.() -> Unit)? = null
     private var settings: (suspend DesktopSession.() -> Unit)? = null
     private var openFiles: (suspend DesktopSession.(List<FilePath>) -> Unit)? = null
@@ -159,6 +161,22 @@ public class DesktopInterfaceBuilder internal constructor() : ValidatingBuilder<
     }
 
     /**
+     * Sets what happens when the content of a window failed, such as a page another addon brought along; by default the
+     * window ends as [WindowRecovery.Fail] describes.
+     *
+     * An application that knows which part failed takes it away and answers with [WindowRecovery.Rebuild], so that it
+     * goes on with the pages it had. The failure is then reported nowhere else, and its message may hold what the user
+     * typed.
+     *
+     * @param onFailure called on the thread of the interface; what it throws counts as [WindowRecovery.Fail].
+     * @since 1.0.0
+     */
+    public fun failure(onFailure: (window: WindowHandle, failure: Throwable) -> WindowRecovery) {
+        checkOpen()
+        this.onFailure = onFailure
+    }
+
+    /**
      * Sets what About in the application menu does; the system shows its own panel without it.
      *
      * @param action called when the user chooses About.
@@ -217,6 +235,7 @@ public class DesktopInterfaceBuilder internal constructor() : ValidatingBuilder<
             options = options,
             state = state,
             titleBar = titleBar,
+            onFailure = onFailure,
         ),
         actions = MenuActions(
             about = about,

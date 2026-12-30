@@ -24,8 +24,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.FrameWindowScope
+import androidx.compose.ui.window.LocalWindowExceptionHandlerFactory
+import androidx.compose.ui.window.WindowExceptionHandlerFactory
 import androidx.compose.ui.window.WindowState
 import com.davils.kiro.application.addon.navigation.bench.NoFrame
 import com.davils.kiro.ui.window.frame.WindowFrameApi
@@ -36,10 +39,13 @@ import com.davils.kore.core.annotation.DavilsInternal
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
+@OptIn(ExperimentalComposeUiApi::class)
 internal class RecordingHost : WindowHost {
     private val frames: MutableMap<WindowState, WindowFrameMock> = ConcurrentHashMap()
     private val infos: MutableMap<WindowState, FocusInfo> = ConcurrentHashMap()
     private val open: MutableMap<WindowState, WindowSpec> = ConcurrentHashMap()
+
+    private val handlers: MutableMap<WindowState, WindowExceptionHandlerFactory> = ConcurrentHashMap()
 
     val visibilities: MutableList<Boolean> = CopyOnWriteArrayList()
 
@@ -51,6 +57,11 @@ internal class RecordingHost : WindowHost {
 
     fun infoOf(state: WindowState): FocusInfo = infos.getOrPut(state) { FocusInfo() }
 
+    fun fail(state: WindowState, failure: Throwable) {
+        val handler = checkNotNull(handlers[state]).exceptionHandler(unshownWindow())
+        handler.onException(failure)
+    }
+
     fun specOf(state: WindowState): WindowSpec = checkNotNull(open[state])
 
     fun stateTitled(title: String): WindowState = open.values.single { spec -> spec.title == title }.state
@@ -60,7 +71,11 @@ internal class RecordingHost : WindowHost {
         val frame = remember(spec.state) { frameOf(spec.state) }
         val info = remember(spec.state) { infoOf(spec.state) }
         val isVisible = spec.options.isVisible
-        SideEffect { open[spec.state] = spec }
+        val factory = LocalWindowExceptionHandlerFactory.current
+        SideEffect {
+            open[spec.state] = spec
+            handlers[spec.state] = factory
+        }
         LaunchedEffect(isVisible) { visibilities += isVisible }
         DisposableEffect(spec.state) { onDispose { val _ = open.remove(spec.state) } }
         CompositionLocalProvider(LocalWindowInfo provides info) { with(NoFrame) { content(frame) } }
