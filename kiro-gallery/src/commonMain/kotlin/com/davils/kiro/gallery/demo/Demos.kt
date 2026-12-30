@@ -415,6 +415,7 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Dock Launcher", title = "Launcher") { DockLauncherDemo() },
         ),
     ),
+    GalleryDemo(name = "Dock Area", category = GalleryCategory.Layout) { DockAreaDemo() },
     GalleryDemo(
         name = "Documentation",
         category = GalleryCategory.Utilities,
@@ -1240,6 +1241,7 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Plain Shell") { PlainShellDemo() },
         ),
     ),
+    GalleryDemo(name = "Workspace", category = GalleryCategory.Navigation) { WorkspaceDemo() },
     GalleryDemo(name = "Secrets", category = GalleryCategory.Utilities) { SecretsDemo() },
     GalleryDemo(name = "Shortcuts", category = GalleryCategory.Utilities) { ShortcutsDemo() },
     GalleryDemo(

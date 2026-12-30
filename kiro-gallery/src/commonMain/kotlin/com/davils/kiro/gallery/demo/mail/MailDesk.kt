@@ -43,7 +43,7 @@ internal fun MailDesk(
 
 private fun NavigationBuilder.mail(kind: WindowKind<*>) {
     windows(kind)
-    destinations(Inbox, Archive, Message, Compose, Draft, Mailbox)
+    destinations(Inbox, Archive, Message, Compose, Draft, Mailbox, Contacts, Outbox)
     menu(MailMenu) {
         item(Inbox, label = "Inbox", icon = IconKey("inbox"))
         item(Archive, label = "Archive", icon = IconKey("archive"))

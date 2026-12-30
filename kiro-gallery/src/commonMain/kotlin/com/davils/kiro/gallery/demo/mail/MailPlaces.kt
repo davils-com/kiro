@@ -25,6 +25,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.application.addon.navigation.menu.Badge
+import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.menu.menuKey
 import com.davils.kiro.application.addon.navigation.outlet.LeaveGuard
@@ -39,7 +41,9 @@ import com.davils.kiro.application.addon.navigation.window.windowKind
 import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.docking.layout.DockEdge
 import com.davils.kiro.ui.components.text.Text
+import kotlinx.coroutines.flow.MutableStateFlow
 
 private const val MAILBOX: String = "mailbox"
 
@@ -103,9 +107,36 @@ internal val Mailbox: Destination<MailboxRoute, NoController> = destination(id =
     content { _ -> SectionTabs(sections = checkNotNull(currentEntry().sections)) }
 }
 
+internal val Contacts: Destination<ContactsRoute, NoController> = destination(id = "contacts", path = "contacts") {
+    decode { ContactsRoute }
+    title { _ -> "Contacts" }
+    content { _ -> MailPage(text = "Nobody is in your contacts yet.") }
+    tool { icon = IconKey("users") }
+}
+
+internal val Outbox: Destination<OutboxRoute, NoController> = destination(id = "outbox", path = "outbox") {
+    decode { OutboxRoute }
+    title { _ -> "Outbox" }
+    content { _ -> MailPage(text = "Everything is sent.") }
+    tool {
+        icon = IconKey("send")
+        edge = DockEdge.Bottom
+        badge = MutableStateFlow(Badge.Count(value = 2))
+    }
+}
+
 internal val MailWindow: WindowKind<NoController> = windowKind(id = "mail") {
     start(Inbox)
     menus(MailMenu)
+}
+
+internal val WorkspaceWindow: WindowKind<NoController> = windowKind(id = "mail-workspace") {
+    start(Inbox)
+    menus(MailMenu)
+    workspace {
+        edges = setOf(DockEdge.End, DockEdge.Bottom)
+        isDetachable = false
+    }
 }
 
 internal val MailboxWindow: WindowKind<NoController> = windowKind(id = MAILBOX) {
