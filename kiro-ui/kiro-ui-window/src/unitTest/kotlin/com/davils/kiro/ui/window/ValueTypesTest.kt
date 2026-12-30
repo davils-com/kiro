@@ -41,6 +41,8 @@ import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
 
+private const val OPTIONS: String = "WindowOptions"
+
 private fun samples(): List<ValueSample> = styleSamples() + screenSamples() + windowSamples()
 
 private fun styleSamples(): List<ValueSample> {
@@ -111,16 +113,22 @@ private fun windowSamples(): List<ValueSample> {
     val count = TitleBarBadge.Count(3)
     return listOf(
         ValueSample(
-            name = "WindowOptions",
+            name = OPTIONS,
             value = options,
             copy = options.copy(),
             changed = options.copy(isVisible = false),
         ),
         ValueSample(
-            name = "WindowOptions",
+            name = OPTIONS,
             value = options,
             copy = options.copy(),
             changed = options.copy(isAlwaysOnTop = true),
+        ),
+        ValueSample(
+            name = OPTIONS,
+            value = options,
+            copy = options.copy(),
+            changed = options.copy(isFocusedOnOpen = false),
         ),
         ValueSample(name = "WindowSpec", value = spec, copy = spec.copy(), changed = spec.copy(title = "b")),
         ValueSample(name = "Count", value = count, copy = count.copy(), changed = count.copy(value = 4)),

@@ -22,7 +22,8 @@ import androidx.compose.ui.input.key.KeyEvent
 
 /**
  * The options of a window that do not change how it looks: its icon, whether it shows, whether it stays above
- * other windows, whether a press beside its elements releases the focus and its keyboard handlers.
+ * other windows, whether it takes the keyboard when it opens, whether a press beside its elements releases the focus
+ * and its keyboard handlers.
  *
  * @property icon the icon of the window in the task bar and the switcher, or `null` for the icon of the application.
  * @property isVisible whether the window shows. A hidden window composes its content, so that it is there at once when
@@ -31,6 +32,8 @@ import androidx.compose.ui.input.key.KeyEvent
  * A window manager may ignore it.
  * @property isFocusReleased whether a press beside every element of the window, or anywhere in its title bar, takes the
  * focus from the element that has it, so that a field takes over what was typed.
+ * @property isFocusedOnOpen whether the window takes the keyboard focus when it opens. Without it the window the user
+ * works in keeps the focus, such as while a window comes back from the last run. A window manager may ignore it.
  * @property onPreviewKeyEvent handles a key event before the focused content, and returns `true` if it consumed it.
  * @property onKeyEvent handles a key event that the focused content did not consume, and returns `true` if it
  * consumed it.
@@ -42,6 +45,7 @@ public class WindowOptions(
     public val isVisible: Boolean = true,
     public val isAlwaysOnTop: Boolean = false,
     public val isFocusReleased: Boolean = true,
+    public val isFocusedOnOpen: Boolean = true,
     public val onPreviewKeyEvent: (KeyEvent) -> Boolean = { false },
     public val onKeyEvent: (KeyEvent) -> Boolean = { false },
 ) {
@@ -52,6 +56,7 @@ public class WindowOptions(
      * @param isVisible the new value of [isVisible].
      * @param isAlwaysOnTop the new value of [isAlwaysOnTop].
      * @param isFocusReleased the new value of [isFocusReleased].
+     * @param isFocusedOnOpen the new value of [isFocusedOnOpen].
      * @param onPreviewKeyEvent the new value of [onPreviewKeyEvent].
      * @param onKeyEvent the new value of [onKeyEvent].
      * @return the copy.
@@ -62,6 +67,7 @@ public class WindowOptions(
         isVisible: Boolean = this.isVisible,
         isAlwaysOnTop: Boolean = this.isAlwaysOnTop,
         isFocusReleased: Boolean = this.isFocusReleased,
+        isFocusedOnOpen: Boolean = this.isFocusedOnOpen,
         onPreviewKeyEvent: (KeyEvent) -> Boolean = this.onPreviewKeyEvent,
         onKeyEvent: (KeyEvent) -> Boolean = this.onKeyEvent,
     ): WindowOptions = WindowOptions(
@@ -69,6 +75,7 @@ public class WindowOptions(
         isVisible = isVisible,
         isAlwaysOnTop = isAlwaysOnTop,
         isFocusReleased = isFocusReleased,
+        isFocusedOnOpen = isFocusedOnOpen,
         onPreviewKeyEvent = onPreviewKeyEvent,
         onKeyEvent = onKeyEvent,
     )
@@ -82,6 +89,7 @@ public class WindowOptions(
         "isVisible=$isVisible, " +
         "isAlwaysOnTop=$isAlwaysOnTop, " +
         "isFocusReleased=$isFocusReleased, " +
+        "isFocusedOnOpen=$isFocusedOnOpen, " +
         "onPreviewKeyEvent=$onPreviewKeyEvent, " +
         "onKeyEvent=$onKeyEvent)"
 
@@ -90,6 +98,7 @@ public class WindowOptions(
         isVisible,
         isAlwaysOnTop,
         isFocusReleased,
+        isFocusedOnOpen,
         onPreviewKeyEvent,
         onKeyEvent,
     )

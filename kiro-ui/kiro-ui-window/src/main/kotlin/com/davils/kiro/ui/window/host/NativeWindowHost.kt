@@ -65,7 +65,10 @@ internal object NativeWindowHost : WindowHost {
             alwaysOnTop = options.isAlwaysOnTop,
             onPreviewKeyEvent = options.onPreviewKeyEvent,
             onKeyEvent = options.onKeyEvent,
-            init = { window -> EventQueue.invokeLater { if (isNeeded.get()) realize(window) } },
+            init = { window ->
+                window.isAutoRequestFocus = options.isFocusedOnOpen
+                EventQueue.invokeLater { if (isNeeded.get()) realize(window) }
+            },
         ) {
             val api = remember(window) { JdkWindowFrameApi(window) }
             content(api)
