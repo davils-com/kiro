@@ -70,7 +70,8 @@ internal class SemanticsAudit(private val root: RootForTest) {
     private fun isCramped(node: SemanticsNode): Boolean {
         val bounds = node.boundsInRoot
         val isLarge = minOf(a = bounds.width, b = bounds.height) + ROUNDING >= smallest
-        if (isLarge) return false
+        val isScrolledAway = node.isScrolled() && minOf(a = node.size.width, b = node.size.height) >= smallest
+        if (isLarge || isScrolledAway) return false
         val space = spaceAround(bounds)
         return targets.any { other -> other.id != node.id && isNear(space = space, other = other) }
     }
@@ -145,9 +146,13 @@ private fun SemanticsNode.isCut(): Boolean {
     val layout = layout()?.takeUnless { isPlaceholder } ?: return false
     val isOverflowing = layout.didOverflowHeight && layout.isLosingText() && !isField()
     val isLow = layout.size.height > size.height + ROUNDING || isOverflowing
-    val isScrolled = generateSequence(this, SemanticsNode::parent).any { node -> scrolling.any { it in node.config } }
-    val isCovered = !isScrolled && boundsInRoot.height + ROUNDING < size.height
+    val isCovered = !isScrolled() && boundsInRoot.height + ROUNDING < size.height
     return isLow || isCovered
+}
+
+private fun SemanticsNode.isScrolled(): Boolean {
+    val ancestors = generateSequence(this, SemanticsNode::parent)
+    return ancestors.any { node -> scrolling.any { key -> key in node.config } }
 }
 
 private fun TextLayoutResult.isLosingText(): Boolean {

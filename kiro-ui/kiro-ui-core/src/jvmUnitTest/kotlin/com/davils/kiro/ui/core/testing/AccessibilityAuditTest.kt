@@ -138,6 +138,15 @@ class AccessibilityAuditTest : FunSpec({
                     Target(size = 30, name = null)
                 }
             } shouldBe emptyList()
+            rulesOf {
+                Column {
+                    Column(Modifier.height(36.dp).verticalScroll(rememberScrollState())) {
+                        Target(size = 30)
+                        Target(size = 30)
+                    }
+                    Target(size = 30)
+                }
+            } shouldBe emptyList()
         }
 
         test("finds a text that is cut, but not one that is scrolled") {
