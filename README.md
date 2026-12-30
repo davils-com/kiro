@@ -757,7 +757,10 @@ ShortcutScope(Editor) {
   that records has the focus, and the recording ends when it loses it.
 - **A title is a text or a `Message`**, which follows the language of the application.
 - **`ShortcutOverview`** shows the shortcuts that work right now, `PendingShortcut` a sequence that has begun, and
-  `shortcutTextOf` the keys of an action for a tooltip.
+  `shortcutTextOf` the keys of an action for a tooltip. `rememberShortcutRunner()` lists the actions that can be started
+  right now and runs them without their keys, for a command palette.
+- **The title bar belongs to the window.** Its buttons lie beside the content, and the shortcuts of the window work while
+  one of them has the focus. Another element beside a `ShortcutHost` gets there with `Modifier.shortcutKeys(state)`.
 
 The navigation brings its own actions, such as `navigation.back` and F6 between the regions of a window, and the
 entries of its menus, which always show the keys that work now.

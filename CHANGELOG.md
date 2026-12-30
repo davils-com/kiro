@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An area of tabs, splits and tool windows in `kiro-ui-components`.** `DockArea` draws a `DockLayout`: groups of tabs
+  that split in every direction, stripes with tool windows at the start, the end and the bottom, and windows of their
+  own. Views move with the pointer, a context menu or the keyboard, and Escape puts a dragged tab back. The layout is an
+  immutable value with functions such as `open`, `move`, `toggle` and `close`, and `DockAreaStyle` changes every detail.
+  `DockRules` say how far a view may go: by default a tool window never becomes a tab, and a window of its own shows one
+  view without tabs. `isToolTabbed` and `isWindowShared` allow both, also with `rules` of a `workspace { }`. `edges` of
+  a tool window name the only edges it may lie at. The button behind the icons of a stripe hides single icons and brings
+  them back, and a tool window that is dragged finds its place wherever it would open, not only on the stripe itself.
+- **Workspaces in `kiro-application-addon-navigation`.** `workspace { }` of a window kind opens the pages of a window as
+  tabs, each with a back and forward of its own, and `tool { }` of a destination makes it a tool window with an icon, a
+  badge and actions. `WorkspaceArea` draws it in a shell, a tab moves to a window of its own and back without losing its
+  state, `WorkspaceActions` are its shortcuts, and a `WorkspaceStore` keeps the layout. `ViewActions` puts the actions
+  of a tool window in a window of its own into the title bar, for a `workspace { isActionRowShown = false }`. Pages that
+  are missing keep their place until an addon brings them, and `culpritOf` and `fail` of `Workspace` end one view after
+  a failure, not the window.
+- **`rememberShortcutRunner()` in `kiro-application-addon-shortcut`** lists the actions that can be started from where the
+  focus is and runs them without their keys, for a command palette.
+- **`ShortcutHostState` and `Modifier.shortcutKeys`** hand the keys of an element beside a `ShortcutHost` to it, for what
+  belongs to the window but lies outside its content. `ShortcutHost`, `NavigationInput` and `WindowContent` take it.
+- **`isFocusedOnOpen` of `WindowOptions`** opens a window without taking the keyboard from the one the user works in.
 - **The `Autostart` addon in `kiro-application-addon-autostart`**, on the JVM only, which starts a desktop application
   at the login of the user. `AutostartControl` tells the `state` and keeps the wish of the user with `enable` and
   `disable` in `config://autostart.yaml`; the policy `policy://autostart.yaml` of `autostart()` in `Config` wins with
@@ -47,7 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before another page is shown over the entry, with `LeaveReason.Cover`, so that a form is not left with a draft.
 - **Windows that survive a failure.** `failure` of `desktop` and `onFailure` of `Windows` tell the application that the
   content of a window failed. It answers with a `WindowRecovery`: `Rebuild` shows the window again at its place with its
-  pages, at most three times within ten seconds, and `Fail` ends it as before, which stays the default.
+  pages, and `Fail` ends it as before, which stays the default. `rebuilds` says how often within ten seconds a window is
+  shown again before it ends, three times by default.
 - **Windows that close together.** `closing` of a window kind takes a `WindowClosing`: a window closes alone, with its
   children or with every open window. All of them are asked before the first one closes.
 - **`releaseFocusOnPress` in `kiro-ui-core`** takes the focus from a field when the user presses beside it, so that the
@@ -952,6 +973,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The shortcuts of a window work while a button of its title bar has the focus.** The title bar lies beside the content
+  that takes the keys, so a click on one of its buttons left every shortcut without effect until the user went back into
+  the content.
+- **`MenuSidebar` marks only the page that is shown.** A click marked its entry even if no other page appeared, such as
+  for a tool window, an action or a page that the user decided not to leave, and the mark stayed. A `SidebarTree` leaves
+  the selection to its caller with the new `isSelectedOnClick = false`.
+- **A `Sidebar` that left the window is gone for the keyboard as well.** With `SidebarCollapsible.Offcanvas` its fields and
+  buttons stayed within reach of the Tab key and of a screen reader, and kept the focus.
+- **A focus scope without an element of its own to focus hands the focus to the scope inside it**, such as a tab to its
+  page. The focus was lost there before.
+- **Only the primary button of a mouse drags**, so that a right click with a trembling hand opens the menu.
 - **One click on a button of the title bar is enough.** A click during which the pointer moved by a pixel started to move
   the window and never reached the button, such as the one that closes the window. A move starts only beside the buttons
   now, and after 4 dp.

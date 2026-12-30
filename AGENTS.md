@@ -587,7 +587,8 @@ rules keep it fit for critical infrastructure:
 - **A press beside every element takes the focus away.** `releaseFocusOnPress` does it for every `ChromeWindow`, so that
   a field takes over what was typed. A press that an element handles stays with the element; only the title bar, whose
   buttons take no focus, releases it with every press.
-- **A page that comes takes the focus, a page that goes takes none**, and a back returns to the element that had it.
+- **A page that comes takes the focus, a page that goes takes none**, and a back returns to the element that had it. A
+  scope without an element of its own to focus hands the focus to the scope inside it, such as a tab to its page.
 
 - **An item of a list has a key, not a place.** What a component keeps for an item, such as its focus, its highlight, its
   press, its measured size and its content, belongs to its `ItemKey`: `itemKeysOf` makes the keys from the values of the
@@ -971,6 +972,31 @@ Both are binding for every application of Davils on Kiro.
 - **Windows close together before the first one is gone.** `WindowClosing` of a kind names the windows that go with one;
   `Farewell` asks all of them and closes none when one refuses. Never close the others after a window has closed: the
   question would come from an application whose window is already gone.
+- **A workspace owns its views, a window only draws them.** `workspace { }` of a window kind gives its windows a
+  `Workspace`. Each view has pages of its own and lives in the window it belongs to, whatever draws it: a tab that moves
+  to a window of its own keeps its controller, its history and its questions. A popped-out window is a `PartWindow`, a
+  real `WindowHandle` that belongs to its owner, counts against `MAX_WINDOWS` and closes with it.
+- **One window draws a view at a time.** The one that lets go saves what `rememberSaveable` holds, and only then the next
+  one takes over. Compose never cleans up movable content that was removed from a window right before the window closed,
+  so a `DockArea` whose window is gone from the layout keeps drawing what it last had until its host closes it, and an
+  area that ends lets go of everything it still holds. Keep both, or a tab stays empty after its window comes back.
+- **`DockLayout` is the only truth about where a view is.** `Workspace.change` takes a function from layout to layout and
+  refuses one that would lose or invent a view. The menu, the links and the router open and focus tabs through
+  `WorkspacePages`; no second place decides where a page goes.
+- **`DockRules` say what a view may do, and the layout keeps them.** By default a tool window never becomes a tab, and a
+  window of its own holds one view and shows no tabs. `move` returns the same layout when they forbid it, so the areas
+  to drop on, the menus and the shortcuts follow by themselves: ask `allows`, never check a tool window by hand. The
+  edges a tool window may lie at are the `limits` of the layout, which `settle` renews at every start and no text keeps.
+  A layout that was kept under other rules is changed by `ruled` when it is loaded, without losing a view.
+- **A saved workspace never keeps a window from opening.** `WorkspaceStore` keeps the text of a versioned format, written
+  shortly after a change and before the window closes. A text that cannot be read goes to `refused`, and the window opens
+  with the default layout. A view whose destination nobody declares yet keeps its place as `Missing` and is filled as
+  soon as an addon brings it, and an addon that leaves turns its views into `Missing` and releases its classes.
+- **A failure belongs to one view.** `Workspace.culpritOf` names the view that was composed, measured or drawn when the
+  content of a window failed, `fail` closes only that one, and `WindowRecovery.Rebuild` brings the window back. Each view
+  that fails takes one of the `rebuilds` of `failure`, so an application with views of others allows more of them. The
+  others keep what `rememberSaveable` holds. What a plain `remember` holds is gone after a move to another window as
+  well, so a page keeps its state in its controller or in `rememberSaveable`.
 - **The history of the browser follows the window.** A new page is a new entry, a replaced page the same entry, the
   back and forward buttons go through the leave guards and an address that a guard keeps is restored. Every page gets
   an entry of its own, also when several open at once, and no entry is written while a step of the browser is still
