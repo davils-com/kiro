@@ -23,6 +23,7 @@ import com.davils.kiro.ui.window.frame.FrameStrategy
 import com.davils.kiro.ui.window.frame.frameStrategyOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 
 class ChromeWindowTest : FunSpec({
     context("frame strategy") {
@@ -75,6 +76,14 @@ class ChromeWindowTest : FunSpec({
             defaultChromeWindowStyle(theme, DesktopPlatform.Linux).cornerRadius shouldBe 12.dp
             defaultChromeWindowStyle(theme, DesktopPlatform.Other).cornerRadius shouldBe 12.dp
             defaultChromeWindowStyle(theme, DesktopPlatform.Linux).frame shouldBe FramePreference.Native
+        }
+
+        test("leaves half of an edge to a scrollbar below it") {
+            val style = defaultChromeWindowStyle(Theme.light(), DesktopPlatform.Linux)
+
+            style.resizeThickness shouldBe 6.dp
+            style.minimumResizeThickness shouldBe 3.dp
+            style.copy(minimumResizeThickness = 1.dp) shouldNotBe style
         }
     }
 })

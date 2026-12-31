@@ -24,7 +24,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
@@ -34,6 +36,8 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.releaseFocusOnPress
+import com.davils.kiro.ui.core.layout.EdgeGrips
+import com.davils.kiro.ui.core.layout.LocalEdgeGrips
 import com.davils.kiro.ui.window.ChromeWindowStyle
 import com.davils.kiro.ui.window.titlebar.TitleBarLayout
 import com.davils.kiro.ui.window.titlebar.TitleBarStyle
@@ -59,6 +63,7 @@ internal fun FrameWindowScope.ChromeFrameLayout(
         isDark,
     ) { frame.prepare(titleBarHeight = height, isDark = isDark) }
     val shape = shapeOf(frame = frame, style = style)
+    val grips = remember { EdgeGrips() }
     val slots = WindowTitleBarScopeImpl(window = this).apply(titleBar).slots
     Box(modifier = Modifier.fillMaxSize()) {
         Box(
@@ -84,10 +89,10 @@ internal fun FrameWindowScope.ChromeFrameLayout(
                         .fillMaxWidth()
                         .weight(1f)
                         .releaseFocusOnPress(isFocusReleased),
-                ) { content() }
+                ) { CompositionLocalProvider(LocalEdgeGrips provides grips) { content() } }
             }
         }
-        if (frame.isResizable) ResizeHandles(frame = frame, thickness = style.resizeThickness)
+        if (frame.isResizable) ResizeHandles(frame = frame, grips = grips, style = style)
     }
 }
 

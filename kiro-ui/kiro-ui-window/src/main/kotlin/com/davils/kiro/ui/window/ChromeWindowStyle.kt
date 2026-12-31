@@ -30,6 +30,8 @@ import com.davils.kiro.ui.core.style.Border
  * @property cornerRadius the radius of the corners while Kiro draws the frame on its own; `0.dp` keeps the window
  * opaque.
  * @property resizeThickness the thickness of the edges that resize the window while Kiro draws the frame on its own.
+ * @property minimumResizeThickness how much of [resizeThickness], from the outermost edge on, resizes the window even
+ * where an element with an `edgeGrip`, such as a scrollbar, lies below; the rest is left to that element.
  * @property minimumSize the smallest size the user can give the window.
  * @property frame whether the window keeps the frame of the operating system where it can.
  * @since 1.0.0
@@ -40,6 +42,7 @@ public class ChromeWindowStyle(
     public val border: Border,
     public val cornerRadius: Dp,
     public val resizeThickness: Dp,
+    public val minimumResizeThickness: Dp,
     public val minimumSize: DpSize,
     public val frame: FramePreference,
 ) {
@@ -50,6 +53,7 @@ public class ChromeWindowStyle(
      * @param border the new value of [border].
      * @param cornerRadius the new value of [cornerRadius].
      * @param resizeThickness the new value of [resizeThickness].
+     * @param minimumResizeThickness the new value of [minimumResizeThickness].
      * @param minimumSize the new value of [minimumSize].
      * @param frame the new value of [frame].
      * @return the copy.
@@ -60,6 +64,7 @@ public class ChromeWindowStyle(
         border: Border = this.border,
         cornerRadius: Dp = this.cornerRadius,
         resizeThickness: Dp = this.resizeThickness,
+        minimumResizeThickness: Dp = this.minimumResizeThickness,
         minimumSize: DpSize = this.minimumSize,
         frame: FramePreference = this.frame,
     ): ChromeWindowStyle = ChromeWindowStyle(
@@ -67,6 +72,7 @@ public class ChromeWindowStyle(
         border = border,
         cornerRadius = cornerRadius,
         resizeThickness = resizeThickness,
+        minimumResizeThickness = minimumResizeThickness,
         minimumSize = minimumSize,
         frame = frame,
     )
@@ -80,6 +86,7 @@ public class ChromeWindowStyle(
         "border=$border, " +
         "cornerRadius=$cornerRadius, " +
         "resizeThickness=$resizeThickness, " +
+        "minimumResizeThickness=$minimumResizeThickness, " +
         "minimumSize=$minimumSize, " +
         "frame=$frame)"
 
@@ -88,6 +95,7 @@ public class ChromeWindowStyle(
         border,
         cornerRadius,
         resizeThickness,
+        minimumResizeThickness,
         minimumSize,
         frame,
     )

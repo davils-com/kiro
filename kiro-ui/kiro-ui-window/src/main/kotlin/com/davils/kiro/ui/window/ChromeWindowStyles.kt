@@ -94,6 +94,7 @@ internal fun defaultChromeWindowStyle(theme: Theme, platform: DesktopPlatform): 
         border = Border(width = theme.borders.thin, color = colors.stroke.default),
         cornerRadius = spacing(steps = cornerSteps(platform)),
         resizeThickness = spacing(steps = 1.5f),
+        minimumResizeThickness = spacing(steps = 0.75f),
         minimumSize = DpSize(
             width = spacing(steps = MINIMUM_WIDTH_STEPS),
             height = spacing(steps = MINIMUM_HEIGHT_STEPS),

@@ -40,6 +40,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.scrollarea.ScrollAreaStyle
+import com.davils.kiro.ui.core.layout.edgeGrip
 
 @Composable
 internal fun ScrollFrame(
@@ -67,7 +68,8 @@ internal fun ScrollFrame(
                     .fillMaxHeight()
                     .padding(bottom = bottom)
                     .width(style.thickness)
-                    .padding(style.inset),
+                    .padding(style.inset)
+                    .edgeGrip(),
                 style = bar,
             )
         }
@@ -80,7 +82,8 @@ internal fun ScrollFrame(
                     .fillMaxWidth()
                     .padding(end = end)
                     .height(style.thickness)
-                    .padding(style.inset),
+                    .padding(style.inset)
+                    .edgeGrip(),
                 style = bar,
             )
         }

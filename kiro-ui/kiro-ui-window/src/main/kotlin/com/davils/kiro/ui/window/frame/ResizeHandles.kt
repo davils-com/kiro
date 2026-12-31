@@ -29,6 +29,8 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
+import com.davils.kiro.ui.core.layout.EdgeGrips
+import com.davils.kiro.ui.window.ChromeWindowStyle
 import java.awt.Cursor
 
 internal const val RESIZE_TAG_PREFIX: String = "resize-"
@@ -36,8 +38,10 @@ internal const val RESIZE_TAG_PREFIX: String = "resize-"
 private val handleOrder: List<ResizeEdge> = ResizeEdge.entries.sortedBy { edge -> edge.zone == ResizeZone.Corner }
 
 @Composable
-internal fun ResizeHandles(frame: ChromeFrame, thickness: Dp) {
-    Box(modifier = Modifier.fillMaxSize()) {
+internal fun ResizeHandles(frame: ChromeFrame, grips: EdgeGrips, style: ChromeWindowStyle) {
+    val thickness = style.resizeThickness
+    val gaps = Modifier.gapped(grips = grips, minimum = style.minimumResizeThickness, reach = cornerOf(thickness))
+    Box(modifier = Modifier.fillMaxSize().then(gaps)) {
         handleOrder.forEach { edge ->
             Box(
                 modifier = Modifier
@@ -52,7 +56,9 @@ internal fun ResizeHandles(frame: ChromeFrame, thickness: Dp) {
 }
 
 private fun Modifier.zone(edge: ResizeEdge, thickness: Dp): Modifier = when (edge.zone) {
-    ResizeZone.Corner -> size(thickness * 2)
+    ResizeZone.Corner -> size(cornerOf(thickness))
     ResizeZone.Column -> fillMaxHeight().width(thickness)
     ResizeZone.Row -> fillMaxWidth().height(thickness)
 }
+
+private fun cornerOf(thickness: Dp): Dp = thickness * 2
