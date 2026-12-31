@@ -49,6 +49,8 @@ private const val MAILBOX: String = "mailbox"
 
 internal val MailMenu: MenuKey = menuKey(id = "mail")
 
+internal val EditorMenu: MenuKey = menuKey(id = "editor")
+
 internal val Inbox: Destination<InboxRoute, InboxController> = destination(id = "inbox", path = "inbox") {
     decode { InboxRoute }
     title { _ -> "Inbox" }
@@ -127,7 +129,7 @@ internal val Outbox: Destination<OutboxRoute, NoController> = destination(id = "
 
 internal val MailWindow: WindowKind<NoController> = windowKind(id = "mail") {
     start(Inbox)
-    menus(MailMenu)
+    menus(MailMenu, EditorMenu)
 }
 
 internal val WorkspaceWindow: WindowKind<NoController> = windowKind(id = "mail-workspace") {

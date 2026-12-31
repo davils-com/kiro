@@ -32,8 +32,10 @@ import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
 import com.davils.kiro.ui.components.sidebar.SidebarContent
 import com.davils.kiro.ui.components.sidebar.SidebarGroup
 import com.davils.kiro.ui.components.sidebar.SidebarHeader
+import com.davils.kiro.ui.components.sidebar.SidebarHeaderRow
 import com.davils.kiro.ui.components.sidebar.SidebarInset
 import com.davils.kiro.ui.components.sidebar.SidebarProvider
+import com.davils.kiro.ui.components.sidebar.SidebarTrigger
 import com.davils.kiro.ui.components.sidebar.rememberSidebarState
 import com.davils.kiro.ui.components.sidebar.search.SidebarSearchField
 import com.davils.kiro.ui.components.sidebar.search.SidebarSearchHit
@@ -63,12 +65,14 @@ internal fun SidebarSearchDemo() {
         SidebarProvider(state = rememberSidebarState()) {
             Sidebar(collapsible = SidebarCollapsible.Icon) {
                 SidebarHeader {
-                    SidebarSearchField(
-                        query = query,
-                        onQueryChange = { typed -> query = typed },
-                        state = search,
-                        options = options,
-                    )
+                    SidebarHeaderRow(leading = { SidebarTrigger() }) {
+                        SidebarSearchField(
+                            query = query,
+                            onQueryChange = { typed -> query = typed },
+                            state = search,
+                            options = options,
+                        )
+                    }
                 }
                 SidebarContent {
                     SidebarGroup {

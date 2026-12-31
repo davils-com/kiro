@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.menubar.Menubar
+import com.davils.kiro.ui.components.menubar.MenubarCollapse
+import com.davils.kiro.ui.components.menubar.MenubarOptions
 import com.davils.kiro.ui.components.menubar.MenubarVariant
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Search
@@ -44,8 +46,11 @@ internal fun TitleBarDemo() {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         DesktopPlatform.entries.filter { platform -> platform != DesktopPlatform.Other }.forEach { platform ->
             TitleBar(actions = actions, style = titleBarStyle(platform)) {
-                start {
-                    Menubar(variant = MenubarVariant.Plain) {
+                menu {
+                    Menubar(
+                        variant = MenubarVariant.Plain,
+                        options = MenubarOptions(collapse = MenubarCollapse.WhenNarrow),
+                    ) {
                         menu("File") { item("New", onClick = {}) }
                         menu("Edit") { item("Undo", onClick = {}) }
                         menu("View") { item("Zoom", onClick = {}) }

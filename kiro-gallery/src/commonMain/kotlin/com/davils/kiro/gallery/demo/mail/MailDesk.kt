@@ -54,4 +54,5 @@ private fun NavigationBuilder.mail(kind: WindowKind<*>) {
             item(Draft, label = "Draft", icon = IconKey("pencil"))
         }
     }
+    editorMenu()
 }

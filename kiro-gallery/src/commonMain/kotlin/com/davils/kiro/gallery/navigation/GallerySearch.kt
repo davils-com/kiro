@@ -31,6 +31,7 @@ internal fun searchOf(query: String, formats: Formats): ((MenuNode) -> Boolean)?
 private fun labelOf(node: MenuNode, formats: Formats): String = when (node) {
     is MenuNode.Item -> keywordsOf(node.label.text(formats))
     is MenuNode.Action -> node.label.text(formats)
+    is MenuNode.Command -> node.label.text(formats)
     is MenuNode.Group -> node.label.text(formats)
     is MenuNode.Separator -> ""
 }

@@ -883,6 +883,10 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Context Menu List", title = "Context Menu · On list rows") { ContextMenuListDemo() },
             DemoSection(name = "Menubar") { MenubarDemo() },
             DemoSection(name = "Menubar Plain", title = "Menubar · Without a border") { MenubarPlainDemo() },
+            DemoSection(
+                name = "Menubar Collapse",
+                title = "Menubar · One button where there is no room",
+            ) { MenubarCollapseDemo() },
             DemoSection(name = "Menubar Shortcuts", title = "Menubar · Shortcuts and icons") { MenubarShortcutsDemo() },
             DemoSection(
                 name = "Menubar Checkable",
@@ -950,6 +954,10 @@ internal val demos: List<GalleryDemo> = listOf(
                 title = "Navigation Menu · With a menu",
             ) { NavigationMenuActionsDemo() },
             DemoSection(name = "Navigation Menu Bar") { NavigationMenuBarDemo() },
+            DemoSection(
+                name = "Navigation Menu States",
+                title = "Navigation Menu Bar · Marks, lists and commands",
+            ) { NavigationMenuStatesDemo() },
         ),
     ),
     GalleryDemo(
