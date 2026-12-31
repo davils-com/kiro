@@ -989,14 +989,15 @@ public final class com/davils/kiro/ui/window/titlebar/TitleBarKt {
 public abstract interface class com/davils/kiro/ui/window/titlebar/TitleBarScope {
 	public abstract fun center (Lkotlin/jvm/functions/Function3;)V
 	public abstract fun end (Lkotlin/jvm/functions/Function3;)V
+	public abstract fun menu (Lkotlin/jvm/functions/Function3;)V
 	public abstract fun start (Lkotlin/jvm/functions/Function3;)V
 }
 
 public final class com/davils/kiro/ui/window/titlebar/TitleBarStyle {
 	public static final field $stable I
-	public synthetic fun <init> (FJJJJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;FFLcom/davils/kiro/ui/window/titlebar/TitlePlacement;Lcom/davils/kiro/ui/window/controls/WindowControls;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonSize;JJLandroidx/compose/ui/text/TextStyle;FFFJILandroidx/compose/animation/core/AnimationSpec;Lcom/davils/kiro/ui/window/WindowLabels;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-48F5r9o (FJJJJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;FFLcom/davils/kiro/ui/window/titlebar/TitlePlacement;Lcom/davils/kiro/ui/window/controls/WindowControls;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonSize;JJLandroidx/compose/ui/text/TextStyle;FFFJILandroidx/compose/animation/core/AnimationSpec;Lcom/davils/kiro/ui/window/WindowLabels;)Lcom/davils/kiro/ui/window/titlebar/TitleBarStyle;
-	public static synthetic fun copy-48F5r9o$default (Lcom/davils/kiro/ui/window/titlebar/TitleBarStyle;FJJJJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;FFLcom/davils/kiro/ui/window/titlebar/TitlePlacement;Lcom/davils/kiro/ui/window/controls/WindowControls;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonSize;JJLandroidx/compose/ui/text/TextStyle;FFFJILandroidx/compose/animation/core/AnimationSpec;Lcom/davils/kiro/ui/window/WindowLabels;ILjava/lang/Object;)Lcom/davils/kiro/ui/window/titlebar/TitleBarStyle;
+	public synthetic fun <init> (FJJJJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;FFFFLcom/davils/kiro/ui/window/titlebar/TitlePlacement;Lcom/davils/kiro/ui/window/controls/WindowControls;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonSize;JJLandroidx/compose/ui/text/TextStyle;FFFJILandroidx/compose/animation/core/AnimationSpec;Lcom/davils/kiro/ui/window/WindowLabels;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-j-uCVLs (FJJJJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;FFFFLcom/davils/kiro/ui/window/titlebar/TitlePlacement;Lcom/davils/kiro/ui/window/controls/WindowControls;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonSize;JJLandroidx/compose/ui/text/TextStyle;FFFJILandroidx/compose/animation/core/AnimationSpec;Lcom/davils/kiro/ui/window/WindowLabels;)Lcom/davils/kiro/ui/window/titlebar/TitleBarStyle;
+	public static synthetic fun copy-j-uCVLs$default (Lcom/davils/kiro/ui/window/titlebar/TitleBarStyle;FJJJJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;FFFFLcom/davils/kiro/ui/window/titlebar/TitlePlacement;Lcom/davils/kiro/ui/window/controls/WindowControls;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonSize;JJLandroidx/compose/ui/text/TextStyle;FFFJILandroidx/compose/animation/core/AnimationSpec;Lcom/davils/kiro/ui/window/WindowLabels;ILjava/lang/Object;)Lcom/davils/kiro/ui/window/titlebar/TitleBarStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackground-0d7_KjU ()J
 	public final fun getBadgeColor-0d7_KjU ()J
@@ -1021,6 +1022,8 @@ public final class com/davils/kiro/ui/window/titlebar/TitleBarStyle {
 	public final fun getInactiveBackground-0d7_KjU ()J
 	public final fun getInactiveContent-0d7_KjU ()J
 	public final fun getLabels ()Lcom/davils/kiro/ui/window/WindowLabels;
+	public final fun getMenuGap-D9Ej5fM ()F
+	public final fun getTitleMinWidth-D9Ej5fM ()F
 	public final fun getTitlePlacement ()Lcom/davils/kiro/ui/window/titlebar/TitlePlacement;
 	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
 	public fun hashCode ()I

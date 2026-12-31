@@ -20,8 +20,9 @@ import androidx.compose.ui.layout.Measurable
 
 internal class BarParts(measurables: List<List<Measurable>>) {
     val startControls: Measurable? = measurables[0].firstOrNull()
-    val start: Measurable? = measurables[1].firstOrNull()
-    val center: Measurable? = measurables[2].firstOrNull()
-    val end: Measurable? = measurables[3].firstOrNull()
-    val endControls: Measurable? = measurables[4].firstOrNull()
+    val menu: Measurable? = measurables[1].firstOrNull()
+    val start: Measurable? = measurables[2].firstOrNull()
+    val center: Measurable? = measurables[3].firstOrNull()
+    val end: Measurable? = measurables[4].firstOrNull()
+    val endControls: Measurable? = measurables[5].firstOrNull()
 }

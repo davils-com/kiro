@@ -125,6 +125,8 @@ internal fun defaultTitleBarStyle(theme: Theme, platform: DesktopPlatform): Titl
         titleStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium),
         horizontalPadding = spacing(steps = 2f),
         gap = spacing(steps = 1f),
+        menuGap = spacing(steps = 4f),
+        titleMinWidth = spacing(steps = 24f),
         titlePlacement = TitlePlacement.WindowCenter,
         controls = theme.controlsOf(platform),
         controlColors = theme.controlColorsOf(isRound),

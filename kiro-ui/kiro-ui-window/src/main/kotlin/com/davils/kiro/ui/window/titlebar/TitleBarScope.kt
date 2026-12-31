@@ -20,14 +20,24 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 
 /**
- * Fills the three slots of a title bar. Each slot may be filled more than once; its parts then show in the order they
- * were added. The start and the end slot follow the direction of the language, the window buttons do not.
+ * Fills the four slots of a title bar. Each slot may be filled more than once; its parts then show in the order they
+ * were added. The menu, the start and the end slot follow the direction of the language, the window buttons do not.
  *
  * @since 1.0.0
  */
 public interface TitleBarScope {
     /**
-     * Adds content to the slot at the start of the bar, such as a menubar or a logo.
+     * Adds content to the slot before the one at the start of the bar that gets no more room than the others leave,
+     * such as a menubar that collapses when it does not fit. The start and the end slot take the room they need
+     * first, and the center keeps at least `titleMinWidth` of the [TitleBarStyle].
+     *
+     * @param content the content.
+     * @since 1.0.0
+     */
+    public fun menu(content: @Composable RowScope.() -> Unit)
+
+    /**
+     * Adds content to the slot at the start of the bar, such as a logo or a button.
      *
      * @param content the content.
      * @since 1.0.0

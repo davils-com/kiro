@@ -73,6 +73,7 @@ internal fun TitleBarLayout(
         Layout(
             contents = listOf(
                 { Controls(placement = ControlPlacement.Start, actions = actions, style = style, chrome = chrome) },
+                { SlotRow(parts = slots.menu, style = style) },
                 { SlotRow(parts = slots.start, style = style) },
                 { SlotRow(parts = slots.center, style = style) },
                 { SlotRow(parts = slots.end, style = style) },
@@ -112,10 +113,17 @@ private fun MeasureScope.measureBar(
     val start = parts.start.fit(width = free, height = height)
     val startWidth = start.widthOrZero()
     val end = parts.end.fit(width = maxOf(a = 0, b = free - startWidth - gapAfter(startWidth, gap)), height = height)
-    val leading = physical(isRtl = isRtl, left = start, right = end)
-    val trailing = physical(isRtl = isRtl, left = end, right = start)
-    val roomLeft = leftEdge + leading.widthOrZero() + gapAfter(leading.widthOrZero(), gap)
-    val roomRight = rightEdge - trailing.widthOrZero() - gapAfter(trailing.widthOrZero(), gap)
+    val endWidth = end.widthOrZero()
+    val kept = parts.center?.let { style.titleMinWidth.roundToPx() } ?: 0
+    val menuGap = style.menuGap.roundToPx()
+    val taken = widthBesideMenu(widths = listOf(startWidth, kept, endWidth), gap = gap, menuGap = menuGap)
+    val menu = parts.menu.fit(width = maxOf(a = 0, b = free - taken), height = height)
+    val menuWidth = menu.widthOrZero()
+    val before = menuWidth + gapAfter(width = menuWidth, gap = menuGap)
+    val leading = before + startWidth + gapAfter(startWidth, gap)
+    val trailing = endWidth + gapAfter(endWidth, gap)
+    val roomLeft = leftEdge + physical(isRtl = isRtl, left = leading, right = trailing)
+    val roomRight = rightEdge - physical(isRtl = isRtl, left = trailing, right = leading)
     val center = parts.center.fit(width = maxOf(a = 0, b = roomRight - roomLeft), height = height)
     val title = titleOffset(
         placement = style.titlePlacement,
@@ -129,12 +137,11 @@ private fun MeasureScope.measureBar(
         controlsRight?.let { placeable ->
             placeable.place(x = width - insetRight - placeable.width, y = (height - placeable.height) / 2)
         }
-        leading?.place(x = leftEdge, y = (height - leading.height) / 2)
-        trailing?.let { placeable ->
-            placeable.place(
-                x = rightEdge - placeable.width,
-                y = (height - placeable.height) / 2,
-            )
+        val edges = SlotEdges(left = leftEdge, right = rightEdge, height = height, isRtl = isRtl)
+        with(edges) {
+            placeAtStart(placeable = menu, before = 0)
+            placeAtStart(placeable = start, before = before)
+            placeAtEnd(end)
         }
         center?.place(x = title, y = (height - center.height) / 2)
     }
@@ -145,7 +152,7 @@ private fun Measurable?.fit(width: Int, height: Int): Placeable? =
 
 private fun Placeable?.widthOrZero(): Int = this?.width ?: 0
 
-private fun physical(isRtl: Boolean, left: Placeable?, right: Placeable?): Placeable? {
+private fun physical(isRtl: Boolean, left: Int, right: Int): Int {
     if (isRtl) return right
     return left
 }

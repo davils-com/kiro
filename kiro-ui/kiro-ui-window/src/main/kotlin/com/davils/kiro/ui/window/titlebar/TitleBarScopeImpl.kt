@@ -20,12 +20,22 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 
 internal class TitleBarScopeImpl : TitleBarScope {
+    private val menus = mutableListOf<@Composable RowScope.() -> Unit>()
     private val starts = mutableListOf<@Composable RowScope.() -> Unit>()
     private val centers = mutableListOf<@Composable RowScope.() -> Unit>()
     private val ends = mutableListOf<@Composable RowScope.() -> Unit>()
 
     val slots: TitleBarSlots
-        get() = TitleBarSlots(start = starts.toList(), center = centers.toList(), end = ends.toList())
+        get() = TitleBarSlots(
+            menu = menus.toList(),
+            start = starts.toList(),
+            center = centers.toList(),
+            end = ends.toList(),
+        )
+
+    override fun menu(content: @Composable RowScope.() -> Unit) {
+        menus += content
+    }
 
     override fun start(content: @Composable RowScope.() -> Unit) {
         starts += content

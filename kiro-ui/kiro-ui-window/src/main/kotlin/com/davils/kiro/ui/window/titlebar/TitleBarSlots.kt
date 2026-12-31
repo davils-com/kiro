@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 
 internal data class TitleBarSlots(
+    val menu: List<@Composable RowScope.() -> Unit>,
     val start: List<@Composable RowScope.() -> Unit>,
     val center: List<@Composable RowScope.() -> Unit>,
     val end: List<@Composable RowScope.() -> Unit>,

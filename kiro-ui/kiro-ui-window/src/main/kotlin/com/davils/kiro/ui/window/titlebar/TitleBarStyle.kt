@@ -42,6 +42,8 @@ import com.davils.kiro.ui.window.controls.WindowControls
  * @property titleStyle the text style of the title and of the texts in the slots.
  * @property horizontalPadding the space between the window buttons and the slots.
  * @property gap the space between the slots and between the parts of a slot.
+ * @property menuGap the space after the menu slot, which sets the menus apart from what follows them.
+ * @property titleMinWidth the width the center slot keeps, if it holds something, before the menu slot gets room.
  * @property titlePlacement where the content of the center slot sits.
  * @property controls the window buttons that Kiro draws.
  * @property controlColors the colors of the minimize and maximize buttons.
@@ -71,6 +73,8 @@ public class TitleBarStyle(
     public val titleStyle: TextStyle,
     public val horizontalPadding: Dp,
     public val gap: Dp,
+    public val menuGap: Dp,
+    public val titleMinWidth: Dp,
     public val titlePlacement: TitlePlacement,
     public val controls: WindowControls,
     public val controlColors: StateColors,
@@ -100,6 +104,8 @@ public class TitleBarStyle(
      * @param titleStyle the new value of [titleStyle].
      * @param horizontalPadding the new value of [horizontalPadding].
      * @param gap the new value of [gap].
+     * @param menuGap the new value of [menuGap].
+     * @param titleMinWidth the new value of [titleMinWidth].
      * @param titlePlacement the new value of [titlePlacement].
      * @param controls the new value of [controls].
      * @param controlColors the new value of [controlColors].
@@ -129,6 +135,8 @@ public class TitleBarStyle(
         titleStyle: TextStyle = this.titleStyle,
         horizontalPadding: Dp = this.horizontalPadding,
         gap: Dp = this.gap,
+        menuGap: Dp = this.menuGap,
+        titleMinWidth: Dp = this.titleMinWidth,
         titlePlacement: TitlePlacement = this.titlePlacement,
         controls: WindowControls = this.controls,
         controlColors: StateColors = this.controlColors,
@@ -155,6 +163,8 @@ public class TitleBarStyle(
         titleStyle = titleStyle,
         horizontalPadding = horizontalPadding,
         gap = gap,
+        menuGap = menuGap,
+        titleMinWidth = titleMinWidth,
         titlePlacement = titlePlacement,
         controls = controls,
         controlColors = controlColors,
@@ -187,6 +197,8 @@ public class TitleBarStyle(
         "titleStyle=$titleStyle, " +
         "horizontalPadding=$horizontalPadding, " +
         "gap=$gap, " +
+        "menuGap=$menuGap, " +
+        "titleMinWidth=$titleMinWidth, " +
         "titlePlacement=$titlePlacement, " +
         "controls=$controls, " +
         "controlColors=$controlColors, " +
@@ -214,6 +226,8 @@ public class TitleBarStyle(
         titleStyle,
         horizontalPadding,
         gap,
+        menuGap,
+        titleMinWidth,
         titlePlacement,
         controls,
         controlColors,

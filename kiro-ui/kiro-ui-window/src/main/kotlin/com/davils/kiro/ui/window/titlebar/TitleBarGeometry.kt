@@ -32,6 +32,12 @@ internal fun gapAfter(width: Int, gap: Int): Int {
     return gap
 }
 
+internal fun widthBesideMenu(widths: List<Int>, gap: Int, menuGap: Int): Int {
+    val shown = widths.filter { width -> width > 0 }
+    if (shown.isEmpty()) return 0
+    return shown.sum() + gap * (shown.size - 1) + menuGap
+}
+
 private fun startOf(left: Int, last: Int, isRtl: Boolean): Int {
     if (isRtl) return last
     return left
