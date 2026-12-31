@@ -65,6 +65,7 @@ internal class DesktopWindows(
             state = frame.state,
             screens = frame.screens,
             minimumVisible = frame.minimumVisible ?: style.minimumSize,
+            menuBar = frame.menuBar,
             shortcuts = configuration.shortcuts,
             onLastClosed = {},
             leaveDialog = configuration.leaveDialog,

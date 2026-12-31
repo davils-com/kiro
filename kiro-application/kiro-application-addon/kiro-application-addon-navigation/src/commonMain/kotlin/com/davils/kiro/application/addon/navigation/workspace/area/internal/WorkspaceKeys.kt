@@ -20,18 +20,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.davils.kiro.application.addon.navigation.workspace.Workspace
 import com.davils.kiro.application.addon.navigation.workspace.area.WorkspaceActions
+import com.davils.kiro.application.addon.navigation.workspace.internal.groupIn
+import com.davils.kiro.application.addon.navigation.workspace.internal.viewsIn
 import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHandler
+import com.davils.kiro.ui.components.docking.layout.DockLayout
 import com.davils.kiro.ui.components.docking.layout.DockSide
 
 @Composable
-internal fun WorkspaceKeys(workspace: Workspace, part: Int?, isEnabled: Boolean) {
+internal fun WorkspaceKeys(workspace: Workspace, layout: DockLayout, part: Int?, isEnabled: Boolean) {
     val moves = remember(workspace, part) { FrontMoves(workspace = workspace, part = part) }
-    ShortcutHandler(WorkspaceActions.Close, isEnabled = isEnabled) { moves.close() }
-    ShortcutHandler(WorkspaceActions.Next, isEnabled = isEnabled) { moves.step(1) }
-    ShortcutHandler(WorkspaceActions.Previous, isEnabled = isEnabled) { moves.step(-1) }
-    ShortcutHandler(WorkspaceActions.Beside, isEnabled = isEnabled) { moves.split(DockSide.End) }
-    ShortcutHandler(WorkspaceActions.Below, isEnabled = isEnabled) { moves.split(DockSide.Bottom) }
-    ShortcutHandler(WorkspaceActions.Detach, isEnabled = isEnabled && workspace.dock.isDetachable) { moves.detach() }
+    val views = layout.groupIn(part)?.views.orEmpty()
+    val hasView = isEnabled && views.isNotEmpty()
+    val hasOthers = isEnabled && views.size > 1
+    val isAlone = part != null && layout.viewsIn(part).size == 1
+    val hasTools = isEnabled && layout.panels.any { panel -> panel.isOpen }
+    ShortcutHandler(WorkspaceActions.Close, isEnabled = hasView) { moves.close() }
+    ShortcutHandler(WorkspaceActions.Next, isEnabled = hasOthers) { moves.step(1) }
+    ShortcutHandler(WorkspaceActions.Previous, isEnabled = hasOthers) { moves.step(-1) }
+    ShortcutHandler(WorkspaceActions.Beside, isEnabled = hasOthers) { moves.split(DockSide.End) }
+    ShortcutHandler(WorkspaceActions.Below, isEnabled = hasOthers) { moves.split(DockSide.Bottom) }
+    ShortcutHandler(WorkspaceActions.Detach, isEnabled = hasView && !isAlone && workspace.dock.isDetachable) {
+        moves.detach()
+    }
     ShortcutHandler(WorkspaceActions.Attach, isEnabled = isEnabled && part != null) { moves.attach() }
-    ShortcutHandler(WorkspaceActions.HideTools, isEnabled = isEnabled) { moves.hideTools() }
+    ShortcutHandler(WorkspaceActions.HideTools, isEnabled = hasTools) { moves.hideTools() }
 }

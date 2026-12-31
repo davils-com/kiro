@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.navigation.fixture.Home
 import com.davils.kiro.application.addon.navigation.fixture.ServerPage
 import com.davils.kiro.application.addon.navigation.fixture.codesOf
 import com.davils.kiro.application.addon.navigation.fixture.kindOf
+import com.davils.kiro.application.addon.shortcut.action.shortcutAction
 import com.davils.kiro.application.addon.shortcut.key.KeyModifier
 import com.davils.kiro.application.addon.shortcut.key.Shortcut
 import com.davils.kiro.application.addon.shortcut.key.shortcut
@@ -142,6 +143,17 @@ class MenuDescriptionTest : FunSpec({
             Badge.Text("new") shouldBe Badge.Text("new")
             Badge.Text("new").hashCode() shouldBe "new".hashCode()
             Badge.Text("new") shouldNotBe Badge.Text("old")
+        }
+
+        test("names its entries by their ids in a text, never by a label") {
+            val described = menu(Sidebar) {
+                item(Home, label = SAVE)
+                action(id = SAVE_ID, label = SAVE) { _ -> }
+                command(shortcutAction(id = "app.print", title = SAVE))
+                section(id = "own") { item(Home) }
+            }
+            val texts = described.entries.map { entry -> "$entry" }
+            texts shouldBe listOf("Item(home)", "Action($SAVE_ID)", "Command(app.print)", "Section(own, entries=1)")
         }
 
         test("limits the menus of a window kind") {

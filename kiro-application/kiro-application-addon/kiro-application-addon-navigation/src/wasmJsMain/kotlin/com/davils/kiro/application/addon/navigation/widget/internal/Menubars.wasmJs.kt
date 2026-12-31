@@ -19,12 +19,28 @@ package com.davils.kiro.application.addon.navigation.widget.internal
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.davils.kiro.ui.components.menubar.Menubar
+import com.davils.kiro.ui.components.menubar.MenubarOptions
 import com.davils.kiro.ui.components.menubar.MenubarScope
+import com.davils.kiro.ui.components.menubar.MenubarState
 import com.davils.kiro.ui.components.menubar.MenubarStyle
 
 @Composable
-internal actual fun PlatformMenubar(modifier: Modifier, style: MenubarStyle, content: MenubarScope.() -> Unit) {
-    Menubar(modifier = modifier, style = style, content = content)
+internal actual fun PlatformMenubar(
+    modifier: Modifier,
+    state: MenubarState,
+    options: MenubarOptions,
+    style: MenubarStyle,
+    onLeave: () -> Unit,
+    content: MenubarScope.() -> Unit,
+) {
+    Menubar(
+        modifier = modifier,
+        state = state,
+        options = options,
+        style = style,
+        onLeave = onLeave,
+        content = content,
+    )
 }
 
 @Composable

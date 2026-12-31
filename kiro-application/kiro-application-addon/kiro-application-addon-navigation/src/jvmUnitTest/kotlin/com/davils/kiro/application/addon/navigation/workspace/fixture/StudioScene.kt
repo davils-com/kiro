@@ -43,6 +43,7 @@ import com.davils.kiro.application.addon.navigation.bench.Themed
 import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.benchUiTest
 import com.davils.kiro.application.addon.navigation.bench.waitFor
+import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
@@ -129,6 +130,7 @@ internal fun studioTest(
     kind: WindowKind<NoController> = studioKind(),
     more: NavigationBuilder.() -> Unit = {},
     isBesideHeld: Boolean = false,
+    shell: Shell = StudioShell,
     test: suspend ComposeUiTest.(StudioScene, Bench) -> Unit,
 ) {
     benchUiTest(navigation = studio(kind = kind, more = more), kind = kind) { bench ->
@@ -136,7 +138,9 @@ internal fun studioTest(
             Themed {
                 val info = LocalWindowInfo.current
                 val held = HeldKeys(info).takeIf { isBesideHeld } ?: info
-                CompositionLocalProvider(LocalWindowInfo provides held) { StudioWindows(bench.router) }
+                CompositionLocalProvider(LocalWindowInfo provides held) {
+                    StudioWindows(router = bench.router, shell = shell)
+                }
             }
         }
         waitForIdle()

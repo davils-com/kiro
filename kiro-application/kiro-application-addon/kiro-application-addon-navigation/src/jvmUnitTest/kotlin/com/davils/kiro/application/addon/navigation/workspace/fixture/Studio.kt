@@ -141,7 +141,7 @@ internal val StudioShell: Shell = Shell {
 }
 
 @Composable
-internal fun StudioWindows(router: Router) {
+internal fun StudioWindows(router: Router, shell: Shell = StudioShell) {
     val windows by router.windows.windows.collectAsState()
     Column {
         windows.forEach { window ->
@@ -150,7 +150,7 @@ internal fun StudioWindows(router: Router) {
                 WindowContent(
                     router = router,
                     window = window,
-                    shell = StudioShell,
+                    shell = shell,
                     modifier = place.testTag(tagOf(window.part)),
                 )
             }

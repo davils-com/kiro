@@ -20,19 +20,43 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.menubar.Menubar
+import com.davils.kiro.ui.components.menubar.MenubarOptions
 import com.davils.kiro.ui.components.menubar.MenubarScope
+import com.davils.kiro.ui.components.menubar.MenubarState
 import com.davils.kiro.ui.components.menubar.MenubarStyle
 import com.davils.kiro.ui.components.menubar.WindowMenubar
 
 @Composable
-internal actual fun PlatformMenubar(modifier: Modifier, style: MenubarStyle, content: MenubarScope.() -> Unit) {
+internal actual fun PlatformMenubar(
+    modifier: Modifier,
+    state: MenubarState,
+    options: MenubarOptions,
+    style: MenubarStyle,
+    onLeave: () -> Unit,
+    content: MenubarScope.() -> Unit,
+) {
     val frame = LocalFrameWindow.current
     if (frame == null) {
-        Menubar(modifier = modifier, style = style, content = content)
+        Menubar(
+            modifier = modifier,
+            state = state,
+            options = options,
+            style = style,
+            onLeave = onLeave,
+            content = content,
+        )
         return
     }
     with(frame.scope) {
-        WindowMenubar(modifier = modifier, platform = frame.platform, style = style, content = content)
+        WindowMenubar(
+            modifier = modifier,
+            platform = frame.platform,
+            state = state,
+            options = options,
+            style = style,
+            onLeave = onLeave,
+            content = content,
+        )
     }
 }
 

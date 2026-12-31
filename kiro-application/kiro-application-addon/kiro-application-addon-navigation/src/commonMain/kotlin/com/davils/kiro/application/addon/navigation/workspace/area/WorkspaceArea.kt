@@ -113,7 +113,7 @@ public fun ShellScope.WorkspaceArea(
     val start = @Composable { if (part == null) Outlet(pages = workspace.home, isFocusMoved = isFocusMoved) }
     LeaveQuestions {
         if (part == null) ForgottenViews(workspace = workspace, views = state.views)
-        WorkspaceKeys(workspace = workspace, part = part, isEnabled = !isCovered)
+        WorkspaceKeys(workspace = workspace, layout = state.layout, part = part, isEnabled = !isCovered)
         when (isCovered) {
             true -> {
                 Row(modifier = modifier) {

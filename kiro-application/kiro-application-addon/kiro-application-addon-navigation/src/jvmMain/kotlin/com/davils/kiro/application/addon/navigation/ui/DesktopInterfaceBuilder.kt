@@ -19,14 +19,21 @@ package com.davils.kiro.application.addon.navigation.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import com.davils.katalog.files.FilePath
+import com.davils.kiro.application.addon.navigation.host.WindowMenuBar
 import com.davils.kiro.application.addon.navigation.host.WindowRecovery
 import com.davils.kiro.application.addon.navigation.host.internal.MOST_REBUILDS
 import com.davils.kiro.application.addon.navigation.link.LinkResult
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
+import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.ui.internal.FrameSettings
 import com.davils.kiro.application.addon.navigation.ui.internal.MenuActions
+import com.davils.kiro.application.addon.navigation.widget.IconResolver
+import com.davils.kiro.application.addon.navigation.widget.MenuBarStyle
+import com.davils.kiro.application.addon.navigation.widget.menuBarStyle
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
+import com.davils.kiro.ui.components.menubar.MenubarOptions
+import com.davils.kiro.ui.components.menubar.MenubarVariant
 import com.davils.kiro.ui.window.ChromeWindowState
 import com.davils.kiro.ui.window.ChromeWindowStyle
 import com.davils.kiro.ui.window.WindowOptions
@@ -59,6 +66,7 @@ public class DesktopInterfaceBuilder internal constructor() : ValidatingBuilder<
     private var titleBar: WindowTitleBarScope.(DesktopSession, WindowHandle, String) -> Unit = { _, _, text ->
         center { WindowTitle(text) }
     }
+    private var menuBar: WindowMenuBar? = null
     private var rebuilds: Int = MOST_REBUILDS
     private var onFailure: (WindowHandle, Throwable) -> WindowRecovery = { _, _ -> WindowRecovery.Fail }
     private var about: (suspend DesktopSession.() -> Unit)? = null
@@ -163,6 +171,28 @@ public class DesktopInterfaceBuilder internal constructor() : ValidatingBuilder<
     }
 
     /**
+     * Shows the menu of [key] as the menu bar of the application, as [WindowMenuBar] describes it: in the menu bar of
+     * the system on macOS and in the title bar of the chosen windows elsewhere.
+     *
+     * @param key the key of the menu whose groups are the menus of the bar.
+     * @param options how the bar behaves where it is drawn.
+     * @param icons turns the icon keys of the entries into graphics.
+     * @param style returns the look of the bar where it is drawn; it reads the theme of the application.
+     * @param isShown whether the bar is drawn in the title bar of a window; not asked on macOS.
+     * @since 1.0.0
+     */
+    public fun menuBar(
+        key: MenuKey,
+        options: MenubarOptions = WindowMenuBar.Options,
+        icons: IconResolver = IconResolver.Lucide,
+        style: @Composable () -> MenuBarStyle = { menuBarStyle(MenubarVariant.Plain) },
+        isShown: (window: WindowHandle) -> Boolean = { _ -> true },
+    ) {
+        checkOpen()
+        menuBar = WindowMenuBar(key = key, isShown = isShown, options = options, icons = icons, style = style)
+    }
+
+    /**
      * Sets what happens when the content of a window failed, such as a page another addon brought along; by default the
      * window ends as [WindowRecovery.Fail] describes.
      *
@@ -245,6 +275,7 @@ public class DesktopInterfaceBuilder internal constructor() : ValidatingBuilder<
             options = options,
             state = state,
             titleBar = titleBar,
+            menuBar = menuBar,
             rebuilds = rebuilds,
             onFailure = onFailure,
         ),

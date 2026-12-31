@@ -31,6 +31,7 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
 import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.addon.navigation.host.internal.ChildPlaces
 import com.davils.kiro.application.addon.navigation.host.internal.MOST_REBUILDS
+import com.davils.kiro.application.addon.navigation.host.internal.MenuBarHost
 import com.davils.kiro.application.addon.navigation.host.internal.WindowsHost
 import com.davils.kiro.application.addon.navigation.host.internal.isLastClosed
 import com.davils.kiro.application.addon.navigation.host.internal.restoredStateOf
@@ -89,6 +90,7 @@ import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
  * @param screens the screens a restored window and a child are kept on.
  * @param minimumVisible the size of a restored window that must lie on a screen for it to open where it was; the
  *   minimum size of [style] by default.
+ * @param menuBar the menu bar of the windows, or `null` for none.
  * @param shortcuts the keys of the menus whose shortcuts are bound in every window, next to those of its kind.
  * @param onLastClosed called when the last window closed and its kind follows [LastWindowPolicy.Exit].
  * @param leaveDialog shows the pending question of the leave confirmation of a window, or `null` while none is.
@@ -111,6 +113,7 @@ public fun ApplicationScope.Windows(
     state: @Composable (window: WindowHandle) -> ChromeWindowState = { _ -> rememberChromeWindowState() },
     screens: ScreenApi = ScreenApi.System,
     minimumVisible: DpSize = style.minimumSize,
+    menuBar: WindowMenuBar? = null,
     shortcuts: Set<MenuKey> = emptySet(),
     onLastClosed: () -> Unit = ::exitApplication,
     leaveDialog: @Composable (request: LeaveRequest?, confirmation: LeaveConfirmation) -> Unit = { request, asked ->
@@ -132,14 +135,17 @@ public fun ApplicationScope.Windows(
             previous = current
         }
     }
+    val menus = remember(menuBar, router, shell, platform) {
+        MenuBarHost(bar = menuBar, router = router, shell = shell, platform = platform)
+    }
     val host = WindowsHost(
         router = router,
-        shell = shell,
         platform = platform,
         style = style,
         title = title,
         options = options,
-        shortcuts = shortcuts,
+        shortcuts = shortcuts + setOfNotNull(menuBar?.key),
+        menuBar = menus,
         leaveDialog = leaveDialog,
         titleBar = titleBar,
         scope = scope,

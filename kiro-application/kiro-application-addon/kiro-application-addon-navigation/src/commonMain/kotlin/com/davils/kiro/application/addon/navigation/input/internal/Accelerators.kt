@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.input.internal
 
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutRunner
 import com.davils.kiro.application.addon.shortcut.key.KeyPlatform
 import com.davils.kiro.application.addon.shortcut.key.KeySequence
 import com.davils.kiro.application.addon.shortcut.key.Shortcut
@@ -40,20 +41,28 @@ internal fun acceleratorTextOf(binding: KeySequence): String? {
     return textOf(single).takeIf { isAccelerated }
 }
 
-internal fun acceleratedOf(nodes: List<MenuNode>, bindingOf: (ShortcutAction) -> KeySequence?): Set<KeySequence> =
-    nodes.flatMapTo(LinkedHashSet()) { node ->
-        when (node) {
-            is MenuNode.Item, is MenuNode.Action -> listOfNotNull(acceleratedOf(node, bindingOf))
-            is MenuNode.Group -> acceleratedOf(node.children, bindingOf)
-            is MenuNode.Separator -> emptyList()
-        }
+internal fun acceleratedOf(
+    nodes: List<MenuNode>,
+    runner: ShortcutRunner?,
+    bindingOf: (ShortcutAction) -> KeySequence?,
+): Set<KeySequence> = nodes.flatMapTo(LinkedHashSet()) { node ->
+    when (node) {
+        is MenuNode.Item -> listOfNotNull(acceleratedOf(node, bindingOf)).filter { node.isEnabled }
+        is MenuNode.Action -> listOfNotNull(acceleratedOf(node, bindingOf)).filter { node.isEnabled }
+        is MenuNode.Command -> listOfNotNull(acceleratedOf(node, bindingOf)).filter { runner.canRun(node) }
+        is MenuNode.Group -> acceleratedOf(nodes = node.children, runner = runner, bindingOf = bindingOf)
+        is MenuNode.Separator -> emptyList()
     }
+}
 
 internal fun shortcutOf(node: MenuNode): ShortcutAction? = when (node) {
     is MenuNode.Item -> node.shortcut
     is MenuNode.Action -> node.shortcut
+    is MenuNode.Command -> node.action
     is MenuNode.Group, is MenuNode.Separator -> null
 }
+
+private fun ShortcutRunner?.canRun(node: MenuNode.Command): Boolean = this?.canRun(node.action) == true
 
 private fun acceleratedOf(node: MenuNode, bindingOf: (ShortcutAction) -> KeySequence?): KeySequence? {
     val binding = shortcutOf(node)?.let(bindingOf)

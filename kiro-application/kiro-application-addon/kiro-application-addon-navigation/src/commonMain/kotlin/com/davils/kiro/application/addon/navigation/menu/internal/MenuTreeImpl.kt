@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.menu.internal
 
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
+import com.davils.kiro.application.addon.navigation.menu.Badge
 import com.davils.kiro.application.addon.navigation.menu.Menu
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
@@ -32,6 +33,7 @@ import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnviron
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.stack.internal.TargetRouter
 import com.davils.kiro.application.addon.navigation.stack.internal.isPermittedFor
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.failure.attempted
@@ -43,8 +45,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
+
+private fun tidied(nodes: List<MenuNode>): List<MenuNode> {
+    val kept = nodes.filterIndexed { index, node ->
+        val previous = nodes.getOrNull(index - 1)
+        val isAfterEntry = previous != null && previous !is MenuNode.Separator
+        node !is MenuNode.Separator || isAfterEntry
+    }
+    return kept.dropLastWhile { node -> node is MenuNode.Separator }
+}
 
 internal class MenuTreeImpl(
     override val key: MenuKey,
@@ -52,28 +65,19 @@ internal class MenuTreeImpl(
     private val pages: TargetRouter,
     private val environment: RouterEnvironment,
     private val runs: MenuRuns,
+    window: WindowHandle,
     private val shortcuts: (MenuEntry) -> ShortcutAction?,
 ) : MenuTree {
+    private val values: MenuValues = MenuValues(window) { cause ->
+        contained(call = ForeignCall.MenuState, destination = null, cause = cause)
+    }
     private val current: MutableStateFlow<List<MenuNode>> = MutableStateFlow(emptyList())
 
     override val nodes: StateFlow<List<MenuNode>> = current.asStateFlow()
 
     fun start() {
-        refresh()
-        environment.scope.launch {
-            menus.collectLatest { found ->
-                refresh()
-                val badges: List<Flow<Any?>> = itemsOf(entriesOf(found)).mapNotNull { item -> item.badge }
-                val triggers: List<Flow<Any?>> = listOf(pages.stack, pages.hold, environment.principal) + badges
-                val contained = triggers.map { trigger ->
-                    trigger.catch { cause ->
-                        contained(call = ForeignCall.Badge, destination = null, cause = cause)
-                        emit(Unit)
-                    }
-                }
-                contained.merge().collect { _ -> refresh() }
-            }
-        }
+        val _ = refresh()
+        environment.scope.launch { menus.collectLatest { _ -> follow() } }
     }
 
     override suspend fun select(item: MenuNode.Item): NavigationResult {
@@ -90,33 +94,57 @@ internal class MenuTreeImpl(
         val entry = action.entry
         val principal = environment.principal.value
         val isHeld = pages.holding.current?.allowsAction(entry.id) == false
-        val isOwn = Menu.flattened(entriesOf(menus.value)).any { found -> found === entry }
+        val isOwn = Menu.flattened(shown()).any { found -> found === entry }
         val isPermitted = entry.roles.isEmpty() || principal?.hasAllRoles(entry.roles) == true
         if (!isOwn || !isPermitted || isHeld) return false
-        return runs.run(tree = this, entry = entry) { selected(entry) }
+        val state = values.stateOf(entry)
+        return state.isEnabled && runs.run(tree = this, entry = entry) { selected(entry = entry, isOn = !state.isOn) }
     }
 
     override fun toString(): String = "MenuTree(${key.id}, entries=${entriesOf(menus.value).size})"
 
     private fun ownTargetOf(item: MenuNode.Item): Target? {
-        val isOwn = itemsOf(entriesOf(menus.value)).any { found -> found === item.entry }
-        return targetOf(item.entry)?.takeIf { isOwn }
+        val isOwn = itemsOf(shown()).any { found -> found === item.entry }
+        val state = values.stateOf(item.entry)
+        return targetOf(item.entry)?.takeIf { isOwn && state.isEnabled }
     }
 
-    private suspend fun selected(entry: MenuEntry.Action): Boolean {
-        val result = attempted { entry.onSelect(pages) }
+    private suspend fun follow() {
+        while (true) {
+            val triggers = refresh()
+            val changes = triggers.map { [trigger, call] ->
+                trigger.catch { cause ->
+                    contained(call = call, destination = null, cause = cause)
+                    emit(Unit)
+                }
+            }
+            val latest = changes.merge().conflate()
+            val _ = latest.first { _ -> refresh().keys != triggers.keys }
+        }
+    }
+
+    private suspend fun selected(entry: MenuEntry.Action, isOn: Boolean): Boolean {
+        val result = attempted { entry.onSelect(pages, isOn) }
         result.onFailure { cause -> contained(call = ForeignCall.MenuAction, destination = null, cause = cause) }
         return result.isSuccess
     }
 
-    private fun refresh() {
+    private fun refresh(): Map<Flow<Any?>, ForeignCall> {
+        val entries = shown()
         val view = View(
             principal = environment.principal.value,
             top = pages.stack.value.page,
             hold = pages.holding.current,
         )
-        current.value = nodesOf(entries = entriesOf(menus.value), prefix = "", view = view)
+        current.value = nodesOf(entries = entries, prefix = "", view = view)
+        val badges = itemsOf(entries).mapNotNull { item -> item.badge }
+        val described = Menu.flattened(entriesOf(menus.value)) + Menu.flattened(entries)
+        val states = values.changesOf(described.toSet())
+        val stacks: List<Flow<Any?>> = listOf(pages.stack, pages.hold, environment.principal)
+        return (stacks + badges).associateWith { ForeignCall.Badge } + states.associateWith { ForeignCall.MenuState }
     }
+
+    private fun shown(): List<MenuEntry> = values.expanded(entriesOf(menus.value))
 
     private fun entriesOf(found: List<Menu>): List<MenuEntry> =
         joinedOf(found.filter { menu -> menu.key == key }.flatMap { menu -> menu.entries })
@@ -141,6 +169,9 @@ internal class MenuTreeImpl(
         is MenuEntry.Group -> groupOf(group = entry, position = position, view = view)
         is MenuEntry.Separator -> listOf(MenuNode.Separator(position.id))
         is MenuEntry.Action -> listOfNotNull(actionOf(action = entry, id = position.id, view = view))
+        is MenuEntry.Command -> listOfNotNull(commandOf(command = entry, id = position.id, view = view))
+        is MenuEntry.Section -> sectionOf(section = entry, position = position, view = view)
+        is MenuEntry.Live<*> -> emptyList()
     }
 
     private fun itemOf(item: MenuEntry.Item, id: String, view: View): MenuNode.Item? {
@@ -148,24 +179,33 @@ internal class MenuTreeImpl(
         val destination = target?.destination ?: item.destination
         val isPermitted = destination?.isPermittedFor(view.principal) ?: true
         val isAllowed = view.hold == null || (destination != null && view.hold.allows(destination))
-        val isKnown = destination != null && environment.destinations.isKnown(destination)
         val top = view.top
         val isShown = top != null && destination != null && top.destination === destination
         val isActive = isShown && (!item.isExact || top.route == target?.route)
-        val badge = isolated { item.badge?.value }
-        badge.onFailure { cause -> contained(call = ForeignCall.Badge, destination = destination, cause = cause) }
         val node = MenuNode.Item(
             id = id,
             label = item.label ?: target?.let(::titleOf) ?: Message.of(destination?.id.orEmpty()),
             icon = item.icon,
-            badge = badge.getOrNull(),
+            badge = badgeOf(item = item, destination = destination),
             shortcut = shortcuts(item),
             isActive = isActive,
-            isEnabled = target != null && isKnown,
+            isEnabled = isReachable(item = item, target = target),
             route = target?.route,
             entry = item,
         )
         return node.takeIf { isPermitted && isAllowed }
+    }
+
+    private fun isReachable(item: MenuEntry.Item, target: Target?): Boolean {
+        val destination = target?.destination ?: return false
+        val state = values.stateOf(item)
+        return state.isEnabled && environment.destinations.isKnown(destination)
+    }
+
+    private fun badgeOf(item: MenuEntry.Item, destination: Destination<*, *>?): Badge? {
+        val badge = isolated { item.badge?.value }
+        badge.onFailure { cause -> contained(call = ForeignCall.Badge, destination = destination, cause = cause) }
+        return badge.getOrNull()
     }
 
     private fun titleOf(target: Target): Message? {
@@ -181,7 +221,7 @@ internal class MenuTreeImpl(
     }
 
     private fun groupOf(group: MenuEntry.Group, position: Position, view: View): List<MenuNode> {
-        val children = nodesOf(entries = group.entries, prefix = position.insideOf(group), view = view)
+        val children = nodesOf(entries = group.entries, prefix = position.insideOf(group.id), view = view)
         val count = children.count { child -> child !is MenuNode.Separator }
         if (count < group.minimum) return children
         val isActive = children.any(::isActive)
@@ -199,30 +239,48 @@ internal class MenuTreeImpl(
     private fun actionOf(action: MenuEntry.Action, id: String, view: View): MenuNode.Action? {
         val isPermitted = action.roles.isEmpty() || view.principal?.hasAllRoles(action.roles) == true
         val isAllowed = view.hold?.allowsAction(action.id) ?: true
+        val state = values.stateOf(action)
         val node = MenuNode.Action(
             id = id,
             name = action.id,
             label = action.label,
             icon = action.icon,
             shortcut = shortcuts(action),
+            isEnabled = state.isEnabled,
+            mark = action.status.mark,
+            isOn = state.isOn,
             entry = action,
         )
         return node.takeIf { isPermitted && isAllowed }
     }
 
+    private fun commandOf(command: MenuEntry.Command, id: String, view: View): MenuNode.Command? {
+        val action = command.action
+        val isPermitted = action.roles.isEmpty() || view.principal?.hasAllRoles(action.roles) == true
+        val isAllowed = view.hold?.allowsAction(action.id) ?: true
+        val node = MenuNode.Command(
+            id = id,
+            action = action,
+            label = command.label,
+            icon = command.icon,
+            mark = command.status.mark,
+            isOn = values.stateOf(command).isOn,
+        )
+        return node.takeIf { isPermitted && isAllowed }
+    }
+
+    private fun sectionOf(section: MenuEntry.Section, position: Position, view: View): List<MenuNode> {
+        val children = nodesOf(entries = section.entries, prefix = position.insideOf(section.id), view = view)
+        if (children.isEmpty()) return emptyList()
+        val before = MenuNode.Separator("${position.id}<")
+        val after = MenuNode.Separator("${position.id}>")
+        return listOf(before) + children + after
+    }
+
     private fun isActive(node: MenuNode): Boolean = when (node) {
         is MenuNode.Item -> node.isActive
         is MenuNode.Group -> node.isActive
-        is MenuNode.Separator, is MenuNode.Action -> false
-    }
-
-    private fun tidied(nodes: List<MenuNode>): List<MenuNode> {
-        val kept = nodes.filterIndexed { index, node ->
-            val previous = nodes.getOrNull(index - 1)
-            val isAfterEntry = previous != null && previous !is MenuNode.Separator
-            node !is MenuNode.Separator || isAfterEntry
-        }
-        return kept.dropLastWhile { node -> node is MenuNode.Separator }
+        is MenuNode.Separator, is MenuNode.Action, is MenuNode.Command -> false
     }
 
     private class Position(private val prefix: String, index: Int) {
@@ -230,8 +288,8 @@ internal class MenuTreeImpl(
 
         fun of(group: MenuEntry.Group): String = group.id?.let { name -> "$prefix$name" } ?: id
 
-        fun insideOf(group: MenuEntry.Group): String {
-            val name = group.id ?: return "$id."
+        fun insideOf(name: String?): String {
+            if (name == null) return "$id."
             return "$prefix$name/"
         }
     }

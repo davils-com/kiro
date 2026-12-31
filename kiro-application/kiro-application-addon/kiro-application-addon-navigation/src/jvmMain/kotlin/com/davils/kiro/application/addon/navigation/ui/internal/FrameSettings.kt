@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.ui.internal
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
+import com.davils.kiro.application.addon.navigation.host.WindowMenuBar
 import com.davils.kiro.application.addon.navigation.host.WindowRecovery
 import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
@@ -34,6 +35,7 @@ internal class FrameSettings(
     val options: @Composable (WindowHandle) -> WindowOptions,
     val state: @Composable (WindowHandle) -> ChromeWindowState,
     val titleBar: WindowTitleBarScope.(DesktopSession, WindowHandle, String) -> Unit,
+    val menuBar: WindowMenuBar?,
     val rebuilds: Int,
     val onFailure: (WindowHandle, Throwable) -> WindowRecovery,
 )

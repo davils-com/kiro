@@ -23,6 +23,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.rememberWindowState
@@ -37,6 +39,7 @@ import com.davils.kiro.application.addon.navigation.appearance.MotionMode
 import com.davils.kiro.application.addon.navigation.bench.EDITOR_PAGE
 import com.davils.kiro.application.addon.navigation.bench.Editor
 import com.davils.kiro.application.addon.navigation.bench.EditorRoute
+import com.davils.kiro.application.addon.navigation.bench.Secondary
 import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.detachedScope
 import com.davils.kiro.application.addon.navigation.bench.standardNavigation
@@ -49,6 +52,7 @@ import com.davils.kiro.application.addon.navigation.ui.fixture.Splash
 import com.davils.kiro.application.addon.navigation.ui.fixture.splashAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.stageUiTest
 import com.davils.kiro.application.testing.testApplication
+import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
@@ -70,6 +74,10 @@ import kotlinx.coroutines.flow.first
 import java.util.concurrent.CopyOnWriteArrayList
 
 private const val HOME: String = "Home"
+
+private const val FILE: String = "File"
+
+private const val SYNC: String = "sync"
 
 private suspend fun <T> scoped(block: suspend (CoroutineScope) -> T): T {
     val scope = detachedScope()
@@ -167,6 +175,32 @@ class InterfaceTest : FunSpec({
                 options.isVisible shouldBe false
                 state.size shouldBe size
                 routers shouldBe listOf(stage.router)
+            }
+        }
+
+        test("puts its menu bar into the title bars of the windows it chooses") {
+            val started = CopyOnWriteArrayList<String>()
+            stageUiTest(
+                describe = {
+                    navigation = {
+                        standardNavigation()
+                        menu(Secondary) {
+                            group(label = FILE) { action(id = SYNC, label = SYNC) { _ -> started += SYNC } }
+                        }
+                    }
+                    desktop = {
+                        platform = DesktopPlatform.Linux
+                        menuBar(Secondary)
+                        links()
+                    }
+                },
+            ) { stage ->
+                waitFor(FILE)
+                onNodeWithText(FILE).performClick()
+                waitFor(SYNC)
+                onNodeWithText(SYNC).performClick()
+                waitUntil(timeoutMillis = WAIT) { started == listOf(SYNC) }
+                stage.windows.titles shouldBe listOf(HOME)
             }
         }
 

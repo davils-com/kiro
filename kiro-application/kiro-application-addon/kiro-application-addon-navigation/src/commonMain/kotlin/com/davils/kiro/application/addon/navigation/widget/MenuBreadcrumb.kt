@@ -29,6 +29,7 @@ import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.menu.trailTo
 import com.davils.kiro.application.addon.navigation.widget.internal.MenuEntries
+import com.davils.kiro.application.addon.shortcut.dispatch.rememberShortcutRunner
 import com.davils.kiro.ui.components.breadcrumb.Breadcrumb
 import com.davils.kiro.ui.components.breadcrumb.BreadcrumbItem
 import com.davils.kiro.ui.components.breadcrumb.BreadcrumbLink
@@ -75,6 +76,7 @@ public fun MenuBreadcrumb(
         formats = LocalFormats.current,
         shortcut = { _ -> null },
         isCovered = false,
+        runner = rememberShortcutRunner(isFollowing = true),
     )
     Breadcrumb(modifier = modifier, style = style) {
         root?.let { name ->

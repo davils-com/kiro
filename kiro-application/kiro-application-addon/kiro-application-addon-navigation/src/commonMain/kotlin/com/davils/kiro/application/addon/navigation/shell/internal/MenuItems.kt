@@ -22,6 +22,6 @@ internal fun itemsOf(nodes: List<MenuNode>): List<MenuNode.Item> = nodes.flatMap
     when (node) {
         is MenuNode.Item -> listOf(node)
         is MenuNode.Group -> itemsOf(node.children)
-        is MenuNode.Action, is MenuNode.Separator -> emptyList()
+        is MenuNode.Action, is MenuNode.Command, is MenuNode.Separator -> emptyList()
     }
 }

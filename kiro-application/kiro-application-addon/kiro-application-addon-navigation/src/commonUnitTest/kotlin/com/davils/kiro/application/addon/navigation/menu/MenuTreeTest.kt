@@ -34,6 +34,7 @@ import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
+import com.davils.kiro.application.addon.shortcut.action.shortcutAction
 import com.davils.kiro.application.addon.shortcut.key.KeyModifier
 import com.davils.kiro.application.addon.shortcut.key.sequence
 import com.davils.kiro.application.addon.shortcut.key.shortcut
@@ -167,6 +168,23 @@ class MenuTreeTest : FunSpec({
             }
         }
 
+        test("shows a command only to whom the roles of its action allow it") {
+            val access = Access(principal(ALICE))
+            val wipe = shortcutAction(id = "servers.wipe", title = "Wipe") { roles(ADMIN) }
+            desk(options = DeskOptions(access = access)) {
+                val window = router.open(kindOf()).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                val tree = treeOf(window, menu(Sidebar) { command(wipe) })
+                tree.nodes.value shouldBe emptyList()
+                access.principal.value = principal(ALICE, ADMIN)
+                testCoroutineScheduler.runCurrent()
+                val command = tree.nodes.value.single()
+                command.shouldBeInstanceOf<MenuNode.Command>().action shouldBe wipe
+                access.principal.value = null
+                testCoroutineScheduler.runCurrent()
+                tree.nodes.value shouldBe emptyList()
+            }
+        }
+
         test("follows the badges") {
             val unread = MutableStateFlow<Badge?>(null)
             val sidebar = menu(Sidebar) { item(Home, badge = unread) }
@@ -285,7 +303,8 @@ class MenuTreeTest : FunSpec({
                 val text = tree.nodes.value.joinToString() + sidebar + tree
                 text shouldNotContain SECRET
                 text shouldBe "Item(0, active=false, enabled=true), Group(1, children=1, active=true), " +
-                    "Separator(2), Action(3, app.save)Menu(sidebar, entries=4)MenuTree(sidebar, entries=4)"
+                    "Separator(2), Action(3, app.save, enabled=true, on=false)" +
+                    "Menu(sidebar, entries=4)MenuTree(sidebar, entries=4)"
                 Badge.Text(SECRET).toString() shouldBe "Text"
             }
         }

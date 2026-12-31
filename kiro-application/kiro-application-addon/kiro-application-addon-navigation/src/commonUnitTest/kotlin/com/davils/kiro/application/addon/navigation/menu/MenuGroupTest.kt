@@ -53,6 +53,7 @@ private fun outlined(nodes: List<MenuNode>): String = nodes.joinToString(separat
     when (node) {
         is MenuNode.Item -> node.label.literal.orEmpty()
         is MenuNode.Action -> node.name
+        is MenuNode.Command -> node.action.id
         is MenuNode.Group -> "${node.label.literal.orEmpty()}(${outlined(node.children)})"
         is MenuNode.Separator -> "|"
     }
@@ -61,7 +62,7 @@ private fun outlined(nodes: List<MenuNode>): String = nodes.joinToString(separat
 private fun labelOf(node: MenuNode): String = when (node) {
     is MenuNode.Item -> node.label.literal.orEmpty()
     is MenuNode.Group -> node.label.literal.orEmpty()
-    is MenuNode.Action, is MenuNode.Separator -> ""
+    is MenuNode.Action, is MenuNode.Command, is MenuNode.Separator -> ""
 }
 
 private fun idsOf(nodes: List<MenuNode>): List<String> = nodes.flatMap { node ->

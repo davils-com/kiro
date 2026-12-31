@@ -58,7 +58,6 @@ import com.davils.kiro.application.addon.navigation.workspace.area.viewPlacehold
 import com.davils.kiro.application.addon.navigation.workspace.fixture.WaitingView
 import com.davils.kiro.application.addon.shortcut.key.shortcutText
 import com.davils.kiro.ui.components.breadcrumb.breadcrumbStyle
-import com.davils.kiro.ui.components.menubar.MenubarVariant
 import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
 import com.davils.kiro.ui.components.text.Text
 import io.kotest.core.spec.style.FunSpec
@@ -128,7 +127,6 @@ private fun Everything(bench: Bench, menu: MenuTree, sections: SectionRouter, la
             icons = IconResolver.None,
             shortcut = { binding -> shortcutText(binding) },
             looseLabel = label,
-            variant = MenubarVariant.Default,
             style = menuBarStyle(),
         )
         HistoryBreadcrumb(

@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.application.addon.shortcut.dispatch.LocalKeyClaims
 import com.davils.kiro.application.addon.shortcut.dispatch.LocalKeymap
+import com.davils.kiro.application.addon.shortcut.edit.EditActions
 import com.davils.kiro.application.addon.shortcut.key.KeySequence
 import com.davils.kiro.application.addon.shortcut.keymap.Keymap
 
@@ -34,8 +35,13 @@ internal fun rememberBindings(isNative: Boolean): (ShortcutAction) -> KeySequenc
     val isHeld = isNative && isPaused
     val isCovered = isNative && LocalKeyClaims.current?.isCovered == true
     return remember(keymap, revision, isHeld, isCovered) {
-        { action -> keymap.firstOf(action).takeIf { !isHeld && (!isCovered || action.isAvailableInDialogs) } }
+        { action -> keymap.firstOf(action).takeIf { !isHeld && isLeftTo(action, isNative, isCovered) } }
     }
+}
+
+private fun isLeftTo(action: ShortcutAction, isNative: Boolean, isCovered: Boolean): Boolean {
+    val isTakenByField = isNative && action in EditActions
+    return !isTakenByField && (!isCovered || action.isAvailableInDialogs)
 }
 
 private fun Keymap.firstOf(action: ShortcutAction): KeySequence? {

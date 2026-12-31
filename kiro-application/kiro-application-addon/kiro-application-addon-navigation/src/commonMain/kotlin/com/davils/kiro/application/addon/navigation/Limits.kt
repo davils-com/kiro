@@ -107,6 +107,13 @@ public object Limits {
     public const val MAX_MENU_ENTRIES: Int = 512
 
     /**
+     * The most elements a menu shows of a list it follows, unless its description names another number.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_LIVE_ENTRIES: Int = 64
+
+    /**
      * The deepest nesting of the groups of one menu.
      *
      * @since 1.0.0

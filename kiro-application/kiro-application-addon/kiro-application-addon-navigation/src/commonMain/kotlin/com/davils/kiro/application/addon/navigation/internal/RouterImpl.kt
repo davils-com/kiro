@@ -149,13 +149,13 @@ internal class RouterImpl(
         updated(
             destinations = destinations.values.value.map { found -> found.value },
             kinds = kinds.values.value.map { found -> found.value },
-            menus = menus.values.value.map { found -> found.value },
+            menus = configuration.menuOrder.menusOf(menus.values.value),
         )
         val changes = combine(destinations.values, kinds.values, menus.values) { found, contributed, described ->
             Contribution(
                 destinations = found.map { extension -> extension.value },
                 kinds = contributed.map { extension -> extension.value },
-                menus = described.map { extension -> extension.value },
+                menus = configuration.menuOrder.menusOf(described),
             )
         }
         scope.launch {
@@ -212,6 +212,7 @@ internal class RouterImpl(
             pages = handle.front,
             environment = handle.routing,
             runs = runs,
+            window = handle,
             shortcuts = { entry -> catalog.shortcuts.value.of(entry) },
         )
         val open = router.all.map { found -> found.id }.toSet()

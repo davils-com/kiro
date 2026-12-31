@@ -18,10 +18,12 @@ package com.davils.kiro.application.addon.navigation
 
 import com.davils.kiro.application.addon.navigation.guard.ConditionBuilder
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
+import com.davils.kiro.application.addon.navigation.internal.MenuSettings
 import com.davils.kiro.application.addon.navigation.internal.RedirectRules
 import com.davils.kiro.application.addon.navigation.menu.Menu
 import com.davils.kiro.application.addon.navigation.menu.MenuBuilder
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
+import com.davils.kiro.application.addon.navigation.menu.MenuOrder
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.StackOverflow
@@ -83,6 +85,17 @@ public class NavigationBuilder internal constructor() : ValidatingBuilder<Naviga
      * @since 1.0.0
      */
     public var overflow: StackOverflow = StackOverflow.Refuse
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * The order of what other addons add to a menu; [MenuOrder.Installed] by default.
+     *
+     * @since 1.0.0
+     */
+    public var menuOrder: MenuOrder = MenuOrder.Installed
         set(value) {
             checkOpen()
             field = value
@@ -227,7 +240,7 @@ public class NavigationBuilder internal constructor() : ValidatingBuilder<Naviga
     override fun assemble(): NavigationConfiguration = NavigationConfiguration(
         kinds = kinds.toList(),
         destinations = destinations.toList(),
-        menus = menus.toList(),
+        menu = MenuSettings(menus = menus.toList(), order = menuOrder),
         rules = RedirectRules(conditions = conditions.toList(), fallback = fallback),
         principal = principal,
         store = store,

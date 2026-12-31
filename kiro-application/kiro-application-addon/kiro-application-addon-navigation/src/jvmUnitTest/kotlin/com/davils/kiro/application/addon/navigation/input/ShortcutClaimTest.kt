@@ -86,7 +86,9 @@ class ShortcutClaimTest : FunSpec({
         test("are collected from every depth of a menu") {
             benchUiTest(navigation = menuNavigation) { bench ->
                 val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
-                val found = acceleratedOf(menu.nodes.value) { action -> action.defaultsOn().firstOrNull() }
+                val found = acceleratedOf(nodes = menu.nodes.value, runner = null) { action ->
+                    action.defaultsOn().firstOrNull()
+                }
                 found shouldBe setOf(sequence(shortcut("P", KeyModifier.Alt)), sequence(ServerShortcut))
             }
         }

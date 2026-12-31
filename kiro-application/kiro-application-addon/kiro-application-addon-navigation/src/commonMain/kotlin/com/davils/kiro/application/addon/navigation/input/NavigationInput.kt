@@ -36,6 +36,8 @@ import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHandler
 import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHost
 import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHostState
 import com.davils.kiro.application.addon.shortcut.dispatch.rememberShortcutHostState
+import com.davils.kiro.application.addon.shortcut.edit.EditActions
+import com.davils.kiro.application.addon.shortcut.edit.EditShortcuts
 import com.davils.kiro.application.addon.shortcut.keymap
 import com.davils.kiro.application.addon.shortcut.keymap.Keymap
 import com.davils.kiro.ui.core.focus.LocalFocusRegions
@@ -91,8 +93,10 @@ public fun NavigationInput(
         state = keys,
     ) {
         Regions(isEnabled)
-        ShortcutHandler(NavigationActions.Back, isEnabled = isEnabled) { val _ = pages.back() }
-        ShortcutHandler(NavigationActions.Forward, isEnabled = isEnabled) { val _ = pages.forward() }
+        ShortcutHandler(NavigationActions.Back, isEnabled = isEnabled && stack.hasBack) { val _ = pages.back() }
+        ShortcutHandler(NavigationActions.Forward, isEnabled = isEnabled && stack.hasForward) {
+            val _ = pages.forward()
+        }
         menus.forEach { menu ->
             key(menu) { MenuKeys(menu = menu, keymap = keymap ?: described, isEnabled = isEnabled) }
         }
@@ -112,6 +116,7 @@ private fun MenuKeys(menu: MenuTree, keymap: Keymap, isEnabled: Boolean) {
     val nodes by menu.nodes.collectAsState()
     val entries = startableIn(nodes)
     val actions = entries.mapNotNull(::shortcutOf)
+    if (isEnabled && hasEdits(nodes)) EditShortcuts()
     DisposableEffect(keymap, actions) {
         val registration = keymap.register(actions)
         onDispose { registration.close() }
@@ -129,13 +134,23 @@ private fun MenuKeys(menu: MenuTree, keymap: Keymap, isEnabled: Boolean) {
 
                 is MenuNode.Action -> {
                     node.shortcut?.let { action ->
-                        ShortcutHandler(action, isEnabled = isEnabled) { val _ = menu.run(node) }
+                        ShortcutHandler(action, isEnabled = isEnabled && node.isEnabled) {
+                            val _ = menu.run(node)
+                        }
                     }
                 }
 
-                is MenuNode.Group, is MenuNode.Separator -> {}
+                is MenuNode.Command, is MenuNode.Group, is MenuNode.Separator -> {}
             }
         }
+    }
+}
+
+private fun hasEdits(nodes: List<MenuNode>): Boolean = nodes.any { node ->
+    when (node) {
+        is MenuNode.Command -> node.action in EditActions
+        is MenuNode.Group -> hasEdits(node.children)
+        is MenuNode.Item, is MenuNode.Action, is MenuNode.Separator -> false
     }
 }
 
@@ -143,6 +158,6 @@ private fun startableIn(nodes: List<MenuNode>): List<MenuNode> = nodes.flatMap {
     when (node) {
         is MenuNode.Item, is MenuNode.Action -> listOf(node)
         is MenuNode.Group -> startableIn(node.children)
-        is MenuNode.Separator -> emptyList()
+        is MenuNode.Command, is MenuNode.Separator -> emptyList()
     }
 }

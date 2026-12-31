@@ -21,8 +21,10 @@ import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.application.addon.shortcut.key.Shortcut
+import com.davils.kiro.application.core.domain.LiveValue
 import com.davils.kiro.translation.core.message.Message
 import kotlinx.coroutines.flow.StateFlow
 
@@ -33,6 +35,8 @@ internal sealed interface MenuEntry {
 
     val shortcut: Shortcut?
 
+    val status: EntryStatus get() = EntryStatus.None
+
     class Item(
         val destination: Destination<*, *>?,
         val route: Route?,
@@ -42,6 +46,7 @@ internal sealed interface MenuEntry {
         override val icon: IconKey?,
         val badge: StateFlow<Badge?>?,
         override val shortcut: Shortcut?,
+        override val status: EntryStatus,
     ) : MenuEntry {
         override fun toString(): String = "Item(${destination?.id.orEmpty()})"
     }
@@ -85,8 +90,49 @@ internal sealed interface MenuEntry {
         override val shortcut: Shortcut?,
         val described: ShortcutAction?,
         val roles: Set<String>,
-        val onSelect: suspend (PageRouter) -> Unit,
+        override val status: EntryStatus = EntryStatus.None,
+        val onSelect: suspend (pages: PageRouter, isOn: Boolean) -> Unit,
     ) : MenuEntry {
         override fun toString(): String = "Action($id)"
+    }
+
+    class Command(
+        val action: ShortcutAction,
+        override val label: Message,
+        override val icon: IconKey?,
+        override val status: EntryStatus,
+    ) : MenuEntry {
+        override val shortcut: Shortcut? get() = null
+
+        override fun toString(): String = "Command(${action.id})"
+    }
+
+    class Section(val id: String, val entries: List<MenuEntry>) : MenuEntry {
+        override val label: Message? get() = null
+
+        override val icon: IconKey? get() = null
+
+        override val shortcut: Shortcut? get() = null
+
+        fun withEntries(entries: List<MenuEntry>): Section = Section(id = id, entries = entries)
+
+        override fun toString(): String = "Section($id, entries=${entries.size})"
+    }
+
+    class Live<T>(
+        val source: (WindowHandle) -> LiveValue<List<T>>,
+        val limit: Int,
+        val describe: (T) -> List<MenuEntry>,
+    ) : MenuEntry {
+        override val label: Message? get() = null
+
+        override val icon: IconKey? get() = null
+
+        override val shortcut: Shortcut? get() = null
+
+        fun followedIn(window: WindowHandle): LiveEntries<T> =
+            LiveEntries(items = source(window), limit = limit, describe = describe)
+
+        override fun toString(): String = "Live(limit=$limit)"
     }
 }

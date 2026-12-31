@@ -31,14 +31,17 @@ import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.texts.NavigationTexts
 import com.davils.kiro.application.addon.navigation.widget.internal.MenuEntries
 import com.davils.kiro.application.addon.navigation.widget.internal.PlatformMenubar
+import com.davils.kiro.application.addon.navigation.widget.internal.altLetters
 import com.davils.kiro.application.addon.navigation.widget.internal.isMenubarNative
 import com.davils.kiro.application.addon.navigation.widget.internal.looseOf
 import com.davils.kiro.application.addon.navigation.widget.internal.rememberBindings
-import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.application.addon.shortcut.dispatch.LocalKeyClaims
+import com.davils.kiro.application.addon.shortcut.dispatch.rememberShortcutRunner
 import com.davils.kiro.application.addon.shortcut.key.KeySequence
 import com.davils.kiro.application.addon.shortcut.key.shortcutText
-import com.davils.kiro.ui.components.menubar.MenubarVariant
+import com.davils.kiro.ui.components.menubar.MenubarOptions
+import com.davils.kiro.ui.components.menubar.MenubarState
+import com.davils.kiro.ui.components.menubar.rememberMenubarState
 import com.davils.kiro.ui.core.layer.LocalOpenLayers
 import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.core.translation.text
@@ -58,13 +61,20 @@ import com.davils.kore.core.annotation.DavilsInternal
  * sheet, the question of a leave guard or a `KeyCover` lies over the window, that menu bar rests with its
  * shortcuts, apart from the actions with `isAvailableInDialogs`.
  *
+ * Where the menubar is drawn, it gives the focus back to the element that had it once the user is done, and no menu
+ * gets the letter of a shortcut with Alt. In a title bar it stands in a
+ * [com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHostContent], so that its commands act in the window;
+ * `menuBar` of the description of the desktop does that for every window.
+ *
  * @param menu the menu.
  * @param modifier the modifier of the menubar where it is drawn in the window.
  * @param icons turns the icon keys of the nodes into graphics.
  * @param shortcut the text of a shortcut where the menubar is drawn in the window.
  * @param looseLabel the name of the menu of the items and actions outside any group.
- * @param variant the variant of the menubar, such as [MenubarVariant.Plain] in a title bar.
- * @param style the look of the menubar where it is drawn in the window.
+ * @param state the connection of the menubar to the window where it is drawn in the window.
+ * @param options how the menubar behaves where it is drawn in the window.
+ * @param style the look of the menubar where it is drawn in the window; [menuBarStyle] takes the variant, such as
+ *   `MenubarVariant.Plain` in a title bar.
  * @since 1.0.0
  */
 @Composable
@@ -74,13 +84,15 @@ public fun MenuBar(
     icons: IconResolver = IconResolver.Lucide,
     shortcut: (binding: KeySequence) -> String = { binding -> shortcutText(binding) },
     looseLabel: String = NavigationTexts.menu.loose.text(),
-    variant: MenubarVariant = MenubarVariant.Default,
-    style: MenuBarStyle = menuBarStyle(variant),
+    state: MenubarState = rememberMenubarState(),
+    options: MenubarOptions = MenubarOptions(),
+    style: MenuBarStyle = menuBarStyle(),
 ) {
     val nodes by menu.nodes.collectAsState()
     val scope = rememberCoroutineScope()
     val isNative = isMenubarNative()
     val formats = LocalFormats.current
+    val runner = rememberShortcutRunner(isFollowing = true)
     val bindingOf = rememberBindings(isNative)
     val text: (KeySequence) -> String? = ::acceleratorTextOf.takeIf { isNative } ?: shortcut
     val entries = MenuEntries(
@@ -89,12 +101,20 @@ public fun MenuBar(
         icons = icons,
         formats = formats,
         shortcut = { action -> bindingOf(action)?.let(text) },
-        isCovered = isNative && isWindowCovered(),
+        isCovered = isWindowCovered(),
+        runner = runner,
     )
     val loose = looseOf(nodes)
     val groups = nodes.filterIsInstance<MenuNode.Group>()
-    NativeClaim(nodes = nodes, isNative = isNative, bindingOf = bindingOf)
-    PlatformMenubar(modifier = modifier, style = style.menubar) {
+    NativeClaim(isNative = isNative, bindings = acceleratedOf(nodes = nodes, runner = runner, bindingOf = bindingOf))
+    val letters = altLetters()
+    PlatformMenubar(
+        modifier = modifier,
+        state = state,
+        options = options.copy(reservedLetters = options.reservedLetters + letters),
+        style = style.menubar,
+        onLeave = { val _ = runner?.requestFocus() },
+    ) {
         if (loose.isNotEmpty()) {
             menu(label = looseLabel) { loose.forEach { node -> entries.add(scope = this, node = node) } }
         }
@@ -120,11 +140,10 @@ internal fun isWindowCovered(): Boolean {
 }
 
 @Composable
-private fun NativeClaim(nodes: List<MenuNode>, isNative: Boolean, bindingOf: (ShortcutAction) -> KeySequence?) {
+private fun NativeClaim(isNative: Boolean, bindings: Set<KeySequence>) {
     val claimed = LocalKeyClaims.current
     val owner = remember { Any() }
-    val accelerated = acceleratedOf(nodes, bindingOf)
-    val owned = accelerated.takeIf { isNative }.orEmpty()
+    val owned = bindings.takeIf { isNative }.orEmpty()
     DisposableEffect(claimed, owned) {
         claimed?.claim(owner = owner, bindings = owned)
         onDispose { claimed?.release(owner) }

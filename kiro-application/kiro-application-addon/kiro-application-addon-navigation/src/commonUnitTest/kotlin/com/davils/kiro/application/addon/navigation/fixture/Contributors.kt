@@ -50,6 +50,13 @@ internal val Contributor: Addon<UnconfiguredBuilder, Unconfigured, Unit> = creat
     start { }
 }
 
+internal fun menuAddonOf(id: String, order: Int = 0): Addon<UnconfiguredBuilder, Unconfigured, Unit> =
+    createAddon(id = id) {
+        extend(MenuEntries, menu(Sidebar) { action(id = "$id.first", label = id) { _ -> } }, order = order)
+        extend(MenuEntries, menu(Sidebar) { action(id = "$id.second", label = id) { _ -> } }, order = order)
+        start { }
+    }
+
 internal fun auditorOf(seen: MutableStateFlow<List<String>>): Addon<UnconfiguredBuilder, Unconfigured, Unit> =
     createAddon(id = "test.audit") {
         intercept(NavigationPipelines.NAVIGATION, NavigationPipelines.SETTLED) { request ->

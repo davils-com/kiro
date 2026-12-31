@@ -32,7 +32,7 @@ public fun List<MenuNode>.trailTo(predicate: (item: MenuNode.Item) -> Boolean): 
 private fun trailThrough(node: MenuNode, predicate: (MenuNode.Item) -> Boolean): List<MenuNode> = when (node) {
     is MenuNode.Item -> listOf(node).filter(predicate)
     is MenuNode.Group -> trailInside(group = node, predicate = predicate)
-    is MenuNode.Action, is MenuNode.Separator -> emptyList()
+    is MenuNode.Action, is MenuNode.Command, is MenuNode.Separator -> emptyList()
 }
 
 private fun trailInside(group: MenuNode.Group, predicate: (MenuNode.Item) -> Boolean): List<MenuNode> {

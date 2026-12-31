@@ -16,6 +16,8 @@
 
 package com.davils.kiro.application.addon.navigation.menu
 
+import com.davils.kiro.application.addon.navigation.fixture.Access
+import com.davils.kiro.application.addon.navigation.fixture.DeskOptions
 import com.davils.kiro.application.addon.navigation.fixture.ServerPage
 import com.davils.kiro.application.addon.navigation.fixture.ServerRoute
 import com.davils.kiro.application.addon.navigation.fixture.desk
@@ -26,6 +28,10 @@ import com.davils.kiro.application.addon.navigation.menu.internal.MenuEntry
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuRuns
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.application.addon.shortcut.action.shortcutAction
+import com.davils.kiro.translation.core.message.Message
+import com.davils.kore.core.principal.principal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -38,7 +44,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private const val ADMIN: String = "servers.admin"
+
+private const val ALICE: String = "alice"
+
 private val Sidebar: MenuKey = menuKey("sidebar")
+
+private val Save: ShortcutAction = shortcutAction("app.save", title = "Save")
 
 private fun menuOf(onSelect: suspend (PageRouter) -> Unit): Menu = menu(Sidebar) {
     action(id = "app.sync", label = "Sync", onSelect = onSelect)
@@ -109,6 +121,43 @@ class MenuRunTest : FunSpec({
                 running.await() shouldBe true
                 tree.run(tree.action()) shouldBe true
                 runs.value shouldBe 2
+            }
+        }
+
+        test("gets the pages of its window, whether a message or an action of the keyboard names it") {
+            val started = MutableStateFlow(emptyList<PageRouter>())
+            val menu = menu(Sidebar) {
+                action(id = "app.sync", label = Message.of("Sync")) { pages -> started.update { all -> all + pages } }
+                action(Save) { pages -> started.update { all -> all + pages } }
+            }
+            desk {
+                val window = router.open(kindOf()).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                val tree = treeOf(window, menu)
+                val actions = tree.nodes.value.filterIsInstance<MenuNode.Action>()
+                actions.map { action -> action.label.literal } shouldBe listOf("Sync", "Save")
+                actions.map { action -> tree.run(action) } shouldBe listOf(true, true)
+                started.value.map { pages -> pages === window.pages } shouldBe listOf(true, true)
+            }
+        }
+
+        test("runs only for whom its roles allow") {
+            val access = Access(principal(ALICE, ADMIN))
+            val runs = MutableStateFlow(0)
+            val menu = menu(Sidebar) {
+                action(id = "app.purge", label = "Purge", roles = setOf(ADMIN)) { _ ->
+                    runs.update { count -> count + 1 }
+                }
+            }
+            desk(options = DeskOptions(access = access)) {
+                val window = router.open(kindOf()).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                val tree = treeOf(window, menu)
+                val action = tree.action()
+                tree.run(action) shouldBe true
+                access.principal.value = principal(ALICE)
+                tree.run(action) shouldBe false
+                access.principal.value = null
+                tree.run(action) shouldBe false
+                runs.value shouldBe 1
             }
         }
 

@@ -32,6 +32,7 @@ internal fun Desk.treeOf(window: WindowHandle, vararg menus: Menu): MenuTreeImpl
         pages = handle.front,
         environment = handle.routing,
         runs = MenuRuns(scope),
+        window = window,
         shortcuts = shortcuts::of,
     )
     tree.start()

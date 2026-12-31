@@ -79,6 +79,7 @@ private const val EDGE: String = "Resize the sidebar"
 private fun labelOf(node: MenuNode): String = when (node) {
     is MenuNode.Item -> node.label.literal.orEmpty()
     is MenuNode.Action -> node.label.literal.orEmpty()
+    is MenuNode.Command -> node.label.literal.orEmpty()
     is MenuNode.Group -> node.label.literal.orEmpty()
     is MenuNode.Separator -> ""
 }

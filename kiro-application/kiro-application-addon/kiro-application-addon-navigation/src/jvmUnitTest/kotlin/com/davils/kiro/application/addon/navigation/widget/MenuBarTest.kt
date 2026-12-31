@@ -58,6 +58,8 @@ import com.davils.kiro.application.addon.navigation.widget.internal.looseOf
 import com.davils.kiro.application.addon.navigation.widget.internal.rememberBindings
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.application.addon.shortcut.action.shortcutAction
+import com.davils.kiro.application.addon.shortcut.dispatch.rememberShortcutRunner
+import com.davils.kiro.application.addon.shortcut.edit.EditActions
 import com.davils.kiro.application.addon.shortcut.key.KeyModifier
 import com.davils.kiro.application.addon.shortcut.key.shortcut
 import com.davils.kiro.application.addon.shortcut.key.shortcutText
@@ -122,6 +124,7 @@ private fun enabledIn(menu: MenuTree): Set<String> {
         formats = LocalFormats.current,
         shortcut = { _ -> null },
         isCovered = isWindowCovered(),
+        runner = rememberShortcutRunner(),
     )
     val probe = MenuProbe()
     nodes.forEach { node -> entries.add(scope = probe, node = node) }
@@ -207,6 +210,27 @@ class MenuBarTest : FunSpec({
                 waitForGone("Go")
                 gate.complete(Unit) shouldBe true
                 waitUntil(timeoutMillis = WAIT) { steps.value == 2 }
+            }
+        }
+
+        test("in the menu bar of the system leaves the keys of a text field to the field") {
+            val navigation: NavigationBuilder.() -> Unit = {
+                windows(MainWindow)
+                destinations(Home)
+                menu(Primary) {
+                    action(Help) { _ -> }
+                    action(EditActions.Copy) { _ -> }
+                }
+            }
+            benchUiTest(navigation = navigation) { bench ->
+                val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
+                val bound = MutableStateFlow(emptySet<String>())
+                setContent {
+                    Themed {
+                        NavigationInput(pages = bench.pages, menus = listOf(menu)) { bound.value = boundIn(menu) }
+                    }
+                }
+                waitUntil(timeoutMillis = WAIT) { bound.value == setOf(HELP) }
             }
         }
 

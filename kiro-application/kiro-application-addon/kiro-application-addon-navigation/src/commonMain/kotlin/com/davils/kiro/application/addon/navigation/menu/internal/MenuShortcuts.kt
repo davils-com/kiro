@@ -30,7 +30,9 @@ internal class MenuShortcuts(menus: List<Menu>, private val destinations: Destin
     private val named: List<NamedEntry> = menus.flatMap { menu -> namedIn(menu) }
     private val actions: Map<MenuEntry, ShortcutAction> = actionsOf(named)
 
-    val all: List<ShortcutAction> = actions.values.distinct()
+    private val commands: List<ShortcutAction> = commandsIn(menus)
+
+    val all: List<ShortcutAction> = (actions.values + commands).distinct()
 
     fun of(entry: MenuEntry): ShortcutAction? = actions[entry]
 
@@ -58,7 +60,8 @@ internal class MenuShortcuts(menus: List<Menu>, private val destinations: Destin
             when (entry) {
                 is MenuEntry.Action -> namedOf(entry)
                 is MenuEntry.Item -> itemOf(item = entry, menu = menu).takeIf { entry !in single || entry in keyed }
-                is MenuEntry.Group, MenuEntry.Separator -> null
+                is MenuEntry.Group, is MenuEntry.Section, is MenuEntry.Separator -> null
+                is MenuEntry.Command, is MenuEntry.Live<*> -> null
             }
         }
     }
@@ -95,6 +98,11 @@ internal class MenuShortcuts(menus: List<Menu>, private val destinations: Destin
         const val OPEN: String = "navigation.open"
 
         const val MENU: String = "navigation.menu"
+
+        fun commandsIn(menus: List<Menu>): List<ShortcutAction> {
+            val entries = menus.flatMap { menu -> Menu.flattened(menu.entries) }
+            return entries.filterIsInstance<MenuEntry.Command>().map { command -> command.action }
+        }
 
         fun isShort(text: String): Boolean = text.isNotBlank() && text.length <= Limits.MAX_TITLE_LENGTH
 

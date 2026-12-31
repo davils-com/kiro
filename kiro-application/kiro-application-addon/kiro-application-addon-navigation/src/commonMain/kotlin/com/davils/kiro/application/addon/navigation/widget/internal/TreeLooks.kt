@@ -21,6 +21,7 @@ import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.widget.IconResolver
+import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutRunner
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.ui.components.sidebar.SidebarStyle
 import com.davils.kiro.ui.components.sidebar.tree.SidebarTreeScope
@@ -36,6 +37,7 @@ internal class TreeLooks(
     private val badge: (Badge) -> String,
     private val groupBadge: (MenuNode.Group, Int) -> String?,
     private val isBeside: () -> Boolean,
+    private val runner: ShortcutRunner?,
     val style: SidebarStyle,
 ) {
     fun SidebarTreeScope<String>.add(node: MenuNode) {
@@ -52,9 +54,21 @@ internal class TreeLooks(
             }
 
             is MenuNode.Action -> {
-                item(value = node.id, label = node.label.text(formats), icon = iconOf(node.icon)) {
-                    launch { val _ = menu.run(node) }
-                }
+                item(
+                    value = node.id,
+                    label = node.label.text(formats),
+                    icon = iconOf(node.icon),
+                    enabled = node.isEnabled,
+                ) { launch { val _ = menu.run(node) } }
+            }
+
+            is MenuNode.Command -> {
+                item(
+                    value = node.id,
+                    label = node.label.text(formats),
+                    icon = iconOf(node.icon),
+                    enabled = runner?.canRun(node.action) == true,
+                ) { val _ = runner?.run(node.action) }
             }
 
             is MenuNode.Group -> {

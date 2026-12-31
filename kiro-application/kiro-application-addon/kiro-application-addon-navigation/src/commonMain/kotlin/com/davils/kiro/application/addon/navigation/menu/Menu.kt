@@ -22,6 +22,8 @@ import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.ViolationCodes
 import com.davils.kiro.application.addon.navigation.internal.Names
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuEntry
+import com.davils.kiro.application.addon.navigation.menu.internal.entriesIn
+import com.davils.kiro.application.addon.navigation.menu.internal.withoutSections
 import com.davils.kiro.application.addon.shortcut.key.Shortcut
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
@@ -61,6 +63,7 @@ public class Menu internal constructor(public val key: MenuKey, entries: List<Me
         if (isTooDeep) fail("must nest at most ${Limits.MAX_MENU_DEPTH} levels", ViolationCodes.MENU_TOO_DEEP)
         validateEntries(all)
         validateGroups(all.filterIsInstance<MenuEntry.Group>())
+        validateSections(all.filterIsInstance<MenuEntry.Section>())
         validateActions(all.filterIsInstance<MenuEntry.Action>())
         validateItems(all.filterIsInstance<MenuEntry.Item>())
         validateShortcuts(all.mapNotNull { entry -> entry.shortcut })
@@ -101,6 +104,11 @@ public class Menu internal constructor(public val key: MenuKey, entries: List<Me
         }
     }
 
+    private fun ValidationScope.validateSections(sections: List<MenuEntry.Section>) {
+        val areIdsValid = sections.all { section -> Names.DESTINATION.matches(section.id) }
+        if (!areIdsValid) fail("must name sections as dotted names in lower case", ViolationCodes.INVALID_ID)
+    }
+
     private fun ValidationScope.validateItems(items: List<MenuEntry.Item>) {
         val areIdsValid = items.mapNotNull { item -> item.id }.all { id -> Names.DESTINATION.matches(id) }
         if (!areIdsValid) fail("must name items as dotted names in lower case", ViolationCodes.INVALID_ID)
@@ -134,12 +142,11 @@ public class Menu internal constructor(public val key: MenuKey, entries: List<Me
 
     internal companion object {
         fun flattened(entries: List<MenuEntry>): List<MenuEntry> = entries.flatMap { entry ->
-            val children = (entry as? MenuEntry.Group)?.entries.orEmpty()
-            listOf(entry) + flattened(children)
+            listOf(entry) + flattened(entriesIn(entry))
         }
 
         fun depthOf(entries: List<MenuEntry>): Int {
-            val groups = entries.filterIsInstance<MenuEntry.Group>()
+            val groups = withoutSections(entries).filterIsInstance<MenuEntry.Group>()
             val deepest = groups.maxOfOrNull { group -> depthOf(group.entries) } ?: 0
             return deepest + 1
         }

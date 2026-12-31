@@ -43,7 +43,7 @@ internal fun blocksOf(nodes: List<MenuNode>): List<MenuBlock> {
     }
     nodes.forEach { node ->
         when (node) {
-            is MenuNode.Item, is MenuNode.Action -> {
+            is MenuNode.Item, is MenuNode.Action, is MenuNode.Command -> {
                 loose += node
             }
 
@@ -66,6 +66,6 @@ internal fun activeIdOf(nodes: List<MenuNode>): String? = nodes.firstNotNullOfOr
     when (node) {
         is MenuNode.Item -> node.id.takeIf { node.isActive }
         is MenuNode.Group -> activeIdOf(node.children)
-        is MenuNode.Action, is MenuNode.Separator -> null
+        is MenuNode.Action, is MenuNode.Command, is MenuNode.Separator -> null
     }
 }

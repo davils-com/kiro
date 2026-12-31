@@ -38,6 +38,7 @@ import com.davils.kiro.application.addon.navigation.widget.internal.filteredOf
 import com.davils.kiro.application.addon.navigation.widget.internal.groupIdsOf
 import com.davils.kiro.application.addon.navigation.widget.internal.isBeside
 import com.davils.kiro.application.addon.navigation.widget.internal.openIdsOf
+import com.davils.kiro.application.addon.shortcut.dispatch.rememberShortcutRunner
 import com.davils.kiro.ui.components.sidebar.Sidebar
 import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
 import com.davils.kiro.ui.components.sidebar.SidebarContent
@@ -118,6 +119,7 @@ public fun MenuSidebar(
         badge = badge,
         groupBadge = groupBadge,
         isBeside = { info.keyboardModifiers.isBeside() },
+        runner = rememberShortcutRunner(isFollowing = true),
         style = sidebar,
     )
     val shown = filter?.let { found -> filteredOf(nodes = nodes, filter = found) } ?: nodes

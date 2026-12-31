@@ -24,4 +24,5 @@ internal enum class ForeignCall(val label: String, val isFrequent: Boolean = fal
     ExternalLink(label = "external-link"),
     Title(label = "title", isFrequent = true),
     Badge(label = "badge", isFrequent = true),
+    MenuState(label = "menu-state", isFrequent = true),
 }

@@ -17,8 +17,10 @@
 package com.davils.kiro.application.addon.navigation
 
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
+import com.davils.kiro.application.addon.navigation.internal.MenuSettings
 import com.davils.kiro.application.addon.navigation.internal.RedirectRules
 import com.davils.kiro.application.addon.navigation.menu.Menu
+import com.davils.kiro.application.addon.navigation.menu.MenuOrder
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.stack.StackOverflow
 import com.davils.kiro.application.addon.navigation.stack.internal.ConditionTargets
@@ -43,7 +45,7 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * @param kinds the window kinds.
  * @param destinations the destinations.
- * @param menus the menus.
+ * @param menu the menus and the order of what other addons add to them.
  * @param rules the reactive redirects of every window and the page shown where nothing is left.
  * @property principal the principal whose roles the navigation checks.
  * @property store the snapshot store; `null` when the navigation keeps no snapshot.
@@ -57,7 +59,7 @@ import kotlinx.coroutines.flow.StateFlow
 public class NavigationConfiguration internal constructor(
     kinds: List<WindowKind<*>>,
     destinations: List<Destination<*, *>>,
-    menus: List<Menu>,
+    menu: MenuSettings,
     rules: RedirectRules,
     public val principal: StateFlow<Principal?>,
     public val store: SnapshotStore?,
@@ -85,7 +87,14 @@ public class NavigationConfiguration internal constructor(
      *
      * @since 1.0.0
      */
-    public val menus: List<Menu> = menus.immutableList()
+    public val menus: List<Menu> = menu.menus.immutableList()
+
+    /**
+     * The order of what other addons add to a menu.
+     *
+     * @since 1.0.0
+     */
+    public val menuOrder: MenuOrder = menu.order
 
     internal val conditions: List<RedirectCondition> = rules.conditions.immutableList()
 

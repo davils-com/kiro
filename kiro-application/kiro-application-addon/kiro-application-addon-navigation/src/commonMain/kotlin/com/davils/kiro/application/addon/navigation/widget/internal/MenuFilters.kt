@@ -25,7 +25,7 @@ internal fun filteredOf(nodes: List<MenuNode>, filter: (MenuNode) -> Boolean): L
 
 internal fun countOf(group: MenuNode.Group): Int = group.children.sumOf { node ->
     when (node) {
-        is MenuNode.Item, is MenuNode.Action -> 1
+        is MenuNode.Item, is MenuNode.Action, is MenuNode.Command -> 1
         is MenuNode.Group -> countOf(node)
         is MenuNode.Separator -> 0
     }
@@ -44,7 +44,7 @@ internal fun openIdsOf(nodes: List<MenuNode>, isOpen: Boolean): Set<String> {
 }
 
 private fun keptOf(node: MenuNode, filter: (MenuNode) -> Boolean): MenuNode? = when (node) {
-    is MenuNode.Item, is MenuNode.Action -> node.takeIf(filter)
+    is MenuNode.Item, is MenuNode.Action, is MenuNode.Command -> node.takeIf(filter)
     is MenuNode.Group -> node.takeIf(filter) ?: narrowed(group = node, filter = filter)
     is MenuNode.Separator -> node
 }

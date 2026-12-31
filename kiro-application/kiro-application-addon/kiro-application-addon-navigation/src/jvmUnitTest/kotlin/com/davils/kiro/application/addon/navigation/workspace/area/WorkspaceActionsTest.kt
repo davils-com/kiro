@@ -27,6 +27,7 @@ import com.davils.kiro.application.addon.navigation.bench.HOME_PAGE
 import com.davils.kiro.application.addon.navigation.bench.PrimaryKey
 import com.davils.kiro.application.addon.navigation.bench.waitFor
 import com.davils.kiro.application.addon.navigation.bench.waitForGone
+import com.davils.kiro.application.addon.navigation.workspace.fixture.ActionProbe
 import com.davils.kiro.application.addon.navigation.workspace.fixture.PRESS
 import com.davils.kiro.application.addon.navigation.workspace.fixture.studioTest
 import com.davils.kiro.application.addon.navigation.workspace.part
@@ -41,6 +42,7 @@ private const val ONE: String = "Open one"
 private const val TWO: String = "Open two"
 private const val FIRST_PAGE: String = "Server page 1"
 private const val SECOND_PAGE: String = "Server page 2"
+private const val CONSOLE_PAGE: String = "Console page"
 
 @OptIn(ExperimentalTestApi::class)
 class WorkspaceActionsTest : FunSpec({
@@ -107,13 +109,27 @@ class WorkspaceActionsTest : FunSpec({
             }
         }
 
+        test("can only be started while they have something to do") {
+            val probe = ActionProbe()
+            studioTest(shell = probe.shell) { scene, _ ->
+                probe.able().shouldBeEmpty()
+                scene.open(entry = ONE, page = FIRST_PAGE)
+                probe.able() shouldBe listOf(WorkspaceActions.Close, WorkspaceActions.Detach)
+                scene.open(entry = TWO, page = SECOND_PAGE)
+                probe.able() shouldBe WorkspaceActions.ALL - WorkspaceActions.Attach - WorkspaceActions.HideTools
+                scene.icon("Console").performClick()
+                waitFor(CONSOLE_PAGE)
+                probe.able() shouldBe WorkspaceActions.ALL - WorkspaceActions.Attach
+            }
+        }
+
         test("hide every tool window") {
             studioTest { scene, _ ->
                 scene.icon("Messages").performClick()
                 scene.icon("Console").performClick()
-                waitFor("Console page")
+                waitFor(CONSOLE_PAGE)
                 scene.keys(key = Key.F12, held = listOf(PrimaryKey, Key.ShiftLeft))
-                waitForGone("Console page")
+                waitForGone(CONSOLE_PAGE)
                 onNodeWithText("Messages of 7").assertDoesNotExist()
             }
         }

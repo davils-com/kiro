@@ -20,6 +20,7 @@ import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.widget.IconResolver
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutRunner
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.ui.components.menu.MenuScope
 import kotlinx.coroutines.CoroutineScope
@@ -32,6 +33,7 @@ internal class MenuEntries(
     private val formats: Formats,
     private val shortcut: (ShortcutAction) -> String?,
     private val isCovered: Boolean,
+    private val runner: ShortcutRunner?,
 ) {
     fun add(scope: MenuScope, node: MenuNode) {
         when (node) {
@@ -42,21 +44,20 @@ internal class MenuEntries(
                     enabled = node.isEnabled && isAvailable(node.shortcut),
                     icon = node.icon?.let(icons::resolve),
                     shortcut = node.shortcut?.let(shortcut),
+                    key = node.id,
                 )
             }
 
             is MenuNode.Action -> {
-                scope.item(
-                    label = node.label.text(formats),
-                    onClick = { launch { val _ = menu.run(node) } },
-                    enabled = isAvailable(node.shortcut),
-                    icon = node.icon?.let(icons::resolve),
-                    shortcut = node.shortcut?.let(shortcut),
-                )
+                add(scope = scope, node = node)
+            }
+
+            is MenuNode.Command -> {
+                add(scope = scope, node = node)
             }
 
             is MenuNode.Group -> {
-                scope.sub(label = node.label.text(formats), icon = node.icon?.let(icons::resolve)) {
+                scope.sub(label = node.label.text(formats), icon = node.icon?.let(icons::resolve), key = node.id) {
                     node.children.forEach { child -> add(scope = this, node = child) }
                 }
             }
@@ -68,6 +69,32 @@ internal class MenuEntries(
     }
 
     override fun toString(): String = "MenuEntries(${menu.key.id})"
+
+    private fun add(scope: MenuScope, node: MenuNode.Action) {
+        val entry = MarkedEntry(
+            key = node.name,
+            label = node.label.text(formats),
+            icon = node.icon?.let(icons::resolve),
+            shortcut = node.shortcut?.let(shortcut),
+            isEnabled = node.isEnabled && isAvailable(node.shortcut),
+            isOn = node.isOn,
+            onChoose = { launch { val _ = menu.run(node) } },
+        )
+        entry.addTo(scope = scope, mark = node.mark)
+    }
+
+    private fun add(scope: MenuScope, node: MenuNode.Command) {
+        val entry = MarkedEntry(
+            key = node.id,
+            label = node.label.text(formats),
+            icon = node.icon?.let(icons::resolve),
+            shortcut = shortcut(node.action),
+            isEnabled = isAvailable(node.action) && runner?.canRun(node.action) == true,
+            isOn = node.isOn,
+            onChoose = { val _ = runner?.run(node.action) },
+        )
+        entry.addTo(scope = scope, mark = node.mark)
+    }
 
     private fun isAvailable(action: ShortcutAction?): Boolean = !isCovered || action?.isAvailableInDialogs == true
 

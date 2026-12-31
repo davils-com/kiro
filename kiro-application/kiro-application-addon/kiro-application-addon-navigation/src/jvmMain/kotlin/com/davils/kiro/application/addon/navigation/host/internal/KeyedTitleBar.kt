@@ -25,13 +25,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutHostState
 import com.davils.kiro.application.addon.shortcut.dispatch.shortcutKeys
+import com.davils.kiro.ui.components.menubar.MenubarState
+import com.davils.kiro.ui.components.menubar.menubarKeys
 import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
 
 internal class KeyedTitleBar(
     private val bar: WindowTitleBarScope,
     private val keys: ShortcutHostState,
+    private val menus: MenubarState,
     private val gap: Dp,
 ) : WindowTitleBarScope by bar {
+    override fun menu(content: @Composable RowScope.() -> Unit) {
+        bar.menu { Keyed(content) }
+    }
+
     override fun start(content: @Composable RowScope.() -> Unit) {
         bar.start { Keyed(content) }
     }
@@ -47,7 +54,7 @@ internal class KeyedTitleBar(
     @Composable
     private fun Keyed(content: @Composable RowScope.() -> Unit) {
         Row(
-            modifier = Modifier.shortcutKeys(keys),
+            modifier = Modifier.menubarKeys(menus).shortcutKeys(keys),
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically,
             content = content,

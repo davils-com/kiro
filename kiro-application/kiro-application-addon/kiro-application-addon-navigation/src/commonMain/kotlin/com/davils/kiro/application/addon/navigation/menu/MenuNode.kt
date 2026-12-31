@@ -119,6 +119,10 @@ public sealed interface MenuNode {
      * @property label the label.
      * @property icon the icon.
      * @property shortcut what its keys start, or null when it has no keys; the keymap knows them.
+     * @property isEnabled whether the action can be chosen now.
+     * @property mark how a menu shows that the entry is on, or `null` for an action that is neither on nor off. A
+     *   widget without marks shows the entry as a plain one.
+     * @property isOn whether the entry is on now; `false` without a [mark].
      * @since 1.0.0
      */
     public class Action internal constructor(
@@ -127,16 +131,48 @@ public sealed interface MenuNode {
         public val label: Message,
         public val icon: IconKey?,
         public val shortcut: ShortcutAction?,
+        public val isEnabled: Boolean,
+        public val mark: MenuMark?,
+        public val isOn: Boolean,
         entry: MenuEntry.Action,
     ) : MenuNode {
         internal val entry: MenuEntry.Action = entry
 
         /**
-         * Shows the id and the name, never the label.
+         * Shows the id, the name and the state, never the label.
          *
          * @return the action as text.
          * @since 1.0.0
          */
-        override fun toString(): String = "Action($id, $name)"
+        override fun toString(): String = "Action($id, $name, enabled=$isEnabled, on=$isOn)"
+    }
+
+    /**
+     * An entry that starts what handles an action of the keyboard in the window. A widget starts it with a
+     * [com.davils.kiro.application.addon.shortcut.dispatch.ShortcutRunner], which also tells whether something handles
+     * it now.
+     *
+     * @property action the action of the keyboard.
+     * @property label the label.
+     * @property icon the icon.
+     * @property mark how a menu shows that the entry is on, or `null` for a command that is neither on nor off.
+     * @property isOn whether the entry is on now; `false` without a [mark].
+     * @since 1.0.0
+     */
+    public class Command internal constructor(
+        override val id: String,
+        public val action: ShortcutAction,
+        public val label: Message,
+        public val icon: IconKey?,
+        public val mark: MenuMark?,
+        public val isOn: Boolean,
+    ) : MenuNode {
+        /**
+         * Shows the id, the action and the state, never the label.
+         *
+         * @return the command as text.
+         * @since 1.0.0
+         */
+        override fun toString(): String = "Command($id, ${action.id}, on=$isOn)"
     }
 }

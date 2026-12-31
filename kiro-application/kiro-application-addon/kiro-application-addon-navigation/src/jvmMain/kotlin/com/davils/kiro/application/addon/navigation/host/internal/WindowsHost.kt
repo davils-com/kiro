@@ -20,12 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
 import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.addon.navigation.host.WindowRecovery
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
-import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.widget.internal.FrameWindow
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
@@ -33,6 +33,8 @@ import com.davils.kiro.application.addon.navigation.window.WindowState
 import com.davils.kiro.application.addon.navigation.workspace.part
 import com.davils.kiro.application.addon.shortcut.dispatch.rememberShortcutHostState
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
+import com.davils.kiro.ui.components.menubar.menubarKeys
+import com.davils.kiro.ui.components.menubar.rememberMenubarState
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.window.ChromeWindow
 import com.davils.kiro.ui.window.ChromeWindowState
@@ -45,12 +47,12 @@ import kotlinx.coroutines.launch
 
 internal class WindowsHost(
     private val router: Router,
-    private val shell: Shell,
     private val platform: DesktopPlatform,
     private val style: ChromeWindowStyle,
     private val title: (WindowHandle, String) -> String,
     private val options: @Composable (WindowHandle) -> WindowOptions,
     private val shortcuts: Set<MenuKey>,
+    private val menuBar: MenuBarHost,
     private val leaveDialog: @Composable (LeaveRequest?, LeaveConfirmation) -> Unit,
     private val titleBar: WindowTitleBarScope.(WindowHandle, String) -> Unit,
     private val scope: CoroutineScope,
@@ -79,6 +81,7 @@ internal class WindowsHost(
     @Composable
     private fun Frame(window: WindowHandle, chrome: ChromeWindowState, title: String) {
         val keys = rememberShortcutHostState()
+        val menus = rememberMenubarState()
         val bar = titleBarStyle(platform)
         ChromeWindow(
             onCloseRequest = { val _ = scope.launch { val _ = router.windows.close(window) } },
@@ -87,13 +90,18 @@ internal class WindowsHost(
             options = focusOptionsOf(window),
             platform = platform,
             style = style,
-            titleBar = { KeyedTitleBar(bar = this, keys = keys, gap = bar.gap).titleBar(window, title) },
+            titleBar = {
+                val keyed = KeyedTitleBar(bar = this, keys = keys, menus = menus, gap = bar.gap)
+                if (menuBar.isDrawnIn(window)) keyed.menu { menuBar.Drawn(window, keys = keys, state = menus) }
+                keyed.titleBar(window, title)
+            },
         ) {
             FrameWindow(platform = platform) {
                 WindowContent(
                     router = router,
                     window = window,
-                    shell = shell,
+                    shell = menuBar.shell,
+                    modifier = Modifier.menubarKeys(menus),
                     shortcuts = shortcuts,
                     leaveDialog = leaveDialog,
                     keys = keys,

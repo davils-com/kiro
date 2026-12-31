@@ -17,18 +17,23 @@
 package com.davils.kiro.application.addon.navigation.menu.internal
 
 internal fun joinedOf(entries: List<MenuEntry>): List<MenuEntry> {
-    val named = entries.filterIsInstance<MenuEntry.Group>().filter { group -> group.id != null }
-    val byId = named.groupBy { group -> group.id }
-    return entries.mapNotNull { entry ->
-        when (entry) {
-            is MenuEntry.Group -> joinedOf(group = entry, same = byId[entry.id].orEmpty())
-            is MenuEntry.Item, is MenuEntry.Action, is MenuEntry.Separator -> entry
-        }
+    val named = entries.filter { entry -> keyOf(entry) != null }.groupBy(::keyOf)
+    return entries.mapNotNull { entry -> joinedOf(entry = entry, same = named[keyOf(entry)].orEmpty()) }
+}
+
+private fun joinedOf(entry: MenuEntry, same: List<MenuEntry>): MenuEntry? {
+    if (same.isNotEmpty() && same.first() !== entry) return null
+    val others = same.drop(1).flatMap(::entriesIn)
+    return when (entry) {
+        is MenuEntry.Group -> entry.withEntries(joinedOf(entry.entries + others))
+        is MenuEntry.Section -> entry.withEntries(joinedOf(entry.entries + others))
+        is MenuEntry.Item, is MenuEntry.Action, is MenuEntry.Command -> entry
+        is MenuEntry.Live<*>, is MenuEntry.Separator -> entry
     }
 }
 
-private fun joinedOf(group: MenuEntry.Group, same: List<MenuEntry.Group>): MenuEntry.Group? {
-    if (same.isNotEmpty() && same.first() !== group) return null
-    val others = same.drop(1)
-    return group.withEntries(joinedOf(group.entries + others.flatMap { other -> other.entries }))
+private fun keyOf(entry: MenuEntry): Pair<Boolean, String>? {
+    val section = (entry as? MenuEntry.Section)?.id
+    val group = (entry as? MenuEntry.Group)?.id
+    return (section ?: group)?.let { id -> (section != null) to id }
 }
