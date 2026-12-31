@@ -988,6 +988,10 @@ Both are binding for every application of Davils on Kiro.
   to drop on, the menus and the shortcuts follow by themselves: ask `allows`, never check a tool window by hand. The
   edges a tool window may lie at are the `limits` of the layout, which `settle` renews at every start and no text keeps.
   A layout that was kept under other rules is changed by `ruled` when it is loaded, without losing a view.
+- **A tool window moves as a whole, its content stands still.** Opening and closing is one share per edge in `Reveal`,
+  read while measuring, so nothing recomposes: the panel keeps its full size and is cut off at its edge. One that takes
+  the place of another one or goes elsewhere changes at once, since a view is drawn only in one place. Never add a
+  transition to the content for the same change.
 - **A saved workspace never keeps a window from opening.** `WorkspaceStore` keeps the text of a versioned format, written
   shortly after a change and before the window closes. A text that cannot be read goes to `refused`, and the window opens
   with the default layout. A view whose destination nobody declares yet keeps its place as `Missing` and is filled as

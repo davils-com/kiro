@@ -17,13 +17,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   view without tabs. `isToolTabbed` and `isWindowShared` allow both, also with `rules` of a `workspace { }`. `edges` of
   a tool window name the only edges it may lie at. The button behind the icons of a stripe hides single icons and brings
   them back, and a tool window that is dragged finds its place wherever it would open, not only on the stripe itself.
+  A tool window slides in from its edge and out again with `openAnimation` of `DockPanelStyle`, in its full size, so that
+  nothing in it moves on its own. A sidebar beside the area has the whole height, and the lower stripe begins next to it;
+  `DockSidebarSpan.AboveStripe` gives the stripe the whole width instead.
 - **Workspaces in `kiro-application-addon-navigation`.** `workspace { }` of a window kind opens the pages of a window as
   tabs, each with a back and forward of its own, and `tool { }` of a destination makes it a tool window with an icon, a
   badge and actions. `WorkspaceArea` draws it in a shell, a tab moves to a window of its own and back without losing its
   state, `WorkspaceActions` are its shortcuts, and a `WorkspaceStore` keeps the layout. `ViewActions` puts the actions
   of a tool window in a window of its own into the title bar, for a `workspace { isActionRowShown = false }`. Pages that
   are missing keep their place until an addon brings them, and `culpritOf` and `fail` of `Workspace` end one view after
-  a failure, not the window.
+  a failure, not the window. The pages of a tool window change at once, since the tool window itself slides open;
+  `workspace { isToolAnimated = true }` gives them the transition of a tab.
 - **`rememberShortcutRunner()` in `kiro-application-addon-shortcut`** lists the actions that can be started from where the
   focus is and runs them without their keys, for a command palette.
 - **`ShortcutHostState` and `Modifier.shortcutKeys`** hand the keys of an element beside a `ShortcutHost` to it, for what
@@ -36,6 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   user on Windows, an XDG autostart entry or the background portal of Flatpak on Linux, is reconciled at every start and
   every change of the settings, repaired, replaced when it points elsewhere and audited, written only for a trusted
   launcher with `--kiro-autostart`, and published as `AutostartEvent` on `kiro.autostart` with codes only.
+- **Sidebars that can be resized.** With `isResizable` of `Sidebar` and `MenuSidebar` the user drags the inner edge between
+  `minWidth` and `maxWidth` of `SidebarStyle`. Far below the least width the sidebar collapses, and the edge of a
+  collapsed one opens it again. The arrow keys move the edge, Enter collapses and opens, and a double click returns to
+  the width of the style. `SidebarState` holds the `width` and says with `isDragged` whether the edge is held.
 - **A search for sidebars in `kiro-ui-components`.** `SidebarSearchField` and `SidebarSearchHits` show what is found in
   place of the menu, at most ten hits by default, each with its path and the characters that match, and are moved
   through and taken with the keyboard. `SidebarSearchOptions` changes the limit, the filter and the texts, and while the
@@ -973,6 +981,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A scrollbar at the edge of a window that Kiro frames can be grabbed.** The edge that resizes the window lay over
+  most of it and took the press. It now leaves the scrollbar all but its outermost 3 dp, which the new
+  `ChromeWindowStyle.minimumResizeThickness` changes, and still resizes with its full thickness everywhere else.
+  `Modifier.edgeGrip()` in `kiro-ui-core` does the same for an element of an application.
 - **The shortcuts of a window work while a button of its title bar has the focus.** The title bar lies beside the content
   that takes the keys, so a click on one of its buttons left every shortcut without effect until the user went back into
   the content.

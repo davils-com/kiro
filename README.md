@@ -609,6 +609,9 @@ menu(Primary) {
   next to it.
 - **A sidebar can be searched** with `SidebarSearchField` in its header and `SidebarSearchHits` in place of the menu, by
   what an application declares as a `SidebarSearchHit`: ten hits by default, found without regard to case and accents.
+- **A sidebar can be resized** with `isResizable`. The user drags its inner edge or moves it with the arrow keys, a double
+  click returns to the width of the style, and far below the least width the sidebar collapses. `SidebarState.width` is
+  what an application keeps to give the sidebar the same width at the next start.
 
 Behind every page stands a `Controller`, and the compiler asks for it:
 
