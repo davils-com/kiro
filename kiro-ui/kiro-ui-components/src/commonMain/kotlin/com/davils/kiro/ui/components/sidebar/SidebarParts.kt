@@ -24,9 +24,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -66,6 +68,45 @@ public fun SidebarHeader(
         verticalArrangement = Arrangement.spacedBy(style.section),
         content = content,
     )
+}
+
+/**
+ * A row of a [SidebarHeader] with a small part before a wide one, such as a [SidebarTrigger] before the field of a
+ * search.
+ *
+ * While the sidebar is collapsed to its icons the parts stand below each other. The small part has the room of an icon
+ * of the menu, so it stands above the icons and keeps its place.
+ *
+ * @param leading the part at the start of the row.
+ * @param modifier the modifier of the row.
+ * @param style the style of the sidebar, by default the style of the theme.
+ * @param content the part that takes the remaining width.
+ * @since 1.0.0
+ */
+@Composable
+public fun SidebarHeaderRow(
+    leading: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    style: SidebarStyle = sidebarStyle(),
+    content: @Composable () -> Unit,
+) {
+    val square = Modifier.size(menuButtonHeightOf(size = SidebarMenuButtonSize.Default, theme = theme))
+    val start = @Composable { Box(modifier = square, contentAlignment = Alignment.Center) { leading() } }
+    if (LocalIconCollapsed.current) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(style.section)) {
+            start()
+            content()
+        }
+        return
+    }
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(style.section),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        start()
+        Box(modifier = Modifier.weight(1f)) { content() }
+    }
 }
 
 /**

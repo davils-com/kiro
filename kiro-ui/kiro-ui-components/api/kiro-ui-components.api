@@ -7007,6 +7007,7 @@ public final class com/davils/kiro/ui/components/sidebar/SidebarStyle {
 	public final fun getChevron ()Lcom/davils/kiro/ui/icons/IconGraphic;
 	public final fun getContainer-0d7_KjU ()J
 	public final fun getContent-0d7_KjU ()J
+	public static final fun SidebarHeaderRow (Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/sidebar/SidebarStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public final fun getDisabledAlpha ()F
 	public final fun getFloatingPadding-D9Ej5fM ()F
 	public final fun getFloatingShape ()Landroidx/compose/ui/graphics/Shape;

@@ -27,6 +27,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -42,8 +43,10 @@ import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
 import com.davils.kiro.ui.components.sidebar.SidebarContent
 import com.davils.kiro.ui.components.sidebar.SidebarGroup
 import com.davils.kiro.ui.components.sidebar.SidebarHeader
+import com.davils.kiro.ui.components.sidebar.SidebarHeaderRow
 import com.davils.kiro.ui.components.sidebar.SidebarProvider
 import com.davils.kiro.ui.components.sidebar.SidebarState
+import com.davils.kiro.ui.components.sidebar.SidebarTrigger
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.User
 import io.kotest.assertions.throwables.shouldThrow
@@ -59,6 +62,8 @@ private const val SCALE: String = "Interface scale"
 private const val LANGUAGE: String = "Gr\u00F6\u00DFe der Sprache"
 
 private const val PLACEHOLDER: String = "Search..."
+
+private const val TOGGLE: String = "Toggle Sidebar"
 
 private val hits: List<SidebarSearchHit<Int>> = listOf(
     SidebarSearchHit(value = 1, label = SCALE, path = listOf("Interface", "Appearance"), icon = Lucide.User),
@@ -79,12 +84,14 @@ private fun Searched(
         SidebarProvider(state = sidebar) {
             Sidebar(collapsible = SidebarCollapsible.Icon) {
                 SidebarHeader {
-                    SidebarSearchField(
-                        query = query,
-                        onQueryChange = { typed -> query = typed },
-                        state = state,
-                        options = options,
-                    )
+                    SidebarHeaderRow(leading = { SidebarTrigger() }) {
+                        SidebarSearchField(
+                            query = query,
+                            onQueryChange = { typed -> query = typed },
+                            state = state,
+                            options = options,
+                        )
+                    }
                 }
                 SidebarContent {
                     SidebarGroup {
@@ -208,6 +215,24 @@ class SidebarSearchTest : FunSpec({
                 onNodeWithContentDescription(PLACEHOLDER).performClick()
                 waitUntil { sidebar.isOpen }
                 onNode(hasSetTextAction()).assertIsFocused()
+            }
+        }
+
+        test("stands beside a button that keeps its place while the sidebar is collapsed to its icons") {
+            val sidebar = SidebarState()
+            runComposeUiTest {
+                setContent { Searched(sidebar = sidebar) }
+                val trigger = onNodeWithContentDescription(TOGGLE)
+                val open = trigger.getBoundsInRoot()
+                val field = onNode(hasSetTextAction()).getBoundsInRoot()
+                (field.left > open.right) shouldBe true
+                trigger.performClick()
+                waitUntil { !sidebar.isOpen }
+                waitForIdle()
+                trigger.getBoundsInRoot() shouldBe open
+                val icon = onNodeWithContentDescription(PLACEHOLDER).getBoundsInRoot()
+                icon.left + icon.right shouldBe open.left + open.right
+                (icon.top > open.bottom) shouldBe true
             }
         }
 
