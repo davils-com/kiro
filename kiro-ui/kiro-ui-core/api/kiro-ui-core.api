@@ -531,6 +531,18 @@ public final class com/davils/kiro/ui/core/layout/DrawableSizesKt {
 	public static final fun isDrawable (II)Z
 }
 
+public final class com/davils/kiro/ui/core/layout/EdgeGrips {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun toString ()Ljava/lang/String;
+	public final fun within (Landroidx/compose/ui/layout/LayoutCoordinates;)Ljava/util/List;
+}
+
+public final class com/davils/kiro/ui/core/layout/EdgeGripsKt {
+	public static final fun edgeGrip (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
+	public static final fun getLocalEdgeGrips ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
 public final class com/davils/kiro/ui/core/layout/NaturalSizesKt {
 	public static final fun boundedNaturalSize (Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
 	public static final fun naturalHeight (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/layout/IntrinsicSize;)Landroidx/compose/ui/Modifier;

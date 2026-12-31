@@ -527,6 +527,13 @@ final class com.davils.kiro.ui.core.layer/OpenLayers { // com.davils.kiro.ui.cor
         final fun <get-isCovered>(): kotlin/Boolean // com.davils.kiro.ui.core.layer/OpenLayers.isCovered.<get-isCovered>|<get-isCovered>(){}[0]
 }
 
+final class com.davils.kiro.ui.core.layout/EdgeGrips { // com.davils.kiro.ui.core.layout/EdgeGrips|null[0]
+    constructor <init>() // com.davils.kiro.ui.core.layout/EdgeGrips.<init>|<init>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.ui.core.layout/EdgeGrips.toString|toString(){}[0]
+    final fun within(androidx.compose.ui.layout/LayoutCoordinates): kotlin.collections/List<androidx.compose.ui.geometry/Rect> // com.davils.kiro.ui.core.layout/EdgeGrips.within|within(androidx.compose.ui.layout.LayoutCoordinates){}[0]
+}
+
 final class com.davils.kiro.ui.core.motion/AmbientMotion { // com.davils.kiro.ui.core.motion/AmbientMotion|null[0]
     constructor <init>(kotlin/Float = ...) // com.davils.kiro.ui.core.motion/AmbientMotion.<init>|<init>(kotlin.Float){}[0]
 
@@ -1264,6 +1271,9 @@ final val com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_InputModal
 final val com.davils.kiro.ui.core.layer/LocalOpenLayers // com.davils.kiro.ui.core.layer/LocalOpenLayers|{}LocalOpenLayers[0]
     final fun <get-LocalOpenLayers>(): androidx.compose.runtime/ProvidableCompositionLocal<com.davils.kiro.ui.core.layer/OpenLayers?> // com.davils.kiro.ui.core.layer/LocalOpenLayers.<get-LocalOpenLayers>|<get-LocalOpenLayers>(){}[0]
 final val com.davils.kiro.ui.core.layer/com_davils_kiro_ui_core_layer_OpenLayers$stableprop // com.davils.kiro.ui.core.layer/com_davils_kiro_ui_core_layer_OpenLayers$stableprop|#static{}com_davils_kiro_ui_core_layer_OpenLayers$stableprop[0]
+final val com.davils.kiro.ui.core.layout/LocalEdgeGrips // com.davils.kiro.ui.core.layout/LocalEdgeGrips|{}LocalEdgeGrips[0]
+    final fun <get-LocalEdgeGrips>(): androidx.compose.runtime/ProvidableCompositionLocal<com.davils.kiro.ui.core.layout/EdgeGrips?> // com.davils.kiro.ui.core.layout/LocalEdgeGrips.<get-LocalEdgeGrips>|<get-LocalEdgeGrips>(){}[0]
+final val com.davils.kiro.ui.core.layout/com_davils_kiro_ui_core_layout_EdgeGrips$stableprop // com.davils.kiro.ui.core.layout/com_davils_kiro_ui_core_layout_EdgeGrips$stableprop|#static{}com_davils_kiro_ui_core_layout_EdgeGrips$stableprop[0]
 final val com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_AmbientMotion$stableprop // com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_AmbientMotion$stableprop|#static{}com_davils_kiro_ui_core_motion_AmbientMotion$stableprop[0]
 final val com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_Durations$stableprop // com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_Durations$stableprop|#static{}com_davils_kiro_ui_core_motion_Durations$stableprop[0]
 final val com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_Easings$stableprop // com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_Easings$stableprop|#static{}com_davils_kiro_ui_core_motion_Easings$stableprop[0]
@@ -1325,6 +1335,7 @@ final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/onOwnKeyE
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/releaseFocusOnPress(kotlin/Boolean = ..., kotlin/Boolean = ...): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/releaseFocusOnPress|releaseFocusOnPress@androidx.compose.ui.Modifier(kotlin.Boolean;kotlin.Boolean){}[0]
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/textInput(): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/textInput|textInput@androidx.compose.ui.Modifier(){}[0]
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.layout/boundedNaturalSize(): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.layout/boundedNaturalSize|boundedNaturalSize@androidx.compose.ui.Modifier(){}[0]
+final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.layout/edgeGrip(androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.layout/edgeGrip|edgeGrip@androidx.compose.ui.Modifier(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.layout/naturalHeight(androidx.compose.foundation.layout/IntrinsicSize = ...): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.layout/naturalHeight|naturalHeight@androidx.compose.ui.Modifier(androidx.compose.foundation.layout.IntrinsicSize){}[0]
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.layout/naturalWidth(androidx.compose.foundation.layout/IntrinsicSize = ...): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.layout/naturalWidth|naturalWidth@androidx.compose.ui.Modifier(androidx.compose.foundation.layout.IntrinsicSize){}[0]
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.state/pressableCursor(kotlin/Boolean = ...): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.state/pressableCursor|pressableCursor@androidx.compose.ui.Modifier(kotlin.Boolean){}[0]
@@ -1369,6 +1380,7 @@ final fun com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_InputModal
 final fun com.davils.kiro.ui.core.focus/rememberFocusScopeState(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.core.focus/FocusScopeState // com.davils.kiro.ui.core.focus/rememberFocusScopeState|rememberFocusScopeState(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.core.layer/com_davils_kiro_ui_core_layer_OpenLayers$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.layer/com_davils_kiro_ui_core_layer_OpenLayers$stableprop_getter|com_davils_kiro_ui_core_layer_OpenLayers$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.layer/openLayer(kotlin/Boolean, kotlin/Boolean, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.davils.kiro.ui.core.layer/OpenLayers // com.davils.kiro.ui.core.layer/openLayer|openLayer(kotlin.Boolean;kotlin.Boolean;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.core.layout/com_davils_kiro_ui_core_layout_EdgeGrips$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.layout/com_davils_kiro_ui_core_layout_EdgeGrips$stableprop_getter|com_davils_kiro_ui_core_layout_EdgeGrips$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.layout/drawableLength(kotlin/Long): kotlin/Int // com.davils.kiro.ui.core.layout/drawableLength|drawableLength(kotlin.Long){}[0]
 final fun com.davils.kiro.ui.core.layout/fittingConstraints(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): androidx.compose.ui.unit/Constraints // com.davils.kiro.ui.core.layout/fittingConstraints|fittingConstraints(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.core.layout/isDrawable(kotlin/Int, kotlin/Int): kotlin/Boolean // com.davils.kiro.ui.core.layout/isDrawable|isDrawable(kotlin.Int;kotlin.Int){}[0]
