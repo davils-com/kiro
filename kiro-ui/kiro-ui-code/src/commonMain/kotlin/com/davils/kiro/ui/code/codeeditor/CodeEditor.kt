@@ -134,7 +134,7 @@ public fun CodeEditor(
                         .semantics { contentDescription = label }
                         .onFocusChanged { focus -> if (focus.isFocused) keys.isTabTrapped = true }
                         .onPreviewKeyEvent { event -> keys.handled(event = event, isReadOnly = isReadOnly) }
-                        .textInput()
+                        .textInput(state)
                         .focusAnchor(),
                     readOnly = isReadOnly,
                     textStyle = block.codeStyle.copy(color = block.content),

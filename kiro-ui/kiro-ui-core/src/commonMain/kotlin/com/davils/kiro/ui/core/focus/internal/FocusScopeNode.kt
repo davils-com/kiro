@@ -84,7 +84,7 @@ internal class FocusScopeNode(
             forget()
             this.state = state
             state.node = this
-            state.hasFocus = hasFocus
+            show(target.focusState)
         }
         this.isEnabled = isEnabled
     }
@@ -93,6 +93,7 @@ internal class FocusScopeNode(
         if (state.node !== this) return
         state.node = null
         state.hasFocus = false
+        state.isElementFocused = false
     }
 
     fun enter(): Boolean {
@@ -114,12 +115,16 @@ internal class FocusScopeNode(
     fun remove(anchor: FocusAnchorNode) {
         val same = anchors[anchor.key] ?: return
         same -= anchor
+        val isInputLost = anchor.input != null && state.input === anchor.input
+        if (isInputLost) state.input = null
         if (same.isEmpty()) anchors -= anchor.key
     }
 
     fun mark(anchor: FocusAnchorNode) {
         val same = anchors[anchor.key] ?: return
-        if (isEnabled) state.mark = FocusMark(key = anchor.key, index = same.indexOf(anchor), count = same.size)
+        if (!isEnabled) return
+        state.mark = FocusMark(key = anchor.key, index = same.indexOf(anchor), count = same.size)
+        state.input = anchor.input
     }
 
     fun add(initial: InitialFocusNode) {
@@ -184,7 +189,7 @@ internal class FocusScopeNode(
     }
 
     private fun changed(previous: FocusState, current: FocusState) {
-        if (state.node === this) state.hasFocus = current.hasFocus
+        if (state.node === this) show(current)
         if (previous.isFocused != current.isFocused) invalidateSemantics()
         if (!current.isFocused) target.focusability = Focusability.Never
         val isElementLost = previous.hasFocus && !previous.isFocused && !current.hasFocus
@@ -192,6 +197,11 @@ internal class FocusScopeNode(
         if (isLost) {
             val _ = coroutineScope.launch { keep() }
         }
+    }
+
+    private fun show(focus: FocusState) {
+        state.hasFocus = focus.hasFocus
+        state.isElementFocused = focus.hasFocus && !focus.isFocused
     }
 
     private suspend fun keep() {

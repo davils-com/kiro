@@ -273,7 +273,7 @@ private fun Input(onInput: (String) -> Unit, style: TerminalStyle) {
                 .weight(1f)
                 .semantics { contentDescription = style.inputLabel }
                 .onPreviewKeyEvent { event -> isSubmitted(event = event, submit = submit) }
-                .textInput()
+                .textInput(field)
                 .focusAnchor(),
             textStyle = style.lineStyle.copy(color = style.inputColor),
             lineLimits = TextFieldLineLimits.SingleLine,

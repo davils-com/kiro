@@ -28,6 +28,9 @@ internal class FocusAnchorNode(key: String) : Modifier.Node(), FocusEventModifie
     var key: String = key
         private set
 
+    var input: TextInputNode? = null
+        private set
+
     private var isMarked: Boolean = false
 
     override fun onAttach() {
@@ -35,12 +38,17 @@ internal class FocusAnchorNode(key: String) : Modifier.Node(), FocusEventModifie
             (ancestor as? FocusScopeNode)?.let { scope -> scopes += scope }
             true
         }
+        traverseAncestors(TextInputNode) { ancestor ->
+            input = ancestor as? TextInputNode
+            false
+        }
         scopes.forEach { scope -> scope.add(this) }
     }
 
     override fun onDetach() {
         scopes.forEach { scope -> scope.remove(this) }
         scopes.clear()
+        input = null
         isMarked = false
     }
 

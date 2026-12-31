@@ -67,7 +67,7 @@ internal fun TextFieldCore(
     val alignment = alignmentOf(isSingleLine)
     val field = rememberValueField(value = text.value, onValueChange = text.onValueChange)
     val cursor = SolidColor(style.cursorColor)
-    val typed = modifier.textInput().focusAnchor()
+    val typed = modifier.textInput(field.state).focusAnchor()
     val decorator = TextFieldDecorator { innerTextField ->
         Box(modifier = Modifier.padding(padding), contentAlignment = alignment) {
             text.placeholder?.takeIf { text.value.isEmpty() }?.let { placeholder ->

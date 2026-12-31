@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.core.focus.internal
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.platform.InspectableValue
 import com.davils.kiro.ui.core.focus.FocusRegions
 import com.davils.kiro.ui.core.focus.FocusScopeState
@@ -42,7 +43,10 @@ class FocusElementsTest : FunSpec({
         region shouldBe FocusRegionElement(regions = regions, state = state)
         region.hashCode() shouldBe FocusRegionElement(regions = regions, state = state).hashCode()
         region shouldNotBe FocusRegionElement(regions = FocusRegions(), state = state)
-        InitialFocusElement.hashCode() shouldNotBe TextInputElement.hashCode()
+        val text = TextFieldState()
+        TextInputElement(text) shouldBe TextInputElement(text)
+        TextInputElement(text).hashCode() shouldBe TextInputElement(text).hashCode()
+        TextInputElement(text) shouldNotBe TextInputElement(state = null)
     }
 
     test("an element for own keys is equal only for the same handler") {
@@ -61,8 +65,8 @@ class FocusElementsTest : FunSpec({
         namesOf(FocusRegionElement(regions = regions, state = state)) shouldBe listOf("state")
         namesOf(FocusAnchorElement("a")) shouldBe emptyList()
         namesOf(InitialFocusElement) shouldBe emptyList()
-        namesOf(TextInputElement) shouldBe emptyList()
-        TextInputElement.nameFallback shouldBe "textInput"
+        namesOf(TextInputElement(state = null)) shouldBe emptyList()
+        TextInputElement(state = null).nameFallback shouldBe "textInput"
         OwnKeyElement { true }.nameFallback shouldBe "onOwnKeyEvent"
     }
 

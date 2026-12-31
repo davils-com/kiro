@@ -457,8 +457,11 @@ public final class com/davils/kiro/ui/core/focus/FocusRing {
 
 public final class com/davils/kiro/ui/core/focus/FocusScopeState {
 	public static final field $stable I
+	public final fun canEdit (Lcom/davils/kiro/ui/core/focus/TextEdit;)Z
+	public final fun edit (Lcom/davils/kiro/ui/core/focus/TextEdit;)Z
 	public final fun forget ()V
 	public final fun getHasFocus ()Z
+	public final fun isElementFocused ()Z
 	public final fun release ()V
 	public final fun requestFocus ()Z
 	public fun toString ()Ljava/lang/String;
@@ -474,7 +477,8 @@ public final class com/davils/kiro/ui/core/focus/FocusVisibilityKt {
 	public static final fun collectIsFocusVisibleAsState (Landroidx/compose/foundation/interaction/InteractionSource;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
 	public static final fun getLocalInputModality ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 	public static final fun layerInput (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
-	public static final fun textInput (Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+	public static final fun textInput (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/text/input/TextFieldState;)Landroidx/compose/ui/Modifier;
+	public static synthetic fun textInput$default (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/text/input/TextFieldState;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;
 }
 
 public final class com/davils/kiro/ui/core/focus/HostKey {
@@ -511,6 +515,18 @@ public final class com/davils/kiro/ui/core/focus/InputModality {
 
 public final class com/davils/kiro/ui/core/focus/SelectableContentKt {
 	public static final fun SelectableContent (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/core/focus/TextEdit : java/lang/Enum {
+	public static final field Copy Lcom/davils/kiro/ui/core/focus/TextEdit;
+	public static final field Cut Lcom/davils/kiro/ui/core/focus/TextEdit;
+	public static final field Paste Lcom/davils/kiro/ui/core/focus/TextEdit;
+	public static final field Redo Lcom/davils/kiro/ui/core/focus/TextEdit;
+	public static final field SelectAll Lcom/davils/kiro/ui/core/focus/TextEdit;
+	public static final field Undo Lcom/davils/kiro/ui/core/focus/TextEdit;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/core/focus/TextEdit;
+	public static fun values ()[Lcom/davils/kiro/ui/core/focus/TextEdit;
 }
 
 public final class com/davils/kiro/ui/core/layer/OpenLayers {

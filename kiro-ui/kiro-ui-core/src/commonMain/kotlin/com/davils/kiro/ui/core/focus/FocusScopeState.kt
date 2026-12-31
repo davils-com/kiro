@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import com.davils.kiro.ui.core.focus.internal.FocusMark
 import com.davils.kiro.ui.core.focus.internal.FocusScopeNode
+import com.davils.kiro.ui.core.focus.internal.TextInputNode
 
 /**
  * Remembers which element of a [focusScope] held the focus last, so that the focus returns to it, also after the
@@ -36,12 +37,22 @@ import com.davils.kiro.ui.core.focus.internal.FocusScopeNode
 public class FocusScopeState internal constructor(internal var mark: FocusMark?) {
     internal var node: FocusScopeNode? = null
 
+    internal var input: TextInputNode? by mutableStateOf(null)
+
     /**
      * Whether the scope or an element in it holds the focus.
      *
      * @since 1.0.0
      */
     public var hasFocus: Boolean by mutableStateOf(false)
+        internal set
+
+    /**
+     * Whether an element in the scope holds the focus, and not the scope itself, which takes it while no element does.
+     *
+     * @since 1.0.0
+     */
+    public var isElementFocused: Boolean by mutableStateOf(false)
         internal set
 
     /**
@@ -71,12 +82,39 @@ public class FocusScopeState internal constructor(internal var mark: FocusMark?)
     }
 
     /**
+     * Returns whether [edit] does something in the text field that held the focus last, such as while a menu has it
+     * now. Read it in a composition to follow it. It is `false` once another element of the scope takes the focus.
+     *
+     * What the field refuses counts as impossible: copying from a field that hides its text, copying without a
+     * selection, and every change of a field that is only read.
+     *
+     * @param edit what to do.
+     * @return whether [edit] works now.
+     * @since 1.0.0
+     */
+    public fun canEdit(edit: TextEdit): Boolean = input?.can(edit) == true
+
+    /**
+     * Moves the focus back to the text field that held it last and does [edit] there, with the text that was selected
+     * in it, as the keys of the field do.
+     *
+     * @param edit what to do.
+     * @return whether the field did it.
+     * @since 1.0.0
+     */
+    public fun edit(edit: TextEdit): Boolean {
+        val field = input?.takeIf { found -> found.can(edit) } ?: return false
+        return field.perform(edit = edit, enter = ::requestFocus)
+    }
+
+    /**
      * Forgets the element that held the focus last, so that the next [requestFocus] starts at the beginning.
      *
      * @since 1.0.0
      */
     public fun forget() {
         mark = null
+        input = null
     }
 
     override fun toString(): String = "FocusScopeState(hasFocus=$hasFocus, isRemembered=${mark != null})"

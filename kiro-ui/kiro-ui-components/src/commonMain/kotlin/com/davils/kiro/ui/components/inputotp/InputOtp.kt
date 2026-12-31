@@ -147,7 +147,7 @@ public fun InputOtp(
             Modifier
                 .alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha))
                 .fieldControl(isInvalid = isInvalid)
-                .textInput()
+                .textInput(field.state)
                 .goingOnAtTheEnd(field.state)
                 .focusAnchor(),
         ),

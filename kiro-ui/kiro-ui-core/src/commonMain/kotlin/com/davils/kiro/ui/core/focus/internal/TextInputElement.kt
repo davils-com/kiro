@@ -16,19 +16,22 @@
 
 package com.davils.kiro.ui.core.focus.internal
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.InspectorInfo
 
-internal object TextInputElement : ModifierNodeElement<TextInputNode>() {
-    override fun create(): TextInputNode = TextInputNode()
+internal class TextInputElement(private val state: TextFieldState?) : ModifierNodeElement<TextInputNode>() {
+    override fun create(): TextInputNode = TextInputNode(state)
 
-    override fun update(node: TextInputNode): Unit = Unit
+    override fun update(node: TextInputNode) {
+        node.state = state
+    }
 
     override fun InspectorInfo.inspectableProperties() {
         name = "textInput"
     }
 
-    override fun equals(other: Any?): Boolean = other === this
+    override fun equals(other: Any?): Boolean = other is TextInputElement && state === other.state
 
-    override fun hashCode(): Int = "textInput".hashCode()
+    override fun hashCode(): Int = state.hashCode()
 }

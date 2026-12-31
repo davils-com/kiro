@@ -28,6 +28,21 @@ final enum class com.davils.kiro.ui.core.accessibility/Urgency : kotlin/Enum<com
     final fun values(): kotlin/Array<com.davils.kiro.ui.core.accessibility/Urgency> // com.davils.kiro.ui.core.accessibility/Urgency.values|values#static(){}[0]
 }
 
+final enum class com.davils.kiro.ui.core.focus/TextEdit : kotlin/Enum<com.davils.kiro.ui.core.focus/TextEdit> { // com.davils.kiro.ui.core.focus/TextEdit|null[0]
+    enum entry Copy // com.davils.kiro.ui.core.focus/TextEdit.Copy|null[0]
+    enum entry Cut // com.davils.kiro.ui.core.focus/TextEdit.Cut|null[0]
+    enum entry Paste // com.davils.kiro.ui.core.focus/TextEdit.Paste|null[0]
+    enum entry Redo // com.davils.kiro.ui.core.focus/TextEdit.Redo|null[0]
+    enum entry SelectAll // com.davils.kiro.ui.core.focus/TextEdit.SelectAll|null[0]
+    enum entry Undo // com.davils.kiro.ui.core.focus/TextEdit.Undo|null[0]
+
+    final val entries // com.davils.kiro.ui.core.focus/TextEdit.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.core.focus/TextEdit> // com.davils.kiro.ui.core.focus/TextEdit.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.core.focus/TextEdit // com.davils.kiro.ui.core.focus/TextEdit.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.core.focus/TextEdit> // com.davils.kiro.ui.core.focus/TextEdit.values|values#static(){}[0]
+}
+
 final enum class com.davils.kiro.ui.core.testing/AccessibilityRule : kotlin/Enum<com.davils.kiro.ui.core.testing/AccessibilityRule> { // com.davils.kiro.ui.core.testing/AccessibilityRule|null[0]
     enum entry KnownRole // com.davils.kiro.ui.core.testing/AccessibilityRule.KnownRole|null[0]
     enum entry LabelledField // com.davils.kiro.ui.core.testing/AccessibilityRule.LabelledField|null[0]
@@ -483,7 +498,11 @@ final class com.davils.kiro.ui.core.focus/FocusScopeState { // com.davils.kiro.u
 
     final var hasFocus // com.davils.kiro.ui.core.focus/FocusScopeState.hasFocus|{}hasFocus[0]
         final fun <get-hasFocus>(): kotlin/Boolean // com.davils.kiro.ui.core.focus/FocusScopeState.hasFocus.<get-hasFocus>|<get-hasFocus>(){}[0]
+    final var isElementFocused // com.davils.kiro.ui.core.focus/FocusScopeState.isElementFocused|{}isElementFocused[0]
+        final fun <get-isElementFocused>(): kotlin/Boolean // com.davils.kiro.ui.core.focus/FocusScopeState.isElementFocused.<get-isElementFocused>|<get-isElementFocused>(){}[0]
 
+    final fun canEdit(com.davils.kiro.ui.core.focus/TextEdit): kotlin/Boolean // com.davils.kiro.ui.core.focus/FocusScopeState.canEdit|canEdit(com.davils.kiro.ui.core.focus.TextEdit){}[0]
+    final fun edit(com.davils.kiro.ui.core.focus/TextEdit): kotlin/Boolean // com.davils.kiro.ui.core.focus/FocusScopeState.edit|edit(com.davils.kiro.ui.core.focus.TextEdit){}[0]
     final fun forget() // com.davils.kiro.ui.core.focus/FocusScopeState.forget|forget(){}[0]
     final fun release() // com.davils.kiro.ui.core.focus/FocusScopeState.release|release(){}[0]
     final fun requestFocus(): kotlin/Boolean // com.davils.kiro.ui.core.focus/FocusScopeState.requestFocus|requestFocus(){}[0]
@@ -1333,7 +1352,7 @@ final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/initialFo
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/layerInput(androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/layerInput|layerInput@androidx.compose.ui.Modifier(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/onOwnKeyEvent(kotlin/Function1<androidx.compose.ui.input.key/KeyEvent, kotlin/Boolean>): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/onOwnKeyEvent|onOwnKeyEvent@androidx.compose.ui.Modifier(kotlin.Function1<androidx.compose.ui.input.key.KeyEvent,kotlin.Boolean>){}[0]
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/releaseFocusOnPress(kotlin/Boolean = ..., kotlin/Boolean = ...): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/releaseFocusOnPress|releaseFocusOnPress@androidx.compose.ui.Modifier(kotlin.Boolean;kotlin.Boolean){}[0]
-final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/textInput(): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/textInput|textInput@androidx.compose.ui.Modifier(){}[0]
+final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/textInput(androidx.compose.foundation.text.input/TextFieldState? = ...): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/textInput|textInput@androidx.compose.ui.Modifier(androidx.compose.foundation.text.input.TextFieldState?){}[0]
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.layout/boundedNaturalSize(): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.layout/boundedNaturalSize|boundedNaturalSize@androidx.compose.ui.Modifier(){}[0]
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.layout/edgeGrip(androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.layout/edgeGrip|edgeGrip@androidx.compose.ui.Modifier(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.layout/naturalHeight(androidx.compose.foundation.layout/IntrinsicSize = ...): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.layout/naturalHeight|naturalHeight@androidx.compose.ui.Modifier(androidx.compose.foundation.layout.IntrinsicSize){}[0]
