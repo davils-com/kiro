@@ -21,6 +21,7 @@ package com.davils.kiro.ui.components.menubar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.FrameWindowScope
+import com.davils.kiro.ui.components.menubar.internal.MenubarScopeImpl
 import com.davils.kiro.ui.components.menubar.native.NativeMenubar
 import com.davils.kiro.ui.components.menubar.native.nativeMenusOf
 import com.davils.kore.core.annotation.DavilsInternal
@@ -32,7 +33,10 @@ import com.davils.kore.core.annotation.DavilsInternal
  * @param modifier the modifier of the [Menubar]; not used on macOS.
  * @param platform the platform the application runs on, which decides where the menus go.
  * @param variant the variant of the [Menubar], such as [MenubarVariant.Plain] in a title bar; not used on macOS.
+ * @param state the connection of the [Menubar] to the window; not used on macOS.
+ * @param options how the [Menubar] behaves; not used on macOS.
  * @param style the look of the [Menubar]; not used on macOS.
+ * @param onLeave called when the user is done with the [Menubar]; not called on macOS.
  * @param content declares the menus with [MenubarScope.menu].
  * @since 1.0.0
  */
@@ -41,7 +45,10 @@ public fun FrameWindowScope.WindowMenubar(
     modifier: Modifier = Modifier,
     platform: DesktopPlatform = DesktopPlatform.current(),
     variant: MenubarVariant = MenubarVariant.Default,
+    state: MenubarState = rememberMenubarState(),
+    options: MenubarOptions = MenubarOptions(),
     style: MenubarStyle = menubarStyle(variant),
+    onLeave: () -> Unit = {},
     content: MenubarScope.() -> Unit,
 ) {
     if (platform == DesktopPlatform.MacOs) {
@@ -49,5 +56,12 @@ public fun FrameWindowScope.WindowMenubar(
         NativeMenubar.Emit(window = this, menus = nativeMenusOf(menus))
         return
     }
-    Menubar(modifier = modifier, style = style, content = content)
+    Menubar(
+        modifier = modifier,
+        state = state,
+        options = options,
+        style = style,
+        onLeave = onLeave,
+        content = content,
+    )
 }

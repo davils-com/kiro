@@ -171,6 +171,9 @@ hint:
 listbox:
   empty: Keine Optionen
 
+menubar:
+  menus: Menüs
+
 messageScroller:
   scrollToEnd: Zum Ende scrollen
 

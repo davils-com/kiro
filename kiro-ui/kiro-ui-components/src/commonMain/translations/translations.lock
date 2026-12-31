@@ -106,6 +106,7 @@ component de floatingPanel.topLeft a0eda50fb155e51c
 component de floatingPanel.topRight d83cbef9db1bcfc0
 component de hint.description 52a12fd1a7eada2b
 component de listbox.empty d7a8974566f771f1
+component de menubar.menus 93534e3e8a8dccfd
 component de messageScroller.scrollToEnd b634df9b233c1ccd
 component de miniCalendar.next f05ffe0f7fa561cb
 component de miniCalendar.previous 5bae7ce1f4026830

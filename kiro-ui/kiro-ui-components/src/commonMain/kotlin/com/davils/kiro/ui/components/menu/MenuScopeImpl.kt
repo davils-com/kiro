@@ -18,7 +18,7 @@ package com.davils.kiro.ui.components.menu
 
 import com.davils.kiro.ui.icons.IconGraphic
 
-internal class MenuScopeImpl : MenuScope {
+internal class MenuScopeImpl(private val isClosedByMarks: Boolean = false) : MenuScope {
     private val collected = mutableListOf<MenuEntry>()
 
     private var group: String? = null
@@ -108,6 +108,7 @@ internal class MenuScopeImpl : MenuScope {
             icon = icon,
             shortcut = shortcut,
             isInset = isInset,
+            isClosing = isClosedByMarks,
         )
     }
 
@@ -127,6 +128,7 @@ internal class MenuScopeImpl : MenuScope {
             isSelected = value == selected,
             onSelect = { onSelect(value) },
             isEnabled = enabled,
+            isClosing = isClosedByMarks,
             icon = icon,
             shortcut = shortcut,
             isInset = isInset,
@@ -177,7 +179,7 @@ internal class MenuScopeImpl : MenuScope {
             isEnabled = enabled,
             isDestructive = variant == MenuItemVariant.Destructive,
             isInset = isInset,
-            entries = MenuScopeImpl().apply(content).entries,
+            entries = MenuScopeImpl(isClosedByMarks).apply(content).entries,
         )
     }
 }

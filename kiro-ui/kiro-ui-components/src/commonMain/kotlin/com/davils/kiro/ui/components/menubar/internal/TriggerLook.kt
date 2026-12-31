@@ -14,15 +14,9 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.components.menubar
+package com.davils.kiro.ui.components.menubar.internal
 
 import androidx.compose.runtime.Immutable
-import com.davils.kiro.ui.components.menu.MenuEntry
 
 @Immutable
-internal data class MenubarMenu(
-    val key: Any,
-    val label: String,
-    val isEnabled: Boolean,
-    val entries: List<MenuEntry>,
-)
+internal data class TriggerLook(val isOpen: Boolean, val isLetterShown: Boolean, val isHoverShown: Boolean)

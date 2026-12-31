@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.components.menubar
+package com.davils.kiro.ui.components.menubar.internal
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -22,34 +22,31 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import com.davils.kiro.ui.components.Orientation
-import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuKeys
-import com.davils.kiro.ui.components.menu.highlightAfter
 import com.davils.kiro.ui.components.primitive.interaction.isChord
-import com.davils.kiro.ui.components.primitive.roving.RovingMove
 import com.davils.kiro.ui.components.primitive.roving.rovingMoveOf
 import com.davils.kiro.ui.components.primitive.roving.rovingTarget
 
 private val openKeys: Set<Key> = setOf(Key.DirectionDown, Key.Enter, Key.NumPadEnter, Key.Spacebar)
 
-internal class MenubarKeys(
-    private val menus: List<MenubarMenu>,
-    private val controllers: List<MenuController>,
-    private val isReversed: Boolean,
-    private val state: MenubarState,
-) {
+internal class MenubarKeys(private val bar: MenubarNavigator, private val isReversed: Boolean) {
+    private val menus: List<MenubarMenu> get() = bar.menus.shown
+
     fun handle(event: KeyEvent): Boolean {
         if (event.type != KeyEventType.KeyDown) return inMenu(event)
-        val isPlain = !event.isChord
-        return inMenu(event) || (isPlain && (across(event.key) || opening(event.key) || closing(event.key)))
+        bar.press()
+        return inMenu(event) || (!event.isChord && inBar(event))
     }
 
+    private fun inBar(event: KeyEvent): Boolean =
+        across(event.key) || opening(event.key) || leaving(event.key) || lettered(event)
+
     private fun inMenu(event: KeyEvent): Boolean {
-        val index = state.open() ?: return false
+        val index = bar.open ?: return false
         val keys = MenuKeys(
-            controller = controllers[index],
+            controller = bar.controllers[index],
             isReversed = isReversed,
-            onCloseAll = { state.onOpen(null) },
+            onCloseAll = bar::leave,
             onCloseSelf = null,
         )
         return keys.handle(event)
@@ -61,33 +58,28 @@ internal class MenubarKeys(
             orientation = Orientation.Horizontal,
             isReversed = isReversed,
         ) ?: return false
-        val current = state.open() ?: state.focused() ?: 0
+        val current = bar.open ?: bar.focused ?: 0
         val target = rovingTarget(move = move, current = current, isEnabled = menus.map { menu -> menu.isEnabled })
-        target?.let { index -> moveTo(index) }
+        target?.let(bar::moveTo)
         return target != null
     }
 
-    private fun moveTo(index: Int) {
-        val isOpen = state.open() != null
-        state.onFocus(index)
-        if (isOpen) state.onOpen(index)
-    }
-
     private fun opening(key: Key): Boolean {
-        val index = state.focused()?.takeIf { key in openKeys && state.open() == null } ?: return false
-        state.onOpen(index)
-        controllers[index].press.press(key = key, target = null)
-        controllers[index].highlighted = highlightAfter(
-            entries = menus[index].entries,
-            current = null,
-            move = RovingMove.First,
-        )
+        val index = bar.focused?.takeIf { key in openKeys && bar.open == null } ?: return false
+        bar.openFirst(index)
+        bar.controllers[index].press.press(key = key, target = null)
         return true
     }
 
-    private fun closing(key: Key): Boolean {
-        val isClosing = key == Key.Escape && state.open() != null
-        if (isClosing) state.onOpen(null)
-        return isClosing
+    private fun leaving(key: Key): Boolean {
+        if (key != Key.Escape) return false
+        val isOpen = bar.open != null
+        if (isOpen) bar.close()
+        return isOpen || bar.isLeft()
+    }
+
+    private fun lettered(event: KeyEvent): Boolean {
+        val letter = letterOf(event)?.takeIf { bar.open == null } ?: return false
+        return bar.openLetter(letter)
     }
 }

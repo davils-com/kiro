@@ -171,6 +171,9 @@ hint:
 listbox:
   empty: لا توجد خيارات
 
+menubar:
+  menus: القوائم
+
 messageScroller:
   scrollToEnd: التمرير إلى النهاية
 

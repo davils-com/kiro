@@ -90,6 +90,7 @@ internal class MenuController {
 
             is MenuEntry.Check -> {
                 entry.onCheckedChange(!entry.isChecked)
+                if (entry.isClosing) finish(onCloseAll)
             }
 
             is MenuEntry.Radio -> {
@@ -143,23 +144,23 @@ internal class MenuController {
     }
 
     fun settle() {
-        opened.index = wanted.index
         if (opened.index != wanted.index) isEntered = false
+        opened.index = wanted.index
     }
 
     fun open(index: Int) {
-        wanted.index = index
         isEntered = false
+        wanted.index = index
         opened.index = index
     }
 
-    fun close() {
     fun enter() {
         isEntered = opened.index != null
     }
 
-        listOf(wanted, opened, waiting).forEach { place -> place.index = null }
+    fun close() {
         isEntered = false
+        listOf(wanted, opened, waiting).forEach { place -> place.index = null }
         pointer.subBounds = null
     }
 

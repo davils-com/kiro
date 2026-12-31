@@ -19,10 +19,12 @@ package com.davils.kiro.ui.components.menubar
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.menu.MenuStyle
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.icons.IconGraphic
 
 /**
  * The look of a [Menubar], its triggers and its menus.
@@ -38,6 +40,9 @@ import com.davils.kiro.ui.core.style.Border
  * @property triggerTextStyle the text style of the label of a trigger.
  * @property triggerActive the background color of a trigger whose menu is open, that is under the pointer or that
  * shows focus.
+ * @property letterStyle the look of the letter of a label that opens its menu, while the letters are shown.
+ * @property collapsedIcon the icon of the button that stands for the menus of a collapsed menubar.
+ * @property collapsedIconSize the size of that icon.
  * @property menuMinWidth the minimum width of a menu.
  * @property sideOffset the distance between a trigger and its menu.
  * @property alignOffset the offset of a menu from the start of its trigger, along the menubar.
@@ -56,6 +61,9 @@ public class MenubarStyle(
     public val triggerVerticalPadding: Dp,
     public val triggerTextStyle: TextStyle,
     public val triggerActive: Color,
+    public val letterStyle: SpanStyle,
+    public val collapsedIcon: IconGraphic,
+    public val collapsedIconSize: Dp,
     public val menuMinWidth: Dp,
     public val sideOffset: Dp,
     public val alignOffset: Dp,
@@ -77,6 +85,9 @@ public class MenubarStyle(
         triggerVerticalPadding: Dp = this.triggerVerticalPadding,
         triggerTextStyle: TextStyle = this.triggerTextStyle,
         triggerActive: Color = this.triggerActive,
+        letterStyle: SpanStyle = this.letterStyle,
+        collapsedIcon: IconGraphic = this.collapsedIcon,
+        collapsedIconSize: Dp = this.collapsedIconSize,
         menuMinWidth: Dp = this.menuMinWidth,
         sideOffset: Dp = this.sideOffset,
         alignOffset: Dp = this.alignOffset,
@@ -92,6 +103,9 @@ public class MenubarStyle(
         triggerVerticalPadding = triggerVerticalPadding,
         triggerTextStyle = triggerTextStyle,
         triggerActive = triggerActive,
+        letterStyle = letterStyle,
+        collapsedIcon = collapsedIcon,
+        collapsedIconSize = collapsedIconSize,
         menuMinWidth = menuMinWidth,
         sideOffset = sideOffset,
         alignOffset = alignOffset,
@@ -113,6 +127,9 @@ public class MenubarStyle(
         "triggerVerticalPadding=$triggerVerticalPadding, " +
         "triggerTextStyle=$triggerTextStyle, " +
         "triggerActive=$triggerActive, " +
+        "letterStyle=$letterStyle, " +
+        "collapsedIcon=$collapsedIcon, " +
+        "collapsedIconSize=$collapsedIconSize, " +
         "menuMinWidth=$menuMinWidth, " +
         "sideOffset=$sideOffset, " +
         "alignOffset=$alignOffset, " +
@@ -129,6 +146,9 @@ public class MenubarStyle(
         triggerVerticalPadding,
         triggerTextStyle,
         triggerActive,
+        letterStyle,
+        collapsedIcon,
+        collapsedIconSize,
         menuMinWidth,
         sideOffset,
         alignOffset,

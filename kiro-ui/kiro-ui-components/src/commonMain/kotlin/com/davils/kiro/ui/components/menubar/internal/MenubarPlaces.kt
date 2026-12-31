@@ -14,9 +14,12 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.components.menubar
+package com.davils.kiro.ui.components.menubar.internal
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import com.davils.kiro.ui.components.primitive.item.HoverPlace
 import com.davils.kiro.ui.components.primitive.item.ItemKey
@@ -27,6 +30,7 @@ internal class MenubarPlaces {
     private val opened = ItemPlace()
     private val held = ItemPlace()
     private val hovered = HoverPlace()
+    private var place: Offset? = null
 
     var open: Int? by opened::index
 
@@ -34,9 +38,11 @@ internal class MenubarPlaces {
 
     val pointed: Int? get() = hovered.index
 
+    var isHoverShown: Boolean by mutableStateOf(true)
+
     fun bind(keys: List<ItemKey>, menus: List<MenubarMenu>) {
-        listOf(opened, held).forEach { place ->
-            place.bind(keys = keys, isKept = { index -> menus[index].isEnabled })
+        listOf(opened, held).forEach { item ->
+            item.bind(keys = keys, isKept = { index -> menus[index].isEnabled })
         }
         hovered.bind(keys)
     }
@@ -51,6 +57,8 @@ internal class MenubarPlaces {
 
     fun track(point: Offset): Boolean {
         val before = pointed
+        if (point != place) isHoverShown = true
+        place = point
         hovered.track(point)
         return pointed != before
     }

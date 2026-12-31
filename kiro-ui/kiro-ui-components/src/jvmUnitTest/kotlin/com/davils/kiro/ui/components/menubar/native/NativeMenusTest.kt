@@ -20,8 +20,8 @@ package com.davils.kiro.ui.components.menubar.native
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
-import com.davils.kiro.ui.components.menubar.MenubarMenu
-import com.davils.kiro.ui.components.menubar.MenubarScopeImpl
+import com.davils.kiro.ui.components.menubar.internal.MenubarMenu
+import com.davils.kiro.ui.components.menubar.internal.MenubarScopeImpl
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.User
 import com.davils.kore.core.annotation.DavilsInternal

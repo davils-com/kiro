@@ -14,12 +14,13 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.components.menubar
+package com.davils.kiro.ui.components.menubar.internal
 
 import com.davils.kiro.ui.components.menu.MenuScope
 import com.davils.kiro.ui.components.menu.MenuScopeImpl
+import com.davils.kiro.ui.components.menubar.MenubarScope
 
-internal class MenubarScopeImpl : MenubarScope {
+internal class MenubarScopeImpl(private val isClosedByMarks: Boolean = false) : MenubarScope {
     private val collected = mutableListOf<MenubarMenu>()
 
     val menus: List<MenubarMenu> get() = collected.toList()
@@ -29,7 +30,7 @@ internal class MenubarScopeImpl : MenubarScope {
             key = key ?: label,
             label = label,
             isEnabled = enabled,
-            entries = MenuScopeImpl().apply(content).entries,
+            entries = MenuScopeImpl(isClosedByMarks).apply(content).entries,
         )
     }
 }

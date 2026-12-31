@@ -57,6 +57,7 @@ internal sealed interface MenuEntry {
         override val icon: IconGraphic?,
         override val shortcut: String?,
         override val isInset: Boolean,
+        val isClosing: Boolean = false,
     ) : Interactive
 
     @Immutable

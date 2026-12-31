@@ -276,6 +276,10 @@ listbox:
   # The text a listbox shows while it has no options.
   empty: No options
 
+menubar:
+  # The spoken label of the button that stands for the menus of a menu bar where they do not fit.
+  menus: Menus
+
 messageScroller:
   # The spoken label of the button that scrolls to the newest message.
   scrollToEnd: Scroll to end

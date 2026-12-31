@@ -171,6 +171,9 @@ hint:
 listbox:
   empty: Nessuna opzione
 
+menubar:
+  menus: Menu
+
 messageScroller:
   scrollToEnd: Scorri fino alla fine
 

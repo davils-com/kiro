@@ -171,6 +171,9 @@ hint:
 listbox:
   empty: Seçenek yok
 
+menubar:
+  menus: Menüler
+
 messageScroller:
   scrollToEnd: Sona kaydır
 

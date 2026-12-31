@@ -22,7 +22,7 @@ import com.davils.kiro.ui.components.menu.MenuEntry
 import com.davils.kiro.ui.components.menu.MenuIdentity
 import com.davils.kiro.ui.components.menu.MenuScope
 import com.davils.kiro.ui.components.menu.MenuScopeImpl
-import com.davils.kiro.ui.components.menubar.MenubarMenu
+import com.davils.kiro.ui.components.menubar.internal.MenubarMenu
 import com.davils.kore.core.annotation.DavilsInternal
 
 private val nothing: () -> Unit = {}

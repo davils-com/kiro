@@ -20,7 +20,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.menu.defaultMenuStyle
 import com.davils.kiro.ui.components.theme
@@ -30,6 +32,8 @@ import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.core.typography.textStyleOf
+import com.davils.kiro.ui.icons.lucide.Lucide
+import com.davils.kiro.ui.icons.lucide.Menu
 
 /**
  * Resolves the [MenubarStyle] of a [Menubar] for a theme.
@@ -101,6 +105,9 @@ private fun framedMenubarStyle(theme: Theme): MenubarStyle = MenubarStyle(
     triggerVerticalPadding = theme.spacing(steps = 0.5f),
     triggerTextStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
     triggerActive = theme.colors.fill.soft,
+    letterStyle = SpanStyle(textDecoration = TextDecoration.Underline),
+    collapsedIcon = Lucide.Menu,
+    collapsedIconSize = theme.sizes.sm.icon,
     menuMinWidth = theme.spacing(steps = 36f),
     sideOffset = theme.spacing(steps = 2f),
     alignOffset = -theme.spacing(steps = 1f),
