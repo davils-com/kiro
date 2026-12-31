@@ -54,6 +54,7 @@ import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
 import com.davils.kiro.ui.components.primitive.overlay.panel
 import com.davils.kiro.ui.components.primitive.overlay.within
+import com.davils.kiro.ui.components.primitive.roving.RovingMove
 import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.content.LocalContentColor
@@ -287,7 +288,7 @@ private fun SubPopup(
     ) {
         MenuPanel(
             entries = sub.entries,
-            controller = remember { MenuController() },
+            controller = remember { startedOf(entries = sub.entries, isEntered = controller.isEntered) },
             minWidth = style.subMinWidth,
             panelStyle = style.subPanel,
             style = style,
@@ -300,6 +301,14 @@ private fun SubPopup(
             ),
         )
     }
+}
+
+private fun startedOf(entries: List<MenuEntry>, isEntered: Boolean): MenuController {
+    val controller = MenuController()
+    if (!isEntered) return controller
+    controller.bind(entries)
+    controller.startAt(highlightAfter(entries = entries, current = null, move = RovingMove.First))
+    return controller
 }
 
 private fun Modifier.bleed(amount: Dp): Modifier = layout { measurable, constraints ->

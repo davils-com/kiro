@@ -50,6 +50,9 @@ internal class MenuController {
     var isSpent: Boolean by mutableStateOf(false)
         private set
 
+    var isEntered: Boolean by mutableStateOf(false)
+        private set
+
     var highlighted: Int?
         get() = marked.index
         set(value) {
@@ -141,15 +144,22 @@ internal class MenuController {
 
     fun settle() {
         opened.index = wanted.index
+        if (opened.index != wanted.index) isEntered = false
     }
 
     fun open(index: Int) {
         wanted.index = index
+        isEntered = false
         opened.index = index
     }
 
     fun close() {
+    fun enter() {
+        isEntered = opened.index != null
+    }
+
         listOf(wanted, opened, waiting).forEach { place -> place.index = null }
+        isEntered = false
         pointer.subBounds = null
     }
 

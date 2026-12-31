@@ -170,6 +170,32 @@ class DropdownMenuTest : FunSpec({
             invited shouldBe EMAIL
         }
 
+        test("marks the first entry of a submenu that a key opened, and picks it at once") {
+            listOf(Key.DirectionRight, Key.Enter).forEach { key ->
+                val picked = runRecordingComposeUiTest(initial = "") { record ->
+                    setContent {
+                        Themed(theme = reducedMotion) {
+                            DropdownMenu(expanded = true, onExpandedChange = {}, trigger = { Text(OPEN) }) {
+                                sub(label = INVITE) {
+                                    item(label = EMAIL, onClick = { record(EMAIL) })
+                                    item(label = TEAMS, onClick = { record(TEAMS) })
+                                }
+                            }
+                        }
+                    }
+
+                    val menu = onNode(isFocused() and !hasClickAction() and hasAnyDescendant(hasText(INVITE)))
+                    menu.performKeyInput { pressKey(Key.DirectionDown) }
+                    menu.performKeyInput { pressKey(key) }
+                    waitForIdle()
+                    val sub = onNode(isFocused() and !hasClickAction() and hasAnyDescendant(hasText(EMAIL)))
+                    sub.performKeyInput { pressKey(Key.Enter) }
+                    waitForIdle()
+                }
+                picked shouldBe EMAIL
+            }
+        }
+
         test("walks three levels deep with the keyboard and closes the whole chain on a pick") {
             var isOpen by mutableStateOf(true)
             val picked = runRecordingComposeUiTest(initial = "") { record ->

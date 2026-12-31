@@ -77,6 +77,7 @@ internal class MenuKeys(
         val target = controller.press.release(key) ?: return false
         val index = controller.highlighted?.takeIf { target == controller.highlightedKey }
         index?.let { pressed -> controller.activate(index = pressed, onCloseAll = onCloseAll) }
+        controller.enter()
         return true
     }
 
@@ -84,7 +85,10 @@ internal class MenuKeys(
         val close = onCloseSelf?.takeIf { key == closeKey }
         close?.invoke()
         val sub = controller.highlighted?.takeIf { key == openKey && entries.getOrNull(it) is MenuEntry.Sub }
-        sub?.let(controller::open)
+        sub?.let { index ->
+            controller.open(index)
+            controller.enter()
+        }
         return close != null || sub != null
     }
 
