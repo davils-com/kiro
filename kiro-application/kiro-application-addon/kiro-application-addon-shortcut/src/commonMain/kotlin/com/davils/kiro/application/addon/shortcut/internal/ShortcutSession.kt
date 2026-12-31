@@ -105,8 +105,8 @@ internal class ShortcutSession(
     override fun toString(): String = "ShortcutSession($keymap)"
 
     private fun contributed(found: List<ShortcutAction>, handled: List<ShortcutHandling>) {
-        keymap.contribute(found + handled.map { handling -> handling.action })
         runner.handle(handlingsIn(scope = scope, handlings = configuration.handlings + handled))
+        keymap.contribute(found + handled.map { handling -> handling.action })
     }
 
     private companion object {

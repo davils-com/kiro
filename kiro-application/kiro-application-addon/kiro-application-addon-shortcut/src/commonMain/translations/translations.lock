@@ -1,4 +1,10 @@
 # The source text every translation was reviewed against; written by kiroTranslationsReview.
+shortcut de edit.copy e21f935f11d7e966
+shortcut de edit.cut 1f45f02561f41db9
+shortcut de edit.paste f3380f7b44bd70af
+shortcut de edit.redo 74273989b0966e23
+shortcut de edit.selectAll 1fc9a387654d410f
+shortcut de edit.undo a8283ade31856f71
 shortcut de overview.empty a7c4ab499c9d4d6a
 shortcut de overview.everywhere dcc10bfd55acda92
 shortcut de overview.search 49c266baaaa70981

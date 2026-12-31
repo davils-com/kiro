@@ -19,3 +19,11 @@ overview:
   search: Suchen
   everywhere: Überall
   empty: Kein Tastenkürzel gefunden.
+
+edit:
+  undo: Rückgängig
+  redo: Wiederholen
+  cut: Ausschneiden
+  copy: Kopieren
+  paste: Einfügen
+  selectAll: Alles auswählen

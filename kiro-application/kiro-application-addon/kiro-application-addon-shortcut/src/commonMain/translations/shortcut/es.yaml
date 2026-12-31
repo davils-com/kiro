@@ -19,3 +19,11 @@ overview:
   search: Buscar
   everywhere: En todas partes
   empty: No se ha encontrado ningún atajo.
+
+edit:
+  undo: Deshacer
+  redo: Rehacer
+  cut: Cortar
+  copy: Copiar
+  paste: Pegar
+  selectAll: Seleccionar todo

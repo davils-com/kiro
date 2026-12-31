@@ -238,24 +238,43 @@ public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutH
 }
 
 public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutHostStateKt {
+	public static final fun ShortcutHostContent (Lcom/davils/kiro/application/addon/shortcut/dispatch/ShortcutHostState;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
 	public static final fun rememberShortcutHostState (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/shortcut/dispatch/ShortcutHostState;
 	public static final fun shortcutKeys (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/shortcut/dispatch/ShortcutHostState;)Landroidx/compose/ui/Modifier;
 }
 
 public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutRunner {
 	public static final field $stable I
+	public final fun canRun (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;)Z
 	public final fun getActions ()Ljava/util/List;
+	public final fun requestFocus ()Z
 	public final fun run (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;)Z
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutRunnerKt {
-	public static final fun rememberShortcutRunner (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/shortcut/dispatch/ShortcutRunner;
+	public static final fun rememberShortcutRunner (ZLandroidx/compose/runtime/Composer;II)Lcom/davils/kiro/application/addon/shortcut/dispatch/ShortcutRunner;
 }
 
 public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutScopesKt {
 	public static final fun ShortcutLayer (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun ShortcutScope (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/shortcut/edit/EditActions {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/shortcut/edit/EditActions;
+	public final fun contains (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;)Z
+	public final fun getCopy ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public final fun getCut ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public final fun getPaste ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public final fun getRedo ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public final fun getSelectAll ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public final fun getUndo ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/edit/EditShortcutsKt {
+	public static final fun EditShortcuts (Landroidx/compose/runtime/Composer;I)V
 }
 
 public final class com/davils/kiro/application/addon/shortcut/key/KeyModifier : java/lang/Enum {

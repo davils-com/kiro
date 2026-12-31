@@ -100,6 +100,9 @@ internal class KeyDispatcher(
         return true
     }
 
+    fun isHandled(action: ShortcutAction, level: ShortcutLevel): Boolean =
+        level.handlerOf(action) != null || keymap.runner.handlingOf(action) != null
+
     fun cancel() {
         waiting?.cancel()
         waiting = null
@@ -202,7 +205,4 @@ internal class KeyDispatcher(
         val found = levels.firstNotNullOfOrNull { level -> matchAt(level = level, strokes = strokes) }
         val _ = apply(found = found, strokes = strokes, event = event, level = begun.level)
     }
-
-    private fun isHandled(action: ShortcutAction, level: ShortcutLevel): Boolean =
-        level.handlerOf(action) != null || keymap.runner.handlingOf(action) != null
 }

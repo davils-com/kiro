@@ -19,3 +19,11 @@ overview:
   search: Szukaj
   everywhere: Wszędzie
   empty: Nie znaleziono skrótu.
+
+edit:
+  undo: Cofnij
+  redo: Ponów
+  cut: Wytnij
+  copy: Kopiuj
+  paste: Wklej
+  selectAll: Zaznacz wszystko

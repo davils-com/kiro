@@ -23,3 +23,17 @@ overview:
   everywhere: Everywhere
   # Shown when no shortcut matches the search.
   empty: No shortcut found.
+
+edit:
+  # The menu entry that takes back the last change of a text.
+  undo: Undo
+  # The menu entry that makes the last change again that was taken back.
+  redo: Redo
+  # The menu entry that moves the selected text to the clipboard.
+  cut: Cut
+  # The menu entry that puts the selected text on the clipboard.
+  copy: Copy
+  # The menu entry that puts the text of the clipboard into the field.
+  paste: Paste
+  # The menu entry that selects the whole text of the field.
+  selectAll: Select all

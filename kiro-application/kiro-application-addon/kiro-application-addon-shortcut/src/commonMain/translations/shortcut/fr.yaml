@@ -19,3 +19,11 @@ overview:
   search: Rechercher
   everywhere: Partout
   empty: Aucun raccourci trouvé.
+
+edit:
+  undo: Annuler
+  redo: Rétablir
+  cut: Couper
+  copy: Copier
+  paste: Coller
+  selectAll: Tout sélectionner

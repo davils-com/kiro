@@ -19,3 +19,11 @@ overview:
   search: Zoeken
   everywhere: Overal
   empty: Geen sneltoets gevonden.
+
+edit:
+  undo: Ongedaan maken
+  redo: Opnieuw
+  cut: Knippen
+  copy: Kopiëren
+  paste: Plakken
+  selectAll: Alles selecteren

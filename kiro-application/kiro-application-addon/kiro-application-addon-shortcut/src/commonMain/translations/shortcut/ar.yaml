@@ -19,3 +19,11 @@ overview:
   search: بحث
   everywhere: في كل مكان
   empty: لم يتم العثور على أي اختصار.
+
+edit:
+  undo: تراجع
+  redo: إعادة
+  cut: قص
+  copy: نسخ
+  paste: لصق
+  selectAll: تحديد الكل

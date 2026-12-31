@@ -16,6 +16,8 @@
 
 package com.davils.kiro.application.addon.shortcut.dispatch.internal
 
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.application.addon.shortcut.action.ShortcutContext
 import com.davils.kiro.ui.core.focus.FocusScopeState
@@ -26,8 +28,8 @@ internal class ShortcutLevel(
     val layer: Any,
     val focus: FocusScopeState,
 ) {
-    private val handlers: MutableList<LevelHandler> = mutableListOf()
-    private val children: MutableList<ShortcutLevel> = mutableListOf()
+    private val handlers: SnapshotStateList<LevelHandler> = mutableStateListOf()
+    private val children: SnapshotStateList<ShortcutLevel> = mutableStateListOf()
 
     val isHost: Boolean get() = parent == null
 

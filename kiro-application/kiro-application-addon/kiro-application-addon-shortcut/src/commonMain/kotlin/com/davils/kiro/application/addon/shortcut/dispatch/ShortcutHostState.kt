@@ -17,26 +17,36 @@
 package com.davils.kiro.application.addon.shortcut.dispatch
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import com.davils.kiro.application.addon.shortcut.dispatch.internal.KeyDispatcher
+import com.davils.kiro.application.addon.shortcut.dispatch.internal.LocalKeyDispatcher
+import com.davils.kiro.application.addon.shortcut.dispatch.internal.LocalShortcutLevel
 import com.davils.kiro.application.addon.shortcut.dispatch.internal.ShortcutLevel
 
 /**
  * Reaches a [ShortcutHost] from an element that belongs to its window but lies beside it, such as the title bar.
  *
- * Create it with [rememberShortcutHostState], give it to the host and set [shortcutKeys] on the element.
+ * Create it with [rememberShortcutHostState], give it to the host and set [shortcutKeys] on the element. With
+ * [ShortcutHostContent] the element also knows what the content of the host knows.
  *
  * @since 1.0.0
  */
 @Stable
 public class ShortcutHostState internal constructor() {
-    private var dispatcher: KeyDispatcher? = null
-    private var level: ShortcutLevel? = null
+    internal var dispatcher: KeyDispatcher? by mutableStateOf(null)
+        private set
+
+    internal var level: ShortcutLevel? by mutableStateOf(null)
+        private set
 
     internal fun connect(dispatcher: KeyDispatcher, level: ShortcutLevel) {
         this.dispatcher = dispatcher
@@ -65,6 +75,27 @@ public class ShortcutHostState internal constructor() {
  */
 @Composable
 public fun rememberShortcutHostState(): ShortcutHostState = remember { ShortcutHostState() }
+
+/**
+ * Shows [content] beside the [ShortcutHost] of [state] as if it lay in the host: it reads the same [LocalKeymap] and
+ * [LocalKeyClaims], its [ShortcutHandler]s work in the window, and [rememberShortcutRunner] starts the actions of the
+ * window. Its keys reach the host through [shortcutKeys].
+ *
+ * @param state the state of the host.
+ * @param content the content, such as a menu bar in the title bar.
+ * @since 1.0.0
+ */
+@Composable
+public fun ShortcutHostContent(state: ShortcutHostState, content: @Composable () -> Unit) {
+    val dispatcher = state.dispatcher
+    CompositionLocalProvider(
+        LocalKeymap provides dispatcher?.keymap,
+        LocalKeyDispatcher provides dispatcher,
+        LocalKeyClaims provides dispatcher?.claims,
+        LocalShortcutLevel provides state.level,
+        content = content,
+    )
+}
 
 /**
  * Hands the keys that go to this element or to what it holds to the [ShortcutHost] of [state], as if the element lay
