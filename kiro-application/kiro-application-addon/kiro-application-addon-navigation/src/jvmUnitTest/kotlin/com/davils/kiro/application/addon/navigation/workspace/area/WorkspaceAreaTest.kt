@@ -24,6 +24,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -42,10 +43,12 @@ import com.davils.kiro.application.addon.navigation.route.destination
 import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.stack.navigate
+import com.davils.kiro.application.addon.navigation.workspace.WorkspaceViewState
 import com.davils.kiro.application.addon.navigation.workspace.fixture.CLEARED
 import com.davils.kiro.application.addon.navigation.workspace.fixture.LockedRoute
 import com.davils.kiro.application.addon.navigation.workspace.fixture.PRESS
 import com.davils.kiro.application.addon.navigation.workspace.fixture.Page
+import com.davils.kiro.application.addon.navigation.workspace.fixture.StudioWindows
 import com.davils.kiro.application.addon.navigation.workspace.fixture.pages
 import com.davils.kiro.application.addon.navigation.workspace.fixture.studio
 import com.davils.kiro.application.addon.navigation.workspace.fixture.studioKind
@@ -55,11 +58,14 @@ import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.ui.components.docking.layout.DockTarget
 import com.davils.kiro.ui.components.docking.style.dockAreaStyle
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.icons.lucide.Box
 import com.davils.kiro.ui.icons.lucide.Lucide
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.MutableStateFlow
 
 private const val ONE: String = "Open one"
@@ -69,6 +75,8 @@ private const val SECOND_PAGE: String = "Server page 2"
 private const val FIRST_TAB: String = "Server 1"
 private const val PRESSED: String = "Pressed 1 of 1"
 private const val STAY: String = "Stay"
+private const val MESSAGES: String = "Messages of 7"
+private const val FRAMES: Int = 5
 private const val AREA: String = "area"
 private const val OWN_BADGE: String = "Own badge"
 private const val GONE: String = "Own words"
@@ -159,6 +167,25 @@ class WorkspaceAreaTest : FunSpec({
             }
         }
 
+        test("changes the pages of a tool window at once, unless they are animated") {
+            listOf(false, true).forEach { isAnimated ->
+                val kind = studioKind { isToolAnimated = isAnimated }
+                benchUiTest(navigation = studio(kind), kind = kind) { bench ->
+                    setContent { ThemeProvider(theme = Theme.light()) { StudioWindows(bench.router) } }
+                    onNodeWithContentDescription("Messages").performClick()
+                    waitFor(MESSAGES)
+                    val workspace = checkNotNull(bench.window.workspace)
+                    val views = workspace.state.value.views
+                    val tool = views.first { view -> view.tool?.icon == IconKey("bell") }
+                    val open = tool.state.value.shouldBeInstanceOf<WorkspaceViewState.Open>()
+                    mainClock.autoAdvance = false
+                    val _ = bench.real { open.pages.navigate(Page, ServerRoute(id = 3)) }
+                    repeat(FRAMES) { mainClock.advanceTimeByFrame() }
+                    onAllNodesWithText(MESSAGES).assertCountEquals(listOf(MESSAGES).count { _ -> isAnimated })
+                }
+            }
+        }
+
         test("goes on without the badge of a tool window that fails") {
             val broken = destination<LockedRoute, NoController>(id = "broken", path = "broken") {
                 content { _ -> Text(GONE) }
@@ -176,10 +203,10 @@ class WorkspaceAreaTest : FunSpec({
     context("a tool window") {
         test("opens from its icon with its badge and its own actions") {
             studioTest { scene, _ ->
-                onNodeWithText("Messages of 7").assertDoesNotExist()
+                onNodeWithText(MESSAGES).assertDoesNotExist()
                 onNodeWithText("4").assertExists()
                 scene.icon("Messages").performClick()
-                waitFor("Messages of 7")
+                waitFor(MESSAGES)
                 onNodeWithText("Clear 7").performClick()
                 waitFor(CLEARED)
                 onNodeWithText(HOME_PAGE).assertExists()

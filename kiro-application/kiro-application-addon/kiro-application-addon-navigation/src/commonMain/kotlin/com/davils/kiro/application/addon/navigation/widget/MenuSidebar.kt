@@ -77,6 +77,7 @@ import com.davils.kiro.ui.core.translation.text
  * @param menu the menu.
  * @param modifier the modifier of the sidebar.
  * @param collapsible how the sidebar collapses.
+ * @param isResizable whether the inner edge of the sidebar changes its width.
  * @param groups how the groups at the top of the menu are shown.
  * @param filter which nodes to show, or `null` to show the whole menu.
  * @param icons turns the icon keys of the nodes into graphics.
@@ -94,6 +95,7 @@ public fun MenuSidebar(
     menu: MenuTree,
     modifier: Modifier = Modifier,
     collapsible: SidebarCollapsible = SidebarCollapsible.Offcanvas,
+    isResizable: Boolean = false,
     groups: MenuSidebarGroups = MenuSidebarGroups.Labelled,
     filter: ((node: MenuNode) -> Boolean)? = null,
     icons: IconResolver = IconResolver.Lucide,
@@ -120,7 +122,7 @@ public fun MenuSidebar(
     )
     val shown = filter?.let { found -> filteredOf(nodes = nodes, filter = found) } ?: nodes
     val active = activeIdOf(nodes)
-    Sidebar(modifier = modifier, collapsible = collapsible, style = sidebar) {
+    Sidebar(modifier = modifier, collapsible = collapsible, isResizable = isResizable, style = sidebar) {
         header?.let { content -> SidebarHeader(style = sidebar, content = content) }
         SidebarContent {
             val fill = empty?.takeIf { shown.isEmpty() }

@@ -25,6 +25,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -72,6 +73,8 @@ private const val MENU: String = "menu"
 private const val HOME: String = "Home"
 
 private const val TOGGLE: String = "Toggle"
+
+private const val EDGE: String = "Resize the sidebar"
 
 private fun labelOf(node: MenuNode): String = when (node) {
     is MenuNode.Item -> node.label.literal.orEmpty()
@@ -124,6 +127,18 @@ class MenuSidebarTest : FunSpec({
     }
 
     context("a menu sidebar") {
+        test("has an edge to resize it only when it is asked for one") {
+            benchUiTest(navigation = menuNavigation) { bench ->
+                val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
+                var isResizable by mutableStateOf(false)
+                setContent { Themed { MenuSidebar(menu = menu, isResizable = isResizable) } }
+                onNodeWithContentDescription(EDGE).assertDoesNotExist()
+                isResizable = true
+                waitForIdle()
+                onNodeWithContentDescription(EDGE).assertExists()
+            }
+        }
+
         test("shows the menu with groups, badges and the active item and navigates on select") {
             benchUiTest(navigation = menuNavigation) { bench ->
                 val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))

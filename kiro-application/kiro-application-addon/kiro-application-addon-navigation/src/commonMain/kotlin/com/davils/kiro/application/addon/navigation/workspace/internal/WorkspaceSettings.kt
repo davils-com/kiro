@@ -29,6 +29,7 @@ internal class WorkspaceSettings<C : Controller>(
     val windowHeight: Int,
     val rules: DockRules,
     val isActionRowShown: Boolean,
+    val isToolAnimated: Boolean,
     val store: (controller: C) -> WorkspaceStore?,
 ) {
     fun edgeOf(wanted: DockEdge): DockEdge = wanted.takeIf { edge -> edge in edges } ?: edges.first()

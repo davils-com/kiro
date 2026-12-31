@@ -24,11 +24,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import com.davils.kiro.application.addon.navigation.outlet.Outlet
+import com.davils.kiro.application.addon.navigation.outlet.OutletStyle
 import com.davils.kiro.application.addon.navigation.outlet.internal.LocalIsEmbedded
+import com.davils.kiro.application.addon.navigation.outlet.outletStyle
 import com.davils.kiro.application.addon.navigation.workspace.Workspace
 import com.davils.kiro.application.addon.navigation.workspace.WorkspaceView
 import com.davils.kiro.application.addon.navigation.workspace.WorkspaceViewState
 import com.davils.kiro.application.addon.navigation.workspace.internal.WorkspaceImpl
+import kotlin.time.Duration
 
 @Composable
 internal fun ViewContent(
@@ -42,7 +45,12 @@ internal fun ViewContent(
         is WorkspaceViewState.Open -> {
             Traced(view = view.id, trace = (workspace as? WorkspaceImpl)?.trace) { modifier ->
                 CompositionLocalProvider(LocalIsEmbedded provides true) {
-                    Outlet(pages = found.pages, modifier = modifier.fillMaxSize(), isFocusMoved = isFocusMoved)
+                    Outlet(
+                        pages = found.pages,
+                        modifier = modifier.fillMaxSize(),
+                        style = pageStyleOf(view = view, workspace = workspace),
+                        isFocusMoved = isFocusMoved,
+                    )
                 }
             }
         }
@@ -53,6 +61,14 @@ internal fun ViewContent(
             placeholder(view)
         }
     }
+}
+
+@Composable
+private fun pageStyleOf(view: WorkspaceView, workspace: Workspace): OutletStyle {
+    val style = outletStyle()
+    val isAnimated = view.tool == null || (workspace as? WorkspaceImpl)?.run { settings.isToolAnimated } == true
+    if (isAnimated) return style
+    return style.copy(duration = Duration.ZERO)
 }
 
 @Composable

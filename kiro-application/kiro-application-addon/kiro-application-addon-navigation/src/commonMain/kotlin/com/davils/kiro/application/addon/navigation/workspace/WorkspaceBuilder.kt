@@ -76,6 +76,14 @@ public class WorkspaceBuilder<C : Controller> internal constructor() {
     public var isActionRowShown: Boolean = true
 
     /**
+     * Whether the pages of a tool window change with the transition of the outlet, as those of a tab do. By default
+     * they change at once, since the tool window itself slides open and shut.
+     *
+     * @since 1.0.0
+     */
+    public var isToolAnimated: Boolean = false
+
+    /**
      * How wide a window of its own opens, in density independent pixels, until the user resizes it.
      *
      * @since 1.0.0
@@ -115,6 +123,7 @@ public class WorkspaceBuilder<C : Controller> internal constructor() {
         windowHeight = windowHeight,
         rules = rules,
         isActionRowShown = isActionRowShown,
+        isToolAnimated = isToolAnimated,
         store = store,
     )
 }

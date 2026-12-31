@@ -56,6 +56,8 @@ import kotlinx.coroutines.launch
  * - **Shortcuts.** [WorkspaceActions] work on the tab in front.
  * - **Actions.** A tool window in a window of its own has its actions in a row above it, unless `isActionRowShown` of
  *   the workspace gives that room to the view and [ViewActions] shows them elsewhere.
+ * - **Motion.** The pages of a tab change with the transition of the outlet. Those of a tool window change at once,
+ *   since the tool window itself slides open, unless `isToolAnimated` of the workspace says otherwise.
  * - **Redirects.** While a redirect covers the workspace, the window of its owner shows its page in place of the tabs,
  *   and the other windows show nothing.
  *
@@ -69,7 +71,8 @@ import kotlinx.coroutines.launch
  * @param icon returns the icon of a view, the one of its tool by default.
  * @param icons turns the icon keys into graphics.
  * @param badge the text of the badge of a tool window.
- * @param sidebar what stands at the start of the window, above the lower stripe, or `null` for nothing.
+ * @param sidebar what stands at the start of the window, as far down as [DockAreaStyle.sidebarSpan] says, or `null` for
+ *   nothing.
  * @param placeholder what a view shows in place of its pages while it has none to show; it gets the function that loads
  *   the view again.
  * @since 1.0.0
