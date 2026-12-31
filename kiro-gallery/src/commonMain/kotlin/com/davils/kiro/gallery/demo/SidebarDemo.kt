@@ -75,15 +75,21 @@ private const val HOME: String = "Overview"
 @Composable
 internal fun SidebarDemo() {
     var isIconMode by remember { mutableStateOf(true) }
+    var isResizable by remember { mutableStateOf(true) }
     val tree = rememberSidebarTreeState(selected = HOME)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        LabelledControl(label = "Collapse to icons") {
-            Switch(checked = isIconMode, onCheckedChange = { checked -> isIconMode = checked })
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            LabelledControl(label = "Collapse to icons") {
+                Switch(checked = isIconMode, onCheckedChange = { checked -> isIconMode = checked })
+            }
+            LabelledControl(label = "Resize at the edge") {
+                Switch(checked = isResizable, onCheckedChange = { checked -> isResizable = checked })
+            }
         }
         Box(modifier = Modifier.size(width = 760.dp, height = 520.dp)) {
             SidebarProvider(state = remember { SidebarState() }) {
                 val collapsible = SidebarCollapsible.Icon.takeIf { isIconMode } ?: SidebarCollapsible.Offcanvas
-                Sidebar(collapsible = collapsible) {
+                Sidebar(collapsible = collapsible, isResizable = isResizable) {
                     SidebarHeader { Workspace() }
                     SidebarContent {
                         SidebarGroup {

@@ -33,7 +33,9 @@ private val DeskShell: Shell = Shell {
     SidebarProvider(state = remember { SidebarState() }) {
         WorkspaceArea(
             sidebar = {
-                menu(MailMenu)?.let { menu -> MenuSidebar(menu = menu, collapsible = SidebarCollapsible.None) }
+                menu(MailMenu)?.let { menu ->
+                    MenuSidebar(menu = menu, collapsible = SidebarCollapsible.Icon, isResizable = true)
+                }
             },
         )
     }
