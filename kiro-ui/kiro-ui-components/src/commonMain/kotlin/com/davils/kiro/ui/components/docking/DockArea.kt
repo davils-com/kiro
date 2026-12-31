@@ -17,6 +17,7 @@ package com.davils.kiro.ui.components.docking
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,6 +54,7 @@ import com.davils.kiro.ui.components.docking.part.DockNodeView
 import com.davils.kiro.ui.components.docking.part.MainParts
 import com.davils.kiro.ui.components.docking.stripe.DockStripe
 import com.davils.kiro.ui.components.docking.style.DockAreaStyle
+import com.davils.kiro.ui.components.docking.style.DockSidebarSpan
 import com.davils.kiro.ui.components.docking.style.dockAreaStyle
 
 /**
@@ -76,7 +78,8 @@ import com.davils.kiro.ui.components.docking.style.dockAreaStyle
  * @param modifier the modifier of the area.
  * @param window the id of the window of the layout this area shows, or `null` for the main area.
  * @param style the look of the area.
- * @param sidebar what stands at the start of the main area, above the lower stripe, or `null` for nothing.
+ * @param sidebar what stands at the start of the area, as far down as [DockAreaStyle.sidebarSpan] says, or `null` for
+ *   nothing.
  * @param empty what the area shows while no tab is open.
  * @param item returns what the area shows for the view with the given id.
  * @since 1.0.0
@@ -114,10 +117,10 @@ public fun DockArea(
             isEscape && state.drag.cancel()
         }
     Box(modifier = modifier.then(root)) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Beside(sidebar = sidebar.takeIf { style.sidebarSpan == DockSidebarSpan.Full }, scene = scene) {
             Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 DockStripe(edge = DockEdge.Start, scene = scene)
-                sidebar?.invoke()
+                sidebar.takeIf { style.sidebarSpan == DockSidebarSpan.AboveStripe }?.invoke()
                 val center = Modifier.weight(1f).fillMaxHeight().dropMark(area = area, kind = DropKind.Center)
                 Box(modifier = center) {
                     MainParts(scene = scene) { Main(scene = scene, empty = empty) }
@@ -127,6 +130,15 @@ public fun DockArea(
             DockStripe(edge = DockEdge.Bottom, scene = scene)
         }
         DropOverlay(scene)
+    }
+}
+
+@Composable
+private fun Beside(sidebar: (@Composable () -> Unit)?, scene: DockScene, content: @Composable ColumnScope.() -> Unit) {
+    Row(modifier = Modifier.fillMaxSize()) {
+        sidebar?.invoke()
+        val rest = Modifier.weight(1f).fillMaxHeight().dropMark(area = scene.area, kind = DropKind.Whole)
+        Column(modifier = rest, content = content)
     }
 }
 

@@ -16,6 +16,7 @@
 package com.davils.kiro.ui.components.docking.drag
 
 internal enum class DropKind {
+    Whole,
     Center,
     Main,
     Bar,

@@ -18,7 +18,6 @@ package com.davils.kiro.ui.components.docking.drag
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -65,9 +64,9 @@ internal class DropArea(val window: Int?) {
     }
 
     fun hiddenStripes(layout: DockLayout, view: String): List<Rect> {
-        val size = root?.run { size.toSize() } ?: return emptyList()
+        val area = boundsOf(DropMark(DropKind.Whole)) ?: return emptyList()
         val shown = layout.panels.map { panel -> panel.edge }.toSet()
-        return (edgesFor(layout = layout, view = view) - shown).map { edge -> stripOf(edge = edge, size = size) }
+        return (edgesFor(layout = layout, view = view) - shown).map { edge -> stripOf(edge = edge, area = area) }
     }
 
     override fun toString(): String = "DropArea(window=${window ?: "null"})"
@@ -111,13 +110,13 @@ internal class DropArea(val window: Int?) {
     }
 
     private fun stripeOf(edge: DockEdge, layout: DockLayout): DropStripe? {
-        val size = root?.run { size.toSize() } ?: return null
+        val area = boundsOf(DropMark(DropKind.Whole)) ?: return null
         val held = layout.panels.filter { panel -> panel.edge == edge }
         val buttons = held.map { panel -> boundsOf(DropMark(kind = DropKind.Button, id = panel.view)) }
         val places = buttons.indices.filter { index -> buttons[index] != null } + held.size
         val shown = boundsOf(DropMark(kind = DropKind.Stripe, id = edge))
         val row = DropRow(
-            bounds = shown ?: stripOf(edge = edge, size = size),
+            bounds = shown ?: stripOf(edge = edge, area = area),
             items = buttons.filterNotNull(),
             isVertical = edge != DockEdge.Bottom,
             isReversed = isReversed,
@@ -125,8 +124,7 @@ internal class DropArea(val window: Int?) {
         return DropStripe(edge = edge, row = row, isShown = shown != null, places = places)
     }
 
-    private fun stripOf(edge: DockEdge, size: Size): Rect {
-        val area = size.toRect()
+    private fun stripOf(edge: DockEdge, area: Rect): Rect {
         val isStart = edge == DockEdge.Start
         val isLeft = isStart != isReversed
         return when (edge) {

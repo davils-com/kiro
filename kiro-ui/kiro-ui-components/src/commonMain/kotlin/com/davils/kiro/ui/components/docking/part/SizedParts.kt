@@ -23,7 +23,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.docking.style.DockAreaStyle
-import com.davils.kiro.ui.components.resizable.ResizablePanelGroup
+import com.davils.kiro.ui.components.resizable.ResizablePanel
+import com.davils.kiro.ui.components.resizable.ResizablePanels
 import com.davils.kiro.ui.components.resizable.ResizableState
 import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.abs
@@ -32,15 +33,15 @@ private const val WHOLE: Float = 100f
 private const val NEAR: Float = 0.05f
 
 @Composable
-internal fun SizedParts(
-    parts: List<Any>,
-    sizes: List<Float>,
+internal fun <T> SizedParts(
+    parts: List<SizedPart<T>>,
     orientation: Orientation,
     style: DockAreaStyle,
     onResize: (List<Float>) -> Unit,
-    part: @Composable (index: Int) -> Unit,
+    content: @Composable (value: T) -> Unit,
 ) {
-    val state = remember(parts) { ResizableState(sizes) }
+    val sizes = parts.map { part -> part.size }
+    val state = remember(parts.map { part -> part.key }) { ResizableState(sizes) }
     val known by rememberUpdatedState(sizes)
     val report by rememberUpdatedState(onResize)
     LaunchedEffect(state, sizes) { state.follow(sizes) }
@@ -49,9 +50,16 @@ internal fun SizedParts(
         settled.filterNotNull().collect { found -> if (!isNear(first = found, second = known)) report(found) }
     }
     val least = minOf(a = style.leastShare, b = WHOLE / (parts.size + 1))
-    ResizablePanelGroup(state = state, orientation = orientation, style = style.dividers) {
-        parts.forEachIndexed { index, key -> panel(minSize = least, key = key) { part(index) } }
+    val panels = parts.map { part ->
+        ResizablePanel(
+            limits = least..WHOLE,
+            isCollapsible = false,
+            collapsedSize = 0f,
+            key = part.key,
+            reveal = part.reveal,
+        ) { content(part.value) }
     }
+    ResizablePanels(state = state, panels = panels, orientation = orientation, style = style.dividers)
 }
 
 private fun isNear(first: List<Float>, second: List<Float>): Boolean =

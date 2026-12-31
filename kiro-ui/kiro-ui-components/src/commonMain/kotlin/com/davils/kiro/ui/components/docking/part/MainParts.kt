@@ -13,11 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.davils.kiro.ui.components.docking.part
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.docking.DockScene
+import com.davils.kiro.ui.components.docking.content.lastWhile
 import com.davils.kiro.ui.components.docking.layout.DockEdge
 import com.davils.kiro.ui.components.docking.panel.DockPanels
 
@@ -40,17 +43,39 @@ private fun EdgedParts(
     scene: DockScene,
     main: @Composable () -> Unit,
 ) {
-    val open = scene.layout.panels.filter { panel -> panel.isOpen && scene.window == null }
-    val used = open.map { panel -> panel.edge }.toSet()
-    val shown = edges.filter { edge -> edge == null || edge in used }
+    val offered = edges.filterNotNull()
+    val open = offered.associateWith { edge -> openAt(edge = edge, scene = scene) }
+    val drawn = offered.associateWith { edge ->
+        val views = open.getValue(edge)
+        key(edge) { lastWhile(isKept = views.isEmpty(), value = views) }
+    }
+    val reveals = revealsOf(
+        parts = offered,
+        open = offered.filter { edge -> open.getValue(edge).isNotEmpty() },
+        animation = scene.style.panels.openAnimation,
+        isBesideOthers = true,
+        canLeave = { edge -> isResting(edge = edge, views = drawn.getValue(edge), scene = scene) },
+    )
+    val shown = edges.filter { edge -> edge == null || edge in reveals }
     val sizes = sharesOf(edges = shown, scene = scene)
     SizedParts(
-        parts = shown.map { edge -> edge ?: MAIN },
-        sizes = sizes,
+        parts = shown.zip(sizes) { edge, size ->
+            SizedPart(value = edge, key = edge ?: MAIN, size = size, reveal = reveals[edge])
+        },
         orientation = orientation,
         style = scene.style,
         onResize = { changed -> resized(edges = shown, sizes = changed, scene = scene) },
-    ) { index -> shown[index]?.let { edge -> DockPanels(edge = edge, scene = scene) } ?: main() }
+    ) { part -> part?.let { edge -> DockPanels(edge = edge, open = drawn.getValue(edge), scene = scene) } ?: main() }
+}
+
+private fun openAt(edge: DockEdge, scene: DockScene): List<String> {
+    val open = scene.layout.panels.filter { panel -> panel.edge == edge && panel.isOpen && scene.window == null }
+    return open.map { panel -> panel.view }
+}
+
+private fun isResting(edge: DockEdge, views: List<String>, scene: DockScene): Boolean {
+    val resting = scene.layout.panels.filter { panel -> panel.edge == edge && !panel.isOpen }
+    return resting.map { panel -> panel.view }.containsAll(views)
 }
 
 private fun sharesOf(edges: List<DockEdge?>, scene: DockScene): List<Float> {

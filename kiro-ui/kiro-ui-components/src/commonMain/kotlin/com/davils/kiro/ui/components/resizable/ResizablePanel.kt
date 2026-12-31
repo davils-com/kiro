@@ -26,5 +26,6 @@ internal data class ResizablePanel(
     val collapsedSize: Float,
     val isContentKept: Boolean = false,
     val key: Any? = null,
+    val reveal: (() -> Float)? = null,
     val content: @Composable () -> Unit,
 )

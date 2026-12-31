@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.davils.kiro.ui.components.docking.panel
 
 import androidx.compose.runtime.Composable
@@ -23,20 +24,25 @@ import androidx.compose.runtime.setValue
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.docking.DockScene
 import com.davils.kiro.ui.components.docking.layout.DockEdge
+import com.davils.kiro.ui.components.docking.part.SizedPart
 import com.davils.kiro.ui.components.docking.part.SizedParts
+import com.davils.kiro.ui.components.docking.part.revealsOf
 
 private const val WHOLE: Float = 100f
 
 @Composable
-internal fun DockPanels(edge: DockEdge, scene: DockScene) {
-    val open = scene.layout.panels.filter { panel -> panel.edge == edge && panel.isOpen }
-    val views = open.map { panel -> panel.view }
-    var sizes by remember(views) { mutableStateOf(views.map { _ -> WHOLE / views.size }) }
+internal fun DockPanels(edge: DockEdge, open: List<String>, scene: DockScene) {
+    val held = scene.layout.panels.filter { panel -> panel.edge == edge }
+    val views = held.map { panel -> panel.view }
+    val reveals = revealsOf(parts = views, open = open, animation = scene.style.panels.openAnimation)
+    val shown = views.filter { view -> view in reveals }
+    var sizes by remember(shown) { mutableStateOf(shown.map { _ -> WHOLE / shown.size }) }
     SizedParts(
-        parts = views,
-        sizes = sizes,
+        parts = shown.zip(sizes) { view, size ->
+            SizedPart(value = view, key = view, size = size, reveal = reveals[view])
+        },
         orientation = Orientation.Horizontal.takeIf { edge == DockEdge.Bottom } ?: Orientation.Vertical,
         style = scene.style,
         onResize = { changed -> sizes = changed },
-    ) { index -> DockPanelView(view = views[index], scene = scene) }
+    ) { view -> DockPanelView(view = view, scene = scene) }
 }

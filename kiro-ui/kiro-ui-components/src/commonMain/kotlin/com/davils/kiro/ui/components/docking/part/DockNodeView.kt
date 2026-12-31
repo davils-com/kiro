@@ -33,11 +33,11 @@ internal fun DockNodeView(node: DockNode, scene: DockScene) {
 
 @Composable
 private fun DockSplitView(split: DockSplit, scene: DockScene) {
+    val parts = split.parts.zip(split.sizes) { part, size -> SizedPart(value = part, key = part.id, size = size) }
     SizedParts(
-        parts = split.parts.map { part -> part.id },
-        sizes = split.sizes,
+        parts = parts,
         orientation = split.orientation,
         style = scene.style,
         onResize = { sizes -> scene.state.change { layout -> layout.resize(split = split.id, sizes = sizes) } },
-    ) { index -> DockNodeView(node = split.parts[index], scene = scene) }
+    ) { part -> DockNodeView(node = part, scene = scene) }
 }

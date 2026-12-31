@@ -30,6 +30,7 @@ import com.davils.kiro.ui.components.resizable.ResizableStyle
  * @property drop the look while a view is dragged.
  * @property dividers the look of the lines between two parts, which move them.
  * @property leastShare the least share of the space a part keeps beside another one, in percent.
+ * @property sidebarSpan how far down the sidebar beside the area reaches.
  * @property menu the look of the menu of a view.
  * @property texts the texts of the area.
  * @since 1.0.0
@@ -43,6 +44,7 @@ public class DockAreaStyle(
     public val drop: DockDropStyle,
     public val dividers: ResizableStyle,
     public val leastShare: Float,
+    public val sidebarSpan: DockSidebarSpan,
     public val menu: ContextMenuStyle,
     public val texts: DockTexts,
 ) {
@@ -56,6 +58,7 @@ public class DockAreaStyle(
      * @param drop the look while a view is dragged.
      * @param dividers the look of the lines between two parts, which move them.
      * @param leastShare the least share of the space a part keeps beside another one, in percent.
+     * @param sidebarSpan how far down the sidebar beside the area reaches.
      * @param menu the look of the menu of a view.
      * @param texts the texts of the area.
      * @return the copy.
@@ -69,6 +72,7 @@ public class DockAreaStyle(
         drop: DockDropStyle = this.drop,
         dividers: ResizableStyle = this.dividers,
         leastShare: Float = this.leastShare,
+        sidebarSpan: DockSidebarSpan = this.sidebarSpan,
         menu: ContextMenuStyle = this.menu,
         texts: DockTexts = this.texts,
     ): DockAreaStyle = DockAreaStyle(
@@ -79,6 +83,7 @@ public class DockAreaStyle(
         drop = drop,
         dividers = dividers,
         leastShare = leastShare,
+        sidebarSpan = sidebarSpan,
         menu = menu,
         texts = texts,
     )
@@ -95,6 +100,7 @@ public class DockAreaStyle(
         "drop=$drop, " +
         "dividers=$dividers, " +
         "leastShare=$leastShare, " +
+        "sidebarSpan=$sidebarSpan, " +
         "menu=$menu, " +
         "texts=$texts)"
 
@@ -106,6 +112,7 @@ public class DockAreaStyle(
         drop,
         dividers,
         leastShare,
+        sidebarSpan,
         menu,
         texts,
     )

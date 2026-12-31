@@ -31,6 +31,7 @@ import com.davils.kiro.ui.components.primitive.overlay.PanelStyle
 import com.davils.kiro.ui.components.resizable.ResizableStyleKey
 import com.davils.kiro.ui.components.tooltip.TooltipStyleKey
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.motion.sizeTransition
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.Border
@@ -59,6 +60,7 @@ internal fun defaultDockAreaStyle(theme: Theme): DockAreaStyle = DockAreaStyle(
     drop = dropOf(theme),
     dividers = theme.components.resolve(ResizableStyleKey, theme).resolve(theme),
     leastShare = LEAST_SHARE,
+    sidebarSpan = DockSidebarSpan.Full,
     menu = theme.components.resolve(ContextMenuStyleKey, theme).resolve(theme),
     texts = dockTextsOf(theme.formats),
 )
@@ -139,6 +141,7 @@ private fun panelsOf(theme: Theme): DockPanelStyle = DockPanelStyle(
     controls = smallButtonOf(theme),
     moreIcon = Lucide.Ellipsis,
     hideIcon = Lucide.Minus,
+    openAnimation = theme.sizeTransition(),
 )
 
 private fun badgeOf(theme: Theme): DockBadgeStyle = DockBadgeStyle(

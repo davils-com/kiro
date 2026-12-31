@@ -18,9 +18,7 @@
 package com.davils.kiro.ui.components.docking
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -29,7 +27,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
@@ -67,7 +64,6 @@ private const val HALF: Float = 50f
 private const val DRAG: Float = 100f
 private const val NEAR: Float = 1f
 private const val SIDE: Float = 200f
-private const val INSET: Float = 4f
 
 private val split: DockLayout = DockLayout.EMPTY.open(ALPHA).open(view = BETA, isBeside = true)
 private val tools: DockLayout = DockLayout.EMPTY.open(ALPHA).settle(view = TOOL, edge = DockEdge.Bottom)
@@ -175,25 +171,6 @@ class DockSlotsTest : FunSpec({
             }
 
             refreshed shouldBe listOf(TOOL)
-        }
-
-        test("place the sidebar above the lower stripe, which takes the whole width") {
-            runComposeUiTest {
-                setContent {
-                    Themed(reducedMotion) {
-                        DockArea(
-                            layout = tools,
-                            state = rememberDockState(onChange = {}),
-                            sidebar = { Box(modifier = Modifier.testTag(TAG).width(SIDE.dp).fillMaxHeight()) },
-                        ) { view -> DockItem(title = view) { Text(view) } }
-                    }
-                }
-                waitForIdle()
-                val sidebar = boundsOf(onNodeWithTag(TAG))
-                boundsOf(tab(ALPHA)).left shouldBe SIDE
-                boundsOf(icon(TOOL)).top shouldBeGreaterThan sidebar.bottom
-                boundsOf(icon(TOOL)).left shouldBe INSET
-            }
         }
     }
 })

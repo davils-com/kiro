@@ -80,7 +80,25 @@ public fun ResizablePanelGroup(
     style: ResizableStyle = resizableStyle(),
     content: ResizableScope.() -> Unit,
 ) {
-    val panels = ResizableScopeImpl().apply(content).panels
+    ResizablePanels(
+        state = state,
+        panels = ResizableScopeImpl().apply(content).panels,
+        modifier = modifier,
+        orientation = orientation,
+        isGripShown = isGripShown,
+        style = style,
+    )
+}
+
+@Composable
+internal fun ResizablePanels(
+    state: ResizableState,
+    panels: List<ResizablePanel>,
+    modifier: Modifier = Modifier,
+    orientation: Orientation = Orientation.Horizontal,
+    isGripShown: Boolean = false,
+    style: ResizableStyle = resizableStyle(),
+) {
     require(panels.size == state.sizes.size) { "The group has ${panels.size} panels but ${state.sizes.size} sizes." }
     SideEffect { state.panels = panels }
     val places = itemKeysOf(panels.map { panel -> panel.key })
@@ -103,13 +121,16 @@ public fun ResizablePanelGroup(
                 content = {
                     panels.forEachIndexed { index, panel ->
                         key(places[index]) {
-                            Box(modifier = Modifier.fillMaxSize().clipToBounds()) { panel.content() }
+                            val slid = Modifier.slidingPanel(isFirst = index == 0).takeIf { panel.reveal != null }
+                            val place = Modifier.clipToBounds().then(slid ?: Modifier)
+                            Box(modifier = place.fillMaxSize()) { panel.content() }
                         }
                         actions.getOrNull(index)?.let { handle ->
                             ResizableHandle(
                                 orientation = orientation,
                                 isGripShown = isGripShown,
-                                actions = coordinator.loosening(handle),
+                                moves = coordinator.loosening(handle).moves,
+                                style = style,
                                 onPlaced = { layout ->
                                     coordinator.place(
                                         isVerticalLine = isHorizontal,
@@ -117,7 +138,6 @@ public fun ResizablePanelGroup(
                                         actions = handle,
                                     )
                                 },
-                                style = style,
                             )
                         }
                     }
@@ -129,6 +149,7 @@ public fun ResizablePanelGroup(
                     sizes = shown,
                     orientation = orientation,
                     thickness = style.thickness,
+                    reveals = panels.map { panel -> panel.reveal },
                     kept = keptOf(panels = panels, state = state, style = style),
                 ),
             )
@@ -182,8 +203,8 @@ private fun animatedSizes(
     isInstant: Boolean,
     spec: FiniteAnimationSpec<Float>,
 ): State<List<Float>> {
-    val shown = remember { mutableStateOf(target) }
-    LaunchedEffect(target) {
+    val shown = remember(target.size) { mutableStateOf(target) }
+    LaunchedEffect(shown, target) {
         transition(from = shown.value, to = target, isInstant = isInstant, spec = spec) { frame -> shown.value = frame }
     }
     return shown
@@ -196,7 +217,7 @@ private suspend fun transition(
     spec: FiniteAnimationSpec<Float>,
     onFrame: (List<Float>) -> Unit,
 ) {
-    if (isInstant || from.size != to.size) {
+    if (isInstant || from == to) {
         onFrame(to)
         return
     }

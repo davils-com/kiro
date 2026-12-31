@@ -47,11 +47,14 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.isChord
-import com.davils.kiro.ui.components.resizable.junction.HandleActions
+import com.davils.kiro.ui.components.resizable.junction.HandleMoves
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -60,11 +63,13 @@ import com.davils.kiro.ui.core.focus.focusAnchor
 internal fun ResizableHandle(
     orientation: Orientation,
     isGripShown: Boolean,
-    actions: HandleActions,
-    onPlaced: (LayoutCoordinates) -> Unit,
+    moves: HandleMoves,
     style: ResizableStyle,
+    modifier: Modifier = Modifier,
+    lean: Dp = 0.dp,
+    onPlaced: (LayoutCoordinates) -> Unit = {},
 ) {
-    val latest = rememberUpdatedState(actions)
+    val latest = rememberUpdatedState(moves)
     val source = remember { MutableInteractionSource() }
     val isFocusVisible by source.collectIsFocusVisibleAsState()
     val isHorizontal = orientation == Orientation.Horizontal
@@ -82,20 +87,22 @@ internal fun ResizableHandle(
     val cursor = resizeCursor(isHorizontal = isHorizontal)
     val divider = Modifier.drawBehind {
         val stroke = (style.thickness + style.focusWidth * focusSteps(isFocusVisible)).toPx()
-        val start = Offset(x = size.width / 2, y = 0f).takeIf { isHorizontal } ?: Offset(x = 0f, y = size.height / 2)
-        val end = Offset(x = size.width / 2, y = size.height).takeIf { isHorizontal }
-            ?: Offset(x = size.width, y = size.height / 2)
+        val place = style.thickness.roundToPx()
+        val middle = place / 2f - shiftOf(place = place, hit = hitOf(style), lean = lean)
+        val start = Offset(x = middle, y = 0f).takeIf { isHorizontal } ?: Offset(x = 0f, y = middle)
+        val end = Offset(x = middle, y = size.height).takeIf { isHorizontal } ?: Offset(x = size.width, y = middle)
         drawLine(color = line, start = start, end = end, strokeWidth = stroke)
     }
     Box(
         modifier = Modifier
             .onGloballyPositioned(onPlaced)
-            .expandedHitArea(isHorizontal = isHorizontal, style = style)
+            .expandedHitArea(isHorizontal = isHorizontal, style = style, lean = lean)
+            .then(modifier)
             .then(divider)
             .pointerHoverIcon(cursor)
             .hoverable(interactionSource = source)
-            .handleDrag(isHorizontal = isHorizontal, actions = latest) { dragged -> isDragged = dragged }
-            .handleKeys(isHorizontal = isHorizontal, actions = latest)
+            .handleDrag(isHorizontal = isHorizontal, moves = latest) { dragged -> isDragged = dragged }
+            .handleKeys(isHorizontal = isHorizontal, moves = latest)
             .focusAnchor()
             .focusable(interactionSource = source),
         contentAlignment = Alignment.Center,
@@ -113,7 +120,7 @@ internal fun ResizableHandle(
 
 private fun Modifier.handleDrag(
     isHorizontal: Boolean,
-    actions: State<HandleActions>,
+    moves: State<HandleMoves>,
     onDrag: (Boolean) -> Unit,
 ): Modifier = pointerInput(isHorizontal) {
     var total = 0f
@@ -122,50 +129,53 @@ private fun Modifier.handleDrag(
             onDragStart = {
                 total = 0f
                 onDrag(true)
-                actions.value.begin()
+                moves.value.begin()
             },
             onDragEnd = {
                 onDrag(false)
-                actions.value.end()
+                moves.value.end()
             },
             onDragCancel = {
                 onDrag(false)
-                actions.value.end()
+                moves.value.end()
             },
         ) { change, amount ->
             change.consume()
             total += amount.x.takeIf { isHorizontal } ?: amount.y
-            actions.value.dragTo(total)
+            moves.value.dragTo(total)
         }
     } finally {
         onDrag(false)
-        actions.value.end()
+        moves.value.end()
     }
 }
 
-private fun Modifier.handleKeys(isHorizontal: Boolean, actions: State<HandleActions>): Modifier = onKeyEvent { event ->
+private fun Modifier.handleKeys(isHorizontal: Boolean, moves: State<HandleMoves>): Modifier = onKeyEvent { event ->
     val step = keyStepOf(key = event.key, isHorizontal = isHorizontal)
         .takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
-    step?.let(actions.value.nudge)
+    step?.let(moves.value.nudge)
     step != null
 }
 
-private fun Modifier.expandedHitArea(isHorizontal: Boolean, style: ResizableStyle): Modifier = layout {
+private fun Modifier.expandedHitArea(isHorizontal: Boolean, style: ResizableStyle, lean: Dp): Modifier = layout {
         measurable,
         constraints,
     ->
-    val hit = style.hitArea.roundToPx()
-    val grip = style.gripThickness.roundToPx()
-    val main = maxOf(a = hit, b = grip)
+    val main = hitOf(style)
     val stretched = Constraints.fixed(width = main, height = constraints.maxHeight).takeIf { isHorizontal }
         ?: Constraints.fixed(width = constraints.maxWidth, height = main)
     val placeable = measurable.measure(stretched)
     layout(width = constraints.maxWidth, height = constraints.maxHeight) {
-        val shiftX = ((constraints.maxWidth - placeable.width) / 2).takeIf { isHorizontal } ?: 0
-        val shiftY = ((constraints.maxHeight - placeable.height) / 2).takeUnless { isHorizontal } ?: 0
-        placeable.place(x = shiftX, y = shiftY)
+        val place = constraints.maxWidth.takeIf { isHorizontal } ?: constraints.maxHeight
+        val shift = shiftOf(place = place, hit = main, lean = lean)
+        placeable.place(x = shift.takeIf { isHorizontal } ?: 0, y = shift.takeUnless { isHorizontal } ?: 0)
     }
 }
+
+private fun Density.hitOf(style: ResizableStyle): Int =
+    maxOf(a = style.hitArea.roundToPx(), b = style.gripThickness.roundToPx())
+
+private fun Density.shiftOf(place: Int, hit: Int, lean: Dp): Int = (place - hit) / 2 + lean.roundToPx()
 
 private val horizontalKeys: Map<Key, Float> = mapOf(Key.DirectionRight to 1f, Key.DirectionLeft to -1f)
 private val verticalKeys: Map<Key, Float> = mapOf(Key.DirectionDown to 1f, Key.DirectionUp to -1f)

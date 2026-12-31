@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.docking.style
 
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -38,6 +39,7 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property controls the look of the buttons beside the title.
  * @property moreIcon the icon of the button with the menu.
  * @property hideIcon the icon of the button that hides the tool window.
+ * @property openAnimation the animation with which a tool window slides in from its edge and out again.
  * @since 1.0.0
  */
 @Immutable
@@ -53,6 +55,7 @@ public class DockPanelStyle(
     public val controls: ButtonStyle,
     public val moreIcon: IconGraphic,
     public val hideIcon: IconGraphic,
+    public val openAnimation: AnimationSpec<Float>,
 ) {
     /**
      * Copies the values and replaces the given ones.
@@ -68,6 +71,7 @@ public class DockPanelStyle(
      * @param controls the look of the buttons beside the title.
      * @param moreIcon the icon of the button with the menu.
      * @param hideIcon the icon of the button that hides the tool window.
+     * @param openAnimation the animation with which a tool window slides in from its edge and out again.
      * @return the copy.
      * @since 1.0.0
      */
@@ -83,6 +87,7 @@ public class DockPanelStyle(
         controls: ButtonStyle = this.controls,
         moreIcon: IconGraphic = this.moreIcon,
         hideIcon: IconGraphic = this.hideIcon,
+        openAnimation: AnimationSpec<Float> = this.openAnimation,
     ): DockPanelStyle = DockPanelStyle(
         container = container,
         headerContainer = headerContainer,
@@ -95,6 +100,7 @@ public class DockPanelStyle(
         controls = controls,
         moreIcon = moreIcon,
         hideIcon = hideIcon,
+        openAnimation = openAnimation,
     )
 
     override fun equals(other: Any?): Boolean = other is DockPanelStyle && values() == other.values()
@@ -112,7 +118,8 @@ public class DockPanelStyle(
         "titleColor=$titleColor, " +
         "controls=$controls, " +
         "moreIcon=$moreIcon, " +
-        "hideIcon=$hideIcon)"
+        "hideIcon=$hideIcon, " +
+        "openAnimation=$openAnimation)"
 
     private fun values(): List<Any?> = listOf(
         container,
@@ -126,5 +133,6 @@ public class DockPanelStyle(
         controls,
         moreIcon,
         hideIcon,
+        openAnimation,
     )
 }

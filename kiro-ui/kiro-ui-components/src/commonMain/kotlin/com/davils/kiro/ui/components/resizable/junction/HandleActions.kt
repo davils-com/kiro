@@ -28,4 +28,6 @@ internal data class HandleActions(
     val reachOf: (Float) -> Float,
     val step: () -> Float,
     val isResting: () -> Boolean,
-)
+) {
+    val moves: HandleMoves get() = HandleMoves(begin = begin, dragTo = dragTo, end = end, nudge = nudge)
+}

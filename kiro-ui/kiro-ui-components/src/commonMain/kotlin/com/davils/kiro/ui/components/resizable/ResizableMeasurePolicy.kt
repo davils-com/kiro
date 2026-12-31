@@ -37,6 +37,7 @@ internal class ResizableMeasurePolicy(
     private val sizes: State<List<Float>>,
     private val orientation: Orientation,
     private val thickness: Dp,
+    private val reveals: List<(() -> Float)?>,
     private val kept: KeptContent,
 ) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
@@ -48,12 +49,15 @@ internal class ResizableMeasurePolicy(
         val cross = height.takeIf { isHorizontal } ?: width
         val shown = sizes.value
         val available = maxOf(a = length - handle * (shown.size - 1), b = 0)
-        val lengths = lengthsOf(sizes = shown, available = available)
+        val whole = lengthsOf(sizes = shown, available = available)
+        val lengths = lengthsOf(sizes = revealedOf(shown), available = available)
         val contents = contentsOf(measurables = measurables, isWidth = isHorizontal) { cross }
         kept.onMeasure(contents.map { content -> content * TOTAL / maxOf(a = available, b = 1) })
         val placeables = measurables.mapIndexed { index, measurable ->
-            val main = lengths.getOrNull(index / 2).takeIf { index % 2 == 0 } ?: handle
-            measurable.measure(fixed(isHorizontal = isHorizontal, main = main, cross = cross))
+            val panel = (index / 2).takeIf { index % 2 == 0 }
+            val main = panel?.let { place -> lengths[place] } ?: handle
+            val most = panel?.let { place -> whole[place].takeIf { reveals[place] != null } } ?: main
+            measurable.measure(roomOf(isHorizontal = isHorizontal, main = main, most = most, cross = cross))
         }
         val offsets = placeables.runningFold(0) { offset, placeable -> offset + mainOf(placeable, isHorizontal) }
         return layout(width, height) {
@@ -115,9 +119,21 @@ internal class ResizableMeasurePolicy(
         return ends.zipWithNext { start, end -> end - start }
     }
 
-    private fun fixed(isHorizontal: Boolean, main: Int, cross: Int): Constraints {
-        if (isHorizontal) return Constraints.fixed(width = main, height = cross)
-        return Constraints.fixed(width = cross, height = main)
+    private fun revealedOf(sizes: List<Float>): List<Float> {
+        val fractions = reveals.map { reveal -> reveal?.invoke() ?: 1f }
+        if (fractions.all { fraction -> fraction >= 1f }) return sizes
+        val fixed = sizes.indices.filter { index -> reveals[index] == null }
+        val growing = fixed.ifEmpty { sizes.indices.filter { index -> fractions[index] >= 1f } }.toSet()
+        val taken = sizes.indices.filterNot(growing::contains).map { index -> sizes[index] * fractions[index] }
+        val held = growing.map { index -> sizes[index] }
+        val growth = (TOTAL - taken.sum()) / maxOf(a = held.sum(), b = 1f)
+        return sizes.mapIndexed { index, size -> size * (growth.takeIf { index in growing } ?: fractions[index]) }
+    }
+
+    private fun roomOf(isHorizontal: Boolean, main: Int, most: Int, cross: Int): Constraints {
+        val along = maxOf(a = main, b = most)
+        if (isHorizontal) return Constraints(minWidth = main, maxWidth = along, minHeight = cross, maxHeight = cross)
+        return Constraints(minWidth = cross, maxWidth = cross, minHeight = main, maxHeight = along)
     }
 
     private fun mainOf(placeable: Placeable, isHorizontal: Boolean): Int {
