@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import com.davils.kiro.ui.components.resizable.ResizableStyle
 import com.davils.kiro.ui.core.elevation.BoxShadow
 import com.davils.kiro.ui.icons.IconGraphic
 
@@ -32,6 +33,8 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property width the width of the open sidebar.
  * @property iconWidth the width of a sidebar collapsed to its icons, without the padding of a floating or inset
  * sidebar.
+ * @property minWidth the least width of a sidebar that can be resized.
+ * @property maxWidth the most width of a sidebar that can be resized.
  * @property container the color of the sidebar.
  * @property content the color of the text and the icons of the sidebar.
  * @property border the color of the lines of the sidebar: its edge, its separators, the ring of a floating panel, the
@@ -65,6 +68,8 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property toggleLabel the text that announces a [SidebarTrigger] and the rail.
  * @property railWidth the width of the rail at the edge of a sidebar, which toggles the sidebar when it is clicked. The
  * rail reaches into the sidebar by half its width, but no further than [section]; the rest lies beside the sidebar.
+ * @property handle the look of the edge with which a sidebar is resized.
+ * @property resizeLabel the text that announces that edge.
  * @property widthAnimation the animation of the width of the sidebar and of the height of its group labels.
  * @property chevron the icon that shows whether a branch of a tree is expanded.
  * @property brandSize the size of the tile that holds the logo of a [SidebarBrand].
@@ -81,6 +86,8 @@ import com.davils.kiro.ui.icons.IconGraphic
 public class SidebarStyle(
     public val width: Dp,
     public val iconWidth: Dp,
+    public val minWidth: Dp,
+    public val maxWidth: Dp,
     public val container: Color,
     public val content: Color,
     public val border: Color,
@@ -111,6 +118,8 @@ public class SidebarStyle(
     public val triggerIcon: IconGraphic,
     public val toggleLabel: String,
     public val railWidth: Dp,
+    public val handle: ResizableStyle,
+    public val resizeLabel: String,
     public val widthAnimation: AnimationSpec<Dp>,
     public val chevron: IconGraphic,
     public val brandSize: Dp,
@@ -127,6 +136,8 @@ public class SidebarStyle(
      *
      * @param width the new value of [width].
      * @param iconWidth the new value of [iconWidth].
+     * @param minWidth the new value of [minWidth].
+     * @param maxWidth the new value of [maxWidth].
      * @param container the new value of [container].
      * @param content the new value of [content].
      * @param border the new value of [border].
@@ -157,6 +168,8 @@ public class SidebarStyle(
      * @param triggerIcon the new value of [triggerIcon].
      * @param toggleLabel the new value of [toggleLabel].
      * @param railWidth the new value of [railWidth].
+     * @param handle the new value of [handle].
+     * @param resizeLabel the new value of [resizeLabel].
      * @param widthAnimation the new value of [widthAnimation].
      * @param chevron the new value of [chevron].
      * @param brandSize the new value of [brandSize].
@@ -173,6 +186,8 @@ public class SidebarStyle(
     public fun copy(
         width: Dp = this.width,
         iconWidth: Dp = this.iconWidth,
+        minWidth: Dp = this.minWidth,
+        maxWidth: Dp = this.maxWidth,
         container: Color = this.container,
         content: Color = this.content,
         border: Color = this.border,
@@ -203,6 +218,8 @@ public class SidebarStyle(
         triggerIcon: IconGraphic = this.triggerIcon,
         toggleLabel: String = this.toggleLabel,
         railWidth: Dp = this.railWidth,
+        handle: ResizableStyle = this.handle,
+        resizeLabel: String = this.resizeLabel,
         widthAnimation: AnimationSpec<Dp> = this.widthAnimation,
         chevron: IconGraphic = this.chevron,
         brandSize: Dp = this.brandSize,
@@ -216,6 +233,8 @@ public class SidebarStyle(
     ): SidebarStyle = SidebarStyle(
         width = width,
         iconWidth = iconWidth,
+        minWidth = minWidth,
+        maxWidth = maxWidth,
         container = container,
         content = content,
         border = border,
@@ -246,6 +265,8 @@ public class SidebarStyle(
         triggerIcon = triggerIcon,
         toggleLabel = toggleLabel,
         railWidth = railWidth,
+        handle = handle,
+        resizeLabel = resizeLabel,
         widthAnimation = widthAnimation,
         chevron = chevron,
         brandSize = brandSize,
@@ -265,6 +286,8 @@ public class SidebarStyle(
     override fun toString(): String = "SidebarStyle(" +
         "width=$width, " +
         "iconWidth=$iconWidth, " +
+        "minWidth=$minWidth, " +
+        "maxWidth=$maxWidth, " +
         "container=$container, " +
         "content=$content, " +
         "border=$border, " +
@@ -295,6 +318,8 @@ public class SidebarStyle(
         "triggerIcon=$triggerIcon, " +
         "toggleLabel=$toggleLabel, " +
         "railWidth=$railWidth, " +
+        "handle=$handle, " +
+        "resizeLabel=$resizeLabel, " +
         "widthAnimation=$widthAnimation, " +
         "chevron=$chevron, " +
         "brandSize=$brandSize, " +
@@ -309,6 +334,8 @@ public class SidebarStyle(
     private fun values(): List<Any?> = listOf(
         width,
         iconWidth,
+        minWidth,
+        maxWidth,
         container,
         content,
         border,
@@ -339,6 +366,8 @@ public class SidebarStyle(
         triggerIcon,
         toggleLabel,
         railWidth,
+        handle,
+        resizeLabel,
         widthAnimation,
         chevron,
         brandSize,

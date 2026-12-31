@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
+import com.davils.kiro.ui.components.resizable.ResizableStyleKey
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -91,9 +92,12 @@ internal fun defaultSidebarStyle(theme: Theme): SidebarStyle {
     val colors = theme.colors
     val scale = theme.typography.scale
     val inset = theme.spacing(steps = 2f)
+    val dividers = theme.components.resolve(ResizableStyleKey, theme)
     return SidebarStyle(
         width = theme.spacing(steps = 64f),
         iconWidth = theme.spacing(steps = 12f),
+        minWidth = theme.spacing(steps = 48f),
+        maxWidth = theme.spacing(steps = 128f),
         container = colors.surface.raised,
         content = colors.content.strong,
         border = colors.stroke.default,
@@ -124,6 +128,8 @@ internal fun defaultSidebarStyle(theme: Theme): SidebarStyle {
         triggerIcon = Lucide.PanelLeft,
         toggleLabel = ComponentTexts.sidebar.toggle.text(theme.formats),
         railWidth = theme.spacing(steps = 6f),
+        handle = dividers.resolve(theme),
+        resizeLabel = ComponentTexts.sidebar.resize.text(theme.formats),
         widthAnimation = theme.sizeTransition(),
         chevron = Lucide.ChevronRight,
         brandSize = theme.spacing(steps = 8f),

@@ -359,6 +359,8 @@ search:
     *   {{{$count} results}}
 
 sidebar:
+  # The spoken label of the edge that changes the width of the sidebar.
+  resize: Resize the sidebar
   # The spoken label of the button that opens and closes the sidebar.
   toggle: Toggle Sidebar
 

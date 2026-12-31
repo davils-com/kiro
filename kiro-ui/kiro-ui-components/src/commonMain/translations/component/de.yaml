@@ -227,6 +227,7 @@ search:
     *   {{{$count} Ergebnisse}}
 
 sidebar:
+  resize: Breite der Seitenleiste ändern
   toggle: Seitenleiste ein- oder ausblenden
 
 skipNav:

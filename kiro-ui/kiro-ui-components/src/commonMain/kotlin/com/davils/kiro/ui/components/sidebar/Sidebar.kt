@@ -19,6 +19,7 @@
 package com.davils.kiro.ui.components.sidebar
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
@@ -58,6 +59,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
@@ -68,6 +70,8 @@ import com.davils.kiro.ui.components.primitive.motion.animatedWidth
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.components.sidebar.resize.SidebarHandle
+import com.davils.kiro.ui.components.sidebar.resize.reachOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
@@ -121,10 +125,16 @@ public fun SidebarProvider(
  * [collapsible] says. While it is collapsed to its icons, group labels, actions and badges hide and menu buttons show
  * their tooltip.
  *
+ * A sidebar that [isResizable] has the [SidebarState.width] of its provider. The user drags its inner edge between
+ * [SidebarStyle.minWidth] and [SidebarStyle.maxWidth]; far below the least width it collapses, and the edge of a
+ * collapsed one opens it again. A double click returns to the width of the style. With the focus on the edge the arrow
+ * keys change the width, and Enter collapses or opens the sidebar.
+ *
  * @param modifier the modifier of the sidebar.
  * @param side the side of the window at which the sidebar sits, which decides where its edge line and its rail are.
  * @param collapsible how the sidebar collapses when its state is closed.
  * @param isRailShown whether a rail at the inner edge of the sidebar toggles it when it is clicked.
+ * @param isResizable whether the inner edge of the sidebar changes its width.
  * @param style the style of the sidebar, by default the style of the theme.
  * @param content the content of the sidebar, laid out in a column.
  * @since 1.0.0
@@ -135,21 +145,20 @@ public fun Sidebar(
     side: Side = Side.Start,
     collapsible: SidebarCollapsible = SidebarCollapsible.Offcanvas,
     isRailShown: Boolean = false,
+    isResizable: Boolean = false,
     style: SidebarStyle = sidebarStyle(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val context = LocalSidebar.current
-    val isOpen = context.state.isOpen || collapsible == SidebarCollapsible.None
+    val state = context.state
+    val isOpen = state.isOpen || collapsible == SidebarCollapsible.None
     val isPadded = context.variant != SidebarVariant.Sidebar
     val iconWidth = style.iconWidth + (style.floatingPadding * 2).takeIf { isPadded }.orZero()
-    val full = style.width.scaledWithText()
-    val target = targetWidthOf(
-        isOpen = isOpen,
-        collapsible = collapsible,
-        full = full,
-        icon = iconWidth.scaledWithText(),
-    )
-    val width = animateDpAsState(targetValue = target, animationSpec = style.widthAnimation)
+    val full = wantedWidthOf(state = state, isResizable = isResizable, style = style).scaledWithText()
+    val closed = closedWidthOf(collapsible = collapsible, icon = iconWidth.scaledWithText())
+    val target = full.takeIf { isOpen } ?: closed ?: full
+    val animation = snap<Dp>().takeIf { state.isDragged } ?: style.widthAnimation
+    val width = animateDpAsState(targetValue = target, animationSpec = animation)
     val isIconCollapsed = !isOpen && collapsible == SidebarCollapsible.Icon
     val iconPanel = Modifier.animatedWidth(width)
     val panelWidth = iconPanel.takeIf { collapsible == SidebarCollapsible.Icon } ?: Modifier.width(full)
@@ -159,7 +168,8 @@ public fun Sidebar(
         LocalContentColor provides style.content,
         LocalTextStyle provides style.textStyle,
     ) {
-        Box(modifier = modifier.animatedWidth(width).fillMaxHeight()) {
+        val place = modifier.then(Modifier.zIndex(1f).takeIf { isResizable } ?: Modifier)
+        Box(modifier = place.animatedWidth(width).fillMaxHeight()) {
             val isGone = !isOpen && collapsible == SidebarCollapsible.Offcanvas
             val panel = Modifier.matchParentSize().clipToBounds()
             Box(modifier = panel.leavingWindow(isGone = isGone, width = width)) {
@@ -168,7 +178,11 @@ public fun Sidebar(
                     SidebarPanel(variant = context.variant, side = side, style = style, content = content)
                 }
             }
-            if (isRailShown) SidebarRail(side = side, style = style, onToggle = context.state::toggle)
+            if (isRailShown) SidebarRail(side = side, style = style, onToggle = state::toggle)
+            if (isResizable && (!isGone || state.isDragged)) {
+                val reach = reachOf(style = style, current = target, collapsed = closed)
+                SidebarHandle(state = state, reach = reach, side = side, style = style)
+            }
         }
     }
 }
@@ -308,9 +322,16 @@ private fun edgeOf(isShown: Boolean, side: Side, line: Border): Modifier {
     return Modifier.edgeLine(side = side, line = line)
 }
 
-private fun targetWidthOf(isOpen: Boolean, collapsible: SidebarCollapsible, full: Dp, icon: Dp): Dp {
-    if (isOpen) return full
-    return icon.takeIf { collapsible == SidebarCollapsible.Icon } ?: 0.dp
+private fun wantedWidthOf(state: SidebarState, isResizable: Boolean, style: SidebarStyle): Dp {
+    val chosen = state.width.takeIf { isResizable } ?: return style.width
+    val most = maxOf(a = style.maxWidth, b = style.minWidth)
+    return chosen.coerceIn(minimumValue = style.minWidth, maximumValue = most)
+}
+
+private fun closedWidthOf(collapsible: SidebarCollapsible, icon: Dp): Dp? = when (collapsible) {
+    SidebarCollapsible.Offcanvas -> 0.dp
+    SidebarCollapsible.Icon -> icon
+    SidebarCollapsible.None -> null
 }
 
 private fun Dp?.orZero(): Dp = this ?: 0.dp

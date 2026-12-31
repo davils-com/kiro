@@ -223,6 +223,7 @@ search:
   results: 'Wyniki: {$count :integer}'
 
 sidebar:
+  resize: Zmień szerokość paska bocznego
   toggle: Pokaż lub ukryj pasek boczny
 
 skipNav:

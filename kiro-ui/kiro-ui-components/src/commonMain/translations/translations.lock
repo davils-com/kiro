@@ -133,6 +133,7 @@ component de questionnaire.submit 155f816c0407310c
 component de rating.value 9b3e0288d7b3b2ad
 component de resizable.junction f15060499adea18a
 component de search.results 4d51953486b91975
+component de sidebar.resize da2a3459d2dd8cd9
 component de sidebar.toggle 1d4c17db52f714ab
 component de skipNav.label ac576a66d4563e60
 component de sortableList.cancelled 9ad252d0b7b314d6

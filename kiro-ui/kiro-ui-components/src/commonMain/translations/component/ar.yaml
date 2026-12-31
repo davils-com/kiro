@@ -223,6 +223,7 @@ search:
   results: 'النتائج: {$count :integer}'
 
 sidebar:
+  resize: تغيير عرض الشريط الجانبي
   toggle: إظهار الشريط الجانبي أو إخفاؤه
 
 skipNav:

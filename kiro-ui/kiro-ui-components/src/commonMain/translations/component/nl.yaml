@@ -223,6 +223,7 @@ search:
   results: 'Resultaten: {$count :integer}'
 
 sidebar:
+  resize: Breedte van de zijbalk wijzigen
   toggle: Zijbalk tonen of verbergen
 
 skipNav:

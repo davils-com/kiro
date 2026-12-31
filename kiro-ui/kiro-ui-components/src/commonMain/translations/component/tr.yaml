@@ -223,6 +223,7 @@ search:
   results: 'Sonuç sayısı: {$count :integer}'
 
 sidebar:
+  resize: Kenar çubuğunun genişliğini değiştir
   toggle: Kenar çubuğunu göster veya gizle
 
 skipNav:

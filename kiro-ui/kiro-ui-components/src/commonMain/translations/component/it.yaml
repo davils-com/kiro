@@ -223,6 +223,7 @@ search:
   results: 'Risultati: {$count :integer}'
 
 sidebar:
+  resize: Ridimensiona la barra laterale
   toggle: Mostra o nascondi la barra laterale
 
 skipNav:
