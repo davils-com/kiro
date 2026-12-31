@@ -112,11 +112,18 @@ internal class WorkspaceViews(
     private suspend fun opened(targets: List<Target>, kind: NavigationKind, place: OpenPlace): NavigationResult {
         val top = targets.last()
         val isTool = top.destination.tool != null
-        val found = board.viewOf(top.destination.id).takeIf { isTool } ?: pageOf(target = top, part = place.part)
+        val name = top.destination.id.takeIf { isTool }
+        val tool = name?.let(::toolOf)
+        val found = tool ?: pageOf(target = top, part = place.part)
         return found?.let { view -> shown(view = view, target = top) }
             ?: NavigationResult.NotFound.takeIf { isTool }
             ?: fullFor(top)
             ?: fresh(targets = targets, kind = kind, place = place)
+    }
+
+    private fun toolOf(id: String): HeldView? {
+        if (id !in board.layout.views) settle()
+        return board.viewOf(id)
     }
 
     private fun fullFor(target: Target): NavigationResult? {
@@ -191,6 +198,8 @@ internal class WorkspaceViews(
         val edges = settings.edgesOf(tool)
         val edge = tool.edge.takeIf { found -> found in edges } ?: edges.first()
         board.put(view) { layout -> layout.settle(view = id, edge = edge, isOpen = tool.isOpen, edges = edges) }
+        val kept = board.viewOf(id)
+        if (kept !== view) kept?.describe(destination)
     }
 
     private fun held(start: ViewSnapshot): HeldView = HeldView(source = source, start = start, events = events)

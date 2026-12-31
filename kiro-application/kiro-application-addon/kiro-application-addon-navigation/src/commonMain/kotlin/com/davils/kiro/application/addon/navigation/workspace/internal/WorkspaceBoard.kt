@@ -53,7 +53,7 @@ internal class WorkspaceBoard(private val rules: DockRules, private val hasRoomF
 
     fun put(view: HeldView, change: (DockLayout) -> DockLayout) {
         states.update { before ->
-            val held = before.held + (view.id to view)
+            val held = before.held + (view.id to (before.held[view.id] ?: view))
             WorkspaceState(whole = change(before.whole), held = held, hidden = before.hidden - view.id)
         }
     }

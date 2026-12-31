@@ -30,6 +30,7 @@ import com.davils.kiro.application.addon.navigation.fixture.officeKind
 import com.davils.kiro.application.addon.navigation.fixture.screen
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Presentation
+import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.ui.components.docking.layout.DockEdge
 import com.davils.kiro.ui.components.docking.layout.DockTarget
@@ -155,6 +156,22 @@ class WorkspaceToolsTest : FunSpec({
                 access.principal.value = principal(id = "ada") { roles(ROLE) }
                 settle()
                 layout.panelOf(problems.id)?.edge shouldBe DockEdge.Start
+            }
+        }
+
+        test("that has just arrived opens before the window was told of it") {
+            val gone = MutableStateFlow<Set<Destination<*, *>>>(setOf(Problems))
+            office(Notices, Problems, options = DeskOptions(gone = gone)) {
+                layout.panelOf(Problems.id).shouldBeNull()
+                workspace.open(FilesRoute) shouldBe NavigationResult.NotFound
+                gone.value = emptySet()
+                workspace.open(FilesRoute).isSuccess shouldBe true
+                val view = viewOf(Problems.id)
+                view.state.value.shouldBeInstanceOf<WorkspaceViewState.Open>()
+                window.withdraw()
+                settle()
+                viewOf(Problems.id) shouldBe view
+                layout.panelOf(Problems.id)?.isOpen shouldBe true
             }
         }
 
