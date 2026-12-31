@@ -571,6 +571,16 @@ rules keep it fit for critical infrastructure:
 - **Handlers run contained, once at a time and under the roles of their action**, and a held key starts an action once.
 - **What lies over a window says so.** A dialog places a `ShortcutLayer` or a `KeyCover`, because the menu bar of macOS
   starts its actions past the focus and the layers.
+- **A menu bar gives back what it takes.** A drawn `Menubar` moves the focus to itself on Alt, F10 or a press, and calls
+  `onLeave` once the user is done, which the `MenuBar` of the navigation answers with `ShortcutRunner.requestFocus`. A
+  shortcut wins over a letter of the bar: `reservedLetters` keeps the letters of every shortcut with Alt from the menus,
+  and Alt opens the bar only when no other key and no button of the mouse was pressed meanwhile. What stands beside a
+  `ShortcutHost` and still acts in its window lies in a `ShortcutHostContent`.
+- **A text field answers for itself.** A menu cuts, copies, pastes and undoes through `FocusScopeState.edit`, which asks
+  the field what it offers: a field that hides its text gives nothing away, one that is only read changes nothing, and
+  every change stays in its undo history. No component sends keys to itself or reads the clipboard for that. A field
+  passes its state to `Modifier.textInput(state)`, or a menu offers no undo in it. The menu bar of macOS shows no keys
+  for the `EditActions`, because the field and the menu would both take them.
 - **The focus never goes dead.** A window, a page, a dialog and a `ShortcutScope` are a `focusScope`, which takes the
   focus when its focused element disappears or is disabled. A focusable component carries `focusAnchor()` in front of
   the modifier that makes it focusable, so that a scope can return to it; no component requests the focus for itself

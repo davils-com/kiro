@@ -23,15 +23,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Workspaces in `kiro-application-addon-navigation`.** `workspace { }` of a window kind opens the pages of a window as
   tabs, each with a back and forward of its own, and `tool { }` of a destination makes it a tool window with an icon, a
   badge and actions. `WorkspaceArea` draws it in a shell, a tab moves to a window of its own and back without losing its
-  state, `WorkspaceActions` are its shortcuts, and a `WorkspaceStore` keeps the layout. `ViewActions` puts the actions
-  of a tool window in a window of its own into the title bar, for a `workspace { isActionRowShown = false }`. Pages that
-  are missing keep their place until an addon brings them, and `culpritOf` and `fail` of `Workspace` end one view after
-  a failure, not the window. The pages of a tool window change at once, since the tool window itself slides open;
-  `workspace { isToolAnimated = true }` gives them the transition of a tab.
+  state, `WorkspaceActions` are its shortcuts, each handled while there is something to do, and a `WorkspaceStore` keeps
+  the layout. `ViewActions` puts the actions of a tool window in a window of its own into the title bar, for a
+  `workspace { isActionRowShown = false }`. Pages that are missing keep their place until an addon brings them, and
+  `culpritOf` and `fail` of `Workspace` end one view after a failure, not the window. The pages of a tool window change
+  at once, since the tool window itself slides open; `workspace { isToolAnimated = true }` gives them the transition of
+  a tab.
+- **A menu bar for every window.** `menuBar(key)` of the description of the desktop, or `menuBar` of `Windows`, turns a
+  menu into the menu bar of the system on macOS and draws it in the title bar elsewhere. `isShown` names the windows it is
+  drawn in, and the shortcuts of its menu work in every window.
+- **A menubar that behaves like one of the system.** `Menubar` and `WindowMenubar` take a `MenubarState` and
+  `MenubarOptions`: `Modifier.menubarKeys` opens the bar with Alt and F10, each menu gets a letter that is underlined
+  while Alt is held or the keyboard is in the bar, `collapse` turns the menus into one button where there is no room, and `onLeave` tells when the
+  user is done. The letters, the button and the keys can each be turned off or changed.
+- **Menus with states in `kiro-application-addon-navigation`.** `isEnabled` disables an `item` or an `action` at its
+  place, `toggle` and `choice` mark it, `command` starts what handles a shortcut in the window, `entries` follows a list
+  and `section` is a named place for other addons. Each state is a `LiveValue`. Every menu widget shows them, and a
+  state that fails disables only its entry.
+- **`menuOrder` of the navigation** sorts what the addons add to a menu by their id with `MenuOrder.ById`, so that a menu
+  looks the same after an addon was installed anew. `MenuOrder.Installed` keeps the order of the installation.
+- **The slot `menu` of a `TitleBarScope`** gives its content the room the other slots leave, but keeps `titleMinWidth` of
+  the `TitleBarStyle` for the title. Its `menuGap` sets the menus apart from what follows them.
+- **Undo, cut, copy and paste from a menu.** `FocusScopeState.canEdit` and `edit` act on the text field that had the
+  focus last and give it back, and `EditActions` and `EditShortcuts` of `kiro-application-addon-shortcut` bring them to
+  menus. A field that hides its text gives nothing away.
 - **`rememberShortcutRunner()` in `kiro-application-addon-shortcut`** lists the actions that can be started from where the
-  focus is and runs them without their keys, for a command palette.
+  focus is and runs them without their keys, for a command palette. With `isFollowing` it goes along with the focus,
+  `canRun` tells whether something handles an action, and `requestFocus` gives the focus back to the window.
 - **`ShortcutHostState` and `Modifier.shortcutKeys`** hand the keys of an element beside a `ShortcutHost` to it, for what
-  belongs to the window but lies outside its content. `ShortcutHost`, `NavigationInput` and `WindowContent` take it.
+  belongs to the window but lies outside its content. `ShortcutHost`, `NavigationInput` and `WindowContent` take it. In a
+  `ShortcutHostContent` such an element also reads the keymap of the host and starts its actions.
 - **`isFocusedOnOpen` of `WindowOptions`** opens a window without taking the keyboard from the one the user works in.
 - **The `Autostart` addon in `kiro-application-addon-autostart`**, on the JVM only, which starts a desktop application
   at the login of the user. `AutostartControl` tells the `state` and keeps the wish of the user with `enable` and
@@ -48,6 +69,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   place of the menu, at most ten hits by default, each with its path and the characters that match, and are moved
   through and taken with the keyboard. `SidebarSearchOptions` changes the limit, the filter and the texts, and while the
   sidebar is collapsed to its icons a button opens it for the search.
+- **`SidebarHeaderRow`** holds a small part before a wide one in the header of a sidebar, such as a `SidebarTrigger` before
+  the field of the search. In a sidebar collapsed to its icons they stand below each other and the small part stays where
+  it is.
 - **The junctions of a `ResizablePanelGroup` snap together.** One that is released or clicked within
   `ResizableStyle.snapDistance` of another one on the same handle joins it, and one junction then moves all three
   handles. Both light up while a release would join them. Dragging one of the opposite handles or a double click takes
@@ -807,6 +831,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** `MenuNode` has the new kind `Command`, and `MenuNode.Action` says with `isEnabled`, `mark` and `isOn` how
+  it stands. A `when` over the nodes of a menu needs the new branch.
+- **Breaking:** `MenuBar` takes its variant through `menuBarStyle(variant)`, since `state` and `options` came in.
+- **Breaking:** `Modifier.textInput()` takes the state of the field, `null` by default, and `TitleBarScope` has the slot
+  `menu`.
 - **The `Command` palette and the `Combobox` find entries without regard to accents**, such as `Größe` for `grosse`, and
   a part of several words that starts at a word counts as the start of a word.
 - **The light theme sets its soft areas and its subtle texts apart from the background.** `fill.faint`, `fill.soft`,
@@ -981,6 +1010,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A submenu that a key opened marks its first entry**, as the menus of the systems do, so that Enter picks it at once.
 - **A scrollbar at the edge of a window that Kiro frames can be grabbed.** The edge that resizes the window lay over
   most of it and took the press. It now leaves the scrollbar all but its outermost 3 dp, which the new
   `ChromeWindowStyle.minimumResizeThickness` changes, and still resizes with its full thickness everywhere else.

@@ -375,7 +375,7 @@ fun main() {
         ApplicationMenu(onQuitRequest = { request -> request.confirm() })
         Tray(icon = TrayIcon(light = logo), tooltip = "Studio", menu = { item("Quit", onClick = ::exitApplication) })
         ChromeWindow(onCloseRequest = ::exitApplication, title = "Studio", titleBar = {
-            start { WindowMenubar { menu("File") { item("Open…", onClick = {}) } } }
+            menu { WindowMenubar { menu("File") { item("Open…", onClick = {}) } } }
             center { WindowTitle("Studio") }
             end { NotificationBell(count = 3, onClick = {}) }
         }) {
@@ -387,6 +387,9 @@ fun main() {
 
 The window keeps the native frame where the JetBrains Runtime offers it and draws its own frame elsewhere; its title
 stays in the middle of the window. A `WindowMenubar` with `MenubarVariant.Plain` lies in the title bar without a border.
+The `menu` slot gives it what the other slots leave, and with `MenubarCollapse.WhenNarrow` it becomes one button there
+before it takes the room of the title. `Modifier.menubarKeys(state)` opens it with Alt and F10 and shows the letter of
+each menu while Alt is held.
 `SplitSplash`, `CenteredSplash` and `HeroSplash` show the start of an application in a `SplashWindow`. An application
 described with `kiro { }` gets all of it from the addons `Navigation` and `Desktop` below, without a composition of its
 own.
@@ -604,11 +607,21 @@ menu(Primary) {
 - **Groups of one level with the same `id` are one group**, whoever adds them; the first one gives the label and the
   icon.
 - **A group appears once enough belongs together.** Below its `minimum` its entries take its place, on every level.
+- **An entry has a state.** `isEnabled` of an `action` disables it at its place, `toggle` and `choice` mark it, and each
+  state is a `StateFlow` per window. A state that fails disables only its entry.
+- **`command(action)` starts what handles the shortcut in the window right now** and is disabled while nothing does. With
+  the `EditActions` the menu Edit works on the text field the user came from.
+- **`entries` follows a list**, such as the documents that were opened last, and shows at most 64 of it unless told.
+- **`section(id)` is a named place** that other addons add to, between two separators.
+- **A menu becomes the menu bar of the application** with `desktop { menuBar(Primary) }` in `ui { }`: the one of the
+  system on macOS, and one in the title bar elsewhere, in the windows `isShown` names. A kind of window that names its
+  menus names that one too.
 - **`MenuSidebar` with `MenuSidebarGroups.Collapsible` shows them as dropdowns** in dropdowns, open at first unless
   `isInitiallyOpen` says otherwise. `MenuBreadcrumb` shows where the active page stands, and each step opens the entries
   next to it.
 - **A sidebar can be searched** with `SidebarSearchField` in its header and `SidebarSearchHits` in place of the menu, by
   what an application declares as a `SidebarSearchHit`: ten hits by default, found without regard to case and accents.
+  `SidebarHeaderRow` puts a `SidebarTrigger` before the field, which stays there while the sidebar shows only its icons.
 - **A sidebar can be resized** with `isResizable`. The user drags its inner edge or moves it with the arrow keys, a double
   click returns to the width of the style, and far below the least width the sidebar collapses. `SidebarState.width` is
   what an application keeps to give the sidebar the same width at the next start.
@@ -763,7 +776,8 @@ ShortcutScope(Editor) {
   `shortcutTextOf` the keys of an action for a tooltip. `rememberShortcutRunner()` lists the actions that can be started
   right now and runs them without their keys, for a command palette.
 - **The title bar belongs to the window.** Its buttons lie beside the content, and the shortcuts of the window work while
-  one of them has the focus. Another element beside a `ShortcutHost` gets there with `Modifier.shortcutKeys(state)`.
+  one of them has the focus. Another element beside a `ShortcutHost` gets there with `Modifier.shortcutKeys(state)`, and
+  in a `ShortcutHostContent` it also sees and starts the actions of the window.
 
 The navigation brings its own actions, such as `navigation.back` and F6 between the regions of a window, and the
 entries of its menus, which always show the keys that work now.
