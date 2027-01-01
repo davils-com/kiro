@@ -17,10 +17,9 @@
 package com.davils.kiro.application.addon.navigation.ui.internal
 
 import com.davils.kaddon.core.addon.AddonSetup
-import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.addon.navigation.NavigationConfiguration
 import com.davils.kiro.application.addon.navigation.Router
-import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
+import com.davils.kiro.application.addon.navigation.internal.KeptState
 import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.window.WindowPlatform
 import com.davils.kiro.application.core.ui.ApplicationInterface
@@ -31,6 +30,6 @@ internal interface InterfacePlatform {
     fun present(
         setup: AddonSetup<NavigationConfiguration, Router>,
         configuration: InterfaceConfiguration,
-        appearances: Extensions<AppearanceState>,
+        kept: KeptState,
     ): ApplicationInterface
 }

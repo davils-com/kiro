@@ -34,9 +34,15 @@ internal class ChildPlaces(private val screens: ScreenApi) {
         }
         return remember(window, chrome) {
             chromes[window.id] = chrome
+            if (!isRestored) resize(window = window, chrome = chrome)
             if (!isRestored) place(window = window, chrome = chrome)
             chrome
         }
+    }
+
+    private fun resize(window: WindowHandle, chrome: ChromeWindowState) {
+        val geometry = window.geometry.value?.takeIf { window.isSizeOnly } ?: return
+        chrome.resizeTo(layout = layoutOf(geometry), screens = screens.screens(), isFitted = window.kind.isFitted)
     }
 
     private fun place(window: WindowHandle, chrome: ChromeWindowState) {

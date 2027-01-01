@@ -30,6 +30,10 @@ import com.davils.kiro.ui.core.accessibility.Contrast
  *   within [INTERFACE_SCALES].
  * @property contrast how strongly the colors are set apart.
  * @property motion how much moves.
+ * @property lightTheme the id of the theme for the light appearance, as the catalog of the themes
+ * knows it, or `null` for the light one of Kiro.
+ * @property darkTheme the id of the theme for the dark appearance, or `null` for the dark one of Kiro.
+ * @property areOwnThemesAllowed whether themes of the user count; an administrator can forbid them.
  * @throws IllegalArgumentException if [textScale] lies outside of [TEXT_SCALES] or [interfaceScale] outside of
  *   [INTERFACE_SCALES].
  * @since 1.0.0
@@ -41,6 +45,9 @@ public class Appearance(
     public val interfaceScale: Float = 1f,
     public val contrast: ContrastMode = ContrastMode.System,
     public val motion: MotionMode = MotionMode.System,
+    public val lightTheme: String? = null,
+    public val darkTheme: String? = null,
+    public val areOwnThemesAllowed: Boolean = true,
 ) {
     init {
         require(textScale in TEXT_SCALES) { "The scale of the texts must lie within $TEXT_SCALES" }
@@ -57,6 +64,9 @@ public class Appearance(
      * @param interfaceScale the new value of [interfaceScale].
      * @param contrast the new value of [contrast].
      * @param motion the new value of [motion].
+     * @param lightTheme the new value of [lightTheme].
+     * @param darkTheme the new value of [darkTheme].
+     * @param areOwnThemesAllowed the new value of [areOwnThemesAllowed].
      * @return the copy.
      * @since 1.0.0
      */
@@ -66,12 +76,18 @@ public class Appearance(
         interfaceScale: Float = this.interfaceScale,
         contrast: ContrastMode = this.contrast,
         motion: MotionMode = this.motion,
+        lightTheme: String? = this.lightTheme,
+        darkTheme: String? = this.darkTheme,
+        areOwnThemesAllowed: Boolean = this.areOwnThemesAllowed,
     ): Appearance = Appearance(
         mode = mode,
         textScale = textScale,
         interfaceScale = interfaceScale,
         contrast = contrast,
         motion = motion,
+        lightTheme = lightTheme,
+        darkTheme = darkTheme,
+        areOwnThemesAllowed = areOwnThemesAllowed,
     )
 
     /**
@@ -85,6 +101,18 @@ public class Appearance(
         ColorMode.System -> isSystemDark
         ColorMode.Light -> false
         ColorMode.Dark -> true
+    }
+
+    /**
+     * Returns the id of the theme for one of the two appearances.
+     *
+     * @param isDark whether the dark appearance shows.
+     * @return the id, or `null` for the theme of Kiro.
+     * @since 1.0.0
+     */
+    public fun theme(isDark: Boolean): String? = when (isDark) {
+        true -> darkTheme
+        false -> lightTheme
     }
 
     /**
@@ -120,9 +148,21 @@ public class Appearance(
         "textScale=$textScale, " +
         "interfaceScale=$interfaceScale, " +
         "contrast=$contrast, " +
-        "motion=$motion)"
+        "motion=$motion, " +
+        "lightTheme=${lightTheme ?: "none"}, " +
+        "darkTheme=${darkTheme ?: "none"}, " +
+        "areOwnThemesAllowed=$areOwnThemesAllowed)"
 
-    private fun values(): List<Any> = listOf(mode, textScale, interfaceScale, contrast, motion)
+    private fun values(): List<Any?> = listOf(
+        mode,
+        textScale,
+        interfaceScale,
+        contrast,
+        motion,
+        lightTheme,
+        darkTheme,
+        areOwnThemesAllowed,
+    )
 
     /**
      * Holds the bounds.

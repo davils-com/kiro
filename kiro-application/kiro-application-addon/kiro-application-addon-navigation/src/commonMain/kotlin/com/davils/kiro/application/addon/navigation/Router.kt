@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.state.NavigationSnapshot
+import com.davils.kiro.application.addon.navigation.theme.ThemeCatalog
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.kiro.application.addon.shortcut.keymap.Keymap
@@ -57,6 +58,14 @@ public interface Router {
      * @since 1.0.0
      */
     public val appearance: AppearanceState
+
+    /**
+     * The themes the appearance can name, with those of the user; kept by the addon that extends [ThemeStores], or
+     * until the application ends without one.
+     *
+     * @since 1.0.0
+     */
+    public val themes: ThemeCatalog
 
     /**
      * The destinations the router knows now: those of its configuration and those other addons contribute, live as

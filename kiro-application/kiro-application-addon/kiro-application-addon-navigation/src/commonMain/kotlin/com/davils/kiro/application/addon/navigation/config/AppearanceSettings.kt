@@ -20,6 +20,7 @@ import com.davils.kiro.application.addon.navigation.appearance.Appearance
 import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kiro.application.addon.navigation.appearance.ContrastMode
 import com.davils.kiro.application.addon.navigation.appearance.MotionMode
+import com.davils.kiro.application.addon.navigation.theme.ThemeEntry
 import com.davils.konfig.core.ConfigDefinition
 import com.davils.konfig.core.configuration
 import com.davils.konfig.core.policy.OnUnknown
@@ -27,11 +28,17 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * The configuration `appearance` of konfig, version 1: the [AppearanceSettings] in `appearance.yaml`.
+ * The configuration `appearance` of konfig, version 2: the [AppearanceSettings] in `appearance.yaml`. Version 1 knew no
+ * themes; its text is one of version 2 as it is.
  *
  * @since 1.0.0
  */
 public val appearanceConfiguration: ConfigDefinition<AppearanceSettings> = configuration("appearance") {
+    version = 2
+    migration(from = 1) {
+        up { }
+        down { }
+    }
     policies { onUnknown = OnUnknown.Fail }
     validation { settings ->
         if (settings.textScale !in Appearance.TEXT_SCALES) {
@@ -40,8 +47,12 @@ public val appearanceConfiguration: ConfigDefinition<AppearanceSettings> = confi
         if (settings.interfaceScale !in Appearance.INTERFACE_SCALES) {
             fail(settings::interfaceScale, "must lie within ${Appearance.INTERFACE_SCALES}")
         }
+        if (!isThemeId(settings.lightTheme)) fail(settings::lightTheme, "must be the id of a theme")
+        if (!isThemeId(settings.darkTheme)) fail(settings::darkTheme, "must be the id of a theme")
     }
 }
+
+private fun isThemeId(id: String?): Boolean = id == null || ThemeEntry.isIdValid(id)
 
 /**
  * The appearance of an application as a text holds it.
@@ -51,6 +62,9 @@ public val appearanceConfiguration: ConfigDefinition<AppearanceSettings> = confi
  * @property interfaceScale the size of everything, the texts among it, as a multiple of its normal size.
  * @property contrast `system`, `standard` or `high`.
  * @property motion `system`, `reduced` or `full`.
+ * @property lightTheme the id of the theme for the light appearance, or `null` for the light one of Kiro.
+ * @property darkTheme the id of the theme for the dark appearance, or `null` for the dark one of Kiro.
+ * @property areOwnThemesAllowed whether themes of the user count.
  * @since 1.0.0
  */
 @Serializable
@@ -60,6 +74,10 @@ public class AppearanceSettings(
     public val interfaceScale: Float = 1f,
     public val contrast: Contrast = Contrast.System,
     public val motion: Motion = Motion.System,
+    public val lightTheme: String? = null,
+    public val darkTheme: String? = null,
+    @SerialName("ownThemes")
+    public val areOwnThemesAllowed: Boolean = true,
 ) {
     override fun equals(other: Any?): Boolean = other is AppearanceSettings && values() == other.values()
 
@@ -70,7 +88,10 @@ public class AppearanceSettings(
         "textScale=$textScale, " +
         "interfaceScale=$interfaceScale, " +
         "contrast=$contrast, " +
-        "motion=$motion)"
+        "motion=$motion, " +
+        "lightTheme=${lightTheme ?: "none"}, " +
+        "darkTheme=${darkTheme ?: "none"}, " +
+        "areOwnThemesAllowed=$areOwnThemesAllowed)"
 
     internal fun appearance(): Appearance = Appearance(
         mode = mode.color,
@@ -78,9 +99,21 @@ public class AppearanceSettings(
         interfaceScale = interfaceScale,
         contrast = contrast.mode,
         motion = motion.mode,
+        lightTheme = lightTheme,
+        darkTheme = darkTheme,
+        areOwnThemesAllowed = areOwnThemesAllowed,
     )
 
-    private fun values(): List<Any> = listOf(mode, textScale, interfaceScale, contrast, motion)
+    private fun values(): List<Any?> = listOf(
+        mode,
+        textScale,
+        interfaceScale,
+        contrast,
+        motion,
+        lightTheme,
+        darkTheme,
+        areOwnThemesAllowed,
+    )
 
     /**
      * The colour mode as a text holds it.
@@ -188,6 +221,9 @@ public class AppearanceSettings(
             interfaceScale = appearance.interfaceScale,
             contrast = Contrast.entries.first { contrast -> contrast.mode == appearance.contrast },
             motion = Motion.entries.first { motion -> motion.mode == appearance.motion },
+            lightTheme = appearance.lightTheme,
+            darkTheme = appearance.darkTheme,
+            areOwnThemesAllowed = appearance.areOwnThemesAllowed,
         )
     }
 }

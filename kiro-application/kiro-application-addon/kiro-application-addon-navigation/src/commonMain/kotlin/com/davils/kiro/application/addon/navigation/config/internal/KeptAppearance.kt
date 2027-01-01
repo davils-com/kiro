@@ -42,6 +42,8 @@ private fun enforcementOf(config: Config<AppearanceSettings>): AppearanceEnforce
         isInterfaceScaleEnforced = isEnforced("interfaceScale"),
         isContrastEnforced = isEnforced("contrast"),
         isMotionEnforced = isEnforced("motion"),
+        isLightThemeEnforced = isEnforced("lightTheme"),
+        isDarkThemeEnforced = isEnforced("darkTheme"),
     )
 }
 
@@ -49,8 +51,11 @@ internal class KeptAppearance(defaults: Appearance) : AppearanceState {
     private val current: MutableStateFlow<Appearance> = MutableStateFlow(defaults)
     private val enforced: MutableStateFlow<AppearanceEnforcement> = MutableStateFlow(AppearanceEnforcement())
     private val kept: MutableStateFlow<Config<AppearanceSettings>?> = MutableStateFlow(null)
+    private val read: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
     override val value: StateFlow<Appearance> = current.asStateFlow()
+
+    override val settled: StateFlow<Boolean> = read.asStateFlow()
 
     override val enforcement: StateFlow<AppearanceEnforcement> = enforced.asStateFlow()
 
@@ -60,6 +65,7 @@ internal class KeptAppearance(defaults: Appearance) : AppearanceState {
             config.follow { settings ->
                 current.value = settings.appearance()
                 enforced.value = enforcementOf(config)
+                read.value = true
             }
         }
     }

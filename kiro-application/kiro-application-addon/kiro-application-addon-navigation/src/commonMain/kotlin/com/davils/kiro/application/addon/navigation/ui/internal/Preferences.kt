@@ -22,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
+import com.davils.kiro.application.addon.navigation.theme.internal.ThemeShelf
 import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
@@ -31,6 +32,8 @@ import com.davils.kore.core.failure.isolated
 import com.davils.kore.kheck.LogLevel
 import com.davils.kore.kheck.Logger
 import com.davils.kore.kheck.log
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 
 private const val LOGGER: String = "kiro.navigation"
@@ -41,16 +44,27 @@ private fun Logger.unknown() {
     }
 }
 
+private fun answersOf(source: PreferenceSource, logger: Logger): Flow<Answer> {
+    val answers = source.watch().map(::Answer)
+    return answers.onEach { answer -> if (answer.preferences == null) logger.unknown() }
+}
+
 internal expect fun systemPreferences(): PreferenceSource
 
 @Composable
 internal fun InterfaceConfiguration.Preferred(
     appearance: Appearance,
+    themes: ThemeShelf,
     logger: Logger,
-    content: @Composable (Theme) -> Unit,
+    content: @Composable (theme: Theme, isAnswered: Boolean) -> Unit,
 ) {
-    val watched = remember(preferences) { preferences.watch().onEach { found -> if (found == null) logger.unknown() } }
-    val system by watched.collectAsState(initial = null)
-    val found = appearance.over(system ?: AccessibilityPreferences())
-    CompositionLocalProvider(LocalAccessibilityPreferences provides found) { content(themeFor(appearance)) }
+    val watched = remember(preferences) { answersOf(preferences, logger) }
+    val answer by watched.collectAsState(initial = null)
+    val found = appearance.over(answer?.preferences ?: AccessibilityPreferences())
+    CompositionLocalProvider(
+        LocalAccessibilityPreferences provides found,
+        LocalThemes provides themes.shown(appearance),
+    ) {
+        content(themeFor(appearance), answer != null)
+    }
 }

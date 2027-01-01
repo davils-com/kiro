@@ -106,6 +106,58 @@ class DesktopRunTest : FunSpec({
             }
         }
 
+        test("opens a settled start screen once the kept appearance is read and keeps that look") {
+            val gate = CompletableDeferred<Unit>()
+            val splash = Splash(look = StartLook.Settled(patience = SHORTEST))
+            val kept = KeptMode(isRead = false)
+            stageUiTest(
+                describe = {
+                    addons = {
+                        install(gateAddon(gate))
+                        install(appearanceAddon(kept))
+                        install(splashAddon(splash))
+                    }
+                },
+            ) {
+                val _ = kept.change { shown -> shown.copy(mode = ColorMode.Light) }
+                waitForIdle()
+                splash.start shouldBe null
+                kept.read(ColorMode.Dark)
+                waitFor(SPLASH)
+                val _ = kept.change { shown -> shown.copy(mode = ColorMode.Light) }
+                waitForIdle()
+                gate.complete(Unit) shouldBe true
+                waitForGone(SPLASH)
+                splash.shown.distinct() shouldBe listOf(true)
+            }
+        }
+
+        test("opens a settled start screen when its patience ends before the appearance is read") {
+            val gate = CompletableDeferred<Unit>()
+            val splash = Splash(look = StartLook.Settled(patience = 1.seconds))
+            val kept = KeptMode(isRead = false)
+            stageUiTest(
+                describe = {
+                    addons = {
+                        install(gateAddon(gate))
+                        install(appearanceAddon(kept))
+                        install(splashAddon(splash))
+                    }
+                },
+            ) {
+                val _ = kept.change { shown -> shown.copy(mode = ColorMode.Light) }
+                waitForIdle()
+                splash.start shouldBe null
+                mainClock.advanceTimeBy(SECOND)
+                waitFor(SPLASH)
+                kept.read(ColorMode.Dark)
+                waitForIdle()
+                splash.shown.distinct() shouldBe listOf(false)
+                gate.complete(Unit) shouldBe true
+                waitForGone(SPLASH)
+            }
+        }
+
         test("prepares its windows hidden behind the start screen and shows them once they are ready") {
             val splash = Splash()
             stageUiTest(describe = { addons = { install(splashAddon(splash)) } }) { stage ->

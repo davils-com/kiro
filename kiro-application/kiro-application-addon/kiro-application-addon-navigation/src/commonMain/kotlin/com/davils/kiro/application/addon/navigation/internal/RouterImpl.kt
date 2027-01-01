@@ -44,6 +44,8 @@ import com.davils.kiro.application.addon.navigation.stack.internal.Timing
 import com.davils.kiro.application.addon.navigation.state.NavigationSnapshot
 import com.davils.kiro.application.addon.navigation.state.SnapshotStore
 import com.davils.kiro.application.addon.navigation.state.internal.Snapshots
+import com.davils.kiro.application.addon.navigation.theme.ThemeCatalog
+import com.davils.kiro.application.addon.navigation.theme.internal.FollowedThemes
 import com.davils.kiro.application.addon.navigation.window.WindowExchange
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowId
@@ -120,6 +122,7 @@ internal class RouterImpl(
 
     private val storing: Patience = Patience()
     private val followed: FollowedAppearance = FollowedAppearance(kept.appearances)
+    private val followedThemes: FollowedThemes = FollowedThemes(shelf = kept.themes, appearance = followed)
 
     private val store: SnapshotStore? get() = kept.store ?: configuration.store
 
@@ -134,6 +137,8 @@ internal class RouterImpl(
     override val keymap: Keymap? get() = keys.current
 
     override val appearance: AppearanceState = followed
+
+    override val themes: ThemeCatalog = followedThemes
 
     override val destinations: StateFlow<List<Destination<*, *>>> = catalog.destinations
 
@@ -165,6 +170,7 @@ internal class RouterImpl(
             }
         }
         val _ = scope.launch { followed.follow() }
+        val _ = scope.launch { followedThemes.follow() }
     }
 
     fun bind() {

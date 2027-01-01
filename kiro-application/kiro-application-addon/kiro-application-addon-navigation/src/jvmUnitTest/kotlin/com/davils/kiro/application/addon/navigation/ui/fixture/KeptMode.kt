@@ -19,19 +19,29 @@ package com.davils.kiro.application.addon.navigation.ui.fixture
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceEnforcement
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
+import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 
-internal class KeptMode : AppearanceState {
+internal class KeptMode(isRead: Boolean = true) : AppearanceState {
     private val current: MutableStateFlow<Appearance> = MutableStateFlow(Appearance())
 
+    private val read: MutableStateFlow<Boolean> = MutableStateFlow(isRead)
+
     override val value: StateFlow<Appearance> get() = current
+
+    override val settled: StateFlow<Boolean> get() = read
 
     override val enforcement: StateFlow<AppearanceEnforcement> = MutableStateFlow(AppearanceEnforcement())
 
     override suspend fun change(transform: (Appearance) -> Appearance): Boolean {
         current.update(transform)
         return true
+    }
+
+    fun read(mode: ColorMode) {
+        current.update { shown -> shown.copy(mode = mode) }
+        read.value = true
     }
 }

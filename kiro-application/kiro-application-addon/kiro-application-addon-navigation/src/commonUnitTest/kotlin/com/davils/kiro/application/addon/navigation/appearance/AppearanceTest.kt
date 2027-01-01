@@ -22,6 +22,8 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.core.accessibility.SystemPalette
+import com.davils.kiro.ui.core.scheme.BaseColor
+import com.davils.kiro.ui.core.scheme.ColorScheme
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -75,12 +77,14 @@ class AppearanceTest : FunSpec({
             appearance shouldBe Appearance().copy(mode = ColorMode.Dark, contrast = ContrastMode.High)
             appearance.hashCode() shouldBe Appearance(ColorMode.Dark, contrast = ContrastMode.High).hashCode()
             "$appearance" shouldBe
-                "Appearance(mode=Dark, textScale=1.0, interfaceScale=1.0, contrast=High, motion=System)"
+                "Appearance(mode=Dark, textScale=1.0, interfaceScale=1.0, contrast=High, motion=System, " +
+                "lightTheme=none, darkTheme=none, areOwnThemesAllowed=true)"
             val enforced = AppearanceEnforcement(isMotionEnforced = true)
             enforced shouldNotBe AppearanceEnforcement()
             enforced.hashCode() shouldBe AppearanceEnforcement(isMotionEnforced = true).hashCode()
             "$enforced" shouldBe "AppearanceEnforcement(isModeEnforced=false, isTextScaleEnforced=false, " +
-                "isInterfaceScaleEnforced=false, isContrastEnforced=false, isMotionEnforced=true)"
+                "isInterfaceScaleEnforced=false, isContrastEnforced=false, isMotionEnforced=true, " +
+                "isLightThemeEnforced=false, isDarkThemeEnforced=false)"
         }
     }
 
@@ -91,6 +95,22 @@ class AppearanceTest : FunSpec({
             themeOf(isDark = true, preferences = strong) shouldBe Theme.highContrast(isDark = true)
             themeOf(isDark = true, preferences = AccessibilityPreferences()) shouldBe Theme.dark()
             themeOf(isDark = false, preferences = AccessibilityPreferences()) shouldBe Theme.light()
+        }
+
+        test("takes the colors of a chosen theme unless the person asks for a strong contrast") {
+            val scheme = ColorScheme(name = "Meadow", isDark = true, base = mapOf(BaseColor.Accent to Color.Green))
+            val plain = AccessibilityPreferences()
+            themeOf(isDark = true, preferences = plain, scheme = scheme).colors.accent.solid shouldBe Color.Green
+            val strong = AccessibilityPreferences(contrast = Contrast.High)
+            val shown = themeOf(isDark = true, preferences = strong, scheme = scheme)
+            shown shouldBe Theme.highContrast(isDark = true)
+        }
+
+        test("is named for each of the two appearances") {
+            val appearance = Appearance(lightTheme = "day", darkTheme = "night")
+            appearance.theme(isDark = false) shouldBe "day"
+            appearance.theme(isDark = true) shouldBe "night"
+            Appearance().theme(isDark = true) shouldBe null
         }
     }
 })

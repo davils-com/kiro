@@ -230,6 +230,20 @@ final enum class com.davils.kiro.application.addon.navigation.state/SnapshotRefu
     final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.state/SnapshotRefusal> // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal.values|values#static(){}[0]
 }
 
+final enum class com.davils.kiro.application.addon.navigation.theme/ThemeOrigin : kotlin/Enum<com.davils.kiro.application.addon.navigation.theme/ThemeOrigin> { // com.davils.kiro.application.addon.navigation.theme/ThemeOrigin|null[0]
+    enum entry Application // com.davils.kiro.application.addon.navigation.theme/ThemeOrigin.Application|null[0]
+    enum entry Kiro // com.davils.kiro.application.addon.navigation.theme/ThemeOrigin.Kiro|null[0]
+    enum entry Policy // com.davils.kiro.application.addon.navigation.theme/ThemeOrigin.Policy|null[0]
+    enum entry System // com.davils.kiro.application.addon.navigation.theme/ThemeOrigin.System|null[0]
+    enum entry User // com.davils.kiro.application.addon.navigation.theme/ThemeOrigin.User|null[0]
+
+    final val entries // com.davils.kiro.application.addon.navigation.theme/ThemeOrigin.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.navigation.theme/ThemeOrigin> // com.davils.kiro.application.addon.navigation.theme/ThemeOrigin.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.navigation.theme/ThemeOrigin // com.davils.kiro.application.addon.navigation.theme/ThemeOrigin.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.theme/ThemeOrigin> // com.davils.kiro.application.addon.navigation.theme/ThemeOrigin.values|values#static(){}[0]
+}
+
 final enum class com.davils.kiro.application.addon.navigation.widget/MenuSidebarGroups : kotlin/Enum<com.davils.kiro.application.addon.navigation.widget/MenuSidebarGroups> { // com.davils.kiro.application.addon.navigation.widget/MenuSidebarGroups|null[0]
     enum entry Collapsible // com.davils.kiro.application.addon.navigation.widget/MenuSidebarGroups.Collapsible|null[0]
     enum entry Labelled // com.davils.kiro.application.addon.navigation.widget/MenuSidebarGroups.Labelled|null[0]
@@ -279,6 +293,7 @@ final enum class com.davils.kiro.application.addon.navigation.window/WindowMemor
     enum entry Automatic // com.davils.kiro.application.addon.navigation.window/WindowMemory.Automatic|null[0]
     enum entry Forget // com.davils.kiro.application.addon.navigation.window/WindowMemory.Forget|null[0]
     enum entry Keep // com.davils.kiro.application.addon.navigation.window/WindowMemory.Keep|null[0]
+    enum entry Size // com.davils.kiro.application.addon.navigation.window/WindowMemory.Size|null[0]
 
     final val entries // com.davils.kiro.application.addon.navigation.window/WindowMemory.entries|#static{}entries[0]
         final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.navigation.window/WindowMemory> // com.davils.kiro.application.addon.navigation.window/WindowMemory.entries.<get-entries>|<get-entries>#static(){}[0]
@@ -487,6 +502,8 @@ abstract interface com.davils.kiro.application.addon.navigation.appearance/Appea
         abstract fun <get-enforcement>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement> // com.davils.kiro.application.addon.navigation.appearance/AppearanceState.enforcement.<get-enforcement>|<get-enforcement>(){}[0]
     abstract val value // com.davils.kiro.application.addon.navigation.appearance/AppearanceState.value|{}value[0]
         abstract fun <get-value>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.navigation.appearance/Appearance> // com.davils.kiro.application.addon.navigation.appearance/AppearanceState.value.<get-value>|<get-value>(){}[0]
+    open val settled // com.davils.kiro.application.addon.navigation.appearance/AppearanceState.settled|{}settled[0]
+        open fun <get-settled>(): kotlinx.coroutines.flow/StateFlow<kotlin/Boolean> // com.davils.kiro.application.addon.navigation.appearance/AppearanceState.settled.<get-settled>|<get-settled>(){}[0]
 
     abstract suspend fun change(kotlin/Function1<com.davils.kiro.application.addon.navigation.appearance/Appearance, com.davils.kiro.application.addon.navigation.appearance/Appearance>): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/AppearanceState.change|change(kotlin.Function1<com.davils.kiro.application.addon.navigation.appearance.Appearance,com.davils.kiro.application.addon.navigation.appearance.Appearance>){}[0]
 }
@@ -566,6 +583,24 @@ abstract interface com.davils.kiro.application.addon.navigation.state/SnapshotSt
     abstract suspend fun save(kotlin/String) // com.davils.kiro.application.addon.navigation.state/SnapshotStore.save|save(kotlin.String){}[0]
 }
 
+abstract interface com.davils.kiro.application.addon.navigation.theme/ThemeCatalog { // com.davils.kiro.application.addon.navigation.theme/ThemeCatalog|null[0]
+    abstract val all // com.davils.kiro.application.addon.navigation.theme/ThemeCatalog.all|{}all[0]
+        abstract fun <get-all>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kiro.application.addon.navigation.theme/ThemeEntry>> // com.davils.kiro.application.addon.navigation.theme/ThemeCatalog.all.<get-all>|<get-all>(){}[0]
+
+    abstract fun find(kotlin/String): com.davils.kiro.application.addon.navigation.theme/ThemeEntry? // com.davils.kiro.application.addon.navigation.theme/ThemeCatalog.find|find(kotlin.String){}[0]
+    abstract fun freeId(kotlin/String): kotlin/String // com.davils.kiro.application.addon.navigation.theme/ThemeCatalog.freeId|freeId(kotlin.String){}[0]
+    abstract suspend fun put(kotlin/String, com.davils.kiro.ui.core.scheme/ColorScheme): kotlin/Boolean // com.davils.kiro.application.addon.navigation.theme/ThemeCatalog.put|put(kotlin.String;com.davils.kiro.ui.core.scheme.ColorScheme){}[0]
+    abstract suspend fun remove(kotlin/String): kotlin/Boolean // com.davils.kiro.application.addon.navigation.theme/ThemeCatalog.remove|remove(kotlin.String){}[0]
+}
+
+abstract interface com.davils.kiro.application.addon.navigation.theme/ThemeStore { // com.davils.kiro.application.addon.navigation.theme/ThemeStore|null[0]
+    abstract val all // com.davils.kiro.application.addon.navigation.theme/ThemeStore.all|{}all[0]
+        abstract fun <get-all>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kiro.application.addon.navigation.theme/ThemeEntry>> // com.davils.kiro.application.addon.navigation.theme/ThemeStore.all.<get-all>|<get-all>(){}[0]
+
+    abstract suspend fun put(kotlin/String, com.davils.kiro.ui.core.scheme/ColorScheme): kotlin/Boolean // com.davils.kiro.application.addon.navigation.theme/ThemeStore.put|put(kotlin.String;com.davils.kiro.ui.core.scheme.ColorScheme){}[0]
+    abstract suspend fun remove(kotlin/String): kotlin/Boolean // com.davils.kiro.application.addon.navigation.theme/ThemeStore.remove|remove(kotlin.String){}[0]
+}
+
 abstract interface com.davils.kiro.application.addon.navigation.window/WindowContext { // com.davils.kiro.application.addon.navigation.window/WindowContext|null[0]
     abstract val routes // com.davils.kiro.application.addon.navigation.window/WindowContext.routes|{}routes[0]
         abstract fun <get-routes>(): kotlin.collections/List<com.davils.kiro.application.addon.navigation.route/Route> // com.davils.kiro.application.addon.navigation.window/WindowContext.routes.<get-routes>|<get-routes>(){}[0]
@@ -621,6 +656,11 @@ abstract interface com.davils.kiro.application.addon.navigation.window/WindowRou
     abstract suspend fun open(com.davils.kiro.application.addon.navigation.window/WindowKind<*>, com.davils.kiro.application.addon.navigation.route/Route? = ...): com.davils.kiro.application.addon.navigation.window/WindowOpenResult // com.davils.kiro.application.addon.navigation.window/WindowRouter.open|open(com.davils.kiro.application.addon.navigation.window.WindowKind<*>;com.davils.kiro.application.addon.navigation.route.Route?){}[0]
 }
 
+abstract interface com.davils.kiro.application.addon.navigation.window/WindowStore { // com.davils.kiro.application.addon.navigation.window/WindowStore|null[0]
+    abstract suspend fun load(): com.davils.kiro.application.addon.navigation.window/WindowGeometry? // com.davils.kiro.application.addon.navigation.window/WindowStore.load|load(){}[0]
+    abstract suspend fun save(com.davils.kiro.application.addon.navigation.window/WindowGeometry) // com.davils.kiro.application.addon.navigation.window/WindowStore.save|save(com.davils.kiro.application.addon.navigation.window.WindowGeometry){}[0]
+}
+
 abstract interface com.davils.kiro.application.addon.navigation.workspace/Workspace { // com.davils.kiro.application.addon.navigation.workspace/Workspace|null[0]
     abstract val covered // com.davils.kiro.application.addon.navigation.workspace/Workspace.covered|{}covered[0]
         abstract fun <get-covered>(): kotlinx.coroutines.flow/StateFlow<kotlin/Boolean> // com.davils.kiro.application.addon.navigation.workspace/Workspace.covered.<get-covered>|<get-covered>(){}[0]
@@ -641,9 +681,9 @@ abstract interface com.davils.kiro.application.addon.navigation.workspace/Worksp
 }
 
 abstract interface com.davils.kiro.application.addon.navigation.workspace/WorkspaceStore { // com.davils.kiro.application.addon.navigation.workspace/WorkspaceStore|null[0]
-    abstract suspend fun load(): kotlin/String? // com.davils.kiro.application.addon.navigation.workspace/WorkspaceStore.load|load(){}[0]
-    abstract suspend fun save(kotlin/String) // com.davils.kiro.application.addon.navigation.workspace/WorkspaceStore.save|save(kotlin.String){}[0]
-    open suspend fun refused(kotlin/String, com.davils.kiro.application.addon.navigation.state/SnapshotRefusal) // com.davils.kiro.application.addon.navigation.workspace/WorkspaceStore.refused|refused(kotlin.String;com.davils.kiro.application.addon.navigation.state.SnapshotRefusal){}[0]
+    abstract suspend fun load(): com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord? // com.davils.kiro.application.addon.navigation.workspace/WorkspaceStore.load|load(){}[0]
+    abstract suspend fun save(com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord) // com.davils.kiro.application.addon.navigation.workspace/WorkspaceStore.save|save(com.davils.kiro.application.addon.navigation.workspace.WorkspaceRecord){}[0]
+    open suspend fun refused(com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord, com.davils.kiro.application.addon.navigation.state/SnapshotRefusal) // com.davils.kiro.application.addon.navigation.workspace/WorkspaceStore.refused|refused(com.davils.kiro.application.addon.navigation.workspace.WorkspaceRecord;com.davils.kiro.application.addon.navigation.state.SnapshotRefusal){}[0]
 }
 
 abstract interface com.davils.kiro.application.addon.navigation.workspace/WorkspaceView { // com.davils.kiro.application.addon.navigation.workspace/WorkspaceView|null[0]
@@ -668,6 +708,8 @@ abstract interface com.davils.kiro.application.addon.navigation/Router { // com.
         abstract fun <get-keymap>(): com.davils.kiro.application.addon.shortcut.keymap/Keymap? // com.davils.kiro.application.addon.navigation/Router.keymap.<get-keymap>|<get-keymap>(){}[0]
     abstract val links // com.davils.kiro.application.addon.navigation/Router.links|{}links[0]
         abstract fun <get-links>(): com.davils.kiro.application.addon.navigation.link/Links // com.davils.kiro.application.addon.navigation/Router.links.<get-links>|<get-links>(){}[0]
+    abstract val themes // com.davils.kiro.application.addon.navigation/Router.themes|{}themes[0]
+        abstract fun <get-themes>(): com.davils.kiro.application.addon.navigation.theme/ThemeCatalog // com.davils.kiro.application.addon.navigation/Router.themes.<get-themes>|<get-themes>(){}[0]
     abstract val windows // com.davils.kiro.application.addon.navigation/Router.windows|{}windows[0]
         abstract fun <get-windows>(): com.davils.kiro.application.addon.navigation.window/WindowRouter // com.davils.kiro.application.addon.navigation/Router.windows.<get-windows>|<get-windows>(){}[0]
 
@@ -1224,6 +1266,7 @@ final class <#A: com.davils.kiro.application.core.controller/Controller> com.dav
     final fun menus(kotlin/Array<out com.davils.kiro.application.addon.navigation.menu/MenuKey>...) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.menus|menus(kotlin.Array<out|com.davils.kiro.application.addon.navigation.menu.MenuKey>...){}[0]
     final fun redirectWhen(kotlinx.coroutines.flow/StateFlow<kotlin/Boolean>, com.davils.kiro.application.addon.navigation.route/Route, kotlin/Function1<com.davils.kiro.application.addon.navigation.guard/ConditionBuilder, kotlin/Unit> = ...) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.redirectWhen|redirectWhen(kotlinx.coroutines.flow.StateFlow<kotlin.Boolean>;com.davils.kiro.application.addon.navigation.route.Route;kotlin.Function1<com.davils.kiro.application.addon.navigation.guard.ConditionBuilder,kotlin.Unit>){}[0]
     final fun start(com.davils.kiro.application.addon.navigation.route/Destination<*, *>) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.start|start(com.davils.kiro.application.addon.navigation.route.Destination<*,*>){}[0]
+    final fun store(kotlin/Function1<#A, com.davils.kiro.application.addon.navigation.window/WindowStore?>) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.store|store(kotlin.Function1<1:0,com.davils.kiro.application.addon.navigation.window.WindowStore?>){}[0]
     final fun workspace(kotlin/Function1<com.davils.kiro.application.addon.navigation.workspace/WorkspaceBuilder<#A>, kotlin/Unit> = ...) // com.davils.kiro.application.addon.navigation.window/WindowKindBuilder.workspace|workspace(kotlin.Function1<com.davils.kiro.application.addon.navigation.workspace.WorkspaceBuilder<1:0>,kotlin.Unit>){}[0]
 }
 
@@ -1313,12 +1356,18 @@ final class <#A: kotlin/Any> com.davils.kiro.application.addon.navigation.stack/
 }
 
 final class com.davils.kiro.application.addon.navigation.appearance/Appearance { // com.davils.kiro.application.addon.navigation.appearance/Appearance|null[0]
-    constructor <init>(com.davils.kiro.application.addon.navigation.appearance/ColorMode = ..., kotlin/Float = ..., kotlin/Float = ..., com.davils.kiro.application.addon.navigation.appearance/ContrastMode = ..., com.davils.kiro.application.addon.navigation.appearance/MotionMode = ...) // com.davils.kiro.application.addon.navigation.appearance/Appearance.<init>|<init>(com.davils.kiro.application.addon.navigation.appearance.ColorMode;kotlin.Float;kotlin.Float;com.davils.kiro.application.addon.navigation.appearance.ContrastMode;com.davils.kiro.application.addon.navigation.appearance.MotionMode){}[0]
+    constructor <init>(com.davils.kiro.application.addon.navigation.appearance/ColorMode = ..., kotlin/Float = ..., kotlin/Float = ..., com.davils.kiro.application.addon.navigation.appearance/ContrastMode = ..., com.davils.kiro.application.addon.navigation.appearance/MotionMode = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Boolean = ...) // com.davils.kiro.application.addon.navigation.appearance/Appearance.<init>|<init>(com.davils.kiro.application.addon.navigation.appearance.ColorMode;kotlin.Float;kotlin.Float;com.davils.kiro.application.addon.navigation.appearance.ContrastMode;com.davils.kiro.application.addon.navigation.appearance.MotionMode;kotlin.String?;kotlin.String?;kotlin.Boolean){}[0]
 
+    final val areOwnThemesAllowed // com.davils.kiro.application.addon.navigation.appearance/Appearance.areOwnThemesAllowed|{}areOwnThemesAllowed[0]
+        final fun <get-areOwnThemesAllowed>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/Appearance.areOwnThemesAllowed.<get-areOwnThemesAllowed>|<get-areOwnThemesAllowed>(){}[0]
     final val contrast // com.davils.kiro.application.addon.navigation.appearance/Appearance.contrast|{}contrast[0]
         final fun <get-contrast>(): com.davils.kiro.application.addon.navigation.appearance/ContrastMode // com.davils.kiro.application.addon.navigation.appearance/Appearance.contrast.<get-contrast>|<get-contrast>(){}[0]
+    final val darkTheme // com.davils.kiro.application.addon.navigation.appearance/Appearance.darkTheme|{}darkTheme[0]
+        final fun <get-darkTheme>(): kotlin/String? // com.davils.kiro.application.addon.navigation.appearance/Appearance.darkTheme.<get-darkTheme>|<get-darkTheme>(){}[0]
     final val interfaceScale // com.davils.kiro.application.addon.navigation.appearance/Appearance.interfaceScale|{}interfaceScale[0]
         final fun <get-interfaceScale>(): kotlin/Float // com.davils.kiro.application.addon.navigation.appearance/Appearance.interfaceScale.<get-interfaceScale>|<get-interfaceScale>(){}[0]
+    final val lightTheme // com.davils.kiro.application.addon.navigation.appearance/Appearance.lightTheme|{}lightTheme[0]
+        final fun <get-lightTheme>(): kotlin/String? // com.davils.kiro.application.addon.navigation.appearance/Appearance.lightTheme.<get-lightTheme>|<get-lightTheme>(){}[0]
     final val mode // com.davils.kiro.application.addon.navigation.appearance/Appearance.mode|{}mode[0]
         final fun <get-mode>(): com.davils.kiro.application.addon.navigation.appearance/ColorMode // com.davils.kiro.application.addon.navigation.appearance/Appearance.mode.<get-mode>|<get-mode>(){}[0]
     final val motion // com.davils.kiro.application.addon.navigation.appearance/Appearance.motion|{}motion[0]
@@ -1326,11 +1375,12 @@ final class com.davils.kiro.application.addon.navigation.appearance/Appearance {
     final val textScale // com.davils.kiro.application.addon.navigation.appearance/Appearance.textScale|{}textScale[0]
         final fun <get-textScale>(): kotlin/Float // com.davils.kiro.application.addon.navigation.appearance/Appearance.textScale.<get-textScale>|<get-textScale>(){}[0]
 
-    final fun copy(com.davils.kiro.application.addon.navigation.appearance/ColorMode = ..., kotlin/Float = ..., kotlin/Float = ..., com.davils.kiro.application.addon.navigation.appearance/ContrastMode = ..., com.davils.kiro.application.addon.navigation.appearance/MotionMode = ...): com.davils.kiro.application.addon.navigation.appearance/Appearance // com.davils.kiro.application.addon.navigation.appearance/Appearance.copy|copy(com.davils.kiro.application.addon.navigation.appearance.ColorMode;kotlin.Float;kotlin.Float;com.davils.kiro.application.addon.navigation.appearance.ContrastMode;com.davils.kiro.application.addon.navigation.appearance.MotionMode){}[0]
+    final fun copy(com.davils.kiro.application.addon.navigation.appearance/ColorMode = ..., kotlin/Float = ..., kotlin/Float = ..., com.davils.kiro.application.addon.navigation.appearance/ContrastMode = ..., com.davils.kiro.application.addon.navigation.appearance/MotionMode = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Boolean = ...): com.davils.kiro.application.addon.navigation.appearance/Appearance // com.davils.kiro.application.addon.navigation.appearance/Appearance.copy|copy(com.davils.kiro.application.addon.navigation.appearance.ColorMode;kotlin.Float;kotlin.Float;com.davils.kiro.application.addon.navigation.appearance.ContrastMode;com.davils.kiro.application.addon.navigation.appearance.MotionMode;kotlin.String?;kotlin.String?;kotlin.Boolean){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/Appearance.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.navigation.appearance/Appearance.hashCode|hashCode(){}[0]
     final fun isDark(kotlin/Boolean): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/Appearance.isDark|isDark(kotlin.Boolean){}[0]
     final fun over(com.davils.kiro.ui.core.accessibility/AccessibilityPreferences): com.davils.kiro.ui.core.accessibility/AccessibilityPreferences // com.davils.kiro.application.addon.navigation.appearance/Appearance.over|over(com.davils.kiro.ui.core.accessibility.AccessibilityPreferences){}[0]
+    final fun theme(kotlin/Boolean): kotlin/String? // com.davils.kiro.application.addon.navigation.appearance/Appearance.theme|theme(kotlin.Boolean){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.application.addon.navigation.appearance/Appearance.toString|toString(){}[0]
 
     final object Companion { // com.davils.kiro.application.addon.navigation.appearance/Appearance.Companion|null[0]
@@ -1342,12 +1392,16 @@ final class com.davils.kiro.application.addon.navigation.appearance/Appearance {
 }
 
 final class com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement { // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement|null[0]
-    constructor <init>(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    constructor <init>(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
 
     final val isContrastEnforced // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isContrastEnforced|{}isContrastEnforced[0]
         final fun <get-isContrastEnforced>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isContrastEnforced.<get-isContrastEnforced>|<get-isContrastEnforced>(){}[0]
+    final val isDarkThemeEnforced // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isDarkThemeEnforced|{}isDarkThemeEnforced[0]
+        final fun <get-isDarkThemeEnforced>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isDarkThemeEnforced.<get-isDarkThemeEnforced>|<get-isDarkThemeEnforced>(){}[0]
     final val isInterfaceScaleEnforced // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isInterfaceScaleEnforced|{}isInterfaceScaleEnforced[0]
         final fun <get-isInterfaceScaleEnforced>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isInterfaceScaleEnforced.<get-isInterfaceScaleEnforced>|<get-isInterfaceScaleEnforced>(){}[0]
+    final val isLightThemeEnforced // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isLightThemeEnforced|{}isLightThemeEnforced[0]
+        final fun <get-isLightThemeEnforced>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isLightThemeEnforced.<get-isLightThemeEnforced>|<get-isLightThemeEnforced>(){}[0]
     final val isModeEnforced // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isModeEnforced|{}isModeEnforced[0]
         final fun <get-isModeEnforced>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isModeEnforced.<get-isModeEnforced>|<get-isModeEnforced>(){}[0]
     final val isMotionEnforced // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isMotionEnforced|{}isMotionEnforced[0]
@@ -1361,12 +1415,18 @@ final class com.davils.kiro.application.addon.navigation.appearance/AppearanceEn
 }
 
 final class com.davils.kiro.application.addon.navigation.config/AppearanceSettings { // com.davils.kiro.application.addon.navigation.config/AppearanceSettings|null[0]
-    constructor <init>(com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Mode = ..., kotlin/Float = ..., kotlin/Float = ..., com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Contrast = ..., com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Motion = ...) // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.<init>|<init>(com.davils.kiro.application.addon.navigation.config.AppearanceSettings.Mode;kotlin.Float;kotlin.Float;com.davils.kiro.application.addon.navigation.config.AppearanceSettings.Contrast;com.davils.kiro.application.addon.navigation.config.AppearanceSettings.Motion){}[0]
+    constructor <init>(com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Mode = ..., kotlin/Float = ..., kotlin/Float = ..., com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Contrast = ..., com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Motion = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Boolean = ...) // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.<init>|<init>(com.davils.kiro.application.addon.navigation.config.AppearanceSettings.Mode;kotlin.Float;kotlin.Float;com.davils.kiro.application.addon.navigation.config.AppearanceSettings.Contrast;com.davils.kiro.application.addon.navigation.config.AppearanceSettings.Motion;kotlin.String?;kotlin.String?;kotlin.Boolean){}[0]
 
+    final val areOwnThemesAllowed // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.areOwnThemesAllowed|{}areOwnThemesAllowed[0]
+        final fun <get-areOwnThemesAllowed>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.areOwnThemesAllowed.<get-areOwnThemesAllowed>|<get-areOwnThemesAllowed>(){}[0]
     final val contrast // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.contrast|{}contrast[0]
         final fun <get-contrast>(): com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Contrast // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.contrast.<get-contrast>|<get-contrast>(){}[0]
+    final val darkTheme // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.darkTheme|{}darkTheme[0]
+        final fun <get-darkTheme>(): kotlin/String? // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.darkTheme.<get-darkTheme>|<get-darkTheme>(){}[0]
     final val interfaceScale // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.interfaceScale|{}interfaceScale[0]
         final fun <get-interfaceScale>(): kotlin/Float // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.interfaceScale.<get-interfaceScale>|<get-interfaceScale>(){}[0]
+    final val lightTheme // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.lightTheme|{}lightTheme[0]
+        final fun <get-lightTheme>(): kotlin/String? // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.lightTheme.<get-lightTheme>|<get-lightTheme>(){}[0]
     final val mode // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.mode|{}mode[0]
         final fun <get-mode>(): com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Mode // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.mode.<get-mode>|<get-mode>(){}[0]
     final val motion // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.motion|{}motion[0]
@@ -1442,6 +1502,58 @@ final class com.davils.kiro.application.addon.navigation.config/AppearanceSettin
         final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.$serializer.childSerializers|childSerializers(){}[0]
         final fun deserialize(kotlinx.serialization.encoding/Decoder): com.davils.kiro.application.addon.navigation.config/AppearanceSettings // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
         final fun serialize(kotlinx.serialization.encoding/Encoder, com.davils.kiro.application.addon.navigation.config/AppearanceSettings) // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.davils.kiro.application.addon.navigation.config.AppearanceSettings){}[0]
+    }
+}
+
+final class com.davils.kiro.application.addon.navigation.config/ThemeSettings { // com.davils.kiro.application.addon.navigation.config/ThemeSettings|null[0]
+    constructor <init>(kotlin/String = ..., com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...) // com.davils.kiro.application.addon.navigation.config/ThemeSettings.<init>|<init>(kotlin.String;com.davils.kiro.application.addon.navigation.config.ThemeSettings.Mode;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+
+    final val colors // com.davils.kiro.application.addon.navigation.config/ThemeSettings.colors|{}colors[0]
+        final fun <get-colors>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kiro.application.addon.navigation.config/ThemeSettings.colors.<get-colors>|<get-colors>(){}[0]
+    final val mode // com.davils.kiro.application.addon.navigation.config/ThemeSettings.mode|{}mode[0]
+        final fun <get-mode>(): com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode // com.davils.kiro.application.addon.navigation.config/ThemeSettings.mode.<get-mode>|<get-mode>(){}[0]
+    final val name // com.davils.kiro.application.addon.navigation.config/ThemeSettings.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kiro.application.addon.navigation.config/ThemeSettings.name.<get-name>|<get-name>(){}[0]
+    final val roles // com.davils.kiro.application.addon.navigation.config/ThemeSettings.roles|{}roles[0]
+        final fun <get-roles>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kiro.application.addon.navigation.config/ThemeSettings.roles.<get-roles>|<get-roles>(){}[0]
+    final val terminal // com.davils.kiro.application.addon.navigation.config/ThemeSettings.terminal|{}terminal[0]
+        final fun <get-terminal>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kiro.application.addon.navigation.config/ThemeSettings.terminal.<get-terminal>|<get-terminal>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.navigation.config/ThemeSettings.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.navigation.config/ThemeSettings.hashCode|hashCode(){}[0]
+    final fun scheme(kotlin/String): com.davils.kiro.ui.core.scheme/ColorScheme // com.davils.kiro.application.addon.navigation.config/ThemeSettings.scheme|scheme(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.navigation.config/ThemeSettings.toString|toString(){}[0]
+
+    final enum class Mode : kotlin/Enum<com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode> { // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode|null[0]
+        enum entry Dark // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode.Dark|null[0]
+        enum entry Light // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode.Light|null[0]
+
+        final val entries // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode.entries|#static{}entries[0]
+            final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode> // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+        final fun valueOf(kotlin/String): com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode.valueOf|valueOf#static(kotlin.String){}[0]
+        final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode> // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode.values|values#static(){}[0]
+
+        final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode> // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode.Companion.serializer|serializer(){}[0]
+            final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Mode.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        }
+    }
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.davils.kiro.application.addon.navigation.config/ThemeSettings> { // com.davils.kiro.application.addon.navigation.config/ThemeSettings.$serializer|null[0]
+        final val descriptor // com.davils.kiro.application.addon.navigation.config/ThemeSettings.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.davils.kiro.application.addon.navigation.config/ThemeSettings.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.davils.kiro.application.addon.navigation.config/ThemeSettings.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.davils.kiro.application.addon.navigation.config/ThemeSettings // com.davils.kiro.application.addon.navigation.config/ThemeSettings.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.davils.kiro.application.addon.navigation.config/ThemeSettings) // com.davils.kiro.application.addon.navigation.config/ThemeSettings.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.davils.kiro.application.addon.navigation.config.ThemeSettings){}[0]
+    }
+
+    final object Companion { // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Companion|null[0]
+        final val $childSerializers // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun of(com.davils.kiro.ui.core.scheme/ColorScheme): com.davils.kiro.application.addon.navigation.config/ThemeSettings // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Companion.of|of(com.davils.kiro.ui.core.scheme.ColorScheme){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.davils.kiro.application.addon.navigation.config/ThemeSettings> // com.davils.kiro.application.addon.navigation.config/ThemeSettings.Companion.serializer|serializer(){}[0]
     }
 }
 
@@ -1880,6 +1992,27 @@ final class com.davils.kiro.application.addon.navigation.state/WindowSnapshot { 
     final fun toString(): kotlin/String // com.davils.kiro.application.addon.navigation.state/WindowSnapshot.toString|toString(){}[0]
 }
 
+final class com.davils.kiro.application.addon.navigation.theme/ThemeEntry { // com.davils.kiro.application.addon.navigation.theme/ThemeEntry|null[0]
+    constructor <init>(kotlin/String, com.davils.kiro.ui.core.scheme/ColorScheme, com.davils.kiro.application.addon.navigation.theme/ThemeOrigin) // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.<init>|<init>(kotlin.String;com.davils.kiro.ui.core.scheme.ColorScheme;com.davils.kiro.application.addon.navigation.theme.ThemeOrigin){}[0]
+
+    final val id // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.id.<get-id>|<get-id>(){}[0]
+    final val isOwn // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.isOwn|{}isOwn[0]
+        final fun <get-isOwn>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.isOwn.<get-isOwn>|<get-isOwn>(){}[0]
+    final val origin // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.origin|{}origin[0]
+        final fun <get-origin>(): com.davils.kiro.application.addon.navigation.theme/ThemeOrigin // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.origin.<get-origin>|<get-origin>(){}[0]
+    final val scheme // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.scheme|{}scheme[0]
+        final fun <get-scheme>(): com.davils.kiro.ui.core.scheme/ColorScheme // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.scheme.<get-scheme>|<get-scheme>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.Companion|null[0]
+        final fun isIdValid(kotlin/String): kotlin/Boolean // com.davils.kiro.application.addon.navigation.theme/ThemeEntry.Companion.isIdValid|isIdValid(kotlin.String){}[0]
+    }
+}
+
 final class com.davils.kiro.application.addon.navigation.ui/BrowserInterfaceBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.navigation.ui/BrowserInterfaceConfiguration> { // com.davils.kiro.application.addon.navigation.ui/BrowserInterfaceBuilder|null[0]
     final var basePath // com.davils.kiro.application.addon.navigation.ui/BrowserInterfaceBuilder.basePath|{}basePath[0]
         final fun <get-basePath>(): kotlin/String // com.davils.kiro.application.addon.navigation.ui/BrowserInterfaceBuilder.basePath.<get-basePath>|<get-basePath>(){}[0]
@@ -2068,6 +2201,30 @@ final class com.davils.kiro.application.addon.navigation.workspace.area/ViewPlac
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.navigation.workspace.area/ViewPlaceholderStyle.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace.area/ViewPlaceholderStyle.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.application.addon.navigation.workspace.area/ViewPlaceholderStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord { // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord> { // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.$serializer|null[0]
+        final val descriptor // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord) // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.davils.kiro.application.addon.navigation.workspace.WorkspaceRecord){}[0]
+    }
+
+    final object Companion { // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.Companion|null[0]
+        final val $childSerializers // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.Companion.$childSerializers|{}$childSerializers[0]
+        final val EMPTY // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.Companion.EMPTY|{}EMPTY[0]
+            final fun <get-EMPTY>(): com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.Companion.EMPTY.<get-EMPTY>|<get-EMPTY>(){}[0]
+
+        final fun parse(kotlin/String): com.davils.kore.core.outcome/Outcome<com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord, com.davils.kiro.application.addon.navigation.state/SnapshotRefusal> // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.Companion.parse|parse(kotlin.String){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord> // com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord.Companion.serializer|serializer(){}[0]
+    }
 }
 
 final class com.davils.kiro.application.addon.navigation.workspace/WorkspaceState { // com.davils.kiro.application.addon.navigation.workspace/WorkspaceState|null[0]
@@ -2541,6 +2698,10 @@ final val com.davils.kiro.application.addon.navigation.config/appearanceConfigur
     final fun <get-appearanceConfiguration>(): com.davils.konfig.core/ConfigDefinition<com.davils.kiro.application.addon.navigation.config/AppearanceSettings> // com.davils.kiro.application.addon.navigation.config/appearanceConfiguration.<get-appearanceConfiguration>|<get-appearanceConfiguration>(){}[0]
 final val com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_AppearanceSettings$stableprop // com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_AppearanceSettings$stableprop|#static{}com_davils_kiro_application_addon_navigation_config_AppearanceSettings$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_AppearanceSettings_$serializer$stableprop // com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_AppearanceSettings_$serializer$stableprop|#static{}com_davils_kiro_application_addon_navigation_config_AppearanceSettings_$serializer$stableprop[0]
+final val com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_ThemeSettings$stableprop // com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_ThemeSettings$stableprop|#static{}com_davils_kiro_application_addon_navigation_config_ThemeSettings$stableprop[0]
+final val com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_ThemeSettings_$serializer$stableprop // com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_ThemeSettings_$serializer$stableprop|#static{}com_davils_kiro_application_addon_navigation_config_ThemeSettings_$serializer$stableprop[0]
+final val com.davils.kiro.application.addon.navigation.config/themeConfiguration // com.davils.kiro.application.addon.navigation.config/themeConfiguration|{}themeConfiguration[0]
+    final fun <get-themeConfiguration>(): com.davils.konfig.core/ConfigDefinition<com.davils.kiro.application.addon.navigation.config/ThemeSettings> // com.davils.kiro.application.addon.navigation.config/themeConfiguration.<get-themeConfiguration>|<get-themeConfiguration>(){}[0]
 final val com.davils.kiro.application.addon.navigation.guard/com_davils_kiro_application_addon_navigation_guard_ConditionBuilder$stableprop // com.davils.kiro.application.addon.navigation.guard/com_davils_kiro_application_addon_navigation_guard_ConditionBuilder$stableprop|#static{}com_davils_kiro_application_addon_navigation_guard_ConditionBuilder$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.guard/com_davils_kiro_application_addon_navigation_guard_Denial$stableprop // com.davils.kiro.application.addon.navigation.guard/com_davils_kiro_application_addon_navigation_guard_Denial$stableprop|#static{}com_davils_kiro_application_addon_navigation_guard_Denial$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.guard/com_davils_kiro_application_addon_navigation_guard_GuardDecision_Allow$stableprop // com.davils.kiro.application.addon.navigation.guard/com_davils_kiro_application_addon_navigation_guard_GuardDecision_Allow$stableprop|#static{}com_davils_kiro_application_addon_navigation_guard_GuardDecision_Allow$stableprop[0]
@@ -2636,6 +2797,7 @@ final val com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_app
 final val com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Menu$stableprop // com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Menu$stableprop|#static{}com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Menu$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Region$stableprop // com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Region$stableprop|#static{}com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Region$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Workspace$stableprop // com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Workspace$stableprop|#static{}com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Workspace$stableprop[0]
+final val com.davils.kiro.application.addon.navigation.theme/com_davils_kiro_application_addon_navigation_theme_ThemeEntry$stableprop // com.davils.kiro.application.addon.navigation.theme/com_davils_kiro_application_addon_navigation_theme_ThemeEntry$stableprop|#static{}com_davils_kiro_application_addon_navigation_theme_ThemeEntry$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.ui/LocalApplication // com.davils.kiro.application.addon.navigation.ui/LocalApplication|{}LocalApplication[0]
     final fun <get-LocalApplication>(): androidx.compose.runtime/ProvidableCompositionLocal<com.davils.kiro.application.core/Application?> // com.davils.kiro.application.addon.navigation.ui/LocalApplication.<get-LocalApplication>|<get-LocalApplication>(){}[0]
 final val com.davils.kiro.application.addon.navigation.ui/com_davils_kiro_application_addon_navigation_ui_BrowserInterfaceBuilder$stableprop // com.davils.kiro.application.addon.navigation.ui/com_davils_kiro_application_addon_navigation_ui_BrowserInterfaceBuilder$stableprop|#static{}com_davils_kiro_application_addon_navigation_ui_BrowserInterfaceBuilder$stableprop[0]
@@ -2680,9 +2842,16 @@ final val com.davils.kiro.application.addon.navigation.workspace.area/ViewPlaceh
 final val com.davils.kiro.application.addon.navigation.workspace.area/com_davils_kiro_application_addon_navigation_workspace_area_ViewNotice$stableprop // com.davils.kiro.application.addon.navigation.workspace.area/com_davils_kiro_application_addon_navigation_workspace_area_ViewNotice$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_area_ViewNotice$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.workspace.area/com_davils_kiro_application_addon_navigation_workspace_area_ViewPlaceholderStyle$stableprop // com.davils.kiro.application.addon.navigation.workspace.area/com_davils_kiro_application_addon_navigation_workspace_area_ViewPlaceholderStyle$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_area_ViewPlaceholderStyle$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.workspace.area/com_davils_kiro_application_addon_navigation_workspace_area_WorkspaceActions$stableprop // com.davils.kiro.application.addon.navigation.workspace.area/com_davils_kiro_application_addon_navigation_workspace_area_WorkspaceActions$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_area_WorkspaceActions$stableprop[0]
+final val com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_AreaRecord_$serializer$stableprop // com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_AreaRecord_$serializer$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_internal_record_AreaRecord_$serializer$stableprop[0]
+final val com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_PanelRecord_$serializer$stableprop // com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_PanelRecord_$serializer$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_internal_record_PanelRecord_$serializer$stableprop[0]
+final val com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_PlaceRecord_$serializer$stableprop // com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_PlaceRecord_$serializer$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_internal_record_PlaceRecord_$serializer$stableprop[0]
+final val com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_ViewRecord_$serializer$stableprop // com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_ViewRecord_$serializer$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_internal_record_ViewRecord_$serializer$stableprop[0]
+final val com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_WindowRecord_$serializer$stableprop // com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_WindowRecord_$serializer$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_internal_record_WindowRecord_$serializer$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_Tool$stableprop // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_Tool$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_Tool$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_ToolBuilder$stableprop // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_ToolBuilder$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_ToolBuilder$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceBuilder$stableprop // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceBuilder$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_WorkspaceBuilder$stableprop[0]
+final val com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceRecord$stableprop // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceRecord$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_WorkspaceRecord$stableprop[0]
+final val com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceRecord_$serializer$stableprop // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceRecord_$serializer$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_WorkspaceRecord_$serializer$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceState$stableprop // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceState$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_WorkspaceState$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Closed$stableprop // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Closed$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Closed$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Failed$stableprop // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Failed$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Failed$stableprop[0]
@@ -2692,6 +2861,8 @@ final val com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro
 final val com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Waiting$stableprop // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Waiting$stableprop|#static{}com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Waiting$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.workspace/part // com.davils.kiro.application.addon.navigation.workspace/part|@com.davils.kiro.application.addon.navigation.window.WindowHandle{}part[0]
     final fun (com.davils.kiro.application.addon.navigation.window/WindowHandle).<get-part>(): kotlin/Int? // com.davils.kiro.application.addon.navigation.workspace/part.<get-part>|<get-part>@com.davils.kiro.application.addon.navigation.window.WindowHandle(){}[0]
+final val com.davils.kiro.application.addon.navigation.workspace/workspaceConfiguration // com.davils.kiro.application.addon.navigation.workspace/workspaceConfiguration|{}workspaceConfiguration[0]
+    final fun <get-workspaceConfiguration>(): com.davils.konfig.core/ConfigDefinition<com.davils.kiro.application.addon.navigation.workspace/WorkspaceRecord> // com.davils.kiro.application.addon.navigation.workspace/workspaceConfiguration.<get-workspaceConfiguration>|<get-workspaceConfiguration>(){}[0]
 final val com.davils.kiro.application.addon.navigation/Appearances // com.davils.kiro.application.addon.navigation/Appearances|{}Appearances[0]
     final fun <get-Appearances>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.addon.navigation.appearance/AppearanceState> // com.davils.kiro.application.addon.navigation/Appearances.<get-Appearances>|<get-Appearances>(){}[0]
 final val com.davils.kiro.application.addon.navigation/Destinations // com.davils.kiro.application.addon.navigation/Destinations|{}Destinations[0]
@@ -2702,6 +2873,10 @@ final val com.davils.kiro.application.addon.navigation/Navigation // com.davils.
     final fun <get-Navigation>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.addon.navigation/NavigationBuilder, com.davils.kiro.application.addon.navigation/NavigationConfiguration, com.davils.kiro.application.addon.navigation/Router> // com.davils.kiro.application.addon.navigation/Navigation.<get-Navigation>|<get-Navigation>(){}[0]
 final val com.davils.kiro.application.addon.navigation/SnapshotStores // com.davils.kiro.application.addon.navigation/SnapshotStores|{}SnapshotStores[0]
     final fun <get-SnapshotStores>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.addon.navigation.state/SnapshotStore> // com.davils.kiro.application.addon.navigation/SnapshotStores.<get-SnapshotStores>|<get-SnapshotStores>(){}[0]
+final val com.davils.kiro.application.addon.navigation/ThemeStores // com.davils.kiro.application.addon.navigation/ThemeStores|{}ThemeStores[0]
+    final fun <get-ThemeStores>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.addon.navigation.theme/ThemeStore> // com.davils.kiro.application.addon.navigation/ThemeStores.<get-ThemeStores>|<get-ThemeStores>(){}[0]
+final val com.davils.kiro.application.addon.navigation/Themes // com.davils.kiro.application.addon.navigation/Themes|{}Themes[0]
+    final fun <get-Themes>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.addon.navigation.theme/ThemeEntry> // com.davils.kiro.application.addon.navigation/Themes.<get-Themes>|<get-Themes>(){}[0]
 final val com.davils.kiro.application.addon.navigation/WindowKinds // com.davils.kiro.application.addon.navigation/WindowKinds|{}WindowKinds[0]
     final fun <get-WindowKinds>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.addon.navigation.window/WindowKind<*>> // com.davils.kiro.application.addon.navigation/WindowKinds.<get-WindowKinds>|<get-WindowKinds>(){}[0]
 final val com.davils.kiro.application.addon.navigation/com_davils_kiro_application_addon_navigation_Limits$stableprop // com.davils.kiro.application.addon.navigation/com_davils_kiro_application_addon_navigation_Limits$stableprop|#static{}com_davils_kiro_application_addon_navigation_Limits$stableprop[0]
@@ -2726,7 +2901,7 @@ final val com.davils.kiro.application.addon.navigation/com_davils_kiro_applicati
 final val com.davils.kiro.application.addon.navigation/com_davils_kiro_application_addon_navigation_TimeoutsBuilder$stableprop // com.davils.kiro.application.addon.navigation/com_davils_kiro_application_addon_navigation_TimeoutsBuilder$stableprop|#static{}com_davils_kiro_application_addon_navigation_TimeoutsBuilder$stableprop[0]
 final val com.davils.kiro.application.addon.navigation/com_davils_kiro_application_addon_navigation_ViolationCodes$stableprop // com.davils.kiro.application.addon.navigation/com_davils_kiro_application_addon_navigation_ViolationCodes$stableprop|#static{}com_davils_kiro_application_addon_navigation_ViolationCodes$stableprop[0]
 
-final fun (com.davils.kiro.application.addon.config/ConfigBuilder).com.davils.kiro.application.addon.navigation.config/appearance(com.davils.kiro.application.addon.navigation.appearance/Appearance = ...) // com.davils.kiro.application.addon.navigation.config/appearance|appearance@com.davils.kiro.application.addon.config.ConfigBuilder(com.davils.kiro.application.addon.navigation.appearance.Appearance){}[0]
+final fun (com.davils.kiro.application.addon.config/ConfigBuilder).com.davils.kiro.application.addon.navigation.config/appearance(com.davils.kiro.application.addon.navigation.appearance/Appearance = ..., kotlin/String? = ...) // com.davils.kiro.application.addon.navigation.config/appearance|appearance@com.davils.kiro.application.addon.config.ConfigBuilder(com.davils.kiro.application.addon.navigation.appearance.Appearance;kotlin.String?){}[0]
 final fun (com.davils.kiro.application.addon.config/ConfigBuilder).com.davils.kiro.application.addon.navigation.config/windows() // com.davils.kiro.application.addon.navigation.config/windows|windows@com.davils.kiro.application.addon.config.ConfigBuilder(){}[0]
 final fun (com.davils.kiro.application.addon.navigation.shell/ShellScope).com.davils.kiro.application.addon.navigation.shell/Outlet(androidx.compose.runtime/Composer?, kotlin/Int) // com.davils.kiro.application.addon.navigation.shell/Outlet|Outlet@com.davils.kiro.application.addon.navigation.shell.ShellScope(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun (com.davils.kiro.application.addon.navigation.shell/ShellScope).com.davils.kiro.application.addon.navigation.workspace.area/WorkspaceArea(androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.docking.style/DockAreaStyle?, kotlin/Boolean, kotlin/Function1<com.davils.kiro.application.addon.navigation.workspace/WorkspaceView, com.davils.kiro.application.addon.navigation.menu/IconKey?>?, com.davils.kiro.application.addon.navigation.widget/IconResolver?, kotlin/Function1<com.davils.kiro.application.addon.navigation.menu/Badge, kotlin/String>?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, kotlin/Function4<com.davils.kiro.application.addon.navigation.workspace/WorkspaceView, kotlin/Function0<kotlin/Unit>, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.application.addon.navigation.workspace.area/WorkspaceArea|WorkspaceArea@com.davils.kiro.application.addon.navigation.shell.ShellScope(androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.docking.style.DockAreaStyle?;kotlin.Boolean;kotlin.Function1<com.davils.kiro.application.addon.navigation.workspace.WorkspaceView,com.davils.kiro.application.addon.navigation.menu.IconKey?>?;com.davils.kiro.application.addon.navigation.widget.IconResolver?;kotlin.Function1<com.davils.kiro.application.addon.navigation.menu.Badge,kotlin.String>?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;kotlin.Function4<com.davils.kiro.application.addon.navigation.workspace.WorkspaceView,kotlin.Function0<kotlin.Unit>,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
@@ -2739,6 +2914,8 @@ final fun com.davils.kiro.application.addon.navigation.appearance/com_davils_kir
 final fun com.davils.kiro.application.addon.navigation.appearance/com_davils_kiro_application_addon_navigation_appearance_AppearanceEnforcement$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.appearance/com_davils_kiro_application_addon_navigation_appearance_AppearanceEnforcement$stableprop_getter|com_davils_kiro_application_addon_navigation_appearance_AppearanceEnforcement$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_AppearanceSettings$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_AppearanceSettings$stableprop_getter|com_davils_kiro_application_addon_navigation_config_AppearanceSettings$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_AppearanceSettings_$serializer$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_AppearanceSettings_$serializer$stableprop_getter|com_davils_kiro_application_addon_navigation_config_AppearanceSettings_$serializer$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_ThemeSettings$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_ThemeSettings$stableprop_getter|com_davils_kiro_application_addon_navigation_config_ThemeSettings$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_ThemeSettings_$serializer$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.config/com_davils_kiro_application_addon_navigation_config_ThemeSettings_$serializer$stableprop_getter|com_davils_kiro_application_addon_navigation_config_ThemeSettings_$serializer$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.guard/com_davils_kiro_application_addon_navigation_guard_ConditionBuilder$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.guard/com_davils_kiro_application_addon_navigation_guard_ConditionBuilder$stableprop_getter|com_davils_kiro_application_addon_navigation_guard_ConditionBuilder$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.guard/com_davils_kiro_application_addon_navigation_guard_Denial$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.guard/com_davils_kiro_application_addon_navigation_guard_Denial$stableprop_getter|com_davils_kiro_application_addon_navigation_guard_Denial$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.guard/com_davils_kiro_application_addon_navigation_guard_GuardDecision_Allow$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.guard/com_davils_kiro_application_addon_navigation_guard_GuardDecision_Allow$stableprop_getter|com_davils_kiro_application_addon_navigation_guard_GuardDecision_Allow$stableprop_getter(){}[0]
@@ -2841,6 +3018,8 @@ final fun com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_app
 final fun com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Menu$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Menu$stableprop_getter|com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Menu$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Region$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Region$stableprop_getter|com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Region$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Workspace$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.texts/com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Workspace$stableprop_getter|com_davils_kiro_application_addon_navigation_texts_NavigationTexts_Workspace$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.navigation.theme/com_davils_kiro_application_addon_navigation_theme_ThemeEntry$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.theme/com_davils_kiro_application_addon_navigation_theme_ThemeEntry$stableprop_getter|com_davils_kiro_application_addon_navigation_theme_ThemeEntry$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.navigation.ui/appearanceTheme(com.davils.kiro.application.addon.navigation.appearance/Appearance, androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.core/Theme // com.davils.kiro.application.addon.navigation.ui/appearanceTheme|appearanceTheme(com.davils.kiro.application.addon.navigation.appearance.Appearance;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.application.addon.navigation.ui/com_davils_kiro_application_addon_navigation_ui_BrowserInterfaceBuilder$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.ui/com_davils_kiro_application_addon_navigation_ui_BrowserInterfaceBuilder$stableprop_getter|com_davils_kiro_application_addon_navigation_ui_BrowserInterfaceBuilder$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.ui/com_davils_kiro_application_addon_navigation_ui_BrowserInterfaceConfiguration$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.ui/com_davils_kiro_application_addon_navigation_ui_BrowserInterfaceConfiguration$stableprop_getter|com_davils_kiro_application_addon_navigation_ui_BrowserInterfaceConfiguration$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.ui/com_davils_kiro_application_addon_navigation_ui_InterfaceBuilder$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.ui/com_davils_kiro_application_addon_navigation_ui_InterfaceBuilder$stableprop_getter|com_davils_kiro_application_addon_navigation_ui_InterfaceBuilder$stableprop_getter(){}[0]
@@ -2887,9 +3066,16 @@ final fun com.davils.kiro.application.addon.navigation.workspace.area/com_davils
 final fun com.davils.kiro.application.addon.navigation.workspace.area/com_davils_kiro_application_addon_navigation_workspace_area_ViewPlaceholderStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace.area/com_davils_kiro_application_addon_navigation_workspace_area_ViewPlaceholderStyle$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_area_ViewPlaceholderStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.workspace.area/com_davils_kiro_application_addon_navigation_workspace_area_WorkspaceActions$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace.area/com_davils_kiro_application_addon_navigation_workspace_area_WorkspaceActions$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_area_WorkspaceActions$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.workspace.area/viewPlaceholderStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.application.addon.navigation.workspace.area/ViewPlaceholderStyle // com.davils.kiro.application.addon.navigation.workspace.area/viewPlaceholderStyle|viewPlaceholderStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_AreaRecord_$serializer$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_AreaRecord_$serializer$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_internal_record_AreaRecord_$serializer$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_PanelRecord_$serializer$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_PanelRecord_$serializer$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_internal_record_PanelRecord_$serializer$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_PlaceRecord_$serializer$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_PlaceRecord_$serializer$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_internal_record_PlaceRecord_$serializer$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_ViewRecord_$serializer$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_ViewRecord_$serializer$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_internal_record_ViewRecord_$serializer$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_WindowRecord_$serializer$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace.internal.record/com_davils_kiro_application_addon_navigation_workspace_internal_record_WindowRecord_$serializer$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_internal_record_WindowRecord_$serializer$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_Tool$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_Tool$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_Tool$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_ToolBuilder$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_ToolBuilder$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_ToolBuilder$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceBuilder$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceBuilder$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_WorkspaceBuilder$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceRecord$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceRecord$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_WorkspaceRecord$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceRecord_$serializer$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceRecord_$serializer$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_WorkspaceRecord_$serializer$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceState$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceState$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_WorkspaceState$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Closed$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Closed$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Closed$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Failed$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.workspace/com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Failed$stableprop_getter|com_davils_kiro_application_addon_navigation_workspace_WorkspaceViewState_Failed$stableprop_getter(){}[0]

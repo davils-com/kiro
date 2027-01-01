@@ -48,6 +48,13 @@ public interface StartScreen {
     public val settleDuration: Duration get() = Duration.ZERO
 
     /**
+     * How the screen takes the appearance of the application; it follows it by default.
+     *
+     * @since 1.0.0
+     */
+    public val look: StartLook get() = StartLook.Live
+
+    /**
      * The addons the screen names, such as those it shows as steps. An application that does not install one of them
      * is refused.
      *

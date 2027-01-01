@@ -16,198 +16,135 @@
 
 package com.davils.kiro.application.addon.navigation.workspace.internal
 
-import com.davils.kiro.application.addon.navigation.Limits
-import com.davils.kiro.application.addon.navigation.internal.Names
-import com.davils.kiro.application.addon.navigation.route.RouteLink
 import com.davils.kiro.application.addon.navigation.route.internal.PercentCodec
 import com.davils.kiro.application.addon.navigation.state.SnapshotRefusal
-import com.davils.kiro.ui.components.Orientation
-import com.davils.kiro.ui.components.docking.layout.DockEdge
-import com.davils.kiro.ui.components.docking.layout.DockGroup
-import com.davils.kiro.ui.components.docking.layout.DockLayout
-import com.davils.kiro.ui.components.docking.layout.DockNode
-import com.davils.kiro.ui.components.docking.layout.DockPanel
-import com.davils.kiro.ui.components.docking.layout.DockPlace
-import com.davils.kiro.ui.components.docking.layout.DockSplit
-import com.davils.kiro.ui.components.docking.layout.DockWindow
+import com.davils.kiro.application.addon.navigation.workspace.WorkspaceRecord
+import com.davils.kiro.application.addon.navigation.workspace.internal.record.AreaRecord
+import com.davils.kiro.application.addon.navigation.workspace.internal.record.EdgeRecord
+import com.davils.kiro.application.addon.navigation.workspace.internal.record.PanelRecord
+import com.davils.kiro.application.addon.navigation.workspace.internal.record.PanelState
+import com.davils.kiro.application.addon.navigation.workspace.internal.record.PlaceRecord
+import com.davils.kiro.application.addon.navigation.workspace.internal.record.SplitRecord
+import com.davils.kiro.application.addon.navigation.workspace.internal.record.ViewRecord
+import com.davils.kiro.application.addon.navigation.workspace.internal.record.WindowRecord
 import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 
 internal class WorkspaceReader(lines: List<String>) {
     private val lines: List<List<String>> = lines.map { line -> line.split(SPACE) }
     private var position: Int = 0
-    private var refusal: SnapshotRefusal? = null
+    private var isBroken: Boolean = false
 
-    fun read(): Outcome<WorkspaceSnapshot, SnapshotRefusal> {
-        val views = all(WorkspaceFormat.VIEW, ::viewOf)
-        val homes = all(WorkspaceFormat.HOME, ::homeOf).toMap()
-        val sizes = all(WorkspaceFormat.SIZE, ::sizeOf).toMap()
-        val panels = all(WorkspaceFormat.PANEL, ::panelOf)
-        val root = all(WorkspaceFormat.MAIN) { _ -> nodeOf(depth = 0) }.firstOrNull()
-        val windows = all(WorkspaceFormat.WINDOW, ::windowOf)
-        val layout = DockLayout.of(
-            root = root,
-            panels = panels,
-            windows = windows,
-            homes = homes,
-            edgeSizes = sizes,
-            rules = WorkspaceFormat.RULES,
+    fun read(): Outcome<WorkspaceRecord, SnapshotRefusal> {
+        val record = WorkspaceRecord(
+            views = all(WorkspaceText.VIEW, ::viewOf),
+            homes = all(WorkspaceText.HOME, ::homeOf).toMap(),
+            edges = all(WorkspaceText.SIZE, ::sizeOf).toMap(),
+            panels = all(WorkspaceText.PANEL, ::panelOf),
+            main = all(WorkspaceText.MAIN) { _ -> areas() }.flatten(),
+            windows = all(WorkspaceText.WINDOW, ::windowOf),
         )
-        val snapshot = WorkspaceSnapshot(views = views, layout = layout)
-        val found = refusal ?: refusalOf(snapshot)
-        return found?.let { cause -> Outcome.Failure(cause) } ?: Outcome.Success(snapshot)
+        val isWhole = !isBroken && position >= lines.size
+        val refusal = WorkspaceRecords.snapshotOf(record).failureOrNull()
+            ?: SnapshotRefusal.Malformed.takeUnless { isWhole }
+        return refusal?.let { cause -> Outcome.Failure(cause) } ?: Outcome.Success(record)
     }
 
     override fun toString(): String = "WorkspaceReader(position=$position)"
 
-    private fun refusalOf(snapshot: WorkspaceSnapshot): SnapshotRefusal? {
-        val layout = snapshot.layout
-        val declared = snapshot.views.map { view -> view.id }
-        val pages = layout.views.filter(::isPage)
-        val isTooMany = pages.size > Limits.MAX_VIEWS || layout.homes.size > Limits.MAX_DESTINATIONS
-        val tools = layout.views - pages.toSet()
-        val isDeclared = declared.toSet().size == declared.size && declared.containsAll(pages)
-        val isKnown = isDeclared && layout.homes.keys == tools.toSet()
-        return SnapshotRefusal.Malformed.takeIf { position < lines.size }
-            ?: SnapshotRefusal.TooManyViews.takeIf { isTooMany }
-            ?: SnapshotRefusal.Malformed.takeUnless { isKnown }
-    }
-
     private fun <T : Any> all(word: String, read: (List<String>) -> T?): List<T> {
         val found = mutableListOf<T>()
-        while (refusal == null && lines.getOrNull(position)?.first() == word) {
+        while (!isBroken && lines.getOrNull(position)?.first() == word) {
             val words = lines[position]
             position += 1
-            read(words.drop(1))?.let { value -> found += value } ?: refused(SnapshotRefusal.Malformed)
+            val value = read(words.drop(1))
+            value?.let { known -> found += known } ?: run { isBroken = true }
         }
         return found
     }
 
-    private fun refused(cause: SnapshotRefusal) {
-        refusal = refusal ?: cause
-    }
-
-    private fun viewOf(words: List<String>): ViewSnapshot? {
-        val id = words.firstOrNull()?.takeIf(::isView)
+    private fun viewOf(words: List<String>): ViewRecord? {
+        val id = words.first()
         val name = words.getOrNull(1)?.let { text -> PercentCodec.decode(text = text, isQuery = false).getOrNull() }
-        val links = all(WorkspaceFormat.LINK) { link -> linkOf(link) }
+        val links = all(WorkspaceText.LINK) { link -> link.singleOrNull() }
         val isNamed = words.size == 1 || name != null
-        when {
-            id == null -> refused(SnapshotRefusal.InvalidKind)
-            links.size > Limits.MAX_STACK_DEPTH -> refused(SnapshotRefusal.TooManyLinks)
-        }
-        return id?.takeIf { isNamed && words.size <= VIEW_WORDS }?.let { found ->
-            ViewSnapshot(id = found, name = name, links = links)
-        }
+        return ViewRecord(id = id, name = name, links = links).takeIf { isNamed && words.size <= VIEW_WORDS }
     }
 
-    private fun linkOf(words: List<String>): RouteLink? {
-        val text = words.singleOrNull()
-        val link = text?.let { found -> RouteLink.parse(found).getOrNull() }
-        if (link?.text != text) refused(SnapshotRefusal.InvalidLink)
-        return link
-    }
-
-    private fun homeOf(words: List<String>): Pair<String, DockEdge>? {
-        val view = words.firstOrNull()?.takeIf { id -> isView(id) && !isPage(id) }
+    private fun homeOf(words: List<String>): Pair<String, EdgeRecord>? {
         val edge = edgeOf(words.getOrNull(1))
-        if (view == null || edge == null || words.size != 2) return null
-        return view to edge
+        return edge?.takeIf { words.size == 2 }?.let { found -> words.first() to found }
     }
 
-    private fun sizeOf(words: List<String>): Pair<DockEdge, Float>? {
-        val edge = edgeOf(words.firstOrNull())
-        val size = shareOf(words.getOrNull(1))
-        if (edge == null || size == null || words.size != 2) return null
-        return edge to size
+    private fun sizeOf(words: List<String>): Pair<EdgeRecord, Int>? {
+        val edge = edgeOf(words.first())
+        val share = words.getOrNull(1)?.let(::numberOf)
+        if (edge == null || share == null || words.size != 2) return null
+        return edge to share
     }
 
-    private fun panelOf(words: List<String>): DockPanel? {
-        val view = words.firstOrNull()?.takeIf(::isView)
+    private fun panelOf(words: List<String>): PanelRecord? {
         val edge = edgeOf(words.getOrNull(1))
-        val state = words.getOrNull(2)
-        val isWhole = state in STATES && words.size == PANEL_WORDS
-        if (view == null || edge == null || !isWhole) return null
-        return DockPanel(
-            view = view,
-            edge = edge,
-            isOpen = state == WorkspaceFormat.OPEN,
-            isIconShown = state != WorkspaceFormat.HIDDEN,
+        val state = PanelState.entries.firstOrNull { found -> nameOf(found) == words.getOrNull(2) }
+        if (edge == null || state == null || words.size != PANEL_WORDS) return null
+        return PanelRecord(view = words.first(), edge = edge, state = state)
+    }
+
+    private fun windowOf(words: List<String>): WindowRecord? {
+        val place = placeOf(words)
+        val isPlaced = words.isEmpty() || place != null
+        return WindowRecord(place = place, areas = areas()).takeIf { isPlaced }
+    }
+
+    private fun placeOf(words: List<String>): PlaceRecord? {
+        val numbers = words.take(NUMBERS).map(::numberOf)
+        val [x, y] = listOf(numbers.getOrNull(0), numbers.getOrNull(1))
+        val sizes = words.drop(2).zip(numbers.drop(2))
+        val areSizes = sizes.all { [word, number] -> word == WorkspaceText.NONE || number != null }
+        val mode = words.getOrNull(NUMBERS)
+        val isKnown = mode == WorkspaceText.MAXIMIZED || mode == WorkspaceText.FLOATING
+        val isWhole = areSizes && isKnown && words.size == PLACE_WORDS
+        if (x == null || y == null || !isWhole) return null
+        return PlaceRecord(
+            x = x,
+            y = y,
+            width = numbers[2],
+            height = numbers[NUMBERS - 1],
+            isMaximized = mode == WorkspaceText.MAXIMIZED,
         )
     }
 
-    private fun windowOf(words: List<String>): DockWindow? {
-        val place = placeOf(words)
-        val root = nodeOf(depth = 0)
-        val isPlaced = words.isEmpty() || place != null
-        if (!isPlaced) refused(SnapshotRefusal.InvalidGeometry)
-        return root?.takeIf { isPlaced }?.let { node -> DockWindow(root = node, place = place) }
-    }
-
-    private fun placeOf(words: List<String>): DockPlace? {
-        val numbers = words.take(NUMBERS).map { word -> numberOf(word) }
-        val sizes = words.drop(2).take(2)
-        val mode = words.getOrNull(NUMBERS)
-        val isMaximized = mode == WorkspaceFormat.MAXIMIZED
-        val areSizes = sizes.zip(numbers.drop(2)).all { [word, number] ->
-            word == WorkspaceFormat.NONE || (number != null && number in SIZES)
+    private fun areas(): List<AreaRecord> {
+        val found = mutableListOf<AreaRecord>()
+        while (!isBroken && lines.getOrNull(position)?.first() in AREAS) {
+            val words = lines[position]
+            position += 1
+            areaOf(words)?.let { area -> found += area } ?: run { isBroken = true }
         }
-        val [x, y] = listOf(numbers.getOrNull(0), numbers.getOrNull(1)).map { number ->
-            number?.takeIf { found -> found in POSITIONS }
-        }
-        val isKnown = isMaximized || mode == WorkspaceFormat.FLOATING
-        val isWhole = areSizes && isKnown && words.size == PLACE_WORDS
-        if (x == null || y == null || !isWhole) return null
-        return DockPlace(x = x, y = y, width = numbers[2], height = numbers[NUMBERS - 1], isMaximized = isMaximized)
+        return found
     }
 
-    private fun nodeOf(depth: Int): DockNode? {
-        val isReadable = refusal == null && depth < Limits.MAX_VIEWS
-        val line = lines.getOrNull(position)
-        val words = line?.takeIf { isReadable }.orEmpty()
-        position += 1
-        val word = words.firstOrNull()
-        val group = words.takeIf { word == WorkspaceFormat.GROUP }?.let { found -> groupOf(found.drop(1)) }
-        val split = words.takeIf { word == WorkspaceFormat.SPLIT }
-        return group ?: split?.let { found -> splitOf(words = found.drop(1), depth = depth) }
+    private fun areaOf(words: List<String>): AreaRecord? {
+        val values = words.drop(1)
+        return groupOf(values).takeIf { words.first() == WorkspaceText.GROUP } ?: splitOf(values)
     }
 
-    private fun groupOf(words: List<String>): DockGroup? {
-        val views = words.drop(1)
-        val active = words.firstOrNull()?.takeIf { view -> view in views && views.all(::isView) }
-        return active?.let { view -> DockGroup(views = views, active = view) }
+    private fun groupOf(words: List<String>): AreaRecord =
+        AreaRecord(views = words.drop(1), active = words.firstOrNull())
+
+    private fun splitOf(words: List<String>): AreaRecord? {
+        val split = SplitRecord.entries.firstOrNull { found -> nameOf(found) == words.firstOrNull() }
+        val shares = words.drop(1).map(::numberOf)
+        if (split == null || shares.any { share -> share == null }) return null
+        return AreaRecord(split = split, shares = shares.filterNotNull())
     }
 
-    private fun splitOf(words: List<String>, depth: Int): DockSplit? {
-        val orientation = Orientation.entries.firstOrNull { found ->
-            WorkspaceFormat.nameOf(found) == words.firstOrNull()
-        }
-        val sizes = words.drop(1).map { word -> shareOf(word) }
-        val isShared = sizes.size in PARTS && sizes.all { size -> size != null }
-        if (orientation == null || !isShared) return null
-        val parts = sizes.map { _ -> nodeOf(depth + 1) }
-        val isWhole = parts.all { part -> part != null }
-        val split = DockSplit(orientation = orientation, parts = parts.filterNotNull(), sizes = sizes.filterNotNull())
-        return split.takeIf { isWhole }
-    }
+    private fun edgeOf(word: String?): EdgeRecord? = EdgeRecord.entries.firstOrNull { edge -> nameOf(edge) == word }
 
-    private fun edgeOf(word: String?): DockEdge? =
-        DockEdge.entries.firstOrNull { edge -> WorkspaceFormat.nameOf(edge) == word }
-
-    private fun shareOf(word: String?): Float? {
-        val share = numberOf(word.orEmpty())?.takeIf { number -> number in SHARES }
-        return share?.let { number -> number.toFloat() / WorkspaceFormat.SHARE_FACTOR }
-    }
+    private fun nameOf(value: Enum<*>): String = value.name.lowercase()
 
     private fun numberOf(word: String): Int? = word.toIntOrNull()?.takeIf { number -> number.toString() == word }
-
-    private fun isPage(view: String): Boolean = view.startsWith(HeldView.PAGE)
-
-    private fun isView(id: String): Boolean {
-        val number = numberOf(id.removePrefix(HeldView.PAGE))
-        val isNumbered = isPage(id) && number != null && number > 0
-        return isNumbered || Names.DESTINATION.matches(id)
-    }
 
     private companion object {
         const val SPACE: String = " "
@@ -215,10 +152,6 @@ internal class WorkspaceReader(lines: List<String>) {
         const val PANEL_WORDS: Int = 3
         const val NUMBERS: Int = 4
         const val PLACE_WORDS: Int = 5
-        val STATES: List<String> = listOf(WorkspaceFormat.OPEN, WorkspaceFormat.CLOSED, WorkspaceFormat.HIDDEN)
-        val PARTS: IntRange = 2..Limits.MAX_VIEWS
-        val SHARES: IntRange = 1..100 * WorkspaceFormat.SHARE_FACTOR
-        val POSITIONS: IntRange = -Limits.MAX_WINDOW_EXTENT..Limits.MAX_WINDOW_EXTENT
-        val SIZES: IntRange = 1..Limits.MAX_WINDOW_EXTENT
+        val AREAS: List<String> = listOf(WorkspaceText.GROUP, WorkspaceText.SPLIT)
     }
 }

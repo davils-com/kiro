@@ -30,6 +30,7 @@ import androidx.compose.ui.window.WindowPlacement
 import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.window.WindowMemory
 import com.davils.kiro.application.addon.navigation.window.WindowMode
 import com.davils.kiro.application.addon.navigation.window.WindowRescue
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
@@ -50,7 +51,7 @@ private val SIZES: IntRange = 1..Limits.MAX_WINDOW_EXTENT
 @Composable
 internal fun restoredStateOf(window: WindowHandle, screens: ScreenApi, minimumVisible: DpSize): ChromeWindowState? =
     remember(window) {
-        window.geometry.value?.let { geometry ->
+        window.geometry.value?.takeUnless { window.isSizeOnly }?.let { geometry ->
             restoredStateOf(
                 window = window,
                 layout = layoutOf(geometry),
@@ -77,6 +78,8 @@ private fun restoredStateOf(
         isFitted = window.kind.isFitted,
     )
 }
+
+internal val WindowHandle.isSizeOnly: Boolean get() = part == null && kind.memory == WindowMemory.Size
 
 private fun rescueOf(window: WindowHandle, bounds: DpRect, screens: List<Screen>): ScreenRescue? {
     if (window.part == null) return rescueOf(window.kind.rescue)

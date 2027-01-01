@@ -26,6 +26,8 @@ import androidx.compose.runtime.Immutable
  * @property isInterfaceScaleEnforced whether the scale of the interface is enforced.
  * @property isContrastEnforced whether the contrast is enforced.
  * @property isMotionEnforced whether the motion is enforced.
+ * @property isLightThemeEnforced whether the administrator decides about [Appearance.lightTheme].
+ * @property isDarkThemeEnforced whether the administrator decides about [Appearance.darkTheme].
  * @since 1.0.0
  */
 @Immutable
@@ -35,6 +37,8 @@ public class AppearanceEnforcement(
     public val isInterfaceScaleEnforced: Boolean = false,
     public val isContrastEnforced: Boolean = false,
     public val isMotionEnforced: Boolean = false,
+    public val isLightThemeEnforced: Boolean = false,
+    public val isDarkThemeEnforced: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean = other is AppearanceEnforcement && values() == other.values()
 
@@ -45,7 +49,9 @@ public class AppearanceEnforcement(
         "isTextScaleEnforced=$isTextScaleEnforced, " +
         "isInterfaceScaleEnforced=$isInterfaceScaleEnforced, " +
         "isContrastEnforced=$isContrastEnforced, " +
-        "isMotionEnforced=$isMotionEnforced)"
+        "isMotionEnforced=$isMotionEnforced, " +
+        "isLightThemeEnforced=$isLightThemeEnforced, " +
+        "isDarkThemeEnforced=$isDarkThemeEnforced)"
 
     private fun values(): List<Boolean> = listOf(
         isModeEnforced,
@@ -53,5 +59,7 @@ public class AppearanceEnforcement(
         isInterfaceScaleEnforced,
         isContrastEnforced,
         isMotionEnforced,
+        isLightThemeEnforced,
+        isDarkThemeEnforced,
     )
 }

@@ -55,7 +55,9 @@ public class WindowKind<C : Controller> internal constructor(spec: WindowKindSpe
     private val startOrNull: Destination<*, *>? = spec.start
 
     internal val startRoute: Route? = spec.startRoute
-    internal val workspace: WorkspaceSettings<C>? = spec.workspace
+    internal val workspace: WorkspaceSettings<C>? = spec.kept.workspace
+
+    private val store: ((C) -> WindowStore?)? = spec.kept.store
 
     internal val conditions: List<RedirectCondition> = spec.conditions.immutableList()
 
@@ -165,6 +167,11 @@ public class WindowKind<C : Controller> internal constructor(spec: WindowKindSpe
         val typed = controllerClass.safeCast(controller)
         val stored = workspace?.store
         typed?.let { found -> stored?.invoke(found) }
+    }
+
+    internal fun placesOf(controller: Controller): Result<WindowStore?> = isolated {
+        val typed = controllerClass.safeCast(controller)
+        typed?.let { found -> store?.invoke(found) }
     }
 
     override fun ValidationScope.validate() {

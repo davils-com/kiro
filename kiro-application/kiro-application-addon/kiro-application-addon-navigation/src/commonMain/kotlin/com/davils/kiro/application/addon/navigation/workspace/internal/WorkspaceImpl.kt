@@ -61,7 +61,7 @@ internal class WorkspaceImpl(
     )
     private val keeper: WorkspaceKeeper = WorkspaceKeeper(
         timeout = host.routing.timing.timeouts.store,
-        capture = { WorkspaceCapture.textOf(board.state.value) },
+        capture = { WorkspaceCapture.recordOf(board.state.value) },
         observer = environment.observer,
     )
     val trace: ViewTrace = ViewTrace()

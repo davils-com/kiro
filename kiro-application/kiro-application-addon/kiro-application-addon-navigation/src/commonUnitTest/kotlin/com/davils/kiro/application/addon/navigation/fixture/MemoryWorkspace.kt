@@ -17,37 +17,41 @@
 package com.davils.kiro.application.addon.navigation.fixture
 
 import com.davils.kiro.application.addon.navigation.state.SnapshotRefusal
+import com.davils.kiro.application.addon.navigation.workspace.WorkspaceRecord
 import com.davils.kiro.application.addon.navigation.workspace.WorkspaceStore
+import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-internal class MemoryWorkspace(text: String? = null) : WorkspaceStore {
-    val text: MutableStateFlow<String?> = MutableStateFlow(text)
+internal class MemoryWorkspace(record: WorkspaceRecord? = null) : WorkspaceStore {
+    val record: MutableStateFlow<WorkspaceRecord?> = MutableStateFlow(record)
     val saves: MutableStateFlow<Int> = MutableStateFlow(0)
-    val refused: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
+    val refused: MutableStateFlow<List<WorkspaceRecord>> = MutableStateFlow(emptyList())
     val failure: MutableStateFlow<Throwable?> = MutableStateFlow(null)
     val refusing: MutableStateFlow<Throwable?> = MutableStateFlow(null)
 
     val links: Int
         get() {
-            val lines = text.value.orEmpty().lines()
-            return lines.count { line -> line.startsWith("link ") }
+            val views = record.value?.views.orEmpty()
+            return views.sumOf { view -> view.links.size }
         }
 
-    override suspend fun load(): String? {
+    constructor(text: String) : this(checkNotNull(WorkspaceRecord.parse(text).getOrNull()))
+
+    override suspend fun load(): WorkspaceRecord? {
         failure.value?.let { cause -> throw cause }
-        return text.value
+        return record.value
     }
 
-    override suspend fun save(text: String) {
+    override suspend fun save(record: WorkspaceRecord) {
         failure.value?.let { cause -> throw cause }
-        this.text.value = text
+        this.record.value = record
         saves.update { count -> count + 1 }
     }
 
-    override suspend fun refused(text: String, refusal: SnapshotRefusal) {
+    override suspend fun refused(record: WorkspaceRecord, refusal: SnapshotRefusal) {
         refusing.value?.let { cause -> throw cause }
         failure.value?.let { cause -> throw cause }
-        refused.update { found -> found + text }
+        refused.update { found -> found + record }
     }
 }

@@ -24,13 +24,18 @@ import com.davils.kiro.application.addon.config.ConfigDeclaration
 import com.davils.kiro.application.addon.config.Configs
 import com.davils.kiro.application.addon.config.OnInvalidText
 import com.davils.kiro.application.addon.config.configurationOf
+import com.davils.kiro.application.addon.config.items.ConfigItemsDeclaration
+import com.davils.kiro.application.addon.config.items.itemsOf
 import com.davils.kiro.application.addon.navigation.Appearances
+import com.davils.kiro.application.addon.navigation.ThemeStores
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
 import com.davils.kiro.application.addon.navigation.config.AppearanceSettings
 import com.davils.kiro.application.addon.navigation.config.appearanceConfiguration
+import com.davils.kiro.application.addon.navigation.config.themeConfiguration
 
-internal class AppearanceConnector(defaults: Appearance) : ConfigConnector {
+internal class AppearanceConnector(defaults: Appearance, private val themes: String?) : ConfigConnector {
     private val state: KeptAppearance = KeptAppearance(defaults)
+    private val store: KeptThemes = KeptThemes()
 
     override val name: String get() = "appearance"
 
@@ -41,13 +46,18 @@ internal class AppearanceConnector(defaults: Appearance) : ConfigConnector {
         },
     )
 
+    override val items: List<ConfigItemsDeclaration<*>> =
+        listOfNotNull(themes?.let { directory -> itemsOf(themeConfiguration, directory) })
+
     override val isApplied: Boolean get() = true
 
     override fun AddonSetup<ConfigConfiguration, Configs>.declare() {
         extend(Appearances, state)
+        if (themes != null) extend(ThemeStores, store)
     }
 
     override suspend fun start(context: AddonContext, configs: Configs) {
+        configs.items(themeConfiguration)?.let { items -> store.keep(items = items, scope = context.scope) }
         state.keep(config = configs.await(appearanceConfiguration), scope = context.scope)
     }
 }

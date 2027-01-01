@@ -18,16 +18,17 @@ package com.davils.kiro.application.addon.navigation.workspace.internal
 
 import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.route.RouteLink
+import com.davils.kiro.application.addon.navigation.workspace.WorkspaceRecord
 import com.davils.kiro.application.addon.navigation.workspace.WorkspaceState
 
 internal object WorkspaceCapture {
-    fun textOf(state: WorkspaceState): String {
-        val whole = textOf(state = state) { links -> links }
-        return whole.takeIf { text -> text.length <= Limits.MAX_WORKSPACE_LENGTH }
-            ?: textOf(state = state) { links -> links.takeLast(1) }
+    fun recordOf(state: WorkspaceState): WorkspaceRecord {
+        val length = state.held.values.sumOf { view -> view.links.sumOf { link -> link.text.length } }
+        val isBounded = length <= Limits.MAX_WORKSPACE_LENGTH
+        return recordOf(state) { links -> links.takeIf { isBounded } ?: links.takeLast(1) }
     }
 
-    private fun textOf(state: WorkspaceState, kept: (List<RouteLink>) -> List<RouteLink>): String {
+    private fun recordOf(state: WorkspaceState, kept: (List<RouteLink>) -> List<RouteLink>): WorkspaceRecord {
         val named = state.held.values.filter { view -> view.links.isNotEmpty() }
         val lost = state.held.values.filter { view -> view.links.isEmpty() && !view.isTool }
         val layout = lost.fold(state.whole) { rest, view -> rest.remove(view.id) }
@@ -35,6 +36,6 @@ internal object WorkspaceCapture {
             val name = view.name?.take(Limits.MAX_TITLE_LENGTH)
             ViewSnapshot(id = view.id, name = name?.ifEmpty { null }, links = kept(view.links))
         }
-        return WorkspaceFormat.write(WorkspaceSnapshot(views = views, layout = layout))
+        return WorkspaceRecords.recordOf(WorkspaceSnapshot(views = views, layout = layout))
     }
 }

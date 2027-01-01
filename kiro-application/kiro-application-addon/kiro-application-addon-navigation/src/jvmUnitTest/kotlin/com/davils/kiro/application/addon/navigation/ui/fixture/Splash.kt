@@ -21,15 +21,18 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.window.ApplicationScope
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
+import com.davils.kiro.application.addon.navigation.ui.StartLook
 import com.davils.kiro.application.addon.navigation.ui.StartScreen
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration
 
 internal class Splash(
     override val minimumDuration: Duration = Duration.ZERO,
     override val addons: Set<AddonId> = emptySet(),
     override val settleDuration: Duration = Duration.ZERO,
+    override val look: StartLook = StartLook.Live,
 ) : StartScreen {
     @Volatile
     var start: ApplicationStart? = null
@@ -39,12 +42,15 @@ internal class Splash(
     var isDark: Boolean? = null
         private set
 
+    val shown: MutableList<Boolean> = CopyOnWriteArrayList()
+
     @Composable
     override fun ApplicationScope.Content(start: ApplicationStart) {
         val shown = Theme.current
         SideEffect {
             this@Splash.start = start
             isDark = shown.isDark
+            this@Splash.shown += shown.isDark
         }
         val text = BROKEN.takeIf { start.failure != null } ?: SPLASH
         Text(text = text)

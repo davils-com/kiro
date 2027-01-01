@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.addon.navigation.config
 
+import androidx.compose.ui.graphics.Color
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.katalog.directories.HostPath
 import com.davils.katalog.files.Disk
@@ -23,6 +24,7 @@ import com.davils.katalog.files.DiskDirectory
 import com.davils.katalog.files.DiskFile
 import com.davils.katalog.files.create
 import com.davils.katalog.files.deleteRecursively
+import com.davils.katalog.files.exists
 import com.davils.katalog.files.find
 import com.davils.katalog.files.readText
 import com.davils.katalog.files.realPath
@@ -30,6 +32,7 @@ import com.davils.katalog.files.walk
 import com.davils.katalog.files.write
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.config.ConfigBuilder
+import com.davils.kiro.application.addon.config.fault.ConfigFault
 import com.davils.kiro.application.addon.filesystem.ChangeablePolicy
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.filesystem.directories
@@ -45,8 +48,13 @@ import com.davils.kiro.application.addon.navigation.appearance.MotionMode
 import com.davils.kiro.application.addon.navigation.config.fixture.Home
 import com.davils.kiro.application.addon.navigation.config.fixture.Main
 import com.davils.kiro.application.addon.navigation.config.fixture.scoped
+import com.davils.kiro.application.addon.navigation.theme.ThemeCatalog
+import com.davils.kiro.application.addon.navigation.theme.ThemeEntry
+import com.davils.kiro.application.addon.navigation.theme.ThemeOrigin
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.testing.testApplication
+import com.davils.kiro.ui.core.scheme.BaseColor
+import com.davils.kiro.ui.core.scheme.ColorScheme
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.TestConfiguration
@@ -72,9 +80,20 @@ contrast: high
 motion: reduced
 """
 
+private const val OLD: String = "\$version: 1\nmode: dark\ninterfaceScale: 1.25"
+
+private const val NIGHT: String = "night"
+
+private const val NIGHT_NAME: String = "Night"
+
+private val night: ColorScheme =
+    ColorScheme(name = NIGHT_NAME, isDark = true, base = mapOf(BaseColor.Accent to Color(0xFFB4BEFE)))
+
 private const val ENFORCED_SCALE: Float = 1.5f
 
 private const val SNAPSHOT: String = "windows.snapshot"
+
+private const val POLICY: String = "policy"
 
 private const val BROKEN: String = "mode: [\n"
 
@@ -88,6 +107,10 @@ private suspend fun TestConfiguration.folder(): DiskDirectory {
     afterSpec { val _ = folder.deleteRecursively() }
     return folder
 }
+
+private fun ThemeCatalog.schemeOf(id: String): ColorScheme? = find(id)?.scheme
+
+private suspend fun TestConfiguration.studio(): DiskDirectory = folder().directory("studio")
 
 private suspend fun DiskDirectory.host(): HostPath = HostPath.parse("${realPath()}")
 
@@ -172,8 +195,8 @@ class NavigationConfigurationsTest : FunSpec({
         }
 
         test("cannot be changed where an administrator enforces it") {
-            val shared = folder().directory("studio")
-            val policy = shared.directory("policy")
+            val shared = studio()
+            val policy = shared.directory(POLICY)
             policy.file(TEXT).write("mode: dark\ninterfaceScale: 1.5\ncontrast: high") { createParents() }
             scoped { scope ->
                 val application = started(scope, folder(), shared) { appearance() }
@@ -193,8 +216,8 @@ class NavigationConfigurationsTest : FunSpec({
         }
 
         test("tells a policy that comes or goes with the value of the user, and keeps it without the settings") {
-            val shared = folder().directory("studio")
-            val policy = shared.directory("policy").file(TEXT)
+            val shared = studio()
+            val policy = shared.directory(POLICY).file(TEXT)
             policy.write(DARK_MODE) { createParents() }
             scoped { scope ->
                 val application = started(scope, folder(), shared) { appearance() }
@@ -220,6 +243,102 @@ class NavigationConfigurationsTest : FunSpec({
                 application.appearance.change { shown -> shown.copy(mode = ColorMode.Dark) } shouldBe true
                 eventually(5.seconds) { application.appearance.value.value.mode shouldBe ColorMode.Dark }
                 application.appearance.enforcement.value shouldBe AppearanceEnforcement()
+                val _ = application.stop()
+            }
+        }
+    }
+
+    context("a text of version 1") {
+        test("keeps what it says, knows no themes yet and is written anew with the first change") {
+            val root = folder()
+            scoped { scope ->
+                val preparing = started(scope, root) {}
+                val _ = preparing.stop()
+                val text = root.config().file(TEXT)
+                text.write(OLD)
+                val application = started(scope, root) { appearance() }
+                application.appearance.value.value shouldBe Appearance(mode = ColorMode.Dark, interfaceScale = 1.25f)
+                application.appearance.change { shown -> shown.copy(darkTheme = NIGHT) } shouldBe true
+                val _ = application.stop()
+                text.readText() shouldContain "version: 2"
+                text.readText() shouldContain "darkTheme: $NIGHT"
+                text.readText() shouldContain "interfaceScale: 1.25"
+            }
+        }
+    }
+
+    context("the themes") {
+        test("lie in a file each, are there after the next start and follow their files") {
+            val root = folder()
+            scoped { scope ->
+                val first = started(scope, root) { appearance() }
+                val themes = first.router.themes
+                themes.freeId(NIGHT_NAME) shouldBe NIGHT
+                themes.put(id = NIGHT, scheme = night) shouldBe true
+                themes.find(NIGHT) shouldBe ThemeEntry(id = NIGHT, scheme = night, origin = ThemeOrigin.User)
+                themes.freeId(NIGHT_NAME) shouldBe "night-2"
+                val _ = first.stop()
+                val text = root.text("$NIGHT.yaml")
+                text.readText() shouldContain "accent: \"#b4befe\""
+                val second = started(scope, root) { appearance() }
+                val kept = second.router.themes
+                kept.schemeOf(NIGHT) shouldBe night
+                text.write("name: Night\nmode: light")
+                eventually(20.seconds) { kept.schemeOf(NIGHT)?.isDark shouldBe false }
+                kept.remove(NIGHT) shouldBe true
+                kept.find(NIGHT) shouldBe null
+                text.exists() shouldBe false
+                val _ = second.stop()
+            }
+        }
+
+        test("that are not valid are left out and told") {
+            val root = folder()
+            scoped { scope ->
+                val preparing = started(scope, root) {}
+                val _ = preparing.stop()
+                val themes = root.config().directory("themes")
+                themes.file("bad.yaml").write("colors:\n  accent: lavender") { createParents() }
+                themes.file("unnamed.yaml").write("mode: light")
+                val application = started(scope, root) { appearance() }
+                val found = application.router.themes
+                found.find("bad") shouldBe null
+                found.schemeOf("unnamed")?.name shouldBe "unnamed"
+                val configs = checkNotNull(application.host.addons.find(Config))
+                configs.faults.value.map(ConfigFault::configuration) shouldBe listOf("themes/bad")
+                val _ = application.stop()
+            }
+        }
+
+        test("of an administrator are there for everyone, and those of the user can be forbidden") {
+            val shared = studio()
+            val policy = shared.directory(POLICY)
+            policy.file(TEXT).write("darkTheme: $NIGHT\nownThemes: false") { createParents() }
+            policy.file("themes/$NIGHT.yaml").write("name: Studio\nmode: dark") { createParents() }
+            scoped { scope ->
+                val application = started(scope, folder(), shared) { appearance() }
+                val themes = application.router.themes
+                themes.find(NIGHT)?.origin shouldBe ThemeOrigin.Policy
+                application.appearance.enforcement.value.isDarkThemeEnforced shouldBe true
+                application.appearance.change { shown -> shown.copy(darkTheme = null) } shouldBe false
+                themes.put(id = NIGHT, scheme = night) shouldBe false
+                themes.put(id = "mine", scheme = night) shouldBe false
+                themes.remove(NIGHT) shouldBe false
+                themes.all.value.count(ThemeEntry::isOwn) shouldBe 0
+                val _ = application.stop()
+            }
+        }
+
+        test("are kept until the end of the application without the block") {
+            scoped { scope ->
+                val application = started(scope, folder()) { appearance(themes = null) }
+                val themes = application.router.themes
+                themes.put(id = NIGHT, scheme = night) shouldBe true
+                themes.put(id = "kiro-dark", scheme = night) shouldBe false
+                themes.put(id = "../night", scheme = night) shouldBe false
+                themes.all.value.map(ThemeEntry::id) shouldBe listOf("kiro-light", "kiro-dark", NIGHT)
+                themes.remove(NIGHT) shouldBe true
+                themes.all.value shouldHaveSize 2
                 val _ = application.stop()
             }
         }
@@ -264,6 +383,7 @@ class NavigationConfigurationsTest : FunSpec({
         settings shouldBe AppearanceSettings(mode = AppearanceSettings.Mode.Dark)
         settings.hashCode() shouldBe AppearanceSettings(mode = AppearanceSettings.Mode.Dark).hashCode()
         "$settings" shouldBe
-            "AppearanceSettings(mode=Dark, textScale=1.0, interfaceScale=1.0, contrast=System, motion=System)"
+            "AppearanceSettings(mode=Dark, textScale=1.0, interfaceScale=1.0, contrast=System, motion=System, " +
+            "lightTheme=none, darkTheme=none, areOwnThemesAllowed=true)"
     }
 })

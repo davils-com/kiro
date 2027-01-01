@@ -19,10 +19,12 @@ package com.davils.kiro.application.addon.navigation.internal
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.state.SnapshotStore
+import com.davils.kiro.application.addon.navigation.theme.internal.ThemeShelf
 
 internal class KeptState(
     private val stores: Extensions<SnapshotStore>,
     val appearances: Extensions<AppearanceState>,
+    val themes: ThemeShelf,
 ) {
     val store: SnapshotStore?
         get() {

@@ -38,6 +38,7 @@ import com.davils.kiro.application.addon.navigation.state.SnapshotRefusal
 import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.workspace.internal.record.ViewRecord
 import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.ui.components.docking.layout.DockEdge
 import com.davils.kiro.ui.components.docking.layout.DockTarget
@@ -45,7 +46,6 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
-import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -55,7 +55,7 @@ private val LOCKED: Denial = Denial("projects.locked")
 
 private const val MANY: Int = 10
 private const val PAGES: Int = 4
-private const val NONSENSE: String = "nonsense"
+private val BROKEN: WorkspaceRecord = WorkspaceRecord(views = listOf(ViewRecord(id = "no view")))
 private val SHARED: String = listOf(
     "kiro-workspace 1",
     "view #1",
@@ -70,11 +70,10 @@ private val SHARED: String = listOf(
     "window",
     "group #2 #3 #2",
 ).joinToString(separator = "\n")
-private const val BROKEN: String = "kiro-workspace 1\n$NONSENSE"
 
 private fun kindWith(store: WorkspaceStore): WindowKind<NoController> = officeKind { store { _ -> store } }
 
-private suspend fun textOfOffice(): String {
+private suspend fun recordOfOffice(): WorkspaceRecord {
     val store = MemoryWorkspace()
     office(Notices, Problems, kind = kindWith(store)) {
         val _ = server(1)
@@ -86,7 +85,7 @@ private suspend fun textOfOffice(): String {
         }
         settle()
     }
-    return checkNotNull(store.text.value)
+    return checkNotNull(store.record.value)
 }
 
 class WorkspaceStoreTest : FunSpec({
@@ -94,8 +93,7 @@ class WorkspaceStoreTest : FunSpec({
 
     context("a workspace") {
         test("comes back with its tabs, tool windows and windows, and opens only what is shown") {
-            val text = textOfOffice()
-            val store = MemoryWorkspace(text)
+            val store = MemoryWorkspace(recordOfOffice())
             office(Notices, Problems, kind = kindWith(store)) {
                 groups shouldBe listOf(listOf("#1", "#3"), listOf("#2"))
                 layout.panelOf(Problems.id)?.edge shouldBe DockEdge.Start
@@ -135,7 +133,7 @@ class WorkspaceStoreTest : FunSpec({
         }
 
         test("moves its tool windows to an edge it still has") {
-            val store = MemoryWorkspace(textOfOffice())
+            val store = MemoryWorkspace(recordOfOffice())
             val kind = officeKind {
                 edges = setOf(DockEdge.Bottom)
                 store { _ -> store }
@@ -155,12 +153,12 @@ class WorkspaceStoreTest : FunSpec({
                 store.saves.value shouldBe before
                 settle()
                 store.saves.value shouldBe before + 1
-                val saved = store.text.value
+                val saved = store.record.value
 
                 val _ = server(20)
                 desk.router.close(window) shouldBe WindowCloseResult.Closed
                 store.saves.value shouldBe before + 2
-                store.text.value shouldNotBe saved
+                store.record.value shouldNotBe saved
                 settle()
                 store.saves.value shouldBe before + 2
             }
@@ -168,7 +166,7 @@ class WorkspaceStoreTest : FunSpec({
 
         test("keeps a page of a missing plugin and opens it once the plugin is there") {
             val gone = MutableStateFlow<Set<Destination<*, *>>>(setOf(ServerPage))
-            val store = MemoryWorkspace(textOfOffice())
+            val store = MemoryWorkspace(recordOfOffice())
             office(Notices, Problems, kind = kindWith(store), options = DeskOptions(gone = gone)) {
                 viewOf("#3").state.value shouldBe WorkspaceViewState.Missing
                 viewOf("#3").name shouldBe "Server 3"
@@ -186,39 +184,39 @@ class WorkspaceStoreTest : FunSpec({
         }
     }
 
-    context("a text that is broken") {
+    context("a record that is broken") {
         test("is told to the store, and the workspace starts empty") {
             val store = MemoryWorkspace(BROKEN)
             office(Notices, kind = kindWith(store)) {
                 store.refused.value shouldBe listOf(BROKEN)
-                desk.log.refusals.value shouldBe listOf(SnapshotRefusal.Malformed)
+                desk.log.refusals.value shouldBe listOf(SnapshotRefusal.InvalidKind)
                 groups shouldBe emptyList()
                 layout.panelOf(Notices.id)?.edge shouldBe DockEdge.End
-                store.text.value.orEmpty() shouldNotContain NONSENSE
+                store.record.value shouldNotBe BROKEN
             }
         }
 
         test("is never replaced if it could not be put aside") {
-            val store = MemoryWorkspace(NONSENSE)
+            val store = MemoryWorkspace(BROKEN)
             store.failure.value = IllegalStateException("disk")
             office(kind = kindWith(store)) {
                 store.failure.value = null
                 val _ = server(1)
                 settle()
-                store.text.value shouldBe NONSENSE
+                store.record.value shouldBe BROKEN
                 desk.log.failures.value shouldBe listOf("workspace-load")
             }
         }
     }
 
     context("a store that fails") {
-        test("to put a broken text aside is told, and the text stays") {
-            val store = MemoryWorkspace(NONSENSE)
+        test("to put a broken record aside is told, and it stays") {
+            val store = MemoryWorkspace(BROKEN)
             store.refusing.value = IllegalStateException("disk")
             office(kind = kindWith(store)) {
                 val _ = server(1)
                 settle()
-                store.text.value shouldBe NONSENSE
+                store.record.value shouldBe BROKEN
                 desk.log.failures.value shouldBe listOf("workspace-refused")
             }
         }

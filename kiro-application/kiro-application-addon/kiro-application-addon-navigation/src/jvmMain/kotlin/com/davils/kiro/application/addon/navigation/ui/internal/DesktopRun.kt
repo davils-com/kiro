@@ -36,7 +36,7 @@ import com.davils.kiro.application.addon.instance.InstanceState
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
-import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
+import com.davils.kiro.application.addon.navigation.internal.KeptState
 import com.davils.kiro.application.addon.navigation.ui.ApplicationDialog
 import com.davils.kiro.application.addon.navigation.ui.ApplicationPart
 import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
@@ -88,7 +88,7 @@ internal class DesktopRun(
     private val screen: StartScreen?,
     private val parts: Extensions<ApplicationPart>,
     private val dialogs: Extensions<ApplicationDialog>,
-    private val appearances: Extensions<AppearanceState>,
+    private val kept: KeptState,
     private val activations: DesktopActivations = DesktopActivations(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
@@ -113,19 +113,26 @@ internal class DesktopRun(
         val scope = rememberCoroutineScope()
         val inner = remember { OrderlyScope { stop(scope) } }
         val router = routerOf(application)
-        val kept by appearances.values.collectAsState()
-        val source = router?.appearance ?: kept.firstOrNull()?.value
+        val appearances by kept.appearances.values.collectAsState()
+        val source = router?.appearance ?: appearances.firstOrNull()?.value
         val appearance = source?.run { value.collectAsState() }
+        val settled = source?.run { settled.collectAsState() }
         val formats by application.formats.collectAsState()
         FormatsProvider(formats = formats) {
             configuration.Preferred(
                 appearance = appearance?.value ?: Appearance(),
+                themes = kept.themes,
                 logger = application.logger,
-            ) { theme ->
+            ) { theme, isAnswered ->
                 ApplicationThemeProvider(theme = theme) {
                     CompositionLocalProvider(LocalApplication provides application) {
                         if (isOpen) router?.let { found -> inner.Running(found) }
-                        if (isStartShown) screen?.let { found -> inner.Starting(found, scope) }
+                        screen?.takeIf { isStartShown }?.let { found ->
+                            val isKnown = isAnswered && settled?.value != false
+                            Settling(look = found.look, theme = theme, isKnown = isKnown) {
+                                inner.Starting(found, scope)
+                            }
+                        }
                         inner.Asking()
                     }
                 }

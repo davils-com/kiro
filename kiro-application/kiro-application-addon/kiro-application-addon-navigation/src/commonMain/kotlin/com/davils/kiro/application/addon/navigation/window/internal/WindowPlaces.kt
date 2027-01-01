@@ -19,6 +19,7 @@ package com.davils.kiro.application.addon.navigation.window.internal
 import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.window.WindowMemory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -30,7 +31,7 @@ internal class WindowPlaces(private val environment: WindowEnvironment) {
     }
 
     fun placeOf(kind: WindowKind<*>, open: List<WindowHandleImpl>): WindowGeometry? {
-        val isFree = open.none { window -> window.kind === kind }
+        val isFree = kind.memory == WindowMemory.Size || open.none { window -> window.kind === kind }
         return places.value[kind.id].takeIf { isFree && environment.isKept(kind) }
     }
 

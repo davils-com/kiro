@@ -28,7 +28,6 @@ import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.ui.internal.InterfacePlatform
 import com.davils.kiro.application.addon.navigation.ui.internal.platformInterface
 import com.davils.kiro.application.addon.navigation.ui.internal.systemPreferences
-import com.davils.kiro.application.addon.navigation.ui.internal.themeOf
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.PreferenceSource
@@ -41,8 +40,8 @@ import com.davils.kore.core.validation.Validatable
  * titles and their leave dialog. What exists on one platform only is described in a block of that platform, `desktop`
  * on the JVM and `browser` in the browser.
  *
- * Without a call the theme is the light or the dark one of Kiro, as the appearance of the application says, a window
- * shows nothing but its pages, and its title is that of its top page.
+ * Without a call the theme is [appearanceTheme], the one the appearance of the application names, a window shows
+ * nothing but its pages, and its title is that of its top page.
  *
  * Not thread-safe: a builder is used only while its block runs.
  *
@@ -50,7 +49,7 @@ import com.davils.kore.core.validation.Validatable
  */
 @DavilsDsl
 public class InterfaceBuilder internal constructor() : ValidatingBuilder<InterfaceConfiguration>() {
-    private var theme: @Composable (Appearance) -> Theme = { appearance -> themeOf(appearance) }
+    private var theme: @Composable (Appearance) -> Theme = { appearance -> appearanceTheme(appearance) }
     private var shell: (Router) -> Shell = { _ -> PlainShell() }
     private var title: (WindowHandle, String) -> String = { _, text -> text }
     private val shortcuts: MutableSet<MenuKey> = mutableSetOf()
@@ -67,7 +66,8 @@ public class InterfaceBuilder internal constructor() : ValidatingBuilder<Interfa
      * read again when the appearance or a state it reads changes, so it changes while the application runs. Reduced
      * motion and the scale of the texts are applied to every theme. Light and dark are up to it, such as with
      * [Appearance.isDark], and so is a strong contrast: take [Theme.highContrast] while the contrast of
-     * [com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences] is high, as the theme of Kiro does.
+     * [com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences] is high, as the theme of Kiro does. A theme
+     * made from [appearanceTheme] does all of this and keeps the theme the person chose.
      *
      * @param theme returns the theme for the appearance of the application.
      * @since 1.0.0

@@ -31,11 +31,17 @@ import com.davils.kiro.application.addon.navigation.config.internal.WindowsConne
  * degraded and the text stays as it is until it is repaired. An administrator enforces a value with the same text in
  * the policy; `AppearanceState.enforcement` tells a switch for it to be disabled.
  *
+ * The themes a person makes lie next to it, one file each, such as `themes/night-meadow.yaml` with [ThemeSettings].
+ * They follow the folder like every other configuration, and a file that is not valid is left out and told in
+ * [com.davils.kiro.application.addon.config.Configs.faults]. An administrator hands out themes in the same folder of
+ * the policy and forbids those of the user with `ownThemes: false`.
+ *
  * @param defaults the appearance where no text sets one.
+ * @param themes the folder of the themes, or `null` for an application whose themes are not kept.
  * @since 1.0.0
  */
-public fun ConfigBuilder.appearance(defaults: Appearance = Appearance()) {
-    connect(AppearanceConnector(defaults))
+public fun ConfigBuilder.appearance(defaults: Appearance = Appearance(), themes: String? = "themes") {
+    connect(AppearanceConnector(defaults = defaults, themes = themes))
 }
 
 /**

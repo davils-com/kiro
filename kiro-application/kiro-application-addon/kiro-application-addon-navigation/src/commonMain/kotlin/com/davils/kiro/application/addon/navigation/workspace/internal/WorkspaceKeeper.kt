@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.workspace.internal
 
 import com.davils.kiro.application.addon.navigation.state.SnapshotRefusal
 import com.davils.kiro.application.addon.navigation.window.internal.WindowObserver
+import com.davils.kiro.application.addon.navigation.workspace.WorkspaceRecord
 import com.davils.kiro.application.addon.navigation.workspace.WorkspaceStore
 import com.davils.kiro.application.core.patience.Patience
 import com.davils.kore.core.annotation.DavilsInternal
@@ -37,12 +38,12 @@ import kotlin.time.Duration.Companion.milliseconds
 @OptIn(DavilsInternal::class)
 internal class WorkspaceKeeper(
     private val timeout: Duration,
-    private val capture: () -> String,
+    private val capture: () -> WorkspaceRecord,
     private val observer: WindowObserver,
 ) {
     private val used: MutableStateFlow<WorkspaceStore?> = MutableStateFlow(null)
     private val changes: MutableStateFlow<Long> = MutableStateFlow(0L)
-    private val saved: MutableStateFlow<String?> = MutableStateFlow(null)
+    private val saved: MutableStateFlow<WorkspaceRecord?> = MutableStateFlow(null)
     private val saving: Mutex = Mutex()
     private val patience: Patience = Patience()
 
@@ -53,7 +54,7 @@ internal class WorkspaceKeeper(
             return null
         }
         used.value = store
-        return loaded.getOrNull()?.let { text -> read(text = text, store = store) }
+        return loaded.getOrNull()?.let { record -> read(record = record, store = store) }
     }
 
     fun start(scope: CoroutineScope) {
@@ -80,27 +81,27 @@ internal class WorkspaceKeeper(
     suspend fun save() {
         val store = used.value ?: return
         saving.withLock {
-            val text = capture()
-            val kept = patience.takeIf { text != saved.value }?.wait(timeout) { store.save(text) }
+            val record = capture()
+            val kept = patience.takeIf { record != saved.value }?.wait(timeout) { store.save(record) }
             when {
-                kept?.isSuccess == true -> saved.value = text
-                text != saved.value -> observer.storeFailed(operation = SAVE, cause = kept?.exceptionOrNull())
+                kept?.isSuccess == true -> saved.value = record
+                record != saved.value -> observer.storeFailed(operation = SAVE, cause = kept?.exceptionOrNull())
             }
         }
     }
 
     override fun toString(): String = "WorkspaceKeeper(isKept=${used.value != null})"
 
-    private suspend fun read(text: String, store: WorkspaceStore): WorkspaceSnapshot? {
-        val read = WorkspaceFormat.read(text)
-        saved.value = text.takeIf { read.isSuccess }
-        read.failureOrNull()?.let { refusal -> refused(text = text, store = store, refusal = refusal) }
+    private suspend fun read(record: WorkspaceRecord, store: WorkspaceStore): WorkspaceSnapshot? {
+        val read = WorkspaceRecords.snapshotOf(record)
+        saved.value = record.takeIf { read.isSuccess }
+        read.failureOrNull()?.let { refusal -> refused(record = record, store = store, refusal = refusal) }
         return read.getOrNull()
     }
 
-    private suspend fun refused(text: String, store: WorkspaceStore, refusal: SnapshotRefusal) {
+    private suspend fun refused(record: WorkspaceRecord, store: WorkspaceStore, refusal: SnapshotRefusal) {
         observer.refused(refusal)
-        val told = patience.wait(timeout) { store.refused(text = text, refusal = refusal) }
+        val told = patience.wait(timeout) { store.refused(record = record, refusal = refusal) }
         if (told?.isSuccess == true) return
         used.value = null
         observer.storeFailed(operation = REFUSED, cause = told?.exceptionOrNull())

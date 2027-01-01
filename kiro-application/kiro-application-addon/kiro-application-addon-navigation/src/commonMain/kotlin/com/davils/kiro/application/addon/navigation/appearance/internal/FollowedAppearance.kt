@@ -34,8 +34,11 @@ internal class FollowedAppearance(sources: Extensions<AppearanceState>) : Appear
     private val source: KeptExtension<AppearanceState> = KeptExtension(extensions = sources, own = VolatileAppearance())
     private val current: MutableStateFlow<Appearance> = MutableStateFlow(source.current.value.value)
     private val enforced: MutableStateFlow<AppearanceEnforcement> = MutableStateFlow(source.current.enforcement.value)
+    private val read: MutableStateFlow<Boolean> = MutableStateFlow(source.current.settled.value)
 
     override val value: StateFlow<Appearance> = current.asStateFlow()
+
+    override val settled: StateFlow<Boolean> = read.asStateFlow()
 
     override val enforcement: StateFlow<AppearanceEnforcement> = enforced.asStateFlow()
 
@@ -43,9 +46,16 @@ internal class FollowedAppearance(sources: Extensions<AppearanceState>) : Appear
 
     suspend fun follow() {
         source.values.collectLatest { state ->
-            combine(state.value, state.enforcement, ::Pair).collect { [appearance, enforcement] ->
+            val changes = combine(
+                flow = state.value,
+                flow2 = state.enforcement,
+                flow3 = state.settled,
+                transform = ::Triple,
+            )
+            changes.collect { [appearance, enforcement, isRead] ->
                 current.value = appearance
                 enforced.value = enforcement
+                read.value = isRead
             }
         }
     }

@@ -17,10 +17,9 @@
 package com.davils.kiro.application.addon.navigation.ui.internal
 
 import com.davils.kaddon.core.addon.AddonSetup
-import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.addon.navigation.NavigationConfiguration
 import com.davils.kiro.application.addon.navigation.Router
-import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
+import com.davils.kiro.application.addon.navigation.internal.KeptState
 import com.davils.kiro.application.addon.navigation.ui.ApplicationDialogs
 import com.davils.kiro.application.addon.navigation.ui.ApplicationParts
 import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceConfiguration
@@ -36,7 +35,7 @@ internal class DesktopPresentation(private val desktop: DesktopInterfaceConfigur
     override fun present(
         setup: AddonSetup<NavigationConfiguration, Router>,
         configuration: InterfaceConfiguration,
-        appearances: Extensions<AppearanceState>,
+        kept: KeptState,
     ): ApplicationInterface {
         val screens = setup.declare(StartScreens)
         val parts = setup.declare(ApplicationParts)
@@ -52,7 +51,7 @@ internal class DesktopPresentation(private val desktop: DesktopInterfaceConfigur
             parts = parts,
             dialogs = dialogs,
             activations = activations,
-            appearances = appearances,
+            kept = kept,
         )
     }
 

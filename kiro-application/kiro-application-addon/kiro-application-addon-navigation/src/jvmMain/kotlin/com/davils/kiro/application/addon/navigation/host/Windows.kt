@@ -66,7 +66,8 @@ import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
  * - **Geometry.** Where the user moves, resizes, maximizes or restores a window is reported to the router, so that a
  *   snapshot keeps it. A window restored from a snapshot opens where it was, moved onto the primary screen of
  *   [screens] when the screen it was on is gone or less than [minimumVisible] of it would show; any other window
- *   opens with the state of [state], in the middle of the screen if that names no position.
+ *   opens with the state of [state], in the middle of the screen if that names no position. One whose kind keeps only
+ *   the size opens with that size and the position of [state].
  * - **Children.** A window with a [WindowHandle.parent] opens in the middle of it, whatever position [state] names, on
  *   the screen of its parent. The `origin` and the `memory` of its kind decide whether it has a parent and whether a
  *   snapshot keeps where it was; a window restored to a kept place opens there instead.

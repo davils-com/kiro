@@ -21,6 +21,7 @@ import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kiro.application.addon.navigation.internal.KeptState
 import com.davils.kiro.application.addon.navigation.internal.RouterImpl
+import com.davils.kiro.application.addon.navigation.theme.internal.ThemeShelf
 import com.davils.kiro.application.addon.shortcut.Shortcuts
 import com.davils.kiro.application.core.ui.ApplicationInterfaces
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,13 +32,13 @@ private const val ID: String = "com.davils.kiro.navigation"
  * The navigation of a Kaddon host, configured by [NavigationBuilder] and installed with `install(Navigation) { … }`;
  * its id is `com.davils.kiro.navigation`. Its instance is the [Router].
  *
- * The addon declares the extension points [Destinations], [WindowKinds] and [MenuEntries], through which other addons
- * add to the navigation while they run, and the pipelines of [NavigationPipelines], which other addons intercept.
- * Every navigation and every window runs through them. When the host started, the addon restores the snapshot of its
- * store, or opens a window of the first kind when nothing was restored. It reports on the topic of [NavigationEvent],
- * to the meters `kiro.navigation.requests`, `kiro.navigation.guard.duration`, `kiro.navigation.windows.open` and
- * `kiro.navigation.stack.depth`, in the spans `kiro.navigation.navigate` and `kiro.navigation.window` and to the
- * logger of the addon, and never shows a route, a link or a title.
+ * The addon declares the extension points [Destinations], [WindowKinds], [MenuEntries] and [Themes], through which
+ * other addons add to the navigation while they run, and the pipelines of [NavigationPipelines], which other addons
+ * intercept. Every navigation and every window runs through them. When the host started, the addon restores the
+ * snapshot of its store, or opens a window of the first kind when nothing was restored. It reports on the topic of
+ * [NavigationEvent], to the meters `kiro.navigation.requests`, `kiro.navigation.guard.duration`,
+ * `kiro.navigation.windows.open` and `kiro.navigation.stack.depth`, in the spans `kiro.navigation.navigate` and
+ * `kiro.navigation.window` and to the logger of the addon, and never shows a route, a link or a title.
  *
  * With a [NavigationBuilder.ui] the addon shows the application as well: `run()` of the application opens its windows
  * on the desktop or in the browser and ends when the shutdown ended. On the desktop it declares two more extension
@@ -63,7 +64,11 @@ public val Navigation: Addon<NavigationBuilder, NavigationConfiguration, Router>
         val destinations = declare(Destinations)
         val kinds = declare(WindowKinds)
         val menus = declare(MenuEntries)
-        val kept = KeptState(stores = declare(SnapshotStores), appearances = declare(Appearances))
+        val kept = KeptState(
+            stores = declare(SnapshotStores),
+            appearances = declare(Appearances),
+            themes = ThemeShelf(stores = declare(ThemeStores), given = declare(Themes)),
+        )
         val navigation = declare(NavigationPipelines.NAVIGATION)
         val windows = declare(NavigationPipelines.WINDOW)
         val shortcuts = optional(Shortcuts)
@@ -77,7 +82,7 @@ public val Navigation: Addon<NavigationBuilder, NavigationConfiguration, Router>
             if (exchange.denial == null) exchange.result = exchange.proceed()
         }
         settings.ui?.let { ui ->
-            val shown = ui.platform.present(setup = this, configuration = ui, appearances = kept.appearances)
+            val shown = ui.platform.present(setup = this, configuration = ui, kept = kept)
             extend(ApplicationInterfaces, shown)
         }
         health { _ -> running.value?.health() ?: HealthStatus.Down }

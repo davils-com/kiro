@@ -19,10 +19,11 @@ package com.davils.kiro.application.addon.navigation.workspace
 import com.davils.kiro.application.addon.navigation.state.SnapshotRefusal
 
 /**
- * Keeps the text of a [Workspace], such as in a file beside the project of its window.
+ * Keeps the record of a [Workspace], such as in a file beside the project of its window, which [workspaceConfiguration]
+ * describes for konfig.
  *
- * The workspace saves shortly after each change and once more when its window closes. The text names the links and the
- * titles of the views, so it belongs where only the user can read it. Each call is contained and gets the time of
+ * The workspace saves shortly after each change and once more when its window closes. The record names the links and
+ * the titles of the views, so it belongs where only the user can read it. Each call is contained and gets the time of
  * [com.davils.kiro.application.addon.navigation.Timeouts.store]; a call that fails is reported and never keeps the
  * window from opening or closing.
  *
@@ -30,29 +31,29 @@ import com.davils.kiro.application.addon.navigation.state.SnapshotRefusal
  */
 public interface WorkspaceStore {
     /**
-     * Loads the text that [save] kept last. After a failure the workspace starts empty and saves nothing until its
-     * window opens again, so that a text which could not be read is never replaced.
+     * Loads the record that [save] kept last. After a failure the workspace starts empty and saves nothing until its
+     * window opens again, so that a record which could not be read is never replaced.
      *
-     * @return the text, or `null` if there is none.
+     * @return the record, or `null` if there is none.
      * @since 1.0.0
      */
-    public suspend fun load(): String?
+    public suspend fun load(): WorkspaceRecord?
 
     /**
-     * Keeps [text], replacing what was kept before. A write that is cut off should leave the text before in place.
+     * Keeps [record], replacing what was kept before. A write that is cut off should leave the one before in place.
      *
-     * @param text the text of the workspace.
+     * @param record the workspace.
      * @since 1.0.0
      */
-    public suspend fun save(text: String)
+    public suspend fun save(record: WorkspaceRecord)
 
     /**
-     * Learns that the loaded text was refused, before the first [save] replaces it. Put it aside here to keep it, and
+     * Learns that the loaded record was refused, before the first [save] replaces it. Put it aside here to keep it, and
      * tell the user. The workspace starts empty.
      *
-     * @param text the refused text.
+     * @param record the refused record.
      * @param refusal why it was refused.
      * @since 1.0.0
      */
-    public suspend fun refused(text: String, refusal: SnapshotRefusal) {}
+    public suspend fun refused(record: WorkspaceRecord, refusal: SnapshotRefusal) {}
 }

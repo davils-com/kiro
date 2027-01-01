@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.addon.navigation.appearance
 
+import com.davils.kiro.application.addon.navigation.appearance.internal.AlwaysRead
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -33,6 +34,14 @@ public interface AppearanceState {
      * @since 1.0.0
      */
     public val value: StateFlow<Appearance>
+
+    /**
+     * Whether [value] is what was kept: `false` while an addon still reads it, such as from a file, and `true` from
+     * then on. It is `true` from the beginning for an appearance nobody keeps.
+     *
+     * @since 1.0.0
+     */
+    public val settled: StateFlow<Boolean> get() = AlwaysRead
 
     /**
      * What an administrator enforces, so that a switch for it is shown disabled.

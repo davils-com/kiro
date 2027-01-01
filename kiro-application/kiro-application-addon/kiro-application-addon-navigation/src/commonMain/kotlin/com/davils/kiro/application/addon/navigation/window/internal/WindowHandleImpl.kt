@@ -115,6 +115,12 @@ internal class WindowHandleImpl(
         WorkspaceImpl(settings = settings, host = this, environment = environment, windows = windows)
     }
 
+    private val keeper: GeometryKeeper = GeometryKeeper(
+        memory = kind.memory,
+        timeout = environment.pages.timing.timeouts.store,
+        observer = environment.observer,
+    )
+
     override val front: TargetRouter get() = workspace?.front ?: router
 
     override val title: StateFlow<Message> = workspace?.run { front.title } ?: titles.asStateFlow()
@@ -138,6 +144,7 @@ internal class WindowHandleImpl(
             report(cause)
             return NavigationResult.Failed(stage = NavigationStage.Controller, cause = cause)
         }
+        recall()
         watcher.watch()
         return workspace?.begin(store = storeOf(), navigation = navigation, wishes = wishes)
             ?: router.replace(kind = navigation, wishes = wishes)
@@ -145,7 +152,13 @@ internal class WindowHandleImpl(
 
     fun start() {
         watcher.start()
+        keeper.start(scope)
         workspace?.start()
+    }
+
+    override fun place(geometry: WindowGeometry) {
+        super.place(geometry)
+        keeper.report(geometry)
     }
 
     suspend fun withdraw() {
@@ -158,6 +171,7 @@ internal class WindowHandleImpl(
 
     override suspend fun dispose(reason: LeaveReason) {
         end()
+        keeper.finish()
         workspace?.finish(reason)
         router.closeAll(reason)
         lifetime.value?.let { found -> stop(found) }
@@ -165,6 +179,13 @@ internal class WindowHandleImpl(
     }
 
     private fun isHidden(entry: Entry): Boolean = workspace?.hides(entry) ?: holding.isHidden(entry)
+
+    private suspend fun recall() {
+        val found = controller.value.takeIf { isKept }?.let(kind::placesOf)
+        found?.onFailure(::report)
+        val kept = found?.getOrNull()?.let { store -> keeper.load(store) } ?: return
+        super.place(kept)
+    }
 
     private fun storeOf(): WorkspaceStore? {
         val found = controller.value?.let(kind::storeOf)

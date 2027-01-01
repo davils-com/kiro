@@ -23,6 +23,7 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.internal.routeWithoutParameters
 import com.davils.kiro.application.addon.navigation.window.internal.WindowBehavior
+import com.davils.kiro.application.addon.navigation.window.internal.WindowKept
 import com.davils.kiro.application.addon.navigation.window.internal.WindowKindSpec
 import com.davils.kiro.application.addon.navigation.workspace.WorkspaceBuilder
 import com.davils.kiro.application.addon.navigation.workspace.internal.WorkspaceSettings
@@ -52,6 +53,7 @@ public class WindowKindBuilder<C : Controller> internal constructor(
     private val conditions: MutableList<RedirectCondition> = mutableListOf()
     private val menus: MutableSet<MenuKey> = linkedSetOf()
     private var workspace: WorkspaceSettings<C>? = null
+    private var store: ((C) -> WindowStore?)? = null
 
     override val subject: String get() = "window kind"
 
@@ -101,7 +103,7 @@ public class WindowKindBuilder<C : Controller> internal constructor(
         }
 
     /**
-     * Whether the place of a window of the kind is recorded and restored; [WindowMemory.Automatic] by default, which
+     * What is recorded and restored of the place of a window of the kind; [WindowMemory.Automatic] by default, which
      * keeps only that of the main kind.
      *
      * @since 1.0.0
@@ -240,6 +242,20 @@ public class WindowKindBuilder<C : Controller> internal constructor(
         workspace = builder.build()
     }
 
+    /**
+     * Declares where the place of a window is kept beyond the life of the application, replacing what was declared
+     * before. Without it only a snapshot keeps it. A kind whose [memory] forgets the place never asks it.
+     *
+     * @param factory returns the store for the controller of the window, or `null` to keep nothing. It runs contained,
+     *   once for each window before it opens.
+     * @throws IllegalStateException if the kind was built already.
+     * @since 1.0.0
+     */
+    public fun store(factory: (controller: C) -> WindowStore?) {
+        checkOpen()
+        store = factory
+    }
+
     override fun assemble(): WindowKind<C> = WindowKind(
         WindowKindSpec(
             id = id,
@@ -259,7 +275,7 @@ public class WindowKindBuilder<C : Controller> internal constructor(
             menus = menus.toSet(),
             controllerClass = controllerClass,
             controller = controller,
-            workspace = workspace,
+            kept = WindowKept(workspace = workspace, store = store),
         ),
     )
 }

@@ -17,8 +17,8 @@
 package com.davils.kiro.application.addon.navigation.window
 
 /**
- * Whether the place of the windows of a [WindowKind] is recorded, so that a snapshot keeps it and a restored window
- * opens there again.
+ * What is recorded of the place of the windows of a [WindowKind], so that a snapshot or its [WindowStore] keeps it and
+ * a window opens that way again.
  *
  * @since 1.0.0
  */
@@ -37,6 +37,15 @@ public enum class WindowMemory {
      * @since 1.0.0
      */
     Keep,
+
+    /**
+     * Only the size is recorded and restored, and whether the window was maximized or covered its screen. The window
+     * opens where its [WindowOrigin] says, never where it was, and shrinks to the screen unless
+     * [WindowKind.isFitted] says otherwise.
+     *
+     * @since 1.0.0
+     */
+    Size,
 
     /**
      * The place is never recorded, and one an older snapshot kept is ignored.

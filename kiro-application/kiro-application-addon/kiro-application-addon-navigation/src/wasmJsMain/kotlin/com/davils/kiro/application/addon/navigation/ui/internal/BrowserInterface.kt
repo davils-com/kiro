@@ -30,6 +30,7 @@ import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.host.WebWindow
 import com.davils.kiro.application.addon.navigation.host.internal.WindowBrowser
+import com.davils.kiro.application.addon.navigation.theme.internal.ThemeShelf
 import com.davils.kiro.application.addon.navigation.ui.BrowserInterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.LocalApplication
@@ -45,6 +46,7 @@ import com.davils.kore.core.outcome.getOrNull
 internal class BrowserInterface(
     private val configuration: InterfaceConfiguration,
     private val browser: BrowserInterfaceConfiguration,
+    private val themes: ThemeShelf,
 ) : ApplicationInterface {
     override fun check(host: Host) = Unit
 
@@ -72,7 +74,11 @@ internal class BrowserInterface(
             val formats by application.formats.collectAsState()
             LaunchedEffect(formats) { WindowBrowser.speak(formats.language) }
             FormatsProvider(formats = formats) {
-                configuration.Preferred(appearance = appearance, logger = application.logger) { theme ->
+                configuration.Preferred(
+                    appearance = appearance,
+                    themes = themes,
+                    logger = application.logger,
+                ) { theme, _ ->
                     ThemeProvider(theme = theme) {
                         CompositionLocalProvider(LocalApplication provides application) {
                             WebWindow(

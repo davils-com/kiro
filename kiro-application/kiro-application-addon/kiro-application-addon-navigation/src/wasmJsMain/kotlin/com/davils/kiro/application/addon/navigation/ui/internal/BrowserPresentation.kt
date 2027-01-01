@@ -17,11 +17,10 @@
 package com.davils.kiro.application.addon.navigation.ui.internal
 
 import com.davils.kaddon.core.addon.AddonSetup
-import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.addon.navigation.NavigationConfiguration
 import com.davils.kiro.application.addon.navigation.Router
-import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.host.WebWindowPlatform
+import com.davils.kiro.application.addon.navigation.internal.KeptState
 import com.davils.kiro.application.addon.navigation.ui.BrowserInterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.window.WindowPlatform
@@ -33,8 +32,8 @@ internal class BrowserPresentation(private val browser: BrowserInterfaceConfigur
     override fun present(
         setup: AddonSetup<NavigationConfiguration, Router>,
         configuration: InterfaceConfiguration,
-        appearances: Extensions<AppearanceState>,
-    ): ApplicationInterface = BrowserInterface(configuration = configuration, browser = browser)
+        kept: KeptState,
+    ): ApplicationInterface = BrowserInterface(configuration = configuration, browser = browser, themes = kept.themes)
 
     override fun toString(): String = "$browser"
 }

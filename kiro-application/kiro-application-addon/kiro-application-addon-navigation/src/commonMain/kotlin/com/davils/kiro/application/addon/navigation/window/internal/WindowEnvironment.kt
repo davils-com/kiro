@@ -53,7 +53,7 @@ internal class WindowEnvironment(
 
     fun isKept(kind: WindowKind<*>): Boolean = when (kind.memory) {
         WindowMemory.Automatic -> isMain(kind)
-        WindowMemory.Keep -> true
+        WindowMemory.Keep, WindowMemory.Size -> true
         WindowMemory.Forget -> false
     }
 }

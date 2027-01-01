@@ -38,6 +38,7 @@ import com.davils.kiro.application.addon.navigation.bench.benchUiTest
 import com.davils.kiro.application.addon.navigation.bench.standardNavigation
 import com.davils.kiro.application.addon.navigation.bench.waitFor
 import com.davils.kiro.application.addon.navigation.bench.waitForGone
+import com.davils.kiro.application.addon.navigation.fixture.MemoryPlace
 import com.davils.kiro.application.addon.navigation.stack.navigate
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowMemory
@@ -262,6 +263,42 @@ class WindowsTest : FunSpec({
                     WindowPosition(x = 300.dp, y = 350.dp),
                     WindowPosition(x = 1100.dp, y = 550.dp),
                 )
+            }
+        }
+
+        test("open with the size a store kept, in the middle of the window they belong to") {
+            val sized = windowKind<NoController>(id = "sized") {
+                memory = WindowMemory.Size
+                start(ServerPage, ServerRoute(id = 7))
+                store { _ -> MemoryPlace(WindowGeometry(x = 5, y = 5, width = 600, height = 500)) }
+            }
+            val navigation: NavigationBuilder.() -> Unit = {
+                standardNavigation()
+                windows(sized)
+            }
+            benchUiTest(navigation = navigation) { bench ->
+                val desk = Desk(bench.router)
+                setContent {
+                    desk.Show {
+                        Windows(
+                            router = router,
+                            shell = PageShell,
+                            platform = DesktopPlatform.Linux,
+                            screens = ScreenMock(),
+                        )
+                    }
+                }
+                waitUntil(timeoutMillis = WAIT) { desk.host.titles == listOf(HOME) }
+                val main = desk.host.stateTitled(HOME)
+                runOnIdle {
+                    main.position = WindowPosition(x = 100.dp, y = 200.dp)
+                    main.size = DpSize(width = 800.dp, height = 600.dp)
+                }
+                bench.real { router.windows.open(sized) }.shouldBeInstanceOf<WindowOpenResult.Opened>()
+                waitUntil(timeoutMillis = WAIT) { desk.host.titles == listOf(HOME, SEVENTH) }
+                val state = desk.host.stateTitled(SEVENTH)
+                state.size shouldBe DpSize(width = 600.dp, height = 500.dp)
+                state.position shouldBe WindowPosition(x = 200.dp, y = 250.dp)
             }
         }
 

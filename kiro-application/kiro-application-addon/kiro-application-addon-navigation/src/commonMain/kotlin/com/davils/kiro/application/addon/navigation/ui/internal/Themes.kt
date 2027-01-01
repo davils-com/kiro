@@ -16,7 +16,6 @@
 
 package com.davils.kiro.application.addon.navigation.ui.internal
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
@@ -25,18 +24,12 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences
+import com.davils.kiro.ui.core.scheme.ColorScheme
 
-@Composable
-internal fun themeOf(appearance: Appearance): Theme {
-    val isDark = appearance.isDark(isSystemInDarkTheme())
-    val preferences = LocalAccessibilityPreferences.current
-    return remember(isDark, preferences) { themeOf(isDark = isDark, preferences = preferences) }
-}
-
-internal fun themeOf(isDark: Boolean, preferences: AccessibilityPreferences): Theme {
+internal fun themeOf(isDark: Boolean, preferences: AccessibilityPreferences, scheme: ColorScheme? = null): Theme {
     val isStrong = preferences.contrast == Contrast.High
     if (isStrong) return preferences.palette?.let(Theme::of) ?: Theme.highContrast(isDark)
-    return Theme.dark().takeIf { isDark } ?: Theme.light()
+    return scheme?.theme() ?: Theme.dark().takeIf { isDark } ?: Theme.light()
 }
 
 @Composable
