@@ -20,6 +20,7 @@ import com.davils.kiro.application.testing.architecture.internal.CompiledClasses
 import com.davils.kiro.application.testing.architecture.internal.ControllerRules
 import com.davils.kiro.application.testing.architecture.internal.DependencyRules
 import com.davils.kiro.application.testing.architecture.internal.TypeRules
+import com.davils.kiro.application.testing.architecture.internal.WritingRules
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.reflect.KClass
@@ -50,18 +51,24 @@ import kotlin.reflect.KClass
  * | `domain.usecase` | `UseCase`, `WatchUseCase` and classes named `…Input` | `data.repository`, `domain.model` |
  * | `infrastructure` | code without a topic of its own | nothing else |
  * | `presentation` | pages, `Controller` and `ControllerState` | `domain`, `infrastructure` |
- * | `app` | the wiring | everything but `data.mock` |
+ * | `app` | the wiring | everything but `data.mock`, which only `app.module` knows |
  *
  * It reports a class in none of them, a class of the wrong type for its package, a type of a layer that lives
- * elsewhere, a layer that knows another it must not know, and a [com.davils.kiro.application.core.controller.Controller]
- * that takes a scope or has an `init` block. The last one is read from the source, because the compiled class no longer
- * tells.
+ * elsewhere, a layer that knows another it must not know, and a
+ * [com.davils.kiro.application.core.controller.Controller] that takes a scope or has an `init` block. The last one is
+ * read from the source, because the compiled class no longer tells.
+ *
+ * With [writers] it reports a class that writes a file by itself, too. What an application keeps goes through konfig,
+ * which gives every file a version, a migration and a place for a text that is broken, so only a class that writes
+ * something else, such as the files of a new project, is named there.
  *
  * @param root the package the layers are in, such as `com.acme.shop`.
  * @param anchor any class of the main code of the module; it tells where the compiled classes are.
  * @param sources the directories with the source of the main code, relative to the directory the test runs in.
  * @param outside the packages below [root] that are no layer and that everyone may know, such as generated texts; the
  *   empty name stands for [root] itself.
+ * @param writers the classes below [root] that write files of their own, such as `data.service.ProjectWriter`, or
+ *   `null` to leave open who does.
  * @constructor Reads nothing yet.
  * @since 1.0.0
  */
@@ -70,7 +77,10 @@ public class ArchitectureCheck(
     private val anchor: KClass<*>,
     private val sources: List<Path> = listOf(Path("src/main/kotlin")),
     private val outside: Set<String> = emptySet(),
+    writers: Set<String>? = null,
 ) {
+    private val writing: WritingRules? = writers?.let(::WritingRules)
+
     /**
      * Reads the classes and names everything that breaks a rule.
      *
@@ -83,8 +93,8 @@ public class ArchitectureCheck(
         val classes = CompiledClasses(root = root, outside = outside)
         val found = classes.of(anchor)
         check(found.isNotEmpty()) { "There is no class below $root next to $anchor" }
-        val rules = listOf(TypeRules(), DependencyRules(root), ControllerRules(sources))
-        val violations = rules.flatMap { rule -> found.flatMap(rule::check) }
+        val rules = listOf(TypeRules(), DependencyRules(root), ControllerRules(sources)) + listOfNotNull(writing)
+        val violations = rules.flatMap { rule -> found.flatMap(rule::check) } + writing?.unused(found).orEmpty()
         return violations.distinct().sortedBy(ArchitectureViolation::toString)
     }
 

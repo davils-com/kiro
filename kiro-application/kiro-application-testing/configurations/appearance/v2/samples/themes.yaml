@@ -1,0 +1,5 @@
+$version: 2
+mode: system
+interfaceScale: 1.100000023841858
+lightTheme: catppuccin-latte-lavender
+darkTheme: catppuccin-mocha-lavender

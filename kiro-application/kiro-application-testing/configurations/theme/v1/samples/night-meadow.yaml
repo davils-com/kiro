@@ -1,0 +1,12 @@
+$version: 1
+name: Night meadow
+mode: dark
+colors:
+  background: "#10201a"
+  text: "#dce8e0"
+  accent: "#8fd6a8"
+roles:
+  surface.raised: "#1b3028"
+terminal:
+  cursor: "#f5e0dc"
+  red: "#f38ba8"

@@ -1,0 +1,228 @@
+{
+    "$defs": {
+        "com.davils.kiro.application.addon.navigation.workspace.WorkspaceRecord": {
+            "properties": {
+                "edges": {
+                    "additionalProperties": {
+                        "maximum": 2147483647,
+                        "minimum": -2147483648,
+                        "type": "integer"
+                    },
+                    "default": {},
+                    "propertyNames": {
+                        "enum": [
+                            "start",
+                            "end",
+                            "bottom"
+                        ]
+                    },
+                    "type": "object"
+                },
+                "homes": {
+                    "additionalProperties": {
+                        "enum": [
+                            "start",
+                            "end",
+                            "bottom"
+                        ]
+                    },
+                    "default": {},
+                    "type": "object"
+                },
+                "main": {
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kiro.application.addon.navigation.workspace.internal.record.AreaRecord"
+                    },
+                    "type": "array"
+                },
+                "panels": {
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kiro.application.addon.navigation.workspace.internal.record.PanelRecord"
+                    },
+                    "type": "array"
+                },
+                "views": {
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kiro.application.addon.navigation.workspace.internal.record.ViewRecord"
+                    },
+                    "type": "array"
+                },
+                "windows": {
+                    "default": [],
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kiro.application.addon.navigation.workspace.internal.record.WindowRecord"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kiro.application.addon.navigation.workspace.internal.record.AreaRecord": {
+            "properties": {
+                "active": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "shares": {
+                    "items": {
+                        "maximum": 2147483647,
+                        "minimum": -2147483648,
+                        "type": "integer"
+                    },
+                    "type": "array"
+                },
+                "split": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "horizontal",
+                                "vertical"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "views": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kiro.application.addon.navigation.workspace.internal.record.PanelRecord": {
+            "properties": {
+                "edge": {
+                    "enum": [
+                        "start",
+                        "end",
+                        "bottom"
+                    ]
+                },
+                "state": {
+                    "enum": [
+                        "open",
+                        "closed",
+                        "hidden"
+                    ]
+                },
+                "view": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "view",
+                "edge"
+            ],
+            "type": "object"
+        },
+        "com.davils.kiro.application.addon.navigation.workspace.internal.record.PlaceRecord": {
+            "properties": {
+                "height": {
+                    "anyOf": [
+                        {
+                            "maximum": 2147483647,
+                            "minimum": -2147483648,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "maximized": {
+                    "type": "boolean"
+                },
+                "width": {
+                    "anyOf": [
+                        {
+                            "maximum": 2147483647,
+                            "minimum": -2147483648,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "x": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "y": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "x",
+                "y"
+            ],
+            "type": "object"
+        },
+        "com.davils.kiro.application.addon.navigation.workspace.internal.record.ViewRecord": {
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "links": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "name": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "id"
+            ],
+            "type": "object"
+        },
+        "com.davils.kiro.application.addon.navigation.workspace.internal.record.WindowRecord": {
+            "properties": {
+                "areas": {
+                    "items": {
+                        "$ref": "#/$defs/com.davils.kiro.application.addon.navigation.workspace.internal.record.AreaRecord"
+                    },
+                    "type": "array"
+                },
+                "place": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/com.davils.kiro.application.addon.navigation.workspace.internal.record.PlaceRecord"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kiro.application.addon.navigation.workspace.WorkspaceRecord",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

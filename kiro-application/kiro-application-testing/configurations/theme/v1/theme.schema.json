@@ -1,0 +1,43 @@
+{
+    "$defs": {
+        "com.davils.kiro.application.addon.navigation.config.ThemeSettings": {
+            "properties": {
+                "colors": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "default": {},
+                    "type": "object"
+                },
+                "mode": {
+                    "default": "dark",
+                    "enum": [
+                        "light",
+                        "dark"
+                    ]
+                },
+                "name": {
+                    "default": "",
+                    "type": "string"
+                },
+                "roles": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "default": {},
+                    "type": "object"
+                },
+                "terminal": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "default": {},
+                    "type": "object"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kiro.application.addon.navigation.config.ThemeSettings",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

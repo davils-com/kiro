@@ -1,0 +1,7 @@
+$version: 1
+zone: Europe/Berlin
+jobs:
+  com.acme.cleanup:
+    enabled: false
+    cron: "0 3 * * *"
+    timeout: 10m

@@ -1,0 +1,85 @@
+{
+    "$defs": {
+        "com.davils.kiro.application.addon.system.config.internal.DetectorSettings": {
+            "properties": {
+                "interval": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "tolerance": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kiro.application.addon.system.config.internal.InhibitSettings": {
+            "properties": {
+                "allowed": {
+                    "anyOf": [
+                        {
+                            "items": {
+                                "type": "string"
+                            },
+                            "type": "array"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "maxDuration": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kiro.application.addon.system.config.internal.SystemSettings": {
+            "properties": {
+                "detector": {
+                    "$ref": "#/$defs/com.davils.kiro.application.addon.system.config.internal.DetectorSettings",
+                    "default": {
+                        "interval": null,
+                        "tolerance": null
+                    }
+                },
+                "events": {
+                    "additionalProperties": {
+                        "type": "boolean"
+                    },
+                    "default": {},
+                    "type": "object"
+                },
+                "inhibit": {
+                    "$ref": "#/$defs/com.davils.kiro.application.addon.system.config.internal.InhibitSettings",
+                    "default": {
+                        "allowed": null,
+                        "maxDuration": null
+                    }
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kiro.application.addon.system.config.internal.SystemSettings",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -268,8 +268,8 @@ public final class com/davils/kiro/application/testing/WindowCall$ReportGeometry
 
 public final class com/davils/kiro/application/testing/architecture/ArchitectureCheck {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Lkotlin/reflect/KClass;Ljava/util/List;Ljava/util/Set;)V
-	public synthetic fun <init> (Ljava/lang/String;Lkotlin/reflect/KClass;Ljava/util/List;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Lkotlin/reflect/KClass;Ljava/util/List;Ljava/util/Set;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/reflect/KClass;Ljava/util/List;Ljava/util/Set;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun toString ()Ljava/lang/String;
 	public final fun violations ()Ljava/util/List;
 }
@@ -281,5 +281,23 @@ public final class com/davils/kiro/application/testing/architecture/Architecture
 	public final fun getProblem ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/testing/configuration/ConfigurationContract {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/application/testing/configuration/ConfigurationContract$Companion;
+	public static final field FREEZING Ljava/lang/String;
+	public fun <init> (Ljava/util/List;Ljava/nio/file/Path;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/nio/file/Path;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun toString ()Ljava/lang/String;
+	public final fun verify (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun verify$default (Lcom/davils/kiro/application/testing/configuration/ConfigurationContract;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/testing/configuration/ConfigurationContract$Companion {
+}
+
+public final class com/davils/kiro/application/testing/configuration/DefinitionsKt {
+	public static final fun definitionsBelow (Ljava/lang/String;Lkotlin/reflect/KClass;)Ljava/util/List;
 }
 

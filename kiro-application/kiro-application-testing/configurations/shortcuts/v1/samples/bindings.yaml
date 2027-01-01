@@ -1,0 +1,6 @@
+$version: 1
+bindings:
+  kide.palette:
+    - Ctrl+Shift+P
+  com.acme.studio.save: []
+sequenceTimeoutMillis: 900

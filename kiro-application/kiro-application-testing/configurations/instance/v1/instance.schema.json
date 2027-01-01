@@ -1,0 +1,97 @@
+{
+    "$defs": {
+        "com.davils.kiro.application.addon.instance.config.internal.InstanceSettings": {
+            "properties": {
+                "forwarding": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "enabled",
+                                "disabled"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "x-konfig-requires-restart": true
+                },
+                "limits": {
+                    "$ref": "#/$defs/com.davils.kiro.application.addon.instance.config.internal.LimitSettings",
+                    "default": {
+                        "arguments": 256,
+                        "files": 64,
+                        "forwardsPerSecond": 10,
+                        "frameBytes": 65536,
+                        "links": 16
+                    },
+                    "x-konfig-requires-restart": true
+                },
+                "mode": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "single",
+                                "multiple"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "x-konfig-requires-restart": true
+                },
+                "schemes": {
+                    "anyOf": [
+                        {
+                            "items": {
+                                "type": "string"
+                            },
+                            "type": "array"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "x-konfig-requires-restart": true
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kiro.application.addon.instance.config.internal.LimitSettings": {
+            "properties": {
+                "arguments": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "files": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "forwardsPerSecond": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "frameBytes": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "links": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kiro.application.addon.instance.config.internal.InstanceSettings",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

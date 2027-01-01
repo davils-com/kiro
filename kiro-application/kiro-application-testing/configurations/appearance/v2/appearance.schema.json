@@ -1,0 +1,69 @@
+{
+    "$defs": {
+        "com.davils.kiro.application.addon.navigation.config.AppearanceSettings": {
+            "properties": {
+                "contrast": {
+                    "default": "system",
+                    "enum": [
+                        "system",
+                        "standard",
+                        "high"
+                    ]
+                },
+                "darkTheme": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null
+                },
+                "interfaceScale": {
+                    "default": 1.0,
+                    "type": "number"
+                },
+                "lightTheme": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null
+                },
+                "mode": {
+                    "default": "system",
+                    "enum": [
+                        "system",
+                        "light",
+                        "dark"
+                    ]
+                },
+                "motion": {
+                    "default": "system",
+                    "enum": [
+                        "system",
+                        "reduced",
+                        "full"
+                    ]
+                },
+                "ownThemes": {
+                    "default": true,
+                    "type": "boolean"
+                },
+                "textScale": {
+                    "default": 1.0,
+                    "type": "number"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kiro.application.addon.navigation.config.AppearanceSettings",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

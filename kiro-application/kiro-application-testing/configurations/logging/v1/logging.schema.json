@@ -1,0 +1,670 @@
+{
+    "$defs": {
+        "com.davils.kheck.konfig.settings.DeduplicationSettings": {
+            "properties": {
+                "maxEntries": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                },
+                "window": {
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kheck.konfig.settings.EnrichmentSettings": {
+            "properties": {
+                "fields": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "hostname": {
+                    "type": "boolean"
+                },
+                "processId": {
+                    "type": "boolean"
+                },
+                "user": {
+                    "type": "boolean"
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kheck.konfig.settings.FormatSettings": {
+            "properties": {
+                "colors": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "layout": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "type": {
+                    "type": "string"
+                },
+                "zone": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kheck.konfig.settings.IntakeSettings": {
+            "properties": {
+                "capacity": {
+                    "anyOf": [
+                        {
+                            "maximum": 2147483647,
+                            "minimum": -2147483648,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "overflow": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kheck.konfig.settings.IntegritySettings": {
+            "properties": {
+                "algorithm": {
+                    "type": "string"
+                },
+                "key": {
+                    "type": "string",
+                    "x-konfig-secret": true
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kheck.konfig.settings.LoggerSettings": {
+            "properties": {
+                "additive": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "caller": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "level": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "sinks": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kheck.konfig.settings.LoggingSettings": {
+            "properties": {
+                "enrichment": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/com.davils.kheck.konfig.settings.EnrichmentSettings"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null
+                },
+                "intake": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/com.davils.kheck.konfig.settings.IntakeSettings"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "x-konfig-requires-restart": true
+                },
+                "level": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null
+                },
+                "loggers": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/com.davils.kheck.konfig.settings.LoggerSettings"
+                    },
+                    "default": {},
+                    "type": "object"
+                },
+                "masking": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/com.davils.kheck.konfig.settings.MaskingSettings"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null
+                },
+                "sampling": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/com.davils.kheck.konfig.settings.SamplingSettings"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null
+                },
+                "sinks": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/com.davils.kheck.konfig.settings.SinkSettings"
+                    },
+                    "default": {},
+                    "type": "object"
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kheck.konfig.settings.MaskingSettings": {
+            "properties": {
+                "defaults": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "hashKey": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "x-konfig-secret": true
+                },
+                "keys": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "mask": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "rules": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kheck.konfig.settings.RateLimitSettings": {
+            "properties": {
+                "key": {
+                    "type": "string"
+                },
+                "per": {
+                    "type": "string"
+                },
+                "records": {
+                    "maximum": 2147483647,
+                    "minimum": -2147483648,
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kheck.konfig.settings.RetentionSettings": {
+            "properties": {
+                "maxAge": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "maxFiles": {
+                    "anyOf": [
+                        {
+                            "maximum": 2147483647,
+                            "minimum": -2147483648,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "maxTotalSize": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kheck.konfig.settings.RotationSettings": {
+            "properties": {
+                "interval": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "maxSize": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "onStart": {
+                    "type": "boolean"
+                },
+                "zone": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kheck.konfig.settings.SamplingSettings": {
+            "properties": {
+                "alwaysFrom": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "deduplication": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/com.davils.kheck.konfig.settings.DeduplicationSettings"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "limit": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/com.davils.kheck.konfig.settings.RateLimitSettings"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "rate": {
+                    "anyOf": [
+                        {
+                            "type": "number"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kheck.konfig.settings.SinkSettings": {
+            "oneOf": [
+                {
+                    "properties": {
+                        "capacity": {
+                            "anyOf": [
+                                {
+                                    "maximum": 2147483647,
+                                    "minimum": -2147483648,
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "exclusive": {
+                            "type": "boolean"
+                        },
+                        "fallback": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "format": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/$defs/com.davils.kheck.konfig.settings.FormatSettings"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "integrity": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/$defs/com.davils.kheck.konfig.settings.IntegritySettings"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "level": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "markers": {
+                            "items": {
+                                "type": "string"
+                            },
+                            "type": "array"
+                        },
+                        "maxBatch": {
+                            "anyOf": [
+                                {
+                                    "maximum": 2147483647,
+                                    "minimum": -2147483648,
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "overflow": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "target": {
+                            "type": "string"
+                        },
+                        "type": {
+                            "const": "console"
+                        }
+                    },
+                    "required": [
+                        "type"
+                    ],
+                    "type": "object"
+                },
+                {
+                    "properties": {
+                        "capacity": {
+                            "anyOf": [
+                                {
+                                    "maximum": 2147483647,
+                                    "minimum": -2147483648,
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "compression": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "durability": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "exclusive": {
+                            "type": "boolean"
+                        },
+                        "fallback": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "format": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/$defs/com.davils.kheck.konfig.settings.FormatSettings"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "integrity": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/$defs/com.davils.kheck.konfig.settings.IntegritySettings"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "level": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "lock": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "lockTimeout": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "markers": {
+                            "items": {
+                                "type": "string"
+                            },
+                            "type": "array"
+                        },
+                        "maxBatch": {
+                            "anyOf": [
+                                {
+                                    "maximum": 2147483647,
+                                    "minimum": -2147483648,
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "maxWrite": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "overflow": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "path": {
+                            "type": "string"
+                        },
+                        "retention": {
+                            "$ref": "#/$defs/com.davils.kheck.konfig.settings.RetentionSettings"
+                        },
+                        "rotation": {
+                            "$ref": "#/$defs/com.davils.kheck.konfig.settings.RotationSettings"
+                        },
+                        "type": {
+                            "const": "file"
+                        }
+                    },
+                    "required": [
+                        "type"
+                    ],
+                    "type": "object"
+                }
+            ]
+        }
+    },
+    "$ref": "#/$defs/com.davils.kheck.konfig.settings.LoggingSettings",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

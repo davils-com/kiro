@@ -1,0 +1,7 @@
+$version: 1
+mode: single
+forwarding: enabled
+schemes: [studio]
+limits:
+  arguments: 16
+  links: 4

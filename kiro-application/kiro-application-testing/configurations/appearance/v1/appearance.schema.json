@@ -1,0 +1,43 @@
+{
+    "$defs": {
+        "com.davils.kiro.application.addon.navigation.config.AppearanceSettings": {
+            "properties": {
+                "contrast": {
+                    "default": "system",
+                    "enum": [
+                        "system",
+                        "standard",
+                        "high"
+                    ]
+                },
+                "interfaceScale": {
+                    "default": 1.0,
+                    "type": "number"
+                },
+                "mode": {
+                    "default": "system",
+                    "enum": [
+                        "system",
+                        "light",
+                        "dark"
+                    ]
+                },
+                "motion": {
+                    "default": "system",
+                    "enum": [
+                        "system",
+                        "reduced",
+                        "full"
+                    ]
+                },
+                "textScale": {
+                    "default": 1.0,
+                    "type": "number"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kiro.application.addon.navigation.config.AppearanceSettings",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

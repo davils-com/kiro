@@ -25,6 +25,7 @@ internal class CompiledClass(
     val isOutside: Boolean,
     val references: Set<String>,
     val source: String?,
+    val isWriting: Boolean,
 ) {
     private val metadata: Metadata? = type.getAnnotation(Metadata::class.java)
 

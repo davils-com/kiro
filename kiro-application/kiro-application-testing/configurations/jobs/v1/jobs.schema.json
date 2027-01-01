@@ -1,0 +1,58 @@
+{
+    "$defs": {
+        "com.davils.kiro.application.addon.job.config.internal.JobSettings": {
+            "properties": {
+                "cron": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "timeout": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "type": "object"
+        },
+        "com.davils.kiro.application.addon.job.config.internal.JobsSettings": {
+            "properties": {
+                "jobs": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/com.davils.kiro.application.addon.job.config.internal.JobSettings"
+                    },
+                    "default": {},
+                    "type": "object"
+                },
+                "zone": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "x-konfig-requires-restart": true
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kiro.application.addon.job.config.internal.JobsSettings",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

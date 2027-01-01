@@ -28,12 +28,17 @@ internal class DependencyRules(root: String) : ArchitectureRule {
     }
 
     private fun forbidden(found: CompiledClass, layer: Layer): List<ArchitectureViolation> {
-        val places = found.references.filterNot { place -> isKnown(place = place, to = layer) }
+        val places = found.references.filterNot { place -> isKnown(place = place, to = layer, from = found.place) }
         return places.map { place -> found.violation("knows $place, which ${layer.path} must not know") }
     }
 
-    private fun isKnown(place: String, to: Layer): Boolean {
+    private fun isKnown(place: String, to: Layer, from: String): Boolean {
         val other = Layer.of(place.substringBeforeLast(delimiter = '.', missingDelimiterValue = ""))
-        return other == null || to.mayKnow(other)
+        val isWired = other == Layer.Mock && from.startsWith(MODULES)
+        return other == null || isWired || to.mayKnow(other)
+    }
+
+    private companion object {
+        val MODULES: String = "${Layer.App.path}.module."
     }
 }

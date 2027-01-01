@@ -1,0 +1,8 @@
+$version: 2
+mode: dark
+textScale: 1.25
+interfaceScale: 1.3
+contrast: high
+motion: reduced
+darkTheme: studio
+ownThemes: false

@@ -1,0 +1,27 @@
+{
+    "$defs": {
+        "com.davils.kiro.application.addon.shortcut.config.ShortcutSettings": {
+            "properties": {
+                "bindings": {
+                    "additionalProperties": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "default": {},
+                    "type": "object"
+                },
+                "sequenceTimeoutMillis": {
+                    "default": 1500,
+                    "maximum": 9223372036854775807,
+                    "minimum": -9223372036854775808,
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kiro.application.addon.shortcut.config.ShortcutSettings",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

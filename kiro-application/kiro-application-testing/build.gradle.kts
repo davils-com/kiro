@@ -15,7 +15,7 @@
  */
 
 plugins {
-    id("kiro.ui-library")
+    id("kiro.ui-serialization-library")
 }
 
 kreate {
@@ -31,4 +31,14 @@ dependencies {
     commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-navigation"))
     commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-secret"))
     commonMainApi(libs.kaddon.testing)
+    jvmMainApi(libs.konfig.testing)
+}
+
+val configurableAddons: List<String> = listOf("autostart", "instance", "job", "logging", "system", "translation")
+
+configurations.matching { configuration -> configuration.name == "jvmUnitTestImplementation" }.configureEach {
+    configurableAddons.forEach { name ->
+        val addon = project(":kiro-application:kiro-application-addon:kiro-application-addon-$name")
+        dependencies.add(project.dependencies.create(addon))
+    }
 }

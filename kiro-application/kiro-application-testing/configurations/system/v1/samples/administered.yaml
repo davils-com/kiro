@@ -1,0 +1,9 @@
+$version: 1
+inhibit:
+  allowed: [display]
+  maxDuration: 2h
+detector:
+  interval: 30s
+  tolerance: 5s
+events:
+  session: false

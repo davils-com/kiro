@@ -1,0 +1,19 @@
+{
+    "$defs": {
+        "com.davils.kiro.application.addon.translation.config.LanguageSettings": {
+            "properties": {
+                "language": {
+                    "default": "system",
+                    "type": "string"
+                },
+                "region": {
+                    "default": "system",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "$ref": "#/$defs/com.davils.kiro.application.addon.translation.config.LanguageSettings",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

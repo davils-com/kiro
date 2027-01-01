@@ -1,0 +1,43 @@
+$version: 1
+views:
+  - id: project.notices
+    name: Notices
+    links: [/notices]
+  - id: com.acme.git.changes
+    name: Git
+    links: [/plugins/com.acme.git/changes]
+  - id: "#1"
+    name: README.md
+    links: [/files, "/files/README.md?line=3"]
+  - id: "#2"
+    links: [/plugins/com.acme.git/overview]
+  - id: "#3"
+    links: [/files]
+homes:
+  project.notices: end
+  com.acme.git.changes: end
+edges:
+  start: 2500
+  end: 2196
+panels:
+  - view: project.notices
+    edge: end
+  - view: com.acme.git.changes
+    edge: end
+    state: open
+main:
+  - split: horizontal
+    shares: [6000, 4000]
+  - views: ["#1"]
+    active: "#1"
+  - views: ["#2"]
+    active: "#2"
+windows:
+  - place:
+      x: 40
+      y: 20
+      width: 700
+      height: 500
+    areas:
+      - views: ["#3"]
+        active: "#3"

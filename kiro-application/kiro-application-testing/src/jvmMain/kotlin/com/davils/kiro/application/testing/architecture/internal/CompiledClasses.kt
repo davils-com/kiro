@@ -20,6 +20,7 @@ import java.lang.classfile.Attributes
 import java.lang.classfile.ClassFile
 import java.lang.classfile.ClassModel
 import java.lang.classfile.constantpool.ClassEntry
+import java.lang.classfile.constantpool.MemberRefEntry
 import java.lang.classfile.constantpool.PoolEntry
 import java.lang.classfile.constantpool.Utf8Entry
 import java.nio.file.FileSystems
@@ -35,6 +36,28 @@ import kotlin.reflect.KClass
 private const val COMPILED: String = "class"
 
 private val DESCRIPTOR: Regex = Regex("L([\\w/$]+)[;<]")
+
+private val STREAMS: List<String> = listOf(
+    "write",
+    "append",
+    "newOutputStream",
+    "newBufferedWriter",
+    "outputStream",
+    "bufferedWriter",
+    "printWriter",
+)
+
+private val CREATED: List<String> = listOf("<init>")
+
+private val WRITING: Map<String, List<String>> = mapOf(
+    "com/davils/katalog/core/" to STREAMS,
+    "java/nio/file/Files" to STREAMS,
+    "kotlin/io/path/PathsKt" to STREAMS,
+    "kotlin/io/FilesKt" to STREAMS,
+    "java/io/FileOutputStream" to CREATED,
+    "java/io/FileWriter" to CREATED,
+    "java/io/RandomAccessFile" to CREATED,
+)
 
 internal class CompiledClasses(root: String, private val outside: Set<String>) {
     private val prefix: String = root.replace(oldChar = '.', newChar = '/') + "/"
@@ -66,6 +89,7 @@ internal class CompiledClasses(root: String, private val outside: Set<String>) {
             isOutside = outside.any { found -> topic == found || (found.isNotEmpty() && topic.startsWith("$found.")) },
             references = referencesOf(model),
             source = source.map { attribute -> attribute.sourceFile().stringValue() }.orElse(null),
+            isWriting = model.constantPool().any(::isWriting),
         )
     }
 
@@ -80,6 +104,13 @@ internal class CompiledClasses(root: String, private val outside: Set<String>) {
         val text = (entry as? Utf8Entry)?.stringValue().orEmpty()
         val described = DESCRIPTOR.findAll(text).map { match -> match.groupValues[1] }
         return described.toList() + listOfNotNull(name)
+    }
+
+    private fun isWriting(entry: PoolEntry): Boolean {
+        val called = entry as? MemberRefEntry ?: return false
+        val owner = called.owner().asInternalName()
+        val name = called.name().stringValue()
+        return WRITING.any { [place, names] -> owner.startsWith(place) && names.any(name::startsWith) }
     }
 
     private fun nameOf(entry: ClassEntry): String = entry.asInternalName()

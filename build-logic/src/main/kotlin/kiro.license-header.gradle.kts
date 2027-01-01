@@ -23,7 +23,7 @@ kreate {
         licenseHeader {
             enabled = true
             apacheLicense("Copyright 2026 Davils")
-            excludes.add(".port/**")
+            excludes.addAll(".port/**", "**/configurations/*/v*/samples/**")
         }
     }
 }

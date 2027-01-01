@@ -45,6 +45,17 @@ private fun checkOf(part: String, outside: Set<String> = emptySet()): Architectu
     outside = outside,
 )
 
+private fun writersOf(writers: Set<String>): List<String> {
+    val check = ArchitectureCheck(
+        root = "$PLACE.writing",
+        anchor = NoteController::class,
+        sources = listOf(Path("src/jvmUnitTest/kotlin")),
+        outside = setOf(""),
+        writers = writers,
+    )
+    return check.violations().map { violation -> violation.place }
+}
+
 private fun lineOf(violation: ArchitectureViolation): String = "$violation".substringBefore(" has only")
 
 private fun linesOf(vararg lines: Pair<String, String>): List<String> =
@@ -59,6 +70,15 @@ class ArchitectureCheckTest : FunSpec({
         test("names what is outside of them") {
             val found = checkOf(CLEAN).violations()
             found.map(ArchitectureViolation::place) shouldBe listOf("texts.Labels")
+        }
+    }
+
+    context("a class that writes a file by itself") {
+        test("is reported unless it is named, and so is a name without one") {
+            val writers = setOf("Notebook", "Printer")
+            writersOf(emptySet()) shouldBe writers.toList()
+            writersOf(writers) shouldBe emptyList()
+            writersOf(writers + "Reader") shouldBe listOf("Reader")
         }
     }
 
