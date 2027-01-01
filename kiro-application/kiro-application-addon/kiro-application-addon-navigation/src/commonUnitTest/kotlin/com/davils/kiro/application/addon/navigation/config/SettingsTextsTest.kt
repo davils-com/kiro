@@ -28,10 +28,7 @@ import com.davils.kiro.application.addon.navigation.workspace.internal.record.Vi
 import com.davils.kiro.application.addon.navigation.workspace.internal.record.WindowRecord
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import kotlinx.serialization.KSerializer
-
-private const val LARGE: Float = 1.5f
 
 private const val VIEW: String = "#1"
 
@@ -64,38 +61,10 @@ private val workspace: WorkspaceRecord = WorkspaceRecord(
     windows = listOf(WindowRecord(place = place, areas = listOf(group)), WindowRecord(areas = listOf(group))),
 )
 
-private val appearances: List<AppearanceSettings> = listOf(
-    AppearanceSettings(),
-    AppearanceSettings(mode = AppearanceSettings.Mode.Dark),
-    AppearanceSettings(textScale = LARGE),
-    AppearanceSettings(interfaceScale = LARGE),
-    AppearanceSettings(contrast = AppearanceSettings.Contrast.High),
-    AppearanceSettings(motion = AppearanceSettings.Motion.Reduced),
-    AppearanceSettings(lightTheme = "day"),
-    AppearanceSettings(darkTheme = "night"),
-    AppearanceSettings(areOwnThemesAllowed = false),
-)
-
-private val themes: List<ThemeSettings> = listOf(
-    ThemeSettings(),
-    ThemeSettings(name = "Night"),
-    ThemeSettings(mode = ThemeSettings.Mode.Light),
-    ThemeSettings(colors = mapOf("accent" to "#b4befe")),
-    ThemeSettings(roles = mapOf("fill.hover" to "#313244")),
-    ThemeSettings(terminal = mapOf("cursor" to "#f5e0dc")),
-)
-
 class SettingsTextsTest : FunSpec({
     context("what the navigation keeps") {
         test("is the same after it was a text, with and without its defaults") {
-            shouldSurvive(AppearanceSettings.serializer(), appearances)
-            shouldSurvive(ThemeSettings.serializer(), themes)
             shouldSurvive(WorkspaceRecord.serializer(), listOf(WorkspaceRecord.EMPTY, workspace))
-        }
-
-        test("is another one as soon as one value differs") {
-            appearances.drop(1).forEach { settings -> settings shouldNotBe AppearanceSettings() }
-            themes.drop(1).forEach { settings -> settings shouldNotBe ThemeSettings() }
         }
     }
 })

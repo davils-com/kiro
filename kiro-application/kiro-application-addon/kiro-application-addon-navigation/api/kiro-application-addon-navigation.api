@@ -373,138 +373,8 @@ public final class com/davils/kiro/application/addon/navigation/appearance/Motio
 	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/appearance/MotionMode;
 }
 
-public final class com/davils/kiro/application/addon/navigation/config/AppearanceSettings {
-	public static final field $stable I
-	public fun <init> ()V
-	public fun <init> (Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;FFLcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Contrast;Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Motion;Ljava/lang/String;Ljava/lang/String;Z)V
-	public synthetic fun <init> (Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;FFLcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Contrast;Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Motion;Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getAreOwnThemesAllowed ()Z
-	public final fun getContrast ()Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Contrast;
-	public final fun getDarkTheme ()Ljava/lang/String;
-	public final fun getInterfaceScale ()F
-	public final fun getLightTheme ()Ljava/lang/String;
-	public final fun getMode ()Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;
-	public final fun getMotion ()Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Motion;
-	public final fun getTextScale ()F
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final synthetic class com/davils/kiro/application/addon/navigation/config/AppearanceSettings$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field $stable I
-	public static final field INSTANCE Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$$serializer;
-	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings;)V
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-}
-
-public final class com/davils/kiro/application/addon/navigation/config/AppearanceSettings$Contrast : java/lang/Enum {
-	public static final field Companion Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Contrast$Companion;
-	public static final field High Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Contrast;
-	public static final field Standard Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Contrast;
-	public static final field System Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Contrast;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getMode ()Lcom/davils/kiro/application/addon/navigation/appearance/ContrastMode;
-	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Contrast;
-	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Contrast;
-}
-
-public final class com/davils/kiro/application/addon/navigation/config/AppearanceSettings$Contrast$Companion {
-	public final fun serializer ()Lkotlinx/serialization/KSerializer;
-}
-
-public final class com/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode : java/lang/Enum {
-	public static final field Companion Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode$Companion;
-	public static final field Dark Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;
-	public static final field Light Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;
-	public static final field System Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;
-	public final fun getColor ()Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;
-	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;
-}
-
-public final class com/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode$Companion {
-	public final fun serializer ()Lkotlinx/serialization/KSerializer;
-}
-
-public final class com/davils/kiro/application/addon/navigation/config/AppearanceSettings$Motion : java/lang/Enum {
-	public static final field Companion Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Motion$Companion;
-	public static final field Full Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Motion;
-	public static final field Reduced Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Motion;
-	public static final field System Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Motion;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getMode ()Lcom/davils/kiro/application/addon/navigation/appearance/MotionMode;
-	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Motion;
-	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Motion;
-}
-
-public final class com/davils/kiro/application/addon/navigation/config/AppearanceSettings$Motion$Companion {
-	public final fun serializer ()Lkotlinx/serialization/KSerializer;
-}
-
-public final class com/davils/kiro/application/addon/navigation/config/AppearanceSettingsKt {
-	public static final fun getAppearanceConfiguration ()Lcom/davils/konfig/core/ConfigDefinition;
-}
-
 public final class com/davils/kiro/application/addon/navigation/config/NavigationConfigurationsKt {
-	public static final fun appearance (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Lcom/davils/kiro/application/addon/navigation/appearance/Appearance;Ljava/lang/String;)V
-	public static synthetic fun appearance$default (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Lcom/davils/kiro/application/addon/navigation/appearance/Appearance;Ljava/lang/String;ILjava/lang/Object;)V
 	public static final fun windows (Lcom/davils/kiro/application/addon/config/ConfigBuilder;)V
-}
-
-public final class com/davils/kiro/application/addon/navigation/config/ThemeSettings {
-	public static final field $stable I
-	public static final field Companion Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings$Companion;
-	public fun <init> ()V
-	public fun <init> (Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings$Mode;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)V
-	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings$Mode;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getColors ()Ljava/util/Map;
-	public final fun getMode ()Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings$Mode;
-	public final fun getName ()Ljava/lang/String;
-	public final fun getRoles ()Ljava/util/Map;
-	public final fun getTerminal ()Ljava/util/Map;
-	public fun hashCode ()I
-	public final fun scheme (Ljava/lang/String;)Lcom/davils/kiro/ui/core/scheme/ColorScheme;
-	public fun toString ()Ljava/lang/String;
-}
-
-public final synthetic class com/davils/kiro/application/addon/navigation/config/ThemeSettings$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field $stable I
-	public static final field INSTANCE Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings$$serializer;
-	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings;)V
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-}
-
-public final class com/davils/kiro/application/addon/navigation/config/ThemeSettings$Companion {
-	public final fun of (Lcom/davils/kiro/ui/core/scheme/ColorScheme;)Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings;
-	public final fun serializer ()Lkotlinx/serialization/KSerializer;
-}
-
-public final class com/davils/kiro/application/addon/navigation/config/ThemeSettings$Mode : java/lang/Enum {
-	public static final field Companion Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings$Mode$Companion;
-	public static final field Dark Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings$Mode;
-	public static final field Light Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings$Mode;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings$Mode;
-	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/config/ThemeSettings$Mode;
-}
-
-public final class com/davils/kiro/application/addon/navigation/config/ThemeSettings$Mode$Companion {
-	public final fun serializer ()Lkotlinx/serialization/KSerializer;
-}
-
-public final class com/davils/kiro/application/addon/navigation/config/ThemeSettingsKt {
-	public static final fun getThemeConfiguration ()Lcom/davils/konfig/core/ConfigDefinition;
 }
 
 public final class com/davils/kiro/application/addon/navigation/guard/ConditionBuilder {
@@ -1665,6 +1535,7 @@ public final class com/davils/kiro/application/addon/navigation/theme/ThemeOrigi
 
 public abstract interface class com/davils/kiro/application/addon/navigation/theme/ThemeStore {
 	public abstract fun getAll ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun getRefused ()Ljava/util/Set;
 	public abstract fun put (Ljava/lang/String;Lcom/davils/kiro/ui/core/scheme/ColorScheme;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun remove (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -2360,10 +2231,6 @@ public final class com/davils/kiro/application/addon/navigation/workspace/Worksp
 	public final fun getEMPTY ()Lcom/davils/kiro/application/addon/navigation/workspace/WorkspaceRecord;
 	public final fun parse (Ljava/lang/String;)Lcom/davils/kore/core/outcome/Outcome;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
-}
-
-public final class com/davils/kiro/application/addon/navigation/workspace/WorkspaceRecordKt {
-	public static final fun getWorkspaceConfiguration ()Lcom/davils/konfig/core/ConfigDefinition;
 }
 
 public final class com/davils/kiro/application/addon/navigation/workspace/WorkspaceState {

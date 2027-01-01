@@ -21,18 +21,19 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class StartLookTest : FunSpec({
     context("a settled look") {
         test("waits half a second unless it is told otherwise, and equals one that waits as long") {
             val look = StartLook.Settled()
-            look.patience shouldBe 2.seconds
-            look shouldBe StartLook.Settled(patience = 2.seconds)
-            look.hashCode() shouldBe StartLook.Settled(patience = 2.seconds).hashCode()
+            look.patience shouldBe 500.milliseconds
+            look shouldBe StartLook.Settled(patience = 500.milliseconds)
+            look.hashCode() shouldBe StartLook.Settled(patience = 500.milliseconds).hashCode()
             look shouldNotBe StartLook.Settled(patience = 1.seconds)
             look shouldNotBe StartLook.Live
-            "$look" shouldBe "Settled(patience=2s)"
+            "$look" shouldBe "Settled(patience=500ms)"
         }
 
         test("refuses a patience that is negative or endless") {

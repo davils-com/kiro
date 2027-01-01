@@ -17,9 +17,9 @@
 package com.davils.kiro.application.addon.navigation.ui
 
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.milliseconds
 
-private val PATIENCE: Duration = 2.seconds
+private val PATIENCE: Duration = 500.milliseconds
 
 /**
  * How a [StartScreen] takes the appearance of the application, which is read from the settings while the screen is

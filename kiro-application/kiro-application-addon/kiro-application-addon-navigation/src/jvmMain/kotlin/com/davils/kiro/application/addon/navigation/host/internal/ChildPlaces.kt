@@ -42,7 +42,12 @@ internal class ChildPlaces(private val screens: ScreenApi) {
 
     private fun resize(window: WindowHandle, chrome: ChromeWindowState) {
         val geometry = window.geometry.value?.takeIf { window.isSizeOnly } ?: return
-        chrome.resizeTo(layout = layoutOf(geometry), screens = screens.screens(), isFitted = window.kind.isFitted)
+        chrome.resizeTo(
+            layout = layoutOf(geometry),
+            screens = screens.screens(),
+            isFitted = window.kind.isFitted,
+            parent = window.parent?.let(chromes::get),
+        )
     }
 
     private fun place(window: WindowHandle, chrome: ChromeWindowState) {

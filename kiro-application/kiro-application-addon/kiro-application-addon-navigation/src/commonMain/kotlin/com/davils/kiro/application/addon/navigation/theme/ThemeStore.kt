@@ -36,6 +36,14 @@ public interface ThemeStore {
     public val all: StateFlow<List<ThemeEntry>>
 
     /**
+     * The ids of themes that are kept but cannot be read, such as after a mistake in their text. No new theme gets one
+     * of them.
+     *
+     * @since 1.0.0
+     */
+    public val refused: Set<String> get() = emptySet()
+
+    /**
      * Keeps a theme of the user, a new one or a new version of one.
      *
      * @param id the id, a lower-case kebab name.

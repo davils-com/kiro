@@ -19,8 +19,7 @@ package com.davils.kiro.application.addon.navigation.workspace
 import com.davils.kiro.application.addon.navigation.state.SnapshotRefusal
 
 /**
- * Keeps the record of a [Workspace], such as in a file beside the project of its window, which [workspaceConfiguration]
- * describes for konfig.
+ * Keeps the record of a [Workspace], such as in a file beside the project of its window.
  *
  * The workspace saves shortly after each change and once more when its window closes. The record names the links and
  * the titles of the views, so it belongs where only the user can read it. Each call is contained and gets the time of

@@ -33,8 +33,8 @@ internal class FollowedThemes(private val shelf: ThemeShelf, private val appeara
     override fun find(id: String): ThemeEntry? = current.value.firstOrNull { entry -> entry.id == id }
 
     override fun freeId(name: String): String {
-        val kept = shelf.store.all.value
-        val taken = (current.value + kept).map(ThemeEntry::id)
+        val store = shelf.store
+        val taken = (current.value + store.all.value).map(ThemeEntry::id) + store.refused
         return ThemeIds.free(name = name, taken = taken.toSet())
     }
 

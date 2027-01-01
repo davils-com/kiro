@@ -24,17 +24,8 @@ import com.davils.kiro.application.addon.navigation.workspace.internal.record.Ed
 import com.davils.kiro.application.addon.navigation.workspace.internal.record.PanelRecord
 import com.davils.kiro.application.addon.navigation.workspace.internal.record.ViewRecord
 import com.davils.kiro.application.addon.navigation.workspace.internal.record.WindowRecord
-import com.davils.konfig.core.ConfigDefinition
-import com.davils.konfig.core.configuration
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.serialization.Serializable
-
-/**
- * The configuration `workspace` of konfig, version 1: a [WorkspaceRecord] in `workspace.yaml`.
- *
- * @since 1.0.0
- */
-public val workspaceConfiguration: ConfigDefinition<WorkspaceRecord> = configuration("workspace")
 
 /**
  * What a [Workspace] keeps between two starts: its views with their links and titles, how they are arranged, and the
