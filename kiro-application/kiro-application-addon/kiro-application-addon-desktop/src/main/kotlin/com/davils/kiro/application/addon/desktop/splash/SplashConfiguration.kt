@@ -23,7 +23,9 @@ import com.davils.kiro.application.addon.desktop.internal.SplashLook
 import com.davils.kiro.application.addon.desktop.internal.SplashTimes
 import com.davils.kiro.application.addon.desktop.internal.Step
 import com.davils.kiro.application.addon.desktop.internal.line
+import com.davils.kiro.application.addon.navigation.ui.StartLook
 import com.davils.kiro.translation.core.message.Message
+import com.davils.kiro.ui.window.splash.SplashScaling
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import kotlin.reflect.KProperty
@@ -43,7 +45,7 @@ import kotlin.time.Duration
  * @param times how long the splash screen shows at least and goes on once the addons run.
  * @param steps the named steps.
  * @param failure returns the text of a failed start.
- * @param look the icon, the style and the content of the window, and whether it stays above others.
+ * @param look the icon, the style and the content of the window, and how it behaves.
  * @since 1.0.0
  */
 public class SplashConfiguration internal constructor(
@@ -77,7 +79,21 @@ public class SplashConfiguration internal constructor(
      *
      * @since 1.0.0
      */
-    public val isAlwaysOnTop: Boolean = look.isAlwaysOnTop
+    public val isAlwaysOnTop: Boolean = look.behavior.isAlwaysOnTop
+
+    /**
+     * Whether the splash screen grows with the texts and the interface.
+     *
+     * @since 1.0.0
+     */
+    public val scaling: SplashScaling = look.behavior.scaling
+
+    /**
+     * How the splash screen takes the appearance of the application.
+     *
+     * @since 1.0.0
+     */
+    public val startLook: StartLook = look.behavior.look
 
     override fun ValidationScope.validate() {
         line(::name, name)

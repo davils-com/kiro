@@ -19,6 +19,7 @@
 package com.davils.kiro.ui.window.splash
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -209,6 +210,38 @@ class SplashWindowTest : FunSpec({
 
             val state = host.opened.last().state
             state.size shouldBe DpSize(width = 2_640.dp, height = 1_560.dp)
+        }
+
+        test("keeps its size and that of its content when its scaling is fixed") {
+            val host = DetachedWindowHost()
+            val seen = mutableListOf<Float>()
+            var wish by mutableStateOf(AccessibilityPreferences())
+
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(
+                            LocalWindowHost provides host,
+                            LocalNativeSplash provides silent,
+                            LocalAccessibilityPreferences provides wish,
+                            LocalDensity provides Density(density = 1f, fontScale = LARGE),
+                        ) {
+                            SplashWindow(onCloseRequest = {}, title = TITLE, scaling = SplashScaling.Fixed) {
+                                val density = LocalDensity.current
+                                SideEffect { seen += listOf(density.density, density.fontScale) }
+                                Text(LOADING)
+                            }
+                        }
+                    }
+                }
+                waitForIdle()
+                wish = AccessibilityPreferences(textScale = LARGE, interfaceScale = 2f)
+                waitForIdle()
+            }
+
+            host.opened.map { spec -> spec.state.size }.distinct() shouldBe
+                listOf(DpSize(width = 880.dp, height = 520.dp))
+            seen.distinct() shouldBe listOf(1f)
         }
 
         test("fades into the colors of another theme instead of jumping") {

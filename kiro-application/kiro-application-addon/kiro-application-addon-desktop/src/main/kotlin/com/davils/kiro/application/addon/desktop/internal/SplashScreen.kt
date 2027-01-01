@@ -24,6 +24,7 @@ import com.davils.kaddon.core.addon.AddonState
 import com.davils.kiro.application.addon.desktop.splash.SplashConfiguration
 import com.davils.kiro.application.addon.desktop.splash.SplashStart
 import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
+import com.davils.kiro.application.addon.navigation.ui.StartLook
 import com.davils.kiro.application.addon.navigation.ui.StartScreen
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.ui.core.translation.LocalFormats
@@ -41,6 +42,8 @@ internal class SplashScreen(
 
     override val settleDuration: Duration get() = splash.settleDuration
 
+    override val look: StartLook get() = splash.startLook
+
     override val addons: Set<AddonId> = splash.steps.map { step -> step.addon }.toSet()
 
     @Composable
@@ -53,7 +56,8 @@ internal class SplashScreen(
             title = shown.name,
             icon = look.icon(),
             style = look.style(),
-            isAlwaysOnTop = look.isAlwaysOnTop,
+            scaling = splash.scaling,
+            isAlwaysOnTop = splash.isAlwaysOnTop,
         ) { content(SplashStart(splash = shown, onClose = start.onClose)) }
     }
 

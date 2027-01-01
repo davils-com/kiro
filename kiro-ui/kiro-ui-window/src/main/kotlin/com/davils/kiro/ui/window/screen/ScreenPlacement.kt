@@ -116,7 +116,7 @@ private fun originWithin(area: DpRect, origin: DpOffset, size: DpSize): DpOffset
     y = origin.y.within(start = area.top, end = area.bottom - size.height),
 )
 
-private fun fittedSizeOf(size: DpSize, area: DpRect): DpSize = DpSize(
+internal fun fittedSizeOf(size: DpSize, area: DpRect): DpSize = DpSize(
     width = minOf(a = size.width, b = area.width),
     height = minOf(a = size.height, b = area.height),
 )

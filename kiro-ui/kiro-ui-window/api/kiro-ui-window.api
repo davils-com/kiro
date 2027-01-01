@@ -16,6 +16,8 @@ public final class com/davils/kiro/ui/window/ChromeWindowState {
 	public final fun isFocused ()Z
 	public final fun isMaximized ()Z
 	public final fun requestFocus ()V
+	public final fun resizeTo (Lcom/davils/kiro/ui/window/WindowLayout;Ljava/util/List;Z)V
+	public static synthetic fun resizeTo$default (Lcom/davils/kiro/ui/window/ChromeWindowState;Lcom/davils/kiro/ui/window/WindowLayout;Ljava/util/List;ZILjava/lang/Object;)V
 	public final fun setFocused$com_davils_kiro_ui_window (Z)V
 	public final fun setRestoreBounds$com_davils_kiro_ui_window (Landroidx/compose/ui/unit/DpRect;)V
 }
@@ -635,6 +637,14 @@ public final class com/davils/kiro/ui/window/splash/SplashLabels {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/ui/window/splash/SplashScaling : java/lang/Enum {
+	public static final field Fixed Lcom/davils/kiro/ui/window/splash/SplashScaling;
+	public static final field Live Lcom/davils/kiro/ui/window/splash/SplashScaling;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/window/splash/SplashScaling;
+	public static fun values ()[Lcom/davils/kiro/ui/window/splash/SplashScaling;
+}
+
 public final class com/davils/kiro/ui/window/splash/SplashStep {
 	public static final field $stable I
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/window/splash/SplashStepStatus;)V
@@ -660,7 +670,7 @@ public final class com/davils/kiro/ui/window/splash/SplashStepStatus : java/lang
 }
 
 public final class com/davils/kiro/ui/window/splash/SplashWindowKt {
-	public static final fun SplashWindow-wLIcFTc (Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/graphics/painter/Painter;Lcom/davils/kiro/ui/window/splash/SplashWindowStyle;JZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun SplashWindow-F4kRBEE (Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/graphics/painter/Painter;Lcom/davils/kiro/ui/window/splash/SplashWindowStyle;JLcom/davils/kiro/ui/window/splash/SplashScaling;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/window/splash/SplashWindowStyle {

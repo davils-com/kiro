@@ -44,6 +44,7 @@ import com.davils.kiro.application.addon.desktop.fixture.StartController
 import com.davils.kiro.application.addon.desktop.fixture.scoped
 import com.davils.kiro.application.addon.desktop.internal.SplashScreen
 import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
+import com.davils.kiro.application.addon.navigation.ui.StartLook
 import com.davils.kiro.application.core.controller.ControllerLifecycle
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.locale.Language
@@ -52,6 +53,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.window.host.LocalWindowHost
+import com.davils.kiro.ui.window.splash.SplashScaling
 import com.davils.kiro.ui.window.splash.SplashStepStatus
 import com.davils.kiro.ui.window.splash.splashWindowStyle
 import com.davils.kiro.ui.window.testing.DetachedWindowHost
@@ -193,6 +195,18 @@ class SplashScreenTest : FunSpec({
             }
             shown shouldBe listOf(false, true)
             SplashBuilder().isAlwaysOnTop shouldBe false
+        }
+
+        test("follows the appearance and the scale unless the description says otherwise") {
+            val plain = screenOf {}
+            plain.look shouldBe StartLook.Live
+            val builder = SplashBuilder().apply {
+                scaling = SplashScaling.Fixed
+                look = StartLook.Settled()
+            }
+            val settled = builder.build()
+            settled.scaling shouldBe SplashScaling.Fixed
+            settled.startLook shouldBe StartLook.Settled()
         }
 
         test("shows a centered splash that closes the application when the start failed") {

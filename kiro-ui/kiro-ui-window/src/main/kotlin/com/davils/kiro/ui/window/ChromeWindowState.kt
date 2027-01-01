@@ -24,12 +24,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.size
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.rememberWindowState
 import com.davils.kiro.ui.window.frame.boundsOf
 import com.davils.kiro.ui.window.screen.Screen
+import com.davils.kiro.ui.window.screen.fittedSizeOf
 import com.davils.kiro.ui.window.screen.positionOver
 
 /**
@@ -133,6 +135,23 @@ public class ChromeWindowState(public val window: WindowState = WindowState(), r
     public fun centerOver(parent: ChromeWindowState, screens: List<Screen>) {
         window.position = positionOver(parent = parent.shownBounds(), size = window.size, screens = screens)
             ?: WindowPosition(Alignment.Center)
+    }
+
+    /**
+     * Gives the window the size and the placement of a remembered [layout], but not its position, such as before it
+     * opens in the middle of the screen or of its parent.
+     *
+     * @param layout the remembered layout.
+     * @param screens the screens attached now, such as the ones of [com.davils.kiro.ui.window.screen.ScreenApi.System].
+     * @param isFitted whether a window larger than the work area of the primary screen shrinks to it.
+     * @since 1.0.0
+     */
+    public fun resizeTo(layout: WindowLayout, screens: List<Screen>, isFitted: Boolean = true) {
+        val screen = screens.firstOrNull { found -> found.isPrimary } ?: screens.firstOrNull()
+        val fitted = screen?.let { found -> fittedSizeOf(size = layout.bounds.size, area = found.workArea) }
+        window.size = fitted?.takeIf { isFitted } ?: layout.bounds.size
+        settled = boundsOf(window)
+        window.placement = layout.placement
     }
 
     private fun shownBounds(): DpRect? {

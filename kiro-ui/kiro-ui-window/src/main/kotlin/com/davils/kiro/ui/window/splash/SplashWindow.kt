@@ -26,13 +26,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
@@ -65,8 +68,9 @@ private const val MAX_ZOOM: Float = 2f
  * @param title the title of the window, which the task bar shows.
  * @param icon the icon of the window, or `null` for the icon of the application.
  * @param style how the window looks.
- * @param size the size the window opens with, which grows with its content while the texts are scaled, up to twice, and
- *   with the scale of the interface.
+ * @param size the size the window opens with; with [SplashScaling.Live] it grows with its content while the texts are
+ *   scaled, up to twice, and with the scale of the interface.
+ * @param scaling whether the window grows with the texts and the interface.
  * @param isAlwaysOnTop whether the window stays above the windows of every application while it is open.
  * @param content the splash screen, such as a [com.davils.kiro.ui.window.splash.split.SplitSplash].
  * @since 1.0.0
@@ -78,15 +82,13 @@ public fun SplashWindow(
     icon: Painter? = null,
     style: SplashWindowStyle = splashWindowStyle(),
     size: DpSize = style.size,
+    scaling: SplashScaling = SplashScaling.Live,
     isAlwaysOnTop: Boolean = false,
     content: @Composable FrameWindowScope.() -> Unit,
 ) {
     val current = theme
     val native = LocalNativeSplash.current
-    val preferences = LocalAccessibilityPreferences.current
-    val scale = LocalDensity.current.fontScale * preferences.textScale
-    val zoom = scale.coerceIn(minimumValue = 1f, maximumValue = MAX_ZOOM)
-    val zoomed = size * (zoom * preferences.interfaceScale)
+    val zoomed = size * zoomOf(scaling)
     val state = rememberWindowState(position = WindowPosition(Alignment.Center), size = zoomed)
     LaunchedEffect(state, zoomed) {
         if (state.size != zoomed) {
@@ -113,12 +115,35 @@ public fun SplashWindow(
         }
         FormatsProvider(formats = LocalFormats.current) {
             Morphed(look = SplashThemeLook(theme = current, style = shown)) { look ->
-                WindowTheme(theme = look.theme) {
-                    SplashFrame(style = look.style) { ZoomedWithText(maximum = MAX_ZOOM) { scope.content() } }
+                Scaled(scaling) {
+                    WindowTheme(theme = look.theme) {
+                        SplashFrame(style = look.style) { ZoomedWithText(maximum = MAX_ZOOM) { scope.content() } }
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+@ReadOnlyComposable
+private fun zoomOf(scaling: SplashScaling): Float {
+    if (scaling == SplashScaling.Fixed) return 1f
+    val preferences = LocalAccessibilityPreferences.current
+    val scale = LocalDensity.current.fontScale * preferences.textScale
+    return scale.coerceIn(minimumValue = 1f, maximumValue = MAX_ZOOM) * preferences.interfaceScale
+}
+
+@Composable
+private fun Scaled(scaling: SplashScaling, content: @Composable () -> Unit) {
+    if (scaling == SplashScaling.Live) return content()
+    val density = LocalDensity.current
+    val preferences = LocalAccessibilityPreferences.current
+    CompositionLocalProvider(
+        LocalAccessibilityPreferences provides preferences.copy(textScale = 1f, interfaceScale = 1f),
+        LocalDensity provides Density(density = density.density, fontScale = 1f),
+        content = content,
+    )
 }
 
 @Composable

@@ -17,9 +17,11 @@
 package com.davils.kiro.ui.window
 
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.size
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
@@ -92,6 +94,37 @@ class WindowLayoutTest : FunSpec({
 
         child.centerOver(parent = ChromeWindowState(window = WindowState()), screens = screens)
         child.window.position shouldBe WindowPosition(Alignment.Center)
+    }
+
+    test("gives a window its size and its placement, but not its position") {
+        val layout = WindowLayout(
+            bounds = DpRect(left = 3000.dp, top = 100.dp, right = 3900.dp, bottom = 700.dp),
+            placement = WindowPlacement.Maximized,
+        )
+        val state = ChromeWindowState(window = WindowState(size = DpSize(width = 400.dp, height = 300.dp)))
+
+        state.resizeTo(layout = layout, screens = listOf(ScreenMock.PRIMARY))
+
+        state.window.position shouldBe WindowPosition.PlatformDefault
+        state.window.placement shouldBe WindowPlacement.Maximized
+        state.floatingBounds.size shouldBe DpSize(width = 900.dp, height = 600.dp)
+    }
+
+    test("shrinks a remembered size to the screen, unless it should not or no screen is known") {
+        val huge = DpSize(width = 9_000.dp, height = 7_000.dp)
+        val layout = WindowLayout(
+            bounds = DpRect(origin = DpOffset.Zero, size = huge),
+            placement = WindowPlacement.Floating,
+        )
+        val state = ChromeWindowState()
+        val screen = ScreenMock.PRIMARY
+
+        state.resizeTo(layout = layout, screens = listOf(screen))
+        state.window.size shouldBe screen.workArea.size
+        state.resizeTo(layout = layout, screens = listOf(screen), isFitted = false)
+        state.window.size shouldBe huge
+        state.resizeTo(layout = layout, screens = emptyList())
+        state.window.size shouldBe huge
     }
 
     test("is a value") {

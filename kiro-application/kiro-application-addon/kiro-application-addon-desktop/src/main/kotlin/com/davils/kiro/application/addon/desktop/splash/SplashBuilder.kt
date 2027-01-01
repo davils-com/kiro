@@ -22,12 +22,15 @@ import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kiro.application.addon.desktop.internal.ControlledSplash
+import com.davils.kiro.application.addon.desktop.internal.SplashBehavior
 import com.davils.kiro.application.addon.desktop.internal.SplashLook
 import com.davils.kiro.application.addon.desktop.internal.SplashTimes
 import com.davils.kiro.application.addon.desktop.internal.Step
 import com.davils.kiro.application.addon.desktop.texts.DesktopTexts
+import com.davils.kiro.application.addon.navigation.ui.StartLook
 import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.translation.core.message.Message
+import com.davils.kiro.ui.window.splash.SplashScaling
 import com.davils.kiro.ui.window.splash.SplashWindowStyle
 import com.davils.kiro.ui.window.splash.centered.CenteredSplash
 import com.davils.kiro.ui.window.splash.splashWindowStyle
@@ -160,6 +163,31 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
      * @since 1.0.0
      */
     public var isAlwaysOnTop: Boolean = false
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * Whether the splash screen grows with the size of the texts and the scale of the interface; it follows both by
+     * default. With [SplashScaling.Fixed] it always has the size of its style.
+     *
+     * @since 1.0.0
+     */
+    public var scaling: SplashScaling = SplashScaling.Live
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * How the splash screen takes the appearance of the application, which is read while the application starts; it
+     * opens at once and follows it by default. With [StartLook.Settled] it opens once the appearance is known and keeps
+     * its theme until it closes.
+     *
+     * @since 1.0.0
+     */
+    public var look: StartLook = StartLook.Live
         set(value) {
             checkOpen()
             field = value
@@ -310,6 +338,11 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
         times = SplashTimes(minimum = minimumDuration, settle = settleDuration),
         steps = steps.toList(),
         failure = failure,
-        look = SplashLook(icon = icon, style = style, isAlwaysOnTop = isAlwaysOnTop, content = content),
+        look = SplashLook(
+            icon = icon,
+            style = style,
+            behavior = SplashBehavior(isAlwaysOnTop = isAlwaysOnTop, scaling = scaling, look = look),
+            content = content,
+        ),
     )
 }

@@ -223,8 +223,10 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashBuilde
 	public final fun failure (Lkotlin/jvm/functions/Function1;)V
 	public final fun getCopyright ()Ljava/lang/String;
 	public final fun getEdition ()Ljava/lang/String;
+	public final fun getLook ()Lcom/davils/kiro/application/addon/navigation/ui/StartLook;
 	public final fun getMinimumDuration-UwyO8pc ()J
 	public final fun getName ()Ljava/lang/String;
+	public final fun getScaling ()Lcom/davils/kiro/ui/window/splash/SplashScaling;
 	public final fun getSettleDuration-UwyO8pc ()J
 	protected fun getSubject ()Ljava/lang/String;
 	public final fun getSubtitle ()Ljava/lang/String;
@@ -235,8 +237,10 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashBuilde
 	public final fun setAlwaysOnTop (Z)V
 	public final fun setCopyright (Ljava/lang/String;)V
 	public final fun setEdition (Ljava/lang/String;)V
+	public final fun setLook (Lcom/davils/kiro/application/addon/navigation/ui/StartLook;)V
 	public final fun setMinimumDuration-LRDsOJo (J)V
 	public final fun setName (Ljava/lang/String;)V
+	public final fun setScaling (Lcom/davils/kiro/ui/window/splash/SplashScaling;)V
 	public final fun setSettleDuration-LRDsOJo (J)V
 	public final fun setSubtitle (Ljava/lang/String;)V
 	public final fun setVendor (Ljava/lang/String;)V
@@ -256,7 +260,9 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashConfig
 	public final fun getEdition ()Ljava/lang/String;
 	public final fun getMinimumDuration-UwyO8pc ()J
 	public final fun getName ()Ljava/lang/String;
+	public final fun getScaling ()Lcom/davils/kiro/ui/window/splash/SplashScaling;
 	public final fun getSettleDuration-UwyO8pc ()J
+	public final fun getStartLook ()Lcom/davils/kiro/application/addon/navigation/ui/StartLook;
 	public final fun getSubtitle ()Lcom/davils/kiro/translation/core/message/Message;
 	public final fun getVendor ()Ljava/lang/String;
 	public final fun getVersion ()Ljava/lang/String;
