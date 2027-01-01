@@ -81,6 +81,13 @@ class LinuxKeychainTest : FunSpec({
             }
         }
 
+        test("that runs already is used, although the bus cannot start it") {
+            val service =
+                SecretServiceMock(hasService = false, isRunning = true, refusal = "$ERROR.ServiceUnknown")
+            withService(service) { keychain -> keepsItsContract(keychain, "s") }
+            service.bus.callsOf("StartServiceByName") shouldBe emptyList()
+        }
+
         test("is absent without a bus, without a service and without a collection") {
             val alone = LinuxKeychain(environment = { null })
             alone.load(Entry).failureOrNull() shouldBe KeychainFailure.Absent

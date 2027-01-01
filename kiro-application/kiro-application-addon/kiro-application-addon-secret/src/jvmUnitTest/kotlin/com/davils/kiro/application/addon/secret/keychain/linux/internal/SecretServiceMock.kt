@@ -37,6 +37,7 @@ private const val PAIR: Int = 8
 
 internal class SecretServiceMock(
     private val hasService: Boolean = true,
+    private val isRunning: Boolean = false,
     private val hasCollection: Boolean = true,
     isLocked: Boolean = false,
     var isDismissing: Boolean = false,
@@ -107,7 +108,7 @@ internal class SecretServiceMock(
         val reader = call.reader()
         when (call.member) {
             "Hello", "AddMatch" -> reply(call)
-            "StartServiceByName" -> start(call)
+            "NameHasOwner", "StartServiceByName" -> start(call)
             "GetNameOwner" -> reply(call) { string(":1.7") }
             "OpenSession" -> session(call, reader)
             "ReadAlias" -> reply(call) { string(standard.takeIf { hasCollection } ?: NOTHING) }
@@ -122,6 +123,7 @@ internal class SecretServiceMock(
     }
 
     private fun DbusMock.start(call: DbusMessage) {
+        if (call.member == "NameHasOwner") return reply(call) { boolean(isRunning) }
         if (hasService) return reply(call)
         refuse(call, checkNotNull(refusal))
     }

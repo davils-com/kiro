@@ -80,9 +80,12 @@ internal class SecretServiceClient(
 
     suspend fun begin() {
         bus(member = "Hello")
-        bus(member = "StartServiceByName", signature = "su") {
-            string(NAME)
-            int(0)
+        val running = bus(member = "NameHasOwner", signature = "s") { string(NAME) }
+        if (running.reader().int() == 0) {
+            bus(member = "StartServiceByName", signature = "su") {
+                string(NAME)
+                int(0)
+            }
         }
         bus(member = "AddMatch", signature = "s") { string(RULE) }
         val named = bus(member = "GetNameOwner", signature = "s") { string(NAME) }

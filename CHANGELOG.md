@@ -1054,6 +1054,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Secrets: on Linux a Secret Service that runs already is found although the bus cannot start it, as with the wallet of
+  KDE on `dbus-broker`. It counted as absent before.
 - **A submenu that a key opened marks its first entry**, as the menus of the systems do, so that Enter picks it at once.
 - **A scrollbar at the edge of a window that Kiro frames can be grabbed.** The edge that resizes the window lay over
   most of it and took the press. It now leaves the scrollbar all but its outermost 3 dp, which the new
