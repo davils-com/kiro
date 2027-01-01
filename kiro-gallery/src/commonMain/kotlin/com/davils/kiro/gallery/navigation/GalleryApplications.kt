@@ -25,7 +25,6 @@ import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.logging.Logging
 import com.davils.kiro.application.addon.logging.config.logging
 import com.davils.kiro.application.addon.navigation.Navigation
-import com.davils.kiro.application.addon.navigation.config.appearance
 import com.davils.kiro.application.addon.navigation.config.windows
 import com.davils.kiro.application.addon.navigation.ui.InterfaceBuilder
 import com.davils.kiro.application.addon.process.Process
@@ -57,7 +56,6 @@ internal fun galleryApplication(
         install(FileSystem) { isVolatileAllowed = true }
         install(Config) {
             logging()
-            appearance()
             windows()
             shortcuts()
             crashReports()

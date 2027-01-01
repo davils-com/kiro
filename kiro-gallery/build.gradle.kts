@@ -60,6 +60,7 @@ dependencies {
     commonMainImplementation(project(":kiro-ui:kiro-ui-math"))
     commonMainImplementation(project(":kiro-ui:kiro-ui-diagram"))
     commonMainImplementation(project(":kiro-ui:kiro-ui-web"))
+    commonMainImplementation(project(":kiro-ui:kiro-ui-terminal"))
     commonMainImplementation(project(":kiro-ui:kiro-ui-motion"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-navigation"))
     commonMainImplementation(project(":kiro-application:kiro-application-core"))

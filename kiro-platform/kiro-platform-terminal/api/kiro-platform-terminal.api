@@ -1,0 +1,868 @@
+public final class com/davils/kiro/platform/terminal/ProgressState : java/lang/Enum {
+	public static final field Failed Lcom/davils/kiro/platform/terminal/ProgressState;
+	public static final field None Lcom/davils/kiro/platform/terminal/ProgressState;
+	public static final field Paused Lcom/davils/kiro/platform/terminal/ProgressState;
+	public static final field Running Lcom/davils/kiro/platform/terminal/ProgressState;
+	public static final field Unknown Lcom/davils/kiro/platform/terminal/ProgressState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/ProgressState;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/ProgressState;
+}
+
+public final class com/davils/kiro/platform/terminal/Terminal {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/platform/terminal/TerminalSettings;Lcom/davils/kiro/platform/terminal/TerminalSize;Lcom/davils/kiro/platform/terminal/color/TerminalPalette;Lkotlin/time/Clock;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/terminal/TerminalSettings;Lcom/davils/kiro/platform/terminal/TerminalSize;Lcom/davils/kiro/platform/terminal/color/TerminalPalette;Lkotlin/time/Clock;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun all ()Lcom/davils/kiro/platform/terminal/frame/TerminalRange;
+	public final fun clear ()V
+	public final fun commandAfter (J)Lcom/davils/kiro/platform/terminal/frame/TerminalCommand;
+	public final fun commandBefore (J)Lcom/davils/kiro/platform/terminal/frame/TerminalCommand;
+	public final fun feed ([BII)V
+	public static synthetic fun feed$default (Lcom/davils/kiro/platform/terminal/Terminal;[BIIILjava/lang/Object;)V
+	public final fun focus (Z)V
+	public final fun frame (Ljava/lang/Long;)Lcom/davils/kiro/platform/terminal/frame/TerminalFrame;
+	public static synthetic fun frame$default (Lcom/davils/kiro/platform/terminal/Terminal;Ljava/lang/Long;ILjava/lang/Object;)Lcom/davils/kiro/platform/terminal/frame/TerminalFrame;
+	public final fun getModes ()Lcom/davils/kiro/platform/terminal/mode/TerminalModes;
+	public final fun getPalette ()Lcom/davils/kiro/platform/terminal/color/TerminalPalette;
+	public final fun getSize ()Lcom/davils/kiro/platform/terminal/TerminalSize;
+	public final fun isCommandRunning ()Z
+	public final fun lineOf (Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;)Lcom/davils/kiro/platform/terminal/frame/TerminalRange;
+	public final fun linkAt (Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;)Lcom/davils/kiro/platform/terminal/frame/FoundLink;
+	public final fun matchAt (Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;Lkotlin/text/Regex;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/platform/terminal/frame/FoundLink;
+	public static synthetic fun matchAt$default (Lcom/davils/kiro/platform/terminal/Terminal;Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;Lkotlin/text/Regex;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/platform/terminal/frame/FoundLink;
+	public final fun outputOf (Lcom/davils/kiro/platform/terminal/frame/TerminalCommand;)Lcom/davils/kiro/platform/terminal/frame/TerminalRange;
+	public final fun reset ()V
+	public final fun resize (Lcom/davils/kiro/platform/terminal/TerminalSize;)V
+	public final fun search (Lcom/davils/kiro/platform/terminal/search/TerminalQuery;ILkotlin/ranges/LongRange;)Ljava/util/List;
+	public static synthetic fun search$default (Lcom/davils/kiro/platform/terminal/Terminal;Lcom/davils/kiro/platform/terminal/search/TerminalQuery;ILkotlin/ranges/LongRange;ILjava/lang/Object;)Ljava/util/List;
+	public final fun setPalette (Lcom/davils/kiro/platform/terminal/color/TerminalPalette;)V
+	public final fun takeEvents ()Ljava/util/List;
+	public final fun takeReplies ()Ljava/lang/String;
+	public final fun text (Lcom/davils/kiro/platform/terminal/frame/TerminalRange;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public final fun wordAt (Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/frame/TerminalRange;
+	public static synthetic fun wordAt$default (Lcom/davils/kiro/platform/terminal/Terminal;Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/platform/terminal/frame/TerminalRange;
+}
+
+public abstract interface class com/davils/kiro/platform/terminal/TerminalEvent {
+}
+
+public final class com/davils/kiro/platform/terminal/TerminalEvent$Bell : com/davils/kiro/platform/terminal/TerminalEvent {
+	public static final field INSTANCE Lcom/davils/kiro/platform/terminal/TerminalEvent$Bell;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/TerminalEvent$Clipboard : com/davils/kiro/platform/terminal/TerminalEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getText ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/TerminalEvent$CommandEnded : com/davils/kiro/platform/terminal/TerminalEvent {
+	public fun <init> (JLjava/lang/Integer;J)V
+	public final fun getExitCode ()Ljava/lang/Integer;
+	public final fun getMillis ()J
+	public final fun getNumber ()J
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/TerminalEvent$CommandStarted : com/davils/kiro/platform/terminal/TerminalEvent {
+	public fun <init> (J)V
+	public final fun getNumber ()J
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/TerminalEvent$Folder : com/davils/kiro/platform/terminal/TerminalEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getPath ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/TerminalEvent$Notification : com/davils/kiro/platform/terminal/TerminalEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getBody ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/TerminalEvent$Pointer : com/davils/kiro/platform/terminal/TerminalEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/TerminalEvent$Progress : com/davils/kiro/platform/terminal/TerminalEvent {
+	public fun <init> (Lcom/davils/kiro/platform/terminal/ProgressState;Ljava/lang/Integer;)V
+	public final fun getPercent ()Ljava/lang/Integer;
+	public final fun getState ()Lcom/davils/kiro/platform/terminal/ProgressState;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/TerminalEvent$Title : com/davils/kiro/platform/terminal/TerminalEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getText ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/TerminalSettings {
+	public fun <init> ()V
+	public fun <init> (IZLcom/davils/kiro/platform/terminal/cursor/CursorShape;ZZZIIZ)V
+	public synthetic fun <init> (IZLcom/davils/kiro/platform/terminal/cursor/CursorShape;ZZZIIZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCursorShape ()Lcom/davils/kiro/platform/terminal/cursor/CursorShape;
+	public final fun getHistoryLines ()I
+	public final fun getPictureBytes ()I
+	public final fun getSequenceBytes ()I
+	public fun hashCode ()I
+	public final fun isAmbiguousWide ()Z
+	public final fun isClipboardWritable ()Z
+	public final fun isCursorBlinking ()Z
+	public final fun isHistoryKeptOnClear ()Z
+	public final fun isPictureShown ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/TerminalSize {
+	public static final field Companion Lcom/davils/kiro/platform/terminal/TerminalSize$Companion;
+	public static final field MAX_CELL I
+	public static final field MAX_COLUMNS I
+	public static final field MAX_ROWS I
+	public static final field MIN_COLUMNS I
+	public fun <init> (IIII)V
+	public synthetic fun <init> (IIIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCellHeight ()I
+	public final fun getCellWidth ()I
+	public final fun getColumns ()I
+	public final fun getRows ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/TerminalSize$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/platform/terminal/TerminalSize;
+}
+
+public final class com/davils/kiro/platform/terminal/cell/CellColor {
+	public static final field Companion Lcom/davils/kiro/platform/terminal/cell/CellColor$Companion;
+	public static final synthetic fun box-impl (I)Lcom/davils/kiro/platform/terminal/cell/CellColor;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public static final fun getIndex-impl (I)Ljava/lang/Integer;
+	public static final fun getRgb-impl (I)Ljava/lang/Integer;
+	public fun hashCode ()I
+	public static fun hashCode-impl (I)I
+	public static final fun isDefault-impl (I)Z
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
+}
+
+public final class com/davils/kiro/platform/terminal/cell/CellColor$Companion {
+	public final fun getDefault--fZ_rPg ()I
+	public final fun indexed-f7daDzo (I)I
+	public final fun rgb-f7daDzo (I)I
+}
+
+public final class com/davils/kiro/platform/terminal/cell/CellStyle {
+	public static final synthetic fun box-impl (I)Lcom/davils/kiro/platform/terminal/cell/CellStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public static final fun getUnderline-impl (I)Lcom/davils/kiro/platform/terminal/cell/UnderlineKind;
+	public fun hashCode ()I
+	public static fun hashCode-impl (I)I
+	public static final fun isBlinking-impl (I)Z
+	public static final fun isBold-impl (I)Z
+	public static final fun isFaint-impl (I)Z
+	public static final fun isHidden-impl (I)Z
+	public static final fun isInverse-impl (I)Z
+	public static final fun isItalic-impl (I)Z
+	public static final fun isOverlined-impl (I)Z
+	public static final fun isScaled-impl (I)Z
+	public static final fun isSecondHalf-impl (I)Z
+	public static final fun isStruck-impl (I)Z
+	public static final fun isWide-impl (I)Z
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
+}
+
+public final class com/davils/kiro/platform/terminal/cell/LineSize : java/lang/Enum {
+	public static final field DoubleBottom Lcom/davils/kiro/platform/terminal/cell/LineSize;
+	public static final field DoubleTop Lcom/davils/kiro/platform/terminal/cell/LineSize;
+	public static final field DoubleWidth Lcom/davils/kiro/platform/terminal/cell/LineSize;
+	public static final field Normal Lcom/davils/kiro/platform/terminal/cell/LineSize;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/cell/LineSize;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/cell/LineSize;
+}
+
+public final class com/davils/kiro/platform/terminal/cell/TerminalLine {
+	public final fun backAt-f7daDzo (I)I
+	public final fun codeAt (I)I
+	public final fun frontAt-f7daDzo (I)I
+	public final fun getColumns ()I
+	public final fun getLength ()I
+	public final fun getSize ()Lcom/davils/kiro/platform/terminal/cell/LineSize;
+	public final fun isWrapped ()Z
+	public final fun linkAt (I)Lcom/davils/kiro/platform/terminal/cell/TerminalLink;
+	public final fun styleAt-sct1sCw (I)I
+	public final fun text (II)Ljava/lang/String;
+	public static synthetic fun text$default (Lcom/davils/kiro/platform/terminal/cell/TerminalLine;IIILjava/lang/Object;)Ljava/lang/String;
+	public final fun textAt (I)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public final fun underlineAt-f7daDzo (I)I
+}
+
+public final class com/davils/kiro/platform/terminal/cell/TerminalLink {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getTarget ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/cell/UnderlineKind : java/lang/Enum {
+	public static final field Curly Lcom/davils/kiro/platform/terminal/cell/UnderlineKind;
+	public static final field Dashed Lcom/davils/kiro/platform/terminal/cell/UnderlineKind;
+	public static final field Dotted Lcom/davils/kiro/platform/terminal/cell/UnderlineKind;
+	public static final field Double Lcom/davils/kiro/platform/terminal/cell/UnderlineKind;
+	public static final field None Lcom/davils/kiro/platform/terminal/cell/UnderlineKind;
+	public static final field Single Lcom/davils/kiro/platform/terminal/cell/UnderlineKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/cell/UnderlineKind;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/cell/UnderlineKind;
+}
+
+public final class com/davils/kiro/platform/terminal/color/TerminalColors {
+	public final fun getBackground ()I
+	public final fun getCursor ()I
+	public final fun getForeground ()I
+	public final fun getPalette ()Lcom/davils/kiro/platform/terminal/color/TerminalPalette;
+	public final fun rgbOf-hzrvWk8 (I)Ljava/lang/Integer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/color/TerminalPalette {
+	public static final field Companion Lcom/davils/kiro/platform/terminal/color/TerminalPalette$Companion;
+	public fun <init> (IIIIILjava/util/List;Z)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnsi ()Ljava/util/List;
+	public final fun getBackground ()I
+	public final fun getCursor ()I
+	public final fun getForeground ()I
+	public final fun getSelection ()I
+	public final fun getSelectionText ()I
+	public fun hashCode ()I
+	public final fun indexed (I)I
+	public final fun isDark ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/color/TerminalPalette$Companion {
+	public final fun getDark ()Lcom/davils/kiro/platform/terminal/color/TerminalPalette;
+}
+
+public final class com/davils/kiro/platform/terminal/cursor/CursorPaint {
+	public static final field Companion Lcom/davils/kiro/platform/terminal/cursor/CursorPaint$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-pPTueDA ()Lcom/davils/kiro/platform/terminal/cell/CellColor;
+	public fun hashCode ()I
+	public final fun isSwapped ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/cursor/CursorPaint$Companion {
+	public final fun getUsual ()Lcom/davils/kiro/platform/terminal/cursor/CursorPaint;
+}
+
+public final class com/davils/kiro/platform/terminal/cursor/CursorShape : java/lang/Enum {
+	public static final field Bar Lcom/davils/kiro/platform/terminal/cursor/CursorShape;
+	public static final field Block Lcom/davils/kiro/platform/terminal/cursor/CursorShape;
+	public static final field Underline Lcom/davils/kiro/platform/terminal/cursor/CursorShape;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/cursor/CursorShape;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/cursor/CursorShape;
+}
+
+public final class com/davils/kiro/platform/terminal/cursor/ExtraCursors {
+	public final fun getCursors ()Ljava/util/List;
+	public final fun getPaint ()Lcom/davils/kiro/platform/terminal/cursor/CursorPaint;
+	public final fun getTextPaint ()Lcom/davils/kiro/platform/terminal/cursor/CursorPaint;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/cursor/TerminalCursor {
+	public fun <init> (IJLcom/davils/kiro/platform/terminal/cursor/CursorShape;ZZ)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()I
+	public final fun getLine ()J
+	public final fun getShape ()Lcom/davils/kiro/platform/terminal/cursor/CursorShape;
+	public fun hashCode ()I
+	public final fun isBlinking ()Z
+	public final fun isShown ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/frame/CellArea {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()F
+	public final fun getLeft ()F
+	public final fun getTop ()F
+	public final fun getWidth ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/frame/FoundLink {
+	public fun <init> (Ljava/lang/String;Lcom/davils/kiro/platform/terminal/frame/TerminalRange;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRange ()Lcom/davils/kiro/platform/terminal/frame/TerminalRange;
+	public final fun getTarget ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/frame/ShownPicture {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArea ()Lcom/davils/kiro/platform/terminal/frame/CellArea;
+	public final fun getColumns ()Lkotlin/ranges/IntRange;
+	public final fun getCut ()Lcom/davils/kiro/platform/terminal/picture/PictureCut;
+	public final fun getLayer ()Lcom/davils/kiro/platform/terminal/picture/PictureLayer;
+	public final fun getPicture ()Lcom/davils/kiro/platform/terminal/picture/TerminalPicture;
+	public final fun getRows ()Lkotlin/ranges/IntRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/frame/ShownText {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAcross ()Lcom/davils/kiro/platform/terminal/frame/TextSide;
+	public final fun getArea ()Lcom/davils/kiro/platform/terminal/frame/CellArea;
+	public final fun getBack--fZ_rPg ()I
+	public final fun getColumns ()Lkotlin/ranges/IntRange;
+	public final fun getDown ()Lcom/davils/kiro/platform/terminal/frame/TextSide;
+	public final fun getFront--fZ_rPg ()I
+	public final fun getRows ()Lkotlin/ranges/IntRange;
+	public final fun getScale ()F
+	public final fun getStyle-tH6Ie5A ()I
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/frame/TerminalCommand {
+	public synthetic fun <init> (JJLjava/lang/String;Lkotlin/time/Instant;Lkotlin/time/Duration;Ljava/lang/Integer;Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJLjava/lang/String;Lkotlin/time/Instant;Lkotlin/time/Duration;Ljava/lang/Integer;Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDuration-FghU774 ()Lkotlin/time/Duration;
+	public final fun getExitCode ()Ljava/lang/Integer;
+	public final fun getInput ()Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;
+	public final fun getLine ()J
+	public final fun getNumber ()J
+	public final fun getStartedAt ()Lkotlin/time/Instant;
+	public final fun getText ()Ljava/lang/String;
+	public final fun isRunning ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/frame/TerminalFrame {
+	public final fun getBottom ()J
+	public final fun getColors ()Lcom/davils/kiro/platform/terminal/color/TerminalColors;
+	public final fun getCommands ()Ljava/util/List;
+	public final fun getCursor ()Lcom/davils/kiro/platform/terminal/cursor/TerminalCursor;
+	public final fun getExtraCursors ()Lcom/davils/kiro/platform/terminal/cursor/ExtraCursors;
+	public final fun getFirst ()J
+	public final fun getLines ()Ljava/util/List;
+	public final fun getModes ()Lcom/davils/kiro/platform/terminal/mode/TerminalModes;
+	public final fun getPictures ()Ljava/util/List;
+	public final fun getSize ()Lcom/davils/kiro/platform/terminal/TerminalSize;
+	public final fun getTexts ()Ljava/util/List;
+	public final fun getTop ()J
+	public final fun isAlternate ()Z
+	public final fun isAtBottom ()Z
+	public final fun lineAt (J)Lcom/davils/kiro/platform/terminal/cell/TerminalLine;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/frame/TerminalPlace : java/lang/Comparable {
+	public fun <init> (JI)V
+	public fun compareTo (Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()I
+	public final fun getLine ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/frame/TerminalRange {
+	public static final field Companion Lcom/davils/kiro/platform/terminal/frame/TerminalRange$Companion;
+	public final fun cellsOf (JI)Lkotlin/ranges/IntRange;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd ()Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;
+	public final fun getStart ()Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;
+	public fun hashCode ()I
+	public final fun isBlock ()Z
+	public final fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/frame/TerminalRange$Companion {
+	public final fun of (Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;Z)Lcom/davils/kiro/platform/terminal/frame/TerminalRange;
+	public static synthetic fun of$default (Lcom/davils/kiro/platform/terminal/frame/TerminalRange$Companion;Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;Lcom/davils/kiro/platform/terminal/frame/TerminalPlace;ZILjava/lang/Object;)Lcom/davils/kiro/platform/terminal/frame/TerminalRange;
+}
+
+public final class com/davils/kiro/platform/terminal/frame/TextSide : java/lang/Enum {
+	public static final field Center Lcom/davils/kiro/platform/terminal/frame/TextSide;
+	public static final field End Lcom/davils/kiro/platform/terminal/frame/TextSide;
+	public static final field Start Lcom/davils/kiro/platform/terminal/frame/TextSide;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/frame/TextSide;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/frame/TextSide;
+}
+
+public final class com/davils/kiro/platform/terminal/input/InputWriter {
+	public fun <init> (Lcom/davils/kiro/platform/terminal/mode/TerminalModes;)V
+	public final fun getModes ()Lcom/davils/kiro/platform/terminal/mode/TerminalModes;
+	public final fun key (Lcom/davils/kiro/platform/terminal/input/KeyPress;)Ljava/lang/String;
+	public final fun mouse (Lcom/davils/kiro/platform/terminal/input/MouseAction;)Ljava/lang/String;
+	public final fun paste (Lcom/davils/kiro/platform/terminal/input/TerminalPaste;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/input/KeyKind : java/lang/Enum {
+	public static final field Press Lcom/davils/kiro/platform/terminal/input/KeyKind;
+	public static final field Release Lcom/davils/kiro/platform/terminal/input/KeyKind;
+	public static final field Repeat Lcom/davils/kiro/platform/terminal/input/KeyKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/input/KeyKind;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/input/KeyKind;
+}
+
+public final class com/davils/kiro/platform/terminal/input/KeyModifiers {
+	public static final field Companion Lcom/davils/kiro/platform/terminal/input/KeyModifiers$Companion;
+	public fun <init> ()V
+	public fun <init> (ZZZZZZ)V
+	public synthetic fun <init> (ZZZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun isAlt ()Z
+	public final fun isCapsLock ()Z
+	public final fun isControl ()Z
+	public final fun isNone ()Z
+	public final fun isNumLock ()Z
+	public final fun isShift ()Z
+	public final fun isSuper ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/input/KeyModifiers$Companion {
+	public final fun getNone ()Lcom/davils/kiro/platform/terminal/input/KeyModifiers;
+}
+
+public final class com/davils/kiro/platform/terminal/input/KeyPress {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/platform/terminal/input/TerminalKey;Ljava/lang/String;ILcom/davils/kiro/platform/terminal/input/KeyModifiers;Lcom/davils/kiro/platform/terminal/input/KeyKind;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/terminal/input/TerminalKey;Ljava/lang/String;ILcom/davils/kiro/platform/terminal/input/KeyModifiers;Lcom/davils/kiro/platform/terminal/input/KeyKind;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCode ()I
+	public final fun getKey ()Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public final fun getKind ()Lcom/davils/kiro/platform/terminal/input/KeyKind;
+	public final fun getModifiers ()Lcom/davils/kiro/platform/terminal/input/KeyModifiers;
+	public final fun getText ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/input/MouseAction {
+	public fun <init> (Lcom/davils/kiro/platform/terminal/input/MouseKind;Lcom/davils/kiro/platform/terminal/input/MouseButton;IIIILcom/davils/kiro/platform/terminal/input/KeyModifiers;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/terminal/input/MouseKind;Lcom/davils/kiro/platform/terminal/input/MouseButton;IIIILcom/davils/kiro/platform/terminal/input/KeyModifiers;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getButton ()Lcom/davils/kiro/platform/terminal/input/MouseButton;
+	public final fun getColumn ()I
+	public final fun getKind ()Lcom/davils/kiro/platform/terminal/input/MouseKind;
+	public final fun getModifiers ()Lcom/davils/kiro/platform/terminal/input/KeyModifiers;
+	public final fun getRow ()I
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/input/MouseButton : java/lang/Enum {
+	public static final field Back Lcom/davils/kiro/platform/terminal/input/MouseButton;
+	public static final field Forward Lcom/davils/kiro/platform/terminal/input/MouseButton;
+	public static final field Left Lcom/davils/kiro/platform/terminal/input/MouseButton;
+	public static final field Middle Lcom/davils/kiro/platform/terminal/input/MouseButton;
+	public static final field Right Lcom/davils/kiro/platform/terminal/input/MouseButton;
+	public static final field WheelDown Lcom/davils/kiro/platform/terminal/input/MouseButton;
+	public static final field WheelLeft Lcom/davils/kiro/platform/terminal/input/MouseButton;
+	public static final field WheelRight Lcom/davils/kiro/platform/terminal/input/MouseButton;
+	public static final field WheelUp Lcom/davils/kiro/platform/terminal/input/MouseButton;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/input/MouseButton;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/input/MouseButton;
+}
+
+public final class com/davils/kiro/platform/terminal/input/MouseKind : java/lang/Enum {
+	public static final field Move Lcom/davils/kiro/platform/terminal/input/MouseKind;
+	public static final field Press Lcom/davils/kiro/platform/terminal/input/MouseKind;
+	public static final field Release Lcom/davils/kiro/platform/terminal/input/MouseKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/input/MouseKind;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/input/MouseKind;
+}
+
+public final class com/davils/kiro/platform/terminal/input/TerminalKey : java/lang/Enum {
+	public static final field AltLeft Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field AltRight Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Backspace Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field CapsLock Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field ControlLeft Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field ControlRight Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Delete Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Down Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field End Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Enter Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Escape Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F1 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F10 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F11 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F12 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F13 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F14 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F15 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F16 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F17 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F18 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F19 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F2 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F20 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F21 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F22 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F23 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F24 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F3 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F4 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F5 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F6 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F7 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F8 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field F9 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Home Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Insert Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Keypad0 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Keypad1 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Keypad2 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Keypad3 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Keypad4 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Keypad5 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Keypad6 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Keypad7 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Keypad8 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Keypad9 Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field KeypadAdd Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field KeypadDecimal Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field KeypadDivide Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field KeypadEnter Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field KeypadEqual Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field KeypadMultiply Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field KeypadSubtract Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Left Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Menu Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field NumLock Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field PageDown Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field PageUp Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Pause Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field PrintScreen Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Right Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field ScrollLock Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field ShiftLeft Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field ShiftRight Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field SuperLeft Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field SuperRight Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Tab Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static final field Up Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/input/TerminalKey;
+}
+
+public final class com/davils/kiro/platform/terminal/input/TerminalPaste {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getCleaned ()Ljava/lang/String;
+	public final fun getLines ()I
+	public final fun getText ()Ljava/lang/String;
+	public final fun isChanged ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/mode/KeyModes {
+	public fun <init> ()V
+	public fun <init> (ZZZZZII)V
+	public synthetic fun <init> (ZZZZZIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKittyFlags ()I
+	public final fun getOtherKeys ()I
+	public final fun isBackspaceControl ()Z
+	public final fun isCursorKeysApplication ()Z
+	public final fun isKeypadApplication ()Z
+	public final fun isLocked ()Z
+	public final fun isNewLine ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/mode/MouseEncoding : java/lang/Enum {
+	public static final field Bytes Lcom/davils/kiro/platform/terminal/mode/MouseEncoding;
+	public static final field Decimal Lcom/davils/kiro/platform/terminal/mode/MouseEncoding;
+	public static final field Numbers Lcom/davils/kiro/platform/terminal/mode/MouseEncoding;
+	public static final field Pixels Lcom/davils/kiro/platform/terminal/mode/MouseEncoding;
+	public static final field Utf8 Lcom/davils/kiro/platform/terminal/mode/MouseEncoding;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/mode/MouseEncoding;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/mode/MouseEncoding;
+}
+
+public final class com/davils/kiro/platform/terminal/mode/MouseModes {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/platform/terminal/mode/MouseTracking;Lcom/davils/kiro/platform/terminal/mode/MouseEncoding;Z)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/terminal/mode/MouseTracking;Lcom/davils/kiro/platform/terminal/mode/MouseEncoding;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getEncoding ()Lcom/davils/kiro/platform/terminal/mode/MouseEncoding;
+	public final fun getTracking ()Lcom/davils/kiro/platform/terminal/mode/MouseTracking;
+	public final fun isScrollKeys ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/mode/MouseTracking : java/lang/Enum {
+	public static final field Clicks Lcom/davils/kiro/platform/terminal/mode/MouseTracking;
+	public static final field Drags Lcom/davils/kiro/platform/terminal/mode/MouseTracking;
+	public static final field Moves Lcom/davils/kiro/platform/terminal/mode/MouseTracking;
+	public static final field None Lcom/davils/kiro/platform/terminal/mode/MouseTracking;
+	public static final field Presses Lcom/davils/kiro/platform/terminal/mode/MouseTracking;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/mode/MouseTracking;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/mode/MouseTracking;
+}
+
+public final class com/davils/kiro/platform/terminal/mode/TerminalModes {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/platform/terminal/mode/KeyModes;Lcom/davils/kiro/platform/terminal/mode/MouseModes;ZZZZZ)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/terminal/mode/KeyModes;Lcom/davils/kiro/platform/terminal/mode/MouseModes;ZZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKeys ()Lcom/davils/kiro/platform/terminal/mode/KeyModes;
+	public final fun getMouse ()Lcom/davils/kiro/platform/terminal/mode/MouseModes;
+	public final fun isFocusTold ()Z
+	public final fun isLookTold ()Z
+	public final fun isPasteMarked ()Z
+	public final fun isReversed ()Z
+	public final fun isSynchronized ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/picture/PictureCut {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()I
+	public final fun getWidth ()I
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/picture/PictureFormat : java/lang/Enum {
+	public static final field Encoded Lcom/davils/kiro/platform/terminal/picture/PictureFormat;
+	public static final field Pixels Lcom/davils/kiro/platform/terminal/picture/PictureFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/picture/PictureFormat;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/picture/PictureFormat;
+}
+
+public final class com/davils/kiro/platform/terminal/picture/PictureLayer : java/lang/Enum {
+	public static final field AboveText Lcom/davils/kiro/platform/terminal/picture/PictureLayer;
+	public static final field BelowBackground Lcom/davils/kiro/platform/terminal/picture/PictureLayer;
+	public static final field BelowText Lcom/davils/kiro/platform/terminal/picture/PictureLayer;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/picture/PictureLayer;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/picture/PictureLayer;
+}
+
+public final class com/davils/kiro/platform/terminal/picture/TerminalPicture {
+	public final fun getBytes ()[B
+	public final fun getFormat ()Lcom/davils/kiro/platform/terminal/picture/PictureFormat;
+	public final fun getHeight ()I
+	public final fun getNumber ()J
+	public final fun getWidth ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/process/ProcessCommand {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/Map;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/Map;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getArguments ()Ljava/util/List;
+	public final fun getEnvironment ()Ljava/util/Map;
+	public final fun getFolder ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getProgram ()Ljava/lang/String;
+	public final fun isLogin ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/platform/terminal/process/ProcessOutput {
+	public abstract fun receive ([BI)V
+}
+
+public final class com/davils/kiro/platform/terminal/process/ProcessProblem : java/lang/Enum {
+	public static final field NoFolder Lcom/davils/kiro/platform/terminal/process/ProcessProblem;
+	public static final field NoProgram Lcom/davils/kiro/platform/terminal/process/ProcessProblem;
+	public static final field NoTerminal Lcom/davils/kiro/platform/terminal/process/ProcessProblem;
+	public static final field Refused Lcom/davils/kiro/platform/terminal/process/ProcessProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/process/ProcessProblem;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/process/ProcessProblem;
+}
+
+public abstract interface class com/davils/kiro/platform/terminal/process/ProcessStart {
+}
+
+public final class com/davils/kiro/platform/terminal/process/ProcessStart$Failed : com/davils/kiro/platform/terminal/process/ProcessStart {
+	public fun <init> (Lcom/davils/kiro/platform/terminal/process/ProcessProblem;)V
+	public final fun getProblem ()Lcom/davils/kiro/platform/terminal/process/ProcessProblem;
+}
+
+public final class com/davils/kiro/platform/terminal/process/ProcessStart$Started : com/davils/kiro/platform/terminal/process/ProcessStart {
+	public fun <init> (Lcom/davils/kiro/platform/terminal/process/TerminalProcess;)V
+	public final fun getProcess ()Lcom/davils/kiro/platform/terminal/process/TerminalProcess;
+}
+
+public abstract interface class com/davils/kiro/platform/terminal/process/ProcessStarter {
+	public abstract fun start (Lcom/davils/kiro/platform/terminal/process/ProcessCommand;Lcom/davils/kiro/platform/terminal/TerminalSize;Lcom/davils/kiro/platform/terminal/process/ProcessOutput;)Lcom/davils/kiro/platform/terminal/process/ProcessStart;
+}
+
+public final class com/davils/kiro/platform/terminal/process/ProcessStartersKt {
+	public static final fun processStarter (Lcom/davils/kiro/platform/terminal/process/host/TerminalSystem;)Lcom/davils/kiro/platform/terminal/process/ProcessStarter;
+}
+
+public abstract interface class com/davils/kiro/platform/terminal/process/TerminalProcess {
+	public abstract fun end (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getId ()J
+	public abstract fun getRunning ()Ljava/lang/String;
+	public abstract fun resize (Lcom/davils/kiro/platform/terminal/TerminalSize;)V
+	public abstract fun stop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun write ([B)Z
+}
+
+public final class com/davils/kiro/platform/terminal/process/host/HostAccessKt {
+	public static final fun hostFacts ()Lcom/davils/kiro/platform/terminal/process/host/HostFacts;
+	public static final fun hostFiles (Lcom/davils/katalog/core/FileSystem;Lcom/davils/kiro/platform/terminal/process/host/TerminalSystem;)Lcom/davils/kiro/platform/terminal/process/host/HostFiles;
+}
+
+public final class com/davils/kiro/platform/terminal/process/host/HostFacts {
+	public fun <init> (Lcom/davils/kiro/platform/terminal/process/host/TerminalSystem;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/terminal/process/host/TerminalSystem;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getEnvironment ()Ljava/util/Map;
+	public final fun getHome ()Ljava/lang/String;
+	public final fun getHostName ()Ljava/lang/String;
+	public final fun getLanguage ()Ljava/lang/String;
+	public final fun getSystem ()Lcom/davils/kiro/platform/terminal/process/host/TerminalSystem;
+	public final fun isHere (Ljava/lang/String;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/platform/terminal/process/host/HostFiles {
+	public abstract fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun isFile (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun isFolder (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun isProgram (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun realOf (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun text (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/terminal/process/host/TerminalSystem : java/lang/Enum {
+	public static final field Linux Lcom/davils/kiro/platform/terminal/process/host/TerminalSystem;
+	public static final field MacOs Lcom/davils/kiro/platform/terminal/process/host/TerminalSystem;
+	public static final field Other Lcom/davils/kiro/platform/terminal/process/host/TerminalSystem;
+	public static final field Windows Lcom/davils/kiro/platform/terminal/process/host/TerminalSystem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/process/host/TerminalSystem;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/process/host/TerminalSystem;
+}
+
+public final class com/davils/kiro/platform/terminal/process/shell/LoginShells : com/davils/kiro/platform/terminal/process/shell/ShellSource {
+	public fun <init> (Lcom/davils/kiro/platform/terminal/process/host/HostFacts;Lcom/davils/kiro/platform/terminal/process/host/HostFiles;)V
+	public fun find (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/terminal/process/shell/PathShells : com/davils/kiro/platform/terminal/process/shell/ShellSource {
+	public fun <init> (Lcom/davils/kiro/platform/terminal/process/host/HostFacts;)V
+	public fun find (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/terminal/process/shell/Shell {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getProgram ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/terminal/process/shell/ShellEnvironment {
+	public fun <init> (Lcom/davils/kiro/platform/terminal/process/host/HostFacts;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun of (Ljava/lang/String;Ljava/util/Map;)Ljava/util/Map;
+}
+
+public final class com/davils/kiro/platform/terminal/process/shell/ShellKind : java/lang/Enum {
+	public static final field Bash Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+	public static final field Cmd Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+	public static final field Companion Lcom/davils/kiro/platform/terminal/process/shell/ShellKind$Companion;
+	public static final field Elvish Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+	public static final field Fish Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+	public static final field Nushell Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+	public static final field Other Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+	public static final field PowerShell Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+	public static final field Wsl Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+	public static final field Zsh Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getPrograms ()Ljava/util/List;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+	public static fun values ()[Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+}
+
+public final class com/davils/kiro/platform/terminal/process/shell/ShellKind$Companion {
+	public final fun getPrograms ()Ljava/util/List;
+	public final fun nameOf (Ljava/lang/String;)Ljava/lang/String;
+	public final fun of (Ljava/lang/String;)Lcom/davils/kiro/platform/terminal/process/shell/ShellKind;
+}
+
+public final class com/davils/kiro/platform/terminal/process/shell/ShellSearch {
+	public fun <init> (Ljava/util/List;Lcom/davils/kiro/platform/terminal/process/host/HostFiles;Lkotlinx/coroutines/CoroutineScope;)V
+	public final fun shells (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kiro/platform/terminal/process/shell/ShellSource {
+	public abstract fun find (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/terminal/process/shell/WindowsShells : com/davils/kiro/platform/terminal/process/shell/ShellSource {
+	public fun <init> (Lcom/davils/kiro/platform/terminal/process/host/HostFacts;)V
+	public fun find (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/terminal/search/TerminalQuery {
+	public fun <init> (Ljava/lang/String;ZZZ)V
+	public synthetic fun <init> (Ljava/lang/String;ZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isCaseSensitive ()Z
+	public final fun isPattern ()Z
+	public final fun isValid ()Z
+	public final fun isWholeWord ()Z
+	public fun toString ()Ljava/lang/String;
+}
+

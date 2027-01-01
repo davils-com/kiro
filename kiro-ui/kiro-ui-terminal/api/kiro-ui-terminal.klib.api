@@ -1,0 +1,506 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-ui-terminal>
+final enum class com.davils.kiro.ui.terminal.input/TerminalPointerKind : kotlin/Enum<com.davils.kiro.ui.terminal.input/TerminalPointerKind> { // com.davils.kiro.ui.terminal.input/TerminalPointerKind|null[0]
+    enum entry Drag // com.davils.kiro.ui.terminal.input/TerminalPointerKind.Drag|null[0]
+    enum entry Leave // com.davils.kiro.ui.terminal.input/TerminalPointerKind.Leave|null[0]
+    enum entry Move // com.davils.kiro.ui.terminal.input/TerminalPointerKind.Move|null[0]
+    enum entry Press // com.davils.kiro.ui.terminal.input/TerminalPointerKind.Press|null[0]
+    enum entry Release // com.davils.kiro.ui.terminal.input/TerminalPointerKind.Release|null[0]
+
+    final val entries // com.davils.kiro.ui.terminal.input/TerminalPointerKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.terminal.input/TerminalPointerKind> // com.davils.kiro.ui.terminal.input/TerminalPointerKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.terminal.input/TerminalPointerKind // com.davils.kiro.ui.terminal.input/TerminalPointerKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.terminal.input/TerminalPointerKind> // com.davils.kiro.ui.terminal.input/TerminalPointerKind.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.terminal.screen/LineScale : kotlin/Enum<com.davils.kiro.ui.terminal.screen/LineScale> { // com.davils.kiro.ui.terminal.screen/LineScale|null[0]
+    enum entry LowerHalf // com.davils.kiro.ui.terminal.screen/LineScale.LowerHalf|null[0]
+    enum entry Single // com.davils.kiro.ui.terminal.screen/LineScale.Single|null[0]
+    enum entry UpperHalf // com.davils.kiro.ui.terminal.screen/LineScale.UpperHalf|null[0]
+    enum entry Wide // com.davils.kiro.ui.terminal.screen/LineScale.Wide|null[0]
+
+    final val entries // com.davils.kiro.ui.terminal.screen/LineScale.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.terminal.screen/LineScale> // com.davils.kiro.ui.terminal.screen/LineScale.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.terminal.screen/LineScale // com.davils.kiro.ui.terminal.screen/LineScale.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.terminal.screen/LineScale> // com.davils.kiro.ui.terminal.screen/LineScale.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.terminal.screen/ScreenBadgeKind : kotlin/Enum<com.davils.kiro.ui.terminal.screen/ScreenBadgeKind> { // com.davils.kiro.ui.terminal.screen/ScreenBadgeKind|null[0]
+    enum entry Bookmark // com.davils.kiro.ui.terminal.screen/ScreenBadgeKind.Bookmark|null[0]
+    enum entry Failure // com.davils.kiro.ui.terminal.screen/ScreenBadgeKind.Failure|null[0]
+    enum entry Open // com.davils.kiro.ui.terminal.screen/ScreenBadgeKind.Open|null[0]
+    enum entry Success // com.davils.kiro.ui.terminal.screen/ScreenBadgeKind.Success|null[0]
+
+    final val entries // com.davils.kiro.ui.terminal.screen/ScreenBadgeKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.terminal.screen/ScreenBadgeKind> // com.davils.kiro.ui.terminal.screen/ScreenBadgeKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.terminal.screen/ScreenBadgeKind // com.davils.kiro.ui.terminal.screen/ScreenBadgeKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.terminal.screen/ScreenBadgeKind> // com.davils.kiro.ui.terminal.screen/ScreenBadgeKind.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.terminal.screen/ScreenCursorShape : kotlin/Enum<com.davils.kiro.ui.terminal.screen/ScreenCursorShape> { // com.davils.kiro.ui.terminal.screen/ScreenCursorShape|null[0]
+    enum entry Bar // com.davils.kiro.ui.terminal.screen/ScreenCursorShape.Bar|null[0]
+    enum entry Block // com.davils.kiro.ui.terminal.screen/ScreenCursorShape.Block|null[0]
+    enum entry Underline // com.davils.kiro.ui.terminal.screen/ScreenCursorShape.Underline|null[0]
+
+    final val entries // com.davils.kiro.ui.terminal.screen/ScreenCursorShape.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.terminal.screen/ScreenCursorShape> // com.davils.kiro.ui.terminal.screen/ScreenCursorShape.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.terminal.screen/ScreenCursorShape // com.davils.kiro.ui.terminal.screen/ScreenCursorShape.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.terminal.screen/ScreenCursorShape> // com.davils.kiro.ui.terminal.screen/ScreenCursorShape.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.terminal.screen/ScreenMarkKind : kotlin/Enum<com.davils.kiro.ui.terminal.screen/ScreenMarkKind> { // com.davils.kiro.ui.terminal.screen/ScreenMarkKind|null[0]
+    enum entry CurrentMatch // com.davils.kiro.ui.terminal.screen/ScreenMarkKind.CurrentMatch|null[0]
+    enum entry Link // com.davils.kiro.ui.terminal.screen/ScreenMarkKind.Link|null[0]
+    enum entry Match // com.davils.kiro.ui.terminal.screen/ScreenMarkKind.Match|null[0]
+    enum entry Selection // com.davils.kiro.ui.terminal.screen/ScreenMarkKind.Selection|null[0]
+
+    final val entries // com.davils.kiro.ui.terminal.screen/ScreenMarkKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.terminal.screen/ScreenMarkKind> // com.davils.kiro.ui.terminal.screen/ScreenMarkKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.terminal.screen/ScreenMarkKind // com.davils.kiro.ui.terminal.screen/ScreenMarkKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.terminal.screen/ScreenMarkKind> // com.davils.kiro.ui.terminal.screen/ScreenMarkKind.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.terminal.screen/ScreenPictureLayer : kotlin/Enum<com.davils.kiro.ui.terminal.screen/ScreenPictureLayer> { // com.davils.kiro.ui.terminal.screen/ScreenPictureLayer|null[0]
+    enum entry AboveText // com.davils.kiro.ui.terminal.screen/ScreenPictureLayer.AboveText|null[0]
+    enum entry BelowBackground // com.davils.kiro.ui.terminal.screen/ScreenPictureLayer.BelowBackground|null[0]
+    enum entry BelowText // com.davils.kiro.ui.terminal.screen/ScreenPictureLayer.BelowText|null[0]
+
+    final val entries // com.davils.kiro.ui.terminal.screen/ScreenPictureLayer.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.terminal.screen/ScreenPictureLayer> // com.davils.kiro.ui.terminal.screen/ScreenPictureLayer.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.terminal.screen/ScreenPictureLayer // com.davils.kiro.ui.terminal.screen/ScreenPictureLayer.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.terminal.screen/ScreenPictureLayer> // com.davils.kiro.ui.terminal.screen/ScreenPictureLayer.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.terminal.screen/UnderlineLook : kotlin/Enum<com.davils.kiro.ui.terminal.screen/UnderlineLook> { // com.davils.kiro.ui.terminal.screen/UnderlineLook|null[0]
+    enum entry Curly // com.davils.kiro.ui.terminal.screen/UnderlineLook.Curly|null[0]
+    enum entry Dashed // com.davils.kiro.ui.terminal.screen/UnderlineLook.Dashed|null[0]
+    enum entry Dotted // com.davils.kiro.ui.terminal.screen/UnderlineLook.Dotted|null[0]
+    enum entry Double // com.davils.kiro.ui.terminal.screen/UnderlineLook.Double|null[0]
+    enum entry Straight // com.davils.kiro.ui.terminal.screen/UnderlineLook.Straight|null[0]
+
+    final val entries // com.davils.kiro.ui.terminal.screen/UnderlineLook.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.terminal.screen/UnderlineLook> // com.davils.kiro.ui.terminal.screen/UnderlineLook.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.terminal.screen/UnderlineLook // com.davils.kiro.ui.terminal.screen/UnderlineLook.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.terminal.screen/UnderlineLook> // com.davils.kiro.ui.terminal.screen/UnderlineLook.values|values#static(){}[0]
+}
+
+abstract fun interface com.davils.kiro.ui.terminal.view/TerminalViewStyles { // com.davils.kiro.ui.terminal.view/TerminalViewStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.terminal.view/TerminalViewStyle // com.davils.kiro.ui.terminal.view/TerminalViewStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.terminal.view/TerminalViewStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.terminal.view/TerminalViewStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.terminal.view/TerminalViewStyles // com.davils.kiro.ui.terminal.view/TerminalViewStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+abstract interface com.davils.kiro.ui.terminal.input/TerminalInput { // com.davils.kiro.ui.terminal.input/TerminalInput|null[0]
+    abstract fun focus(kotlin/Boolean) // com.davils.kiro.ui.terminal.input/TerminalInput.focus|focus(kotlin.Boolean){}[0]
+    abstract fun key(androidx.compose.ui.input.key/KeyEvent): kotlin/Boolean // com.davils.kiro.ui.terminal.input/TerminalInput.key|key(androidx.compose.ui.input.key.KeyEvent){}[0]
+    abstract fun point(com.davils.kiro.ui.terminal.input/TerminalPointer): kotlin/Boolean // com.davils.kiro.ui.terminal.input/TerminalInput.point|point(com.davils.kiro.ui.terminal.input.TerminalPointer){}[0]
+    abstract fun resize(com.davils.kiro.ui.terminal.input/TerminalGrid) // com.davils.kiro.ui.terminal.input/TerminalInput.resize|resize(com.davils.kiro.ui.terminal.input.TerminalGrid){}[0]
+    abstract fun scroll(kotlin/Int, com.davils.kiro.ui.terminal.input/TerminalPointer) // com.davils.kiro.ui.terminal.input/TerminalInput.scroll|scroll(kotlin.Int;com.davils.kiro.ui.terminal.input.TerminalPointer){}[0]
+    abstract fun scrollTo(kotlin/Long) // com.davils.kiro.ui.terminal.input/TerminalInput.scrollTo|scrollTo(kotlin.Long){}[0]
+    abstract fun text(kotlin/String) // com.davils.kiro.ui.terminal.input/TerminalInput.text|text(kotlin.String){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.input/TerminalGrid { // com.davils.kiro.ui.terminal.input/TerminalGrid|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.terminal.input/TerminalGrid.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+    final val cellHeight // com.davils.kiro.ui.terminal.input/TerminalGrid.cellHeight|{}cellHeight[0]
+        final fun <get-cellHeight>(): kotlin/Int // com.davils.kiro.ui.terminal.input/TerminalGrid.cellHeight.<get-cellHeight>|<get-cellHeight>(){}[0]
+    final val cellWidth // com.davils.kiro.ui.terminal.input/TerminalGrid.cellWidth|{}cellWidth[0]
+        final fun <get-cellWidth>(): kotlin/Int // com.davils.kiro.ui.terminal.input/TerminalGrid.cellWidth.<get-cellWidth>|<get-cellWidth>(){}[0]
+    final val columns // com.davils.kiro.ui.terminal.input/TerminalGrid.columns|{}columns[0]
+        final fun <get-columns>(): kotlin/Int // com.davils.kiro.ui.terminal.input/TerminalGrid.columns.<get-columns>|<get-columns>(){}[0]
+    final val rows // com.davils.kiro.ui.terminal.input/TerminalGrid.rows|{}rows[0]
+        final fun <get-rows>(): kotlin/Int // com.davils.kiro.ui.terminal.input/TerminalGrid.rows.<get-rows>|<get-rows>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.input/TerminalGrid.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.input/TerminalGrid.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.input/TerminalGrid.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.input/TerminalPointer { // com.davils.kiro.ui.terminal.input/TerminalPointer|null[0]
+    constructor <init>(com.davils.kiro.ui.terminal.input/TerminalPointerKind, kotlin/Int, kotlin/Int, androidx.compose.ui.geometry/Offset, kotlin/Boolean, androidx.compose.ui.input.pointer/PointerButton?, kotlin/Int, androidx.compose.ui.input.pointer/PointerKeyboardModifiers) // com.davils.kiro.ui.terminal.input/TerminalPointer.<init>|<init>(com.davils.kiro.ui.terminal.input.TerminalPointerKind;kotlin.Int;kotlin.Int;androidx.compose.ui.geometry.Offset;kotlin.Boolean;androidx.compose.ui.input.pointer.PointerButton?;kotlin.Int;androidx.compose.ui.input.pointer.PointerKeyboardModifiers){}[0]
+
+    final val button // com.davils.kiro.ui.terminal.input/TerminalPointer.button|{}button[0]
+        final fun <get-button>(): androidx.compose.ui.input.pointer/PointerButton? // com.davils.kiro.ui.terminal.input/TerminalPointer.button.<get-button>|<get-button>(){}[0]
+    final val clicks // com.davils.kiro.ui.terminal.input/TerminalPointer.clicks|{}clicks[0]
+        final fun <get-clicks>(): kotlin/Int // com.davils.kiro.ui.terminal.input/TerminalPointer.clicks.<get-clicks>|<get-clicks>(){}[0]
+    final val column // com.davils.kiro.ui.terminal.input/TerminalPointer.column|{}column[0]
+        final fun <get-column>(): kotlin/Int // com.davils.kiro.ui.terminal.input/TerminalPointer.column.<get-column>|<get-column>(){}[0]
+    final val isSecondHalf // com.davils.kiro.ui.terminal.input/TerminalPointer.isSecondHalf|{}isSecondHalf[0]
+        final fun <get-isSecondHalf>(): kotlin/Boolean // com.davils.kiro.ui.terminal.input/TerminalPointer.isSecondHalf.<get-isSecondHalf>|<get-isSecondHalf>(){}[0]
+    final val kind // com.davils.kiro.ui.terminal.input/TerminalPointer.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kiro.ui.terminal.input/TerminalPointerKind // com.davils.kiro.ui.terminal.input/TerminalPointer.kind.<get-kind>|<get-kind>(){}[0]
+    final val modifiers // com.davils.kiro.ui.terminal.input/TerminalPointer.modifiers|{}modifiers[0]
+        final fun <get-modifiers>(): androidx.compose.ui.input.pointer/PointerKeyboardModifiers // com.davils.kiro.ui.terminal.input/TerminalPointer.modifiers.<get-modifiers>|<get-modifiers>(){}[0]
+    final val position // com.davils.kiro.ui.terminal.input/TerminalPointer.position|{}position[0]
+        final fun <get-position>(): androidx.compose.ui.geometry/Offset // com.davils.kiro.ui.terminal.input/TerminalPointer.position.<get-position>|<get-position>(){}[0]
+    final val row // com.davils.kiro.ui.terminal.input/TerminalPointer.row|{}row[0]
+        final fun <get-row>(): kotlin/Int // com.davils.kiro.ui.terminal.input/TerminalPointer.row.<get-row>|<get-row>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.input/TerminalPointer.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.screen/CellLook { // com.davils.kiro.ui.terminal.screen/CellLook|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., com.davils.kiro.ui.terminal.screen/UnderlineLook? = ..., androidx.compose.ui.graphics/Color = ...) // com.davils.kiro.ui.terminal.screen/CellLook.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;com.davils.kiro.ui.terminal.screen.UnderlineLook?;androidx.compose.ui.graphics.Color){}[0]
+
+    final val background // com.davils.kiro.ui.terminal.screen/CellLook.background|{}background[0]
+        final fun <get-background>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.terminal.screen/CellLook.background.<get-background>|<get-background>(){}[0]
+    final val foreground // com.davils.kiro.ui.terminal.screen/CellLook.foreground|{}foreground[0]
+        final fun <get-foreground>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.terminal.screen/CellLook.foreground.<get-foreground>|<get-foreground>(){}[0]
+    final val isBlinking // com.davils.kiro.ui.terminal.screen/CellLook.isBlinking|{}isBlinking[0]
+        final fun <get-isBlinking>(): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/CellLook.isBlinking.<get-isBlinking>|<get-isBlinking>(){}[0]
+    final val isBold // com.davils.kiro.ui.terminal.screen/CellLook.isBold|{}isBold[0]
+        final fun <get-isBold>(): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/CellLook.isBold.<get-isBold>|<get-isBold>(){}[0]
+    final val isItalic // com.davils.kiro.ui.terminal.screen/CellLook.isItalic|{}isItalic[0]
+        final fun <get-isItalic>(): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/CellLook.isItalic.<get-isItalic>|<get-isItalic>(){}[0]
+    final val isOverlined // com.davils.kiro.ui.terminal.screen/CellLook.isOverlined|{}isOverlined[0]
+        final fun <get-isOverlined>(): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/CellLook.isOverlined.<get-isOverlined>|<get-isOverlined>(){}[0]
+    final val isStruck // com.davils.kiro.ui.terminal.screen/CellLook.isStruck|{}isStruck[0]
+        final fun <get-isStruck>(): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/CellLook.isStruck.<get-isStruck>|<get-isStruck>(){}[0]
+    final val underline // com.davils.kiro.ui.terminal.screen/CellLook.underline|{}underline[0]
+        final fun <get-underline>(): com.davils.kiro.ui.terminal.screen/UnderlineLook? // com.davils.kiro.ui.terminal.screen/CellLook.underline.<get-underline>|<get-underline>(){}[0]
+    final val underlineColor // com.davils.kiro.ui.terminal.screen/CellLook.underlineColor|{}underlineColor[0]
+        final fun <get-underlineColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.terminal.screen/CellLook.underlineColor.<get-underlineColor>|<get-underlineColor>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/CellLook.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.screen/CellLook.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.screen/CellLook.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.ui.terminal.screen/CellLook.Companion|null[0]
+        final val Default // com.davils.kiro.ui.terminal.screen/CellLook.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.terminal.screen/CellLook // com.davils.kiro.ui.terminal.screen/CellLook.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kiro.ui.terminal.screen/ScreenArea { // com.davils.kiro.ui.terminal.screen/ScreenArea|null[0]
+    constructor <init>(kotlin/Float, kotlin/Float, kotlin/Float, kotlin/Float) // com.davils.kiro.ui.terminal.screen/ScreenArea.<init>|<init>(kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float){}[0]
+
+    final val height // com.davils.kiro.ui.terminal.screen/ScreenArea.height|{}height[0]
+        final fun <get-height>(): kotlin/Float // com.davils.kiro.ui.terminal.screen/ScreenArea.height.<get-height>|<get-height>(){}[0]
+    final val left // com.davils.kiro.ui.terminal.screen/ScreenArea.left|{}left[0]
+        final fun <get-left>(): kotlin/Float // com.davils.kiro.ui.terminal.screen/ScreenArea.left.<get-left>|<get-left>(){}[0]
+    final val top // com.davils.kiro.ui.terminal.screen/ScreenArea.top|{}top[0]
+        final fun <get-top>(): kotlin/Float // com.davils.kiro.ui.terminal.screen/ScreenArea.top.<get-top>|<get-top>(){}[0]
+    final val width // com.davils.kiro.ui.terminal.screen/ScreenArea.width|{}width[0]
+        final fun <get-width>(): kotlin/Float // com.davils.kiro.ui.terminal.screen/ScreenArea.width.<get-width>|<get-width>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/ScreenArea.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenArea.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.screen/ScreenArea.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.screen/ScreenBadge { // com.davils.kiro.ui.terminal.screen/ScreenBadge|null[0]
+    constructor <init>(kotlin/Int, com.davils.kiro.ui.terminal.screen/ScreenBadgeKind) // com.davils.kiro.ui.terminal.screen/ScreenBadge.<init>|<init>(kotlin.Int;com.davils.kiro.ui.terminal.screen.ScreenBadgeKind){}[0]
+
+    final val kind // com.davils.kiro.ui.terminal.screen/ScreenBadge.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kiro.ui.terminal.screen/ScreenBadgeKind // com.davils.kiro.ui.terminal.screen/ScreenBadge.kind.<get-kind>|<get-kind>(){}[0]
+    final val row // com.davils.kiro.ui.terminal.screen/ScreenBadge.row|{}row[0]
+        final fun <get-row>(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenBadge.row.<get-row>|<get-row>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/ScreenBadge.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenBadge.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.screen/ScreenBadge.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.screen/ScreenCursor { // com.davils.kiro.ui.terminal.screen/ScreenCursor|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int, com.davils.kiro.ui.terminal.screen/ScreenCursorShape = ..., kotlin/Int = ..., kotlin/Boolean = ..., com.davils.kiro.ui.terminal.view/TerminalMarkColors? = ...) // com.davils.kiro.ui.terminal.screen/ScreenCursor.<init>|<init>(kotlin.Int;kotlin.Int;com.davils.kiro.ui.terminal.screen.ScreenCursorShape;kotlin.Int;kotlin.Boolean;com.davils.kiro.ui.terminal.view.TerminalMarkColors?){}[0]
+
+    final val colors // com.davils.kiro.ui.terminal.screen/ScreenCursor.colors|{}colors[0]
+        final fun <get-colors>(): com.davils.kiro.ui.terminal.view/TerminalMarkColors? // com.davils.kiro.ui.terminal.screen/ScreenCursor.colors.<get-colors>|<get-colors>(){}[0]
+    final val column // com.davils.kiro.ui.terminal.screen/ScreenCursor.column|{}column[0]
+        final fun <get-column>(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenCursor.column.<get-column>|<get-column>(){}[0]
+    final val columns // com.davils.kiro.ui.terminal.screen/ScreenCursor.columns|{}columns[0]
+        final fun <get-columns>(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenCursor.columns.<get-columns>|<get-columns>(){}[0]
+    final val isBlinking // com.davils.kiro.ui.terminal.screen/ScreenCursor.isBlinking|{}isBlinking[0]
+        final fun <get-isBlinking>(): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/ScreenCursor.isBlinking.<get-isBlinking>|<get-isBlinking>(){}[0]
+    final val row // com.davils.kiro.ui.terminal.screen/ScreenCursor.row|{}row[0]
+        final fun <get-row>(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenCursor.row.<get-row>|<get-row>(){}[0]
+    final val shape // com.davils.kiro.ui.terminal.screen/ScreenCursor.shape|{}shape[0]
+        final fun <get-shape>(): com.davils.kiro.ui.terminal.screen/ScreenCursorShape // com.davils.kiro.ui.terminal.screen/ScreenCursor.shape.<get-shape>|<get-shape>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/ScreenCursor.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenCursor.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.screen/ScreenCursor.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.screen/ScreenLine { // com.davils.kiro.ui.terminal.screen/ScreenLine|null[0]
+    constructor <init>(kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenRun>, com.davils.kiro.ui.terminal.screen/LineScale = ...) // com.davils.kiro.ui.terminal.screen/ScreenLine.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.terminal.screen.ScreenRun>;com.davils.kiro.ui.terminal.screen.LineScale){}[0]
+
+    final val runs // com.davils.kiro.ui.terminal.screen/ScreenLine.runs|{}runs[0]
+        final fun <get-runs>(): kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenRun> // com.davils.kiro.ui.terminal.screen/ScreenLine.runs.<get-runs>|<get-runs>(){}[0]
+    final val scale // com.davils.kiro.ui.terminal.screen/ScreenLine.scale|{}scale[0]
+        final fun <get-scale>(): com.davils.kiro.ui.terminal.screen/LineScale // com.davils.kiro.ui.terminal.screen/ScreenLine.scale.<get-scale>|<get-scale>(){}[0]
+    final val text // com.davils.kiro.ui.terminal.screen/ScreenLine.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.ui.terminal.screen/ScreenLine.text.<get-text>|<get-text>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/ScreenLine.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenLine.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.screen/ScreenLine.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.ui.terminal.screen/ScreenLine.Companion|null[0]
+        final val Empty // com.davils.kiro.ui.terminal.screen/ScreenLine.Companion.Empty|{}Empty[0]
+            final fun <get-Empty>(): com.davils.kiro.ui.terminal.screen/ScreenLine // com.davils.kiro.ui.terminal.screen/ScreenLine.Companion.Empty.<get-Empty>|<get-Empty>(){}[0]
+    }
+}
+
+final class com.davils.kiro.ui.terminal.screen/ScreenMark { // com.davils.kiro.ui.terminal.screen/ScreenMark|null[0]
+    constructor <init>(kotlin/Int, kotlin.ranges/IntRange, com.davils.kiro.ui.terminal.screen/ScreenMarkKind) // com.davils.kiro.ui.terminal.screen/ScreenMark.<init>|<init>(kotlin.Int;kotlin.ranges.IntRange;com.davils.kiro.ui.terminal.screen.ScreenMarkKind){}[0]
+
+    final val columns // com.davils.kiro.ui.terminal.screen/ScreenMark.columns|{}columns[0]
+        final fun <get-columns>(): kotlin.ranges/IntRange // com.davils.kiro.ui.terminal.screen/ScreenMark.columns.<get-columns>|<get-columns>(){}[0]
+    final val kind // com.davils.kiro.ui.terminal.screen/ScreenMark.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kiro.ui.terminal.screen/ScreenMarkKind // com.davils.kiro.ui.terminal.screen/ScreenMark.kind.<get-kind>|<get-kind>(){}[0]
+    final val row // com.davils.kiro.ui.terminal.screen/ScreenMark.row|{}row[0]
+        final fun <get-row>(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenMark.row.<get-row>|<get-row>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/ScreenMark.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenMark.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.screen/ScreenMark.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.screen/ScreenPicture { // com.davils.kiro.ui.terminal.screen/ScreenPicture|null[0]
+    constructor <init>(androidx.compose.ui.graphics/ImageBitmap, androidx.compose.ui.unit/IntRect, com.davils.kiro.ui.terminal.screen/ScreenArea, kotlin.ranges/IntRange, kotlin.ranges/IntRange, com.davils.kiro.ui.terminal.screen/ScreenPictureLayer = ...) // com.davils.kiro.ui.terminal.screen/ScreenPicture.<init>|<init>(androidx.compose.ui.graphics.ImageBitmap;androidx.compose.ui.unit.IntRect;com.davils.kiro.ui.terminal.screen.ScreenArea;kotlin.ranges.IntRange;kotlin.ranges.IntRange;com.davils.kiro.ui.terminal.screen.ScreenPictureLayer){}[0]
+
+    final val area // com.davils.kiro.ui.terminal.screen/ScreenPicture.area|{}area[0]
+        final fun <get-area>(): com.davils.kiro.ui.terminal.screen/ScreenArea // com.davils.kiro.ui.terminal.screen/ScreenPicture.area.<get-area>|<get-area>(){}[0]
+    final val columns // com.davils.kiro.ui.terminal.screen/ScreenPicture.columns|{}columns[0]
+        final fun <get-columns>(): kotlin.ranges/IntRange // com.davils.kiro.ui.terminal.screen/ScreenPicture.columns.<get-columns>|<get-columns>(){}[0]
+    final val cut // com.davils.kiro.ui.terminal.screen/ScreenPicture.cut|{}cut[0]
+        final fun <get-cut>(): androidx.compose.ui.unit/IntRect // com.davils.kiro.ui.terminal.screen/ScreenPicture.cut.<get-cut>|<get-cut>(){}[0]
+    final val image // com.davils.kiro.ui.terminal.screen/ScreenPicture.image|{}image[0]
+        final fun <get-image>(): androidx.compose.ui.graphics/ImageBitmap // com.davils.kiro.ui.terminal.screen/ScreenPicture.image.<get-image>|<get-image>(){}[0]
+    final val layer // com.davils.kiro.ui.terminal.screen/ScreenPicture.layer|{}layer[0]
+        final fun <get-layer>(): com.davils.kiro.ui.terminal.screen/ScreenPictureLayer // com.davils.kiro.ui.terminal.screen/ScreenPicture.layer.<get-layer>|<get-layer>(){}[0]
+    final val rows // com.davils.kiro.ui.terminal.screen/ScreenPicture.rows|{}rows[0]
+        final fun <get-rows>(): kotlin.ranges/IntRange // com.davils.kiro.ui.terminal.screen/ScreenPicture.rows.<get-rows>|<get-rows>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/ScreenPicture.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenPicture.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.screen/ScreenPicture.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.screen/ScreenRun { // com.davils.kiro.ui.terminal.screen/ScreenRun|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int, kotlin/String, com.davils.kiro.ui.terminal.screen/CellLook = ..., kotlin/Boolean = ...) // com.davils.kiro.ui.terminal.screen/ScreenRun.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.String;com.davils.kiro.ui.terminal.screen.CellLook;kotlin.Boolean){}[0]
+
+    final val column // com.davils.kiro.ui.terminal.screen/ScreenRun.column|{}column[0]
+        final fun <get-column>(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenRun.column.<get-column>|<get-column>(){}[0]
+    final val columns // com.davils.kiro.ui.terminal.screen/ScreenRun.columns|{}columns[0]
+        final fun <get-columns>(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenRun.columns.<get-columns>|<get-columns>(){}[0]
+    final val isCluster // com.davils.kiro.ui.terminal.screen/ScreenRun.isCluster|{}isCluster[0]
+        final fun <get-isCluster>(): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/ScreenRun.isCluster.<get-isCluster>|<get-isCluster>(){}[0]
+    final val look // com.davils.kiro.ui.terminal.screen/ScreenRun.look|{}look[0]
+        final fun <get-look>(): com.davils.kiro.ui.terminal.screen/CellLook // com.davils.kiro.ui.terminal.screen/ScreenRun.look.<get-look>|<get-look>(){}[0]
+    final val text // com.davils.kiro.ui.terminal.screen/ScreenRun.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.ui.terminal.screen/ScreenRun.text.<get-text>|<get-text>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/ScreenRun.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenRun.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.screen/ScreenRun.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.screen/ScreenText { // com.davils.kiro.ui.terminal.screen/ScreenText|null[0]
+    constructor <init>(kotlin/String, kotlin/Float, com.davils.kiro.ui.terminal.screen/ScreenArea, kotlin.ranges/IntRange, kotlin.ranges/IntRange, com.davils.kiro.ui.terminal.screen/CellLook = ..., kotlin/Float = ..., kotlin/Float = ...) // com.davils.kiro.ui.terminal.screen/ScreenText.<init>|<init>(kotlin.String;kotlin.Float;com.davils.kiro.ui.terminal.screen.ScreenArea;kotlin.ranges.IntRange;kotlin.ranges.IntRange;com.davils.kiro.ui.terminal.screen.CellLook;kotlin.Float;kotlin.Float){}[0]
+
+    final val across // com.davils.kiro.ui.terminal.screen/ScreenText.across|{}across[0]
+        final fun <get-across>(): kotlin/Float // com.davils.kiro.ui.terminal.screen/ScreenText.across.<get-across>|<get-across>(){}[0]
+    final val area // com.davils.kiro.ui.terminal.screen/ScreenText.area|{}area[0]
+        final fun <get-area>(): com.davils.kiro.ui.terminal.screen/ScreenArea // com.davils.kiro.ui.terminal.screen/ScreenText.area.<get-area>|<get-area>(){}[0]
+    final val columns // com.davils.kiro.ui.terminal.screen/ScreenText.columns|{}columns[0]
+        final fun <get-columns>(): kotlin.ranges/IntRange // com.davils.kiro.ui.terminal.screen/ScreenText.columns.<get-columns>|<get-columns>(){}[0]
+    final val down // com.davils.kiro.ui.terminal.screen/ScreenText.down|{}down[0]
+        final fun <get-down>(): kotlin/Float // com.davils.kiro.ui.terminal.screen/ScreenText.down.<get-down>|<get-down>(){}[0]
+    final val look // com.davils.kiro.ui.terminal.screen/ScreenText.look|{}look[0]
+        final fun <get-look>(): com.davils.kiro.ui.terminal.screen/CellLook // com.davils.kiro.ui.terminal.screen/ScreenText.look.<get-look>|<get-look>(){}[0]
+    final val rows // com.davils.kiro.ui.terminal.screen/ScreenText.rows|{}rows[0]
+        final fun <get-rows>(): kotlin.ranges/IntRange // com.davils.kiro.ui.terminal.screen/ScreenText.rows.<get-rows>|<get-rows>(){}[0]
+    final val scale // com.davils.kiro.ui.terminal.screen/ScreenText.scale|{}scale[0]
+        final fun <get-scale>(): kotlin/Float // com.davils.kiro.ui.terminal.screen/ScreenText.scale.<get-scale>|<get-scale>(){}[0]
+    final val text // com.davils.kiro.ui.terminal.screen/ScreenText.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.ui.terminal.screen/ScreenText.text.<get-text>|<get-text>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.screen/ScreenText.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.screen/ScreenText.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.screen/ScreenText.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.screen/TerminalScreen { // com.davils.kiro.ui.terminal.screen/TerminalScreen|null[0]
+    constructor <init>(kotlin/Int, kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenLine>, kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenCursor> = ..., kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenBadge> = ..., kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenPicture> = ..., kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenText> = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ...) // com.davils.kiro.ui.terminal.screen/TerminalScreen.<init>|<init>(kotlin.Int;kotlin.collections.List<com.davils.kiro.ui.terminal.screen.ScreenLine>;kotlin.collections.List<com.davils.kiro.ui.terminal.screen.ScreenCursor>;kotlin.collections.List<com.davils.kiro.ui.terminal.screen.ScreenBadge>;kotlin.collections.List<com.davils.kiro.ui.terminal.screen.ScreenPicture>;kotlin.collections.List<com.davils.kiro.ui.terminal.screen.ScreenText>;kotlin.Long;kotlin.Long;kotlin.Long){}[0]
+
+    final val badges // com.davils.kiro.ui.terminal.screen/TerminalScreen.badges|{}badges[0]
+        final fun <get-badges>(): kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenBadge> // com.davils.kiro.ui.terminal.screen/TerminalScreen.badges.<get-badges>|<get-badges>(){}[0]
+    final val bottom // com.davils.kiro.ui.terminal.screen/TerminalScreen.bottom|{}bottom[0]
+        final fun <get-bottom>(): kotlin/Long // com.davils.kiro.ui.terminal.screen/TerminalScreen.bottom.<get-bottom>|<get-bottom>(){}[0]
+    final val columns // com.davils.kiro.ui.terminal.screen/TerminalScreen.columns|{}columns[0]
+        final fun <get-columns>(): kotlin/Int // com.davils.kiro.ui.terminal.screen/TerminalScreen.columns.<get-columns>|<get-columns>(){}[0]
+    final val cursors // com.davils.kiro.ui.terminal.screen/TerminalScreen.cursors|{}cursors[0]
+        final fun <get-cursors>(): kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenCursor> // com.davils.kiro.ui.terminal.screen/TerminalScreen.cursors.<get-cursors>|<get-cursors>(){}[0]
+    final val first // com.davils.kiro.ui.terminal.screen/TerminalScreen.first|{}first[0]
+        final fun <get-first>(): kotlin/Long // com.davils.kiro.ui.terminal.screen/TerminalScreen.first.<get-first>|<get-first>(){}[0]
+    final val lines // com.davils.kiro.ui.terminal.screen/TerminalScreen.lines|{}lines[0]
+        final fun <get-lines>(): kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenLine> // com.davils.kiro.ui.terminal.screen/TerminalScreen.lines.<get-lines>|<get-lines>(){}[0]
+    final val pictures // com.davils.kiro.ui.terminal.screen/TerminalScreen.pictures|{}pictures[0]
+        final fun <get-pictures>(): kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenPicture> // com.davils.kiro.ui.terminal.screen/TerminalScreen.pictures.<get-pictures>|<get-pictures>(){}[0]
+    final val text // com.davils.kiro.ui.terminal.screen/TerminalScreen.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.ui.terminal.screen/TerminalScreen.text.<get-text>|<get-text>(){}[0]
+    final val texts // com.davils.kiro.ui.terminal.screen/TerminalScreen.texts|{}texts[0]
+        final fun <get-texts>(): kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenText> // com.davils.kiro.ui.terminal.screen/TerminalScreen.texts.<get-texts>|<get-texts>(){}[0]
+    final val top // com.davils.kiro.ui.terminal.screen/TerminalScreen.top|{}top[0]
+        final fun <get-top>(): kotlin/Long // com.davils.kiro.ui.terminal.screen/TerminalScreen.top.<get-top>|<get-top>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.screen/TerminalScreen.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.ui.terminal.screen/TerminalScreen.Companion|null[0]
+        final val Empty // com.davils.kiro.ui.terminal.screen/TerminalScreen.Companion.Empty|{}Empty[0]
+            final fun <get-Empty>(): com.davils.kiro.ui.terminal.screen/TerminalScreen // com.davils.kiro.ui.terminal.screen/TerminalScreen.Companion.Empty.<get-Empty>|<get-Empty>(){}[0]
+    }
+}
+
+final class com.davils.kiro.ui.terminal.view/TerminalBadgeColors { // com.davils.kiro.ui.terminal.view/TerminalBadgeColors|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color) // com.davils.kiro.ui.terminal.view/TerminalBadgeColors.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
+
+    final val bookmark // com.davils.kiro.ui.terminal.view/TerminalBadgeColors.bookmark|{}bookmark[0]
+        final fun <get-bookmark>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.terminal.view/TerminalBadgeColors.bookmark.<get-bookmark>|<get-bookmark>(){}[0]
+    final val failure // com.davils.kiro.ui.terminal.view/TerminalBadgeColors.failure|{}failure[0]
+        final fun <get-failure>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.terminal.view/TerminalBadgeColors.failure.<get-failure>|<get-failure>(){}[0]
+    final val open // com.davils.kiro.ui.terminal.view/TerminalBadgeColors.open|{}open[0]
+        final fun <get-open>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.terminal.view/TerminalBadgeColors.open.<get-open>|<get-open>(){}[0]
+    final val success // com.davils.kiro.ui.terminal.view/TerminalBadgeColors.success|{}success[0]
+        final fun <get-success>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.terminal.view/TerminalBadgeColors.success.<get-success>|<get-success>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.view/TerminalBadgeColors.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.view/TerminalBadgeColors.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.view/TerminalBadgeColors.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.view/TerminalMarkColors { // com.davils.kiro.ui.terminal.view/TerminalMarkColors|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color) // com.davils.kiro.ui.terminal.view/TerminalMarkColors.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
+
+    final val background // com.davils.kiro.ui.terminal.view/TerminalMarkColors.background|{}background[0]
+        final fun <get-background>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.terminal.view/TerminalMarkColors.background.<get-background>|<get-background>(){}[0]
+    final val foreground // com.davils.kiro.ui.terminal.view/TerminalMarkColors.foreground|{}foreground[0]
+        final fun <get-foreground>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.terminal.view/TerminalMarkColors.foreground.<get-foreground>|<get-foreground>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.view/TerminalMarkColors.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.view/TerminalMarkColors.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.view/TerminalMarkColors.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.view/TerminalViewState { // com.davils.kiro.ui.terminal.view/TerminalViewState|null[0]
+    constructor <init>(com.davils.kiro.ui.terminal.screen/TerminalScreen = ...) // com.davils.kiro.ui.terminal.view/TerminalViewState.<init>|<init>(com.davils.kiro.ui.terminal.screen.TerminalScreen){}[0]
+
+    final var announcement // com.davils.kiro.ui.terminal.view/TerminalViewState.announcement|{}announcement[0]
+        final fun <get-announcement>(): kotlin/String // com.davils.kiro.ui.terminal.view/TerminalViewState.announcement.<get-announcement>|<get-announcement>(){}[0]
+        final fun <set-announcement>(kotlin/String) // com.davils.kiro.ui.terminal.view/TerminalViewState.announcement.<set-announcement>|<set-announcement>(kotlin.String){}[0]
+    final var grid // com.davils.kiro.ui.terminal.view/TerminalViewState.grid|{}grid[0]
+        final fun <get-grid>(): com.davils.kiro.ui.terminal.input/TerminalGrid? // com.davils.kiro.ui.terminal.view/TerminalViewState.grid.<get-grid>|<get-grid>(){}[0]
+    final var marks // com.davils.kiro.ui.terminal.view/TerminalViewState.marks|{}marks[0]
+        final fun <get-marks>(): kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenMark> // com.davils.kiro.ui.terminal.view/TerminalViewState.marks.<get-marks>|<get-marks>(){}[0]
+        final fun <set-marks>(kotlin.collections/List<com.davils.kiro.ui.terminal.screen/ScreenMark>) // com.davils.kiro.ui.terminal.view/TerminalViewState.marks.<set-marks>|<set-marks>(kotlin.collections.List<com.davils.kiro.ui.terminal.screen.ScreenMark>){}[0]
+    final var pointer // com.davils.kiro.ui.terminal.view/TerminalViewState.pointer|{}pointer[0]
+        final fun <get-pointer>(): androidx.compose.ui.input.pointer/PointerIcon // com.davils.kiro.ui.terminal.view/TerminalViewState.pointer.<get-pointer>|<get-pointer>(){}[0]
+        final fun <set-pointer>(androidx.compose.ui.input.pointer/PointerIcon) // com.davils.kiro.ui.terminal.view/TerminalViewState.pointer.<set-pointer>|<set-pointer>(androidx.compose.ui.input.pointer.PointerIcon){}[0]
+    final var screen // com.davils.kiro.ui.terminal.view/TerminalViewState.screen|{}screen[0]
+        final fun <get-screen>(): com.davils.kiro.ui.terminal.screen/TerminalScreen // com.davils.kiro.ui.terminal.view/TerminalViewState.screen.<get-screen>|<get-screen>(){}[0]
+        final fun <set-screen>(com.davils.kiro.ui.terminal.screen/TerminalScreen) // com.davils.kiro.ui.terminal.view/TerminalViewState.screen.<set-screen>|<set-screen>(com.davils.kiro.ui.terminal.screen.TerminalScreen){}[0]
+
+    final fun focus() // com.davils.kiro.ui.terminal.view/TerminalViewState.focus|focus(){}[0]
+}
+
+final class com.davils.kiro.ui.terminal.view/TerminalViewStyle { // com.davils.kiro.ui.terminal.view/TerminalViewStyle|null[0]
+    constructor <init>(com.davils.kiro.ui.core.color/TerminalColors, com.davils.kiro.ui.terminal.view/TerminalMarkColors, com.davils.kiro.ui.terminal.view/TerminalMarkColors, com.davils.kiro.ui.terminal.view/TerminalBadgeColors, androidx.compose.ui.text/TextStyle, kotlin/Float, kotlin/Boolean, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, com.davils.kiro.ui.components.scrollarea/ScrollAreaStyle) // com.davils.kiro.ui.terminal.view/TerminalViewStyle.<init>|<init>(com.davils.kiro.ui.core.color.TerminalColors;com.davils.kiro.ui.terminal.view.TerminalMarkColors;com.davils.kiro.ui.terminal.view.TerminalMarkColors;com.davils.kiro.ui.terminal.view.TerminalBadgeColors;androidx.compose.ui.text.TextStyle;kotlin.Float;kotlin.Boolean;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.components.scrollarea.ScrollAreaStyle){}[0]
+
+    final val badges // com.davils.kiro.ui.terminal.view/TerminalViewStyle.badges|{}badges[0]
+        final fun <get-badges>(): com.davils.kiro.ui.terminal.view/TerminalBadgeColors // com.davils.kiro.ui.terminal.view/TerminalViewStyle.badges.<get-badges>|<get-badges>(){}[0]
+    final val colors // com.davils.kiro.ui.terminal.view/TerminalViewStyle.colors|{}colors[0]
+        final fun <get-colors>(): com.davils.kiro.ui.core.color/TerminalColors // com.davils.kiro.ui.terminal.view/TerminalViewStyle.colors.<get-colors>|<get-colors>(){}[0]
+    final val currentMatch // com.davils.kiro.ui.terminal.view/TerminalViewStyle.currentMatch|{}currentMatch[0]
+        final fun <get-currentMatch>(): com.davils.kiro.ui.terminal.view/TerminalMarkColors // com.davils.kiro.ui.terminal.view/TerminalViewStyle.currentMatch.<get-currentMatch>|<get-currentMatch>(){}[0]
+    final val cursorWidth // com.davils.kiro.ui.terminal.view/TerminalViewStyle.cursorWidth|{}cursorWidth[0]
+        final fun <get-cursorWidth>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.terminal.view/TerminalViewStyle.cursorWidth.<get-cursorWidth>|<get-cursorWidth>(){}[0]
+    final val hasLigatures // com.davils.kiro.ui.terminal.view/TerminalViewStyle.hasLigatures|{}hasLigatures[0]
+        final fun <get-hasLigatures>(): kotlin/Boolean // com.davils.kiro.ui.terminal.view/TerminalViewStyle.hasLigatures.<get-hasLigatures>|<get-hasLigatures>(){}[0]
+    final val lineHeight // com.davils.kiro.ui.terminal.view/TerminalViewStyle.lineHeight|{}lineHeight[0]
+        final fun <get-lineHeight>(): kotlin/Float // com.davils.kiro.ui.terminal.view/TerminalViewStyle.lineHeight.<get-lineHeight>|<get-lineHeight>(){}[0]
+    final val match // com.davils.kiro.ui.terminal.view/TerminalViewStyle.match|{}match[0]
+        final fun <get-match>(): com.davils.kiro.ui.terminal.view/TerminalMarkColors // com.davils.kiro.ui.terminal.view/TerminalViewStyle.match.<get-match>|<get-match>(){}[0]
+    final val padding // com.davils.kiro.ui.terminal.view/TerminalViewStyle.padding|{}padding[0]
+        final fun <get-padding>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.terminal.view/TerminalViewStyle.padding.<get-padding>|<get-padding>(){}[0]
+    final val scroll // com.davils.kiro.ui.terminal.view/TerminalViewStyle.scroll|{}scroll[0]
+        final fun <get-scroll>(): com.davils.kiro.ui.components.scrollarea/ScrollAreaStyle // com.davils.kiro.ui.terminal.view/TerminalViewStyle.scroll.<get-scroll>|<get-scroll>(){}[0]
+    final val text // com.davils.kiro.ui.terminal.view/TerminalViewStyle.text|{}text[0]
+        final fun <get-text>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.terminal.view/TerminalViewStyle.text.<get-text>|<get-text>(){}[0]
+
+    final fun copy(com.davils.kiro.ui.core.color/TerminalColors = ..., com.davils.kiro.ui.terminal.view/TerminalMarkColors = ..., com.davils.kiro.ui.terminal.view/TerminalMarkColors = ..., com.davils.kiro.ui.terminal.view/TerminalBadgeColors = ..., androidx.compose.ui.text/TextStyle = ..., kotlin/Float = ..., kotlin/Boolean = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., com.davils.kiro.ui.components.scrollarea/ScrollAreaStyle = ...): com.davils.kiro.ui.terminal.view/TerminalViewStyle // com.davils.kiro.ui.terminal.view/TerminalViewStyle.copy|copy(com.davils.kiro.ui.core.color.TerminalColors;com.davils.kiro.ui.terminal.view.TerminalMarkColors;com.davils.kiro.ui.terminal.view.TerminalMarkColors;com.davils.kiro.ui.terminal.view.TerminalBadgeColors;androidx.compose.ui.text.TextStyle;kotlin.Float;kotlin.Boolean;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.components.scrollarea.ScrollAreaStyle){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.terminal.view/TerminalViewStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.terminal.view/TerminalViewStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.terminal.view/TerminalViewStyle.toString|toString(){}[0]
+}
+
+final const val com.davils.kiro.ui.terminal.view/TERMINAL_WHEEL_LINES // com.davils.kiro.ui.terminal.view/TERMINAL_WHEEL_LINES|{}TERMINAL_WHEEL_LINES[0]
+    final fun <get-TERMINAL_WHEEL_LINES>(): kotlin/Float // com.davils.kiro.ui.terminal.view/TERMINAL_WHEEL_LINES.<get-TERMINAL_WHEEL_LINES>|<get-TERMINAL_WHEEL_LINES>(){}[0]
+
+final val com.davils.kiro.ui.terminal.input/com_davils_kiro_ui_terminal_input_TerminalGrid$stableprop // com.davils.kiro.ui.terminal.input/com_davils_kiro_ui_terminal_input_TerminalGrid$stableprop|#static{}com_davils_kiro_ui_terminal_input_TerminalGrid$stableprop[0]
+final val com.davils.kiro.ui.terminal.input/com_davils_kiro_ui_terminal_input_TerminalPointer$stableprop // com.davils.kiro.ui.terminal.input/com_davils_kiro_ui_terminal_input_TerminalPointer$stableprop|#static{}com_davils_kiro_ui_terminal_input_TerminalPointer$stableprop[0]
+final val com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_array$stableprop // com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_array$stableprop|#static{}com_davils_kiro_ui_terminal_resources_Res_array$stableprop[0]
+final val com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_drawable$stableprop // com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_drawable$stableprop|#static{}com_davils_kiro_ui_terminal_resources_Res_drawable$stableprop[0]
+final val com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_font$stableprop // com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_font$stableprop|#static{}com_davils_kiro_ui_terminal_resources_Res_font$stableprop[0]
+final val com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_plurals$stableprop // com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_plurals$stableprop|#static{}com_davils_kiro_ui_terminal_resources_Res_plurals$stableprop[0]
+final val com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_string$stableprop // com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_string$stableprop|#static{}com_davils_kiro_ui_terminal_resources_Res_string$stableprop[0]
+final val com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_CellLook$stableprop // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_CellLook$stableprop|#static{}com_davils_kiro_ui_terminal_screen_CellLook$stableprop[0]
+final val com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenArea$stableprop // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenArea$stableprop|#static{}com_davils_kiro_ui_terminal_screen_ScreenArea$stableprop[0]
+final val com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenBadge$stableprop // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenBadge$stableprop|#static{}com_davils_kiro_ui_terminal_screen_ScreenBadge$stableprop[0]
+final val com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenCursor$stableprop // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenCursor$stableprop|#static{}com_davils_kiro_ui_terminal_screen_ScreenCursor$stableprop[0]
+final val com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenLine$stableprop // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenLine$stableprop|#static{}com_davils_kiro_ui_terminal_screen_ScreenLine$stableprop[0]
+final val com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenMark$stableprop // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenMark$stableprop|#static{}com_davils_kiro_ui_terminal_screen_ScreenMark$stableprop[0]
+final val com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenPicture$stableprop // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenPicture$stableprop|#static{}com_davils_kiro_ui_terminal_screen_ScreenPicture$stableprop[0]
+final val com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenRun$stableprop // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenRun$stableprop|#static{}com_davils_kiro_ui_terminal_screen_ScreenRun$stableprop[0]
+final val com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenText$stableprop // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenText$stableprop|#static{}com_davils_kiro_ui_terminal_screen_ScreenText$stableprop[0]
+final val com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_TerminalScreen$stableprop // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_TerminalScreen$stableprop|#static{}com_davils_kiro_ui_terminal_screen_TerminalScreen$stableprop[0]
+final val com.davils.kiro.ui.terminal.texts/com_davils_kiro_ui_terminal_texts_TerminalTexts_View$stableprop // com.davils.kiro.ui.terminal.texts/com_davils_kiro_ui_terminal_texts_TerminalTexts_View$stableprop|#static{}com_davils_kiro_ui_terminal_texts_TerminalTexts_View$stableprop[0]
+final val com.davils.kiro.ui.terminal.view/TerminalViewStyleKey // com.davils.kiro.ui.terminal.view/TerminalViewStyleKey|{}TerminalViewStyleKey[0]
+    final fun <get-TerminalViewStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.terminal.view/TerminalViewStyles> // com.davils.kiro.ui.terminal.view/TerminalViewStyleKey.<get-TerminalViewStyleKey>|<get-TerminalViewStyleKey>(){}[0]
+final val com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalBadgeColors$stableprop // com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalBadgeColors$stableprop|#static{}com_davils_kiro_ui_terminal_view_TerminalBadgeColors$stableprop[0]
+final val com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalMarkColors$stableprop // com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalMarkColors$stableprop|#static{}com_davils_kiro_ui_terminal_view_TerminalMarkColors$stableprop[0]
+final val com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalViewState$stableprop // com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalViewState$stableprop|#static{}com_davils_kiro_ui_terminal_view_TerminalViewState$stableprop[0]
+final val com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalViewStyle$stableprop // com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalViewStyle$stableprop|#static{}com_davils_kiro_ui_terminal_view_TerminalViewStyle$stableprop[0]
+
+final fun com.davils.kiro.ui.terminal.input/com_davils_kiro_ui_terminal_input_TerminalGrid$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.input/com_davils_kiro_ui_terminal_input_TerminalGrid$stableprop_getter|com_davils_kiro_ui_terminal_input_TerminalGrid$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.input/com_davils_kiro_ui_terminal_input_TerminalPointer$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.input/com_davils_kiro_ui_terminal_input_TerminalPointer$stableprop_getter|com_davils_kiro_ui_terminal_input_TerminalPointer$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_array$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_array$stableprop_getter|com_davils_kiro_ui_terminal_resources_Res_array$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_drawable$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_drawable$stableprop_getter|com_davils_kiro_ui_terminal_resources_Res_drawable$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_font$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_font$stableprop_getter|com_davils_kiro_ui_terminal_resources_Res_font$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_plurals$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_plurals$stableprop_getter|com_davils_kiro_ui_terminal_resources_Res_plurals$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_string$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.resources/com_davils_kiro_ui_terminal_resources_Res_string$stableprop_getter|com_davils_kiro_ui_terminal_resources_Res_string$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_CellLook$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_CellLook$stableprop_getter|com_davils_kiro_ui_terminal_screen_CellLook$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenArea$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenArea$stableprop_getter|com_davils_kiro_ui_terminal_screen_ScreenArea$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenBadge$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenBadge$stableprop_getter|com_davils_kiro_ui_terminal_screen_ScreenBadge$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenCursor$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenCursor$stableprop_getter|com_davils_kiro_ui_terminal_screen_ScreenCursor$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenLine$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenLine$stableprop_getter|com_davils_kiro_ui_terminal_screen_ScreenLine$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenMark$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenMark$stableprop_getter|com_davils_kiro_ui_terminal_screen_ScreenMark$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenPicture$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenPicture$stableprop_getter|com_davils_kiro_ui_terminal_screen_ScreenPicture$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenRun$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenRun$stableprop_getter|com_davils_kiro_ui_terminal_screen_ScreenRun$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenText$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_ScreenText$stableprop_getter|com_davils_kiro_ui_terminal_screen_ScreenText$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_TerminalScreen$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.screen/com_davils_kiro_ui_terminal_screen_TerminalScreen$stableprop_getter|com_davils_kiro_ui_terminal_screen_TerminalScreen$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.texts/com_davils_kiro_ui_terminal_texts_TerminalTexts_View$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.texts/com_davils_kiro_ui_terminal_texts_TerminalTexts_View$stableprop_getter|com_davils_kiro_ui_terminal_texts_TerminalTexts_View$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.view/TerminalView(com.davils.kiro.ui.terminal.view/TerminalViewState, com.davils.kiro.ui.terminal.input/TerminalInput, androidx.compose.ui/Modifier?, kotlin/String?, kotlin/Float, com.davils.kiro.ui.terminal.view/TerminalViewStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.terminal.view/TerminalView|TerminalView(com.davils.kiro.ui.terminal.view.TerminalViewState;com.davils.kiro.ui.terminal.input.TerminalInput;androidx.compose.ui.Modifier?;kotlin.String?;kotlin.Float;com.davils.kiro.ui.terminal.view.TerminalViewStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalBadgeColors$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalBadgeColors$stableprop_getter|com_davils_kiro_ui_terminal_view_TerminalBadgeColors$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalMarkColors$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalMarkColors$stableprop_getter|com_davils_kiro_ui_terminal_view_TerminalMarkColors$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalViewState$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalViewState$stableprop_getter|com_davils_kiro_ui_terminal_view_TerminalViewState$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalViewStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.terminal.view/com_davils_kiro_ui_terminal_view_TerminalViewStyle$stableprop_getter|com_davils_kiro_ui_terminal_view_TerminalViewStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.terminal.view/terminalViewStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.terminal.view/TerminalViewStyle // com.davils.kiro.ui.terminal.view/terminalViewStyle|terminalViewStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]

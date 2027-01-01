@@ -1,0 +1,149 @@
+[?1049h[24;1H[?1h=      [1m1[0m def function_0(value):
+      [1m2[0m     # number 0 漢字
+      [1m3[0m     return value * 0 + len('text')
+      [1m4[0m def function_1(value):
+      [1m5[0m     # number 1 漢字
+      [1m6[0m     return value * 1 + len('text')
+      [1m7[0m def function_2(value):
+      [1m8[0m     # number 2 漢字
+      [1m9[0m     return value * 2 + len('text')
+     [1m10[0m def function_3(value):
+     [1m11[0m     # number 3 漢字
+     [1m12[0m     return value * 3 + len('text')
+     [1m13[0m def function_4(value):
+     [1m14[0m     # number 4 漢字
+     [1m15[0m     return value * 4 + len('text')
+     [1m16[0m def function_5(value):
+     [1m17[0m     # number 5 漢字
+     [1m18[0m     return value * 5 + len('text')
+     [1m19[0m def function_6(value):
+     [1m20[0m     # number 6 漢字
+     [1m21[0m     return value * 6 + len('text')
+     [1m22[0m def function_7(value):
+     [1m23[0m     # number 7 漢字
+[7msample.py[27m[K[K     [1m24[0m     return value * 7 + len('text')
+     [1m25[0m def function_8(value):
+     [1m26[0m     # number 8 漢字
+     [1m27[0m     return value * 8 + len('text')
+     [1m28[0m def function_9(value):
+     [1m29[0m     # number 9 漢字
+     [1m30[0m     return value * 9 + len('text')
+     [1m31[0m def function_10(value):
+     [1m32[0m     # number 10 漢字
+     [1m33[0m     return value * 10 + len('text')
+     [1m34[0m def function_11(value):
+     [1m35[0m     # number 11 漢字
+     [1m36[0m     return value * 11 + len('text')
+     [1m37[0m def function_12(value):
+     [1m38[0m     # number 12 漢字
+     [1m39[0m     return value * 12 + len('text')
+     [1m40[0m def function_13(value):
+     [1m41[0m     # number 13 漢字
+     [1m42[0m     return value * 13 + len('text')
+     [1m43[0m def function_14(value):
+     [1m44[0m     # number 14 漢字
+     [1m45[0m     return value * 14 + len('text')
+     [1m46[0m def function_15(value):
+:[K[K     [1m47[0m     # number 15 漢字
+     [1m48[0m     return value * 15 + len('text')
+     [1m49[0m def function_16(value):
+     [1m50[0m     # number 16 漢字
+     [1m51[0m     return value * 16 + len('text')
+     [1m52[0m def function_17(value):
+     [1m53[0m     # number 17 漢字
+     [1m54[0m     return value * 17 + len('text')
+     [1m55[0m def function_18(value):
+     [1m56[0m     # number 18 漢字
+     [1m57[0m     return value * 18 + len('text')
+     [1m58[0m def function_19(value):
+     [1m59[0m     # number 19 漢字
+     [1m60[0m     return value * 19 + len('text')
+     [1m61[0m def function_20(value):
+     [1m62[0m     # number 20 漢字
+     [1m63[0m     return value * 20 + len('text')
+     [1m64[0m def function_21(value):
+     [1m65[0m     # number 21 漢字
+     [1m66[0m     return value * 21 + len('text')
+     [1m67[0m def function_22(value):
+     [1m68[0m     # number 22 漢字
+     [1m69[0m     return value * 22 + len('text')
+:[K[K/[Krr[Kee[Ktt[Kuu[Krr[Knn[K[1;1H[K     [1m47[0m     # number 15 漢字
+[2;1H[K     [1m48[0m     return value * 15 + len('text')
+[3;1H[K     [1m49[0m def function_16(value):
+[4;1H[K     [1m50[0m     # number 16 漢字
+[5;1H[K     [1m51[0m     return value * 16 + len('text')
+[6;1H[K     [1m52[0m def function_17(value):
+[7;1H[K     [1m53[0m     # number 17 漢字
+[8;1H[K     [1m54[0m     return value * 17 + len('text')
+[9;1H[K     [1m55[0m def function_18(value):
+[10;1H[K     [1m56[0m     # number 18 漢字
+[11;1H[K     [1m57[0m     return value * 18 + len('text')
+[12;1H[K     [1m58[0m def function_19(value):
+[13;1H[K     [1m59[0m     # number 19 漢字
+[14;1H[K     [1m60[0m     return value * 19 + len('text')
+[15;1H[K     [1m61[0m def function_20(value):
+[16;1H[K     [1m62[0m     # number 20 漢字
+[17;1H[K     [1m63[0m     return value * 20 + len('text')
+[18;1H[K     [1m64[0m def function_21(value):
+[19;1H[K     [1m65[0m     # number 21 漢字
+[20;1H[K     [1m66[0m     return value * 21 + len('text')
+[21;1H[K     [1m67[0m def function_22(value):
+[22;1H[K     [1m68[0m     # number 22 漢字
+[23;1H[K     [1m69[0m     return value * 22 + len('text')
+[24;1H[1;1H[K     [1m47[0m     # number 15 漢字
+[2;1H[K     [1m48[0m     [7mreturn[27m value * 15 + len('text')
+[3;1H[K     [1m49[0m def function_16(value):
+[4;1H[K     [1m50[0m     # number 16 漢字
+[5;1H[K     [1m51[0m     [7mreturn[27m value * 16 + len('text')
+[6;1H[K     [1m52[0m def function_17(value):
+[7;1H[K     [1m53[0m     # number 17 漢字
+[8;1H[K     [1m54[0m     [7mreturn[27m value * 17 + len('text')
+[9;1H[K     [1m55[0m def function_18(value):
+[10;1H[K     [1m56[0m     # number 18 漢字
+[11;1H[K     [1m57[0m     [7mreturn[27m value * 18 + len('text')
+[12;1H[K     [1m58[0m def function_19(value):
+[13;1H[K     [1m59[0m     # number 19 漢字
+[14;1H[K     [1m60[0m     [7mreturn[27m value * 19 + len('text')
+[15;1H[K     [1m61[0m def function_20(value):
+[16;1H[K     [1m62[0m     # number 20 漢字
+[17;1H[K     [1m63[0m     [7mreturn[27m value * 20 + len('text')
+[18;1H[K     [1m64[0m def function_21(value):
+[19;1H[K     [1m65[0m     # number 21 漢字
+[20;1H[K     [1m66[0m     [7mreturn[27m value * 21 + len('text')
+[21;1H[K     [1m67[0m def function_22(value):
+[22;1H[K     [1m68[0m     # number 22 漢字
+[23;1H[K     [1m69[0m     [7mreturn[27m value * 22 + len('text')
+[24;1H     [1m70[0m def function_23(value):
+:[K[K/[K     [1m71[0m     # number 23 漢字
+     [1m72[0m     [7mreturn[27m value * 23 + len('text')
+     [1m73[0m def function_24(value):
+:[K[K/[K     [1m74[0m     # number 24 漢字
+     [1m75[0m     [7mreturn[27m value * 24 + len('text')
+     [1m76[0m def function_25(value):
+:[K[K[HM     [1m53[0m     # number 17 漢字
+[HM     [1m52[0m def function_17(value):
+[HM     [1m51[0m     [7mreturn[27m value * 16 + len('text')
+[HM     [1m50[0m     # number 16 漢字
+[HM     [1m49[0m def function_16(value):
+[HM     [1m48[0m     [7mreturn[27m value * 15 + len('text')
+[HM     [1m47[0m     # number 15 漢字
+[HM     [1m46[0m def function_15(value):
+[HM     [1m45[0m     [7mreturn[27m value * 14 + len('text')
+[HM     [1m44[0m     # number 14 漢字
+[HM     [1m43[0m def function_14(value):
+[HM     [1m42[0m     [7mreturn[27m value * 13 + len('text')
+[HM     [1m41[0m     # number 13 漢字
+[HM     [1m40[0m def function_13(value):
+[HM     [1m39[0m     [7mreturn[27m value * 12 + len('text')
+[HM     [1m38[0m     # number 12 漢字
+[HM     [1m37[0m def function_12(value):
+[HM     [1m36[0m     [7mreturn[27m value * 11 + len('text')
+[HM     [1m35[0m     # number 11 漢字
+[HM     [1m34[0m def function_11(value):
+[HM     [1m33[0m     [7mreturn[27m value * 10 + len('text')
+[HM     [1m32[0m     # number 10 漢字
+[HM     [1m31[0m def function_10(value):
+[24;1H[K:[K[K     [1m54[0m     [7mreturn[27m value * 17 + len('text')
+:[K[K     [1m55[0m def function_18(value):
+:[K[K[HM     [1m32[0m     # number 10 漢字
+[24;1H[K:[K

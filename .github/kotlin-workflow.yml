@@ -85,10 +85,12 @@ check:
       - ":kiro-ui:kiro-ui-math:clean"
       - ":kiro-ui:kiro-ui-diagram:clean"
       - ":kiro-ui:kiro-ui-web:clean"
+      - ":kiro-ui:kiro-ui-terminal:clean"
       - ":kiro-ui:kiro-ui-transfer:clean"
       - ":kiro-ui:kiro-ui-motion:clean"
       - ":kiro-platform:kiro-platform-foreign:clean"
       - ":kiro-platform:kiro-platform-web:clean"
+      - ":kiro-platform:kiro-platform-terminal:clean"
       - ":kiro-platform:kiro-platform-audio:clean"
       - ":kiro-platform:kiro-platform-video:clean"
       - ":kiro-ui:kiro-ui-window:clean"
@@ -126,10 +128,12 @@ check:
       - ":kiro-ui:kiro-ui-math:jvmJar"
       - ":kiro-ui:kiro-ui-diagram:jvmJar"
       - ":kiro-ui:kiro-ui-web:jvmJar"
+      - ":kiro-ui:kiro-ui-terminal:jvmJar"
       - ":kiro-ui:kiro-ui-transfer:jvmJar"
       - ":kiro-ui:kiro-ui-motion:jvmJar"
       - ":kiro-platform:kiro-platform-foreign:jar"
       - ":kiro-platform:kiro-platform-web:jvmJar"
+      - ":kiro-platform:kiro-platform-terminal:jvmJar"
       - ":kiro-platform:kiro-platform-audio:jvmJar"
       - ":kiro-platform:kiro-platform-video:jvmJar"
       - ":kiro-ui:kiro-ui-window:jar"
@@ -167,10 +171,12 @@ check:
       - "kiro-ui/kiro-ui-math/build/libs/*.jar"
       - "kiro-ui/kiro-ui-diagram/build/libs/*.jar"
       - "kiro-ui/kiro-ui-web/build/libs/*.jar"
+      - "kiro-ui/kiro-ui-terminal/build/libs/*.jar"
       - "kiro-ui/kiro-ui-transfer/build/libs/*.jar"
       - "kiro-ui/kiro-ui-motion/build/libs/*.jar"
       - "kiro-platform/kiro-platform-foreign/build/libs/*.jar"
       - "kiro-platform/kiro-platform-web/build/libs/*.jar"
+      - "kiro-platform/kiro-platform-terminal/build/libs/*.jar"
       - "kiro-platform/kiro-platform-audio/build/libs/*.jar"
       - "kiro-platform/kiro-platform-video/build/libs/*.jar"
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
@@ -236,10 +242,12 @@ publish:
     - ":kiro-ui:kiro-ui-math:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-diagram:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-web:publishAllPublicationsToDavilsRepository"
+    - ":kiro-ui:kiro-ui-terminal:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-transfer:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-motion:publishAllPublicationsToDavilsRepository"
     - ":kiro-platform:kiro-platform-foreign:publishAllPublicationsToDavilsRepository"
     - ":kiro-platform:kiro-platform-web:publishAllPublicationsToDavilsRepository"
+    - ":kiro-platform:kiro-platform-terminal:publishAllPublicationsToDavilsRepository"
     - ":kiro-platform:kiro-platform-audio:publishAllPublicationsToDavilsRepository"
     - ":kiro-platform:kiro-platform-video:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-window:publishAllPublicationsToDavilsRepository"
@@ -399,6 +407,15 @@ release:
       - path: com/davils/kiro-ui-web
         artifact: kiro-ui-web
         task: ":kiro-ui:kiro-ui-web:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-ui-terminal-jvm
+        artifact: kiro-ui-terminal-jvm
+        task: ":kiro-ui:kiro-ui-terminal:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kiro-ui-terminal-wasm-js
+        artifact: kiro-ui-terminal-wasm-js
+        task: ":kiro-ui:kiro-ui-terminal:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kiro-ui-terminal
+        artifact: kiro-ui-terminal
+        task: ":kiro-ui:kiro-ui-terminal:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kiro-platform-foreign-linux-x86_64
         artifact: kiro-platform-foreign-linux-x86_64
         task: ":kiro-platform:kiro-platform-foreign:publishKreateNativeLinuxX86_64PublicationToDavilsRepository"
@@ -447,6 +464,15 @@ release:
       - path: com/davils/kiro-platform-web
         artifact: kiro-platform-web
         task: ":kiro-platform:kiro-platform-web:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-platform-terminal-jvm
+        artifact: kiro-platform-terminal-jvm
+        task: ":kiro-platform:kiro-platform-terminal:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kiro-platform-terminal-wasm-js
+        artifact: kiro-platform-terminal-wasm-js
+        task: ":kiro-platform:kiro-platform-terminal:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kiro-platform-terminal
+        artifact: kiro-platform-terminal
+        task: ":kiro-platform:kiro-platform-terminal:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kiro-platform-audio-jvm
         artifact: kiro-platform-audio-jvm
         task: ":kiro-platform:kiro-platform-audio:publishJvmPublicationToDavilsRepository"
@@ -642,6 +668,8 @@ release:
       - "kiro-ui/kiro-ui-diagram/build/libs/*.klib"
       - "kiro-ui/kiro-ui-web/build/libs/*.jar"
       - "kiro-ui/kiro-ui-web/build/libs/*.klib"
+      - "kiro-ui/kiro-ui-terminal/build/libs/*.jar"
+      - "kiro-ui/kiro-ui-terminal/build/libs/*.klib"
       - "kiro-ui/kiro-ui-transfer/build/libs/*.jar"
       - "kiro-ui/kiro-ui-transfer/build/libs/*.klib"
       - "kiro-ui/kiro-ui-motion/build/libs/*.jar"
@@ -649,6 +677,8 @@ release:
       - "kiro-platform/kiro-platform-foreign/build/libs/*.jar"
       - "kiro-platform/kiro-platform-web/build/libs/*.jar"
       - "kiro-platform/kiro-platform-web/build/libs/*.klib"
+      - "kiro-platform/kiro-platform-terminal/build/libs/*.jar"
+      - "kiro-platform/kiro-platform-terminal/build/libs/*.klib"
       - "kiro-platform/kiro-platform-audio/build/libs/*.jar"
       - "kiro-platform/kiro-platform-audio/build/libs/*.klib"
       - "kiro-platform/kiro-platform-video/build/libs/*.jar"

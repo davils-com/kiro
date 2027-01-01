@@ -8,3 +8,6 @@
 
 # The wrapper script is run by a POSIX shell, including on Windows under Git Bash.
 gradlew text eol=lf
+
+# What a program wrote into a terminal, byte for byte.
+*.raw binary

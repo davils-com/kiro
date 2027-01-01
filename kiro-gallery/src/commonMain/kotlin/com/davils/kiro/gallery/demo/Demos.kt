@@ -653,6 +653,11 @@ internal val demos: List<GalleryDemo> = listOf(
         ),
     ),
     GalleryDemo(
+        name = "Terminal View",
+        category = GalleryCategory.Data,
+        sections = listOf(DemoSection(name = "Terminal View") { TerminalViewDemo() }),
+    ),
+    GalleryDemo(
         name = "Diagram",
         category = GalleryCategory.Data,
         sections = listOf(

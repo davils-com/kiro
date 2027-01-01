@@ -8,6 +8,7 @@ The published artifacts of Kiro contain the following third-party material.
 | Inter | `kiro-ui-core` | [rsms/inter](https://github.com/rsms/inter) | SIL Open Font License 1.1 |
 | Archivo | `kiro-ui-core` | [Omnibus-Type/Archivo](https://github.com/Omnibus-Type/Archivo) | SIL Open Font License 1.1 |
 | Geist Mono | `kiro-ui-core` | [vercel/geist-font](https://github.com/vercel/geist-font) | SIL Open Font License 1.1 |
+| Symbols Nerd Font Mono 3.5.1, with the icon sets named in its license file | `kiro-ui-terminal` | [ryanoasis/nerd-fonts](https://github.com/ryanoasis/nerd-fonts) | MIT, and CC BY 4.0, Apache License 2.0 and SIL Open Font License 1.1 for single icon sets |
 | The outlines and measures of STIX Two Math 2.13 b171, generated from the font | `kiro-ui-math` | [stipub/stixfonts](https://github.com/stipub/stixfonts) | SIL Open Font License 1.1 |
 | The static loader of the WebView2 SDK 1.0.4443.33 | The libraries for Windows of `kiro-platform-foreign` | [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4443.33) | BSD 3-Clause, see below |
 | The locale data of CLDR 49.1.0, in a compact form | `kiro-translation-data`, and the languages an application generates | [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) | Unicode License v3 |
@@ -22,7 +23,7 @@ only.
 
 The generated code of an application brings the license of CLDR in `META-INF/licenses/unicode-cldr.txt`.
 
-The texts of the font licenses ship with `kiro-ui-core` and `kiro-ui-math` in `composeResources/files/licenses`, the
+The texts of the font licenses ship with `kiro-ui-core`, `kiro-ui-math` and `kiro-ui-terminal` in `composeResources/files/licenses`, the
 license of Lucide with `kiro-ui-icons`, and that of the WebView2 SDK with `kiro-platform-foreign` and its libraries for
 Windows in `META-INF/licenses/webview2.txt`. The build and the tests depend on libraries under their own licenses; the
 Trivy license scan of `./gradlew check` checks them.

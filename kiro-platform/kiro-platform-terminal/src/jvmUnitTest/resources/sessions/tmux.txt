@@ -1,0 +1,24 @@
+    return value * 6 + len('text')      │21
+def function_7(value):                  │22
+    # number 7 漢字                     │23
+    return value * 7 + len('text')      │24
+def function_8(value):                  │25
+    # number 8 漢字                     │26
+    return value * 8 + len('text')      │27
+def function_9(value):                  │28
+    # number 9 漢字                     │29
+    return value * 9 + len('text')      │30
+def function_10(value):                 │root@9bd8c6e6025d:/work#
+    # number 10 漢字                    ├───────────────────────────────────────
+    return value * 10 + len('text')     │root@9bd8c6e6025d:/work# echo unten
+def function_11(value):                 │unten
+    # number 11 漢字                    │root@9bd8c6e6025d:/work#
+    return value * 11 + len('text')     │
+def function_12(value):                 │
+    # number 12 漢字                    │
+    return value * 12 + len('text')     │
+def function_13(value):                 │
+    # number 13 漢字                    │
+    return value * 13 + len('text')     │
+                                        │
+[0] 0:vim*                                        "9bd8c6e6025d" 21:18 01-Jan-27

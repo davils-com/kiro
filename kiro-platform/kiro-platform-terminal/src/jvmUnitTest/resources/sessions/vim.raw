@@ -1,0 +1,111 @@
+[?1049h[?1h=[?2004h[1;24r[27m[24m[23m[0m[H[J[?25l[24;1H"sample.py" 360L, 9990B[2;1H▽[6n[2;1H  [3;1HPzz\[0%m[6n[3;1H           [1;1H[>c[1;1H[38;5;130mdef[0m [36mfunction_0[0m(value):
+    [34m# number 0 漢字[0m[2;20H[K[3;1H    [38;5;130mreturn[0m value * [31m0[0m + [36mlen[0m([31m'text'[0m)[3;35H[K[4;1H[38;5;130mdef[0m [36mfunction_1[0m(value):
+    [34m# number 1 漢字[0m
+    [38;5;130mreturn[0m value * [31m1[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_2[0m(value):
+    [34m# number 2 漢字[0m
+    [38;5;130mreturn[0m value * [31m2[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_3[0m(value):
+    [34m# number 3 漢字[0m
+    [38;5;130mreturn[0m value * [31m3[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_4[0m(value):
+    [34m# number 4 漢字[0m
+    [38;5;130mreturn[0m value * [31m4[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_5[0m(value):
+    [34m# number 5 漢字[0m
+    [38;5;130mreturn[0m value * [31m5[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_6[0m(value):
+    [34m# number 6 漢字[0m
+    [38;5;130mreturn[0m value * [31m6[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_7[0m(value):
+    [34m# number 7 漢字[1;1H[34h[?25h[?25l[27m[24m[23m[0m[H[J[1;1H[38;5;130mdef[0m [36mfunction_7[0m(value):
+    [34m# number 7 漢字[0m
+    [38;5;130mreturn[0m value * [31m7[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_8[0m(value):
+    [34m# number 8 漢字[0m
+    [38;5;130mreturn[0m value * [31m8[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_9[0m(value):
+    [34m# number 9 漢字[0m
+    [38;5;130mreturn[0m value * [31m9[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_10[0m(value):
+    [34m# number 10 漢字[0m
+    [38;5;130mreturn[0m value * [31m10[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_11[0m(value):
+    [34m# number 11 漢字[0m
+    [38;5;130mreturn[0m value * [31m11[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_12[0m(value):
+    [34m# number 12 漢字[0m
+    [38;5;130mreturn[0m value * [31m12[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_13[0m(value):
+    [34m# number 13 漢字[0m
+    [38;5;130mreturn[0m value * [31m13[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_14[0m(value):
+    [34m# number 14 漢字[1;1H[34h[?25h[?25l[27m[24m[23m[0m[H[J[1;1H[38;5;130mdef[0m [36mfunction_14[0m(value):
+    [34m# number 14 漢字[0m
+    [38;5;130mreturn[0m value * [31m14[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_15[0m(value):
+    [34m# number 15 漢字[0m
+    [38;5;130mreturn[0m value * [31m15[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_16[0m(value):
+    [34m# number 16 漢字[0m
+    [38;5;130mreturn[0m value * [31m16[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_17[0m(value):
+    [34m# number 17 漢字[0m
+    [38;5;130mreturn[0m value * [31m17[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_18[0m(value):
+    [34m# number 18 漢字[0m
+    [38;5;130mreturn[0m value * [31m18[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_19[0m(value):
+    [34m# number 19 漢字[0m
+    [38;5;130mreturn[0m value * [31m19[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_20[0m(value):
+    [34m# number 20 漢字[0m
+    [38;5;130mreturn[0m value * [31m20[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_21[0m(value):
+    [34m# number 21 漢字[1;1H[34h[?25h[?25l[24;1H[0m/number 30[34h[?25h[?25l[1;1H    [38;5;130mreturn[0m value * [31m26[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_27[0m(value):
+    [34m# number 27 漢字[0m[3;21H[K[4;1H    [38;5;130mreturn[0m value * [31m27[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_28[0m(value):
+    [34m# number 28 漢字[0m[6;21H[K[7;1H    [38;5;130mreturn[0m value * [31m28[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_29[0m(value):
+    [34m# number 29 漢字[0m[9;21H[K[10;1H    [38;5;130mreturn[0m value * [31m29[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_30[0m(value):
+    [34m# number 30 漢字[0m[12;21H[K[13;1H    [38;5;130mreturn[0m value * [31m30[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_31[0m(value):
+    [34m# number 31 漢字[0m[15;21H[K[16;1H    [38;5;130mreturn[0m value * [31m31[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_32[0m(value):
+    [34m# number 32 漢字[0m[18;21H[K[19;1H    [38;5;130mreturn[0m value * [31m32[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_33[0m(value):
+    [34m# number 33 漢字[0m[21;21H[K[22;1H    [38;5;130mreturn[0m value * [31m33[0m + [36mlen[0m([31m'text'[0m)
+[38;5;130mdef[0m [36mfunction_34[0m(value):[12;7H[34h[?25h[?25l[12;23r[23;1H
+[1;24r[23;5H[34m# number 34 漢字[0m[24;1H[K[12;5H[34h[?25h[?25l[13;23r[13;1H[L[1;24r[13;5H[34m# number 30 漢字[0m    [34h[?25h[?25l[30m[48;5;248m    [1C number 30 漢字 [0m[24;1H[1m-- VISUAL LINE --[13;5H[34h[?25h[?25l[0m[30m[48;5;248m#
+def [1Cunction_31(value): def [34h[?25h[?25lf
+    [1C number 31 漢字     [34h[?25h[?25l[0m[24;1H3 lines >ed 1 time[13;1H            [34m# number 30 漢字[0m
+        [38;5;130mdef[0m [36mfunction_31[0m(value):
+            [34m# number 31 漢字[13;13H[34h[?25h[?25l[0m[24;1H[K[24;1H:vsplit[34h[?25h[?25l[1;1H[38;5;130mdef[0m [36mfunction_27[0m(value):                 [7m|[0m
+    [34m# number 27 漢字[0m   [17C[7m|[0m
+    [38;5;130mreturn[0m value * [31m27[0m + [36mlen[0m([31m'text'[0m)     [7m|[0m
+[38;5;130mdef[0m [36mfunction_28[0m(value):                 [7m|[0m
+    [34m# number 28 漢字[0m   [17C[7m|[0m
+    [38;5;130mreturn[0m value * [31m28[0m + [36mlen[0m([31m'text'[0m)     [7m|[0m
+[38;5;130mdef[0m [36mfunction_29[0m(value):                 [7m|[0m
+    [34m# number 29 漢字[0m   [17C[7m|[0m
+    [38;5;130mreturn[0m value * [31m29[0m + [36mlen[0m([31m'text'[0m)     [7m|[0m
+[38;5;130mdef[0m [36mfunction_30[0m(value):                 [7m|[0m
+    [38;5;130mreturn[0m value * [31m30[0m + [36mlen[0m([31m'text'[0m)     [7m|[0m
+            [34m# number 30 漢字[0m            [7m|[0m[13;9H[38;5;130mdef[0m [36mfunction_31[0m(value):[9C[7m|[0m[14;9H    [34m# number 31 漢字[0m   [9C[7m|[0m
+    [38;5;130mreturn[0m value * [31m31[0m + [36mlen[0m([31m'text'[0m)     [7m|[0m
+[38;5;130mdef[0m [36mfunction_32[0m(value):                 [7m|[0m
+    [34m# number 32 漢字[0m   [17C[7m|[0m
+    [38;5;130mreturn[0m value * [31m32[0m + [36mlen[0m([31m'text'[0m)     [7m|[0m
+[38;5;130mdef[0m [36mfunction_33[0m(value):                 [7m|[0m
+    [34m# number 33 漢字[0m   [17C[7m|[0m
+    [38;5;130mreturn[0m value * [31m33[0m + [36mlen[0m([31m'text'[0m)     [7m|[0m
+[38;5;130mdef[0m [36mfunction_34[0m(value):                 [7m|[0m
+[1m[7msample.py [+]                            [0m[1;42H[38;5;130mdef[0m [36mfunction_27[0m(value):[2;46H[34m# number 27 漢字[0m[3;46H[38;5;130mreturn[0m value * [31m27[0m + [36mlen[0m([31m'text'[0m)[4;42H[38;5;130mdef[0m [36mfunction_28[0m(value):[5;46H[34m# number 28 漢字[0m[6;46H[38;5;130mreturn[0m value * [31m28[0m + [36mlen[0m([31m'text'[0m)[7;42H[38;5;130mdef[0m [36mfunction_29[0m(value):[8;46H[34m# number 29 漢字[0m[9;46H[38;5;130mreturn[0m value * [31m29[0m + [36mlen[0m([31m'text'[0m)[10;42H[38;5;130mdef[0m [36mfunction_30[0m(value):[11;46H[38;5;130mreturn[0m value * [31m30[0m + [36mlen[0m([31m'text'[0m)[12;54H[34m# number 30 漢字[0m[13;50H[38;5;130mdef[0m [36mfunction_31[0m(value):[14;54H[34m# number 31 漢字[0m[15;46H[38;5;130mreturn[0m value * [31m31[0m + [36mlen[0m([31m'text'[0m)[16;42H[38;5;130mdef[0m [36mfunction_32[0m(value):[17;46H[34m# number 32 漢字[0m[18;46H[38;5;130mreturn[0m value * [31m32[0m + [36mlen[0m([31m'text'[0m)[19;42H[38;5;130mdef[0m [36mfunction_33[0m(value):[20;46H[34m# number 33 漢字[0m[21;46H[38;5;130mreturn[0m value * [31m33[0m + [36mlen[0m([31m'text'[0m)[22;42H[38;5;130mdef[0m [36mfunction_34[0m(value):[23;42H[7msample.py [+]                          [12;13H[34h[?25h[23;1Hsample.py [+]                            [0m[1m[7msample.py [+]                          [12;54H[?25l[0m[1;42H    [38;5;130mreturn[0m value * [31m112[0m + [36mlen[0m([31m'text'[0m)[2;42H[38;5;130mdef[0m [36mfunction_113[0m(value):[3;46H[34m# number 113 漢字[0m[3;64H[K[4;42H    [38;5;130mreturn[0m value * [31m113[0m + [36mlen[0m([31m'text'[0m)[5;42H[38;5;130mdef[0m [36mfunction_114[0m(value):[6;46H[34m# number 114 漢字[0m[6;64H[K[7;42H    [38;5;130mreturn[0m value * [31m114[0m + [36mlen[0m([31m'text'[0m)[8;42H[38;5;130mdef[0m [36mfunction_115[0m(value):[9;46H[34m# number 115 漢字[0m[9;64H[K[10;42H    [38;5;130mreturn[0m value * [31m115[0m + [36mlen[0m([31m'text'[0m)[11;42H[38;5;130mdef[0m [36mfunction_116[0m(value):[11;66H[K[12;46H[34m# number 116 漢字[0m[12;63H[K[13;46H[38;5;130mreturn[0m value * [31m116[0m + [36mlen[0m([31m'text'[0m)[14;42H[38;5;130mdef[0m [36mfunction_117[0m(value):[14;66H[K[15;46H[34m# number 117 漢字[0m[15;64H[K[16;42H    [38;5;130mreturn[0m value * [31m117[0m + [36mlen[0m([31m'text'[0m)[17;42H[38;5;130mdef[0m [36mfunction_118[0m(value):[18;46H[34m# number 118 漢字[0m[18;64H[K[19;42H    [38;5;130mreturn[0m value * [31m118[0m + [36mlen[0m([31m'text'[0m)[20;42H[38;5;130mdef[0m [36mfunction_119[0m(value):[21;46H[34m# number 119 漢字[0m[21;64H[K[22;42H    [38;5;130mreturn[0m value * [31m119[0m + [36mlen[0m([31m'text'[0m)[22;46H[34h[?25h[?25l
+
+[1m-- INSERT --[22;46H[34h[?25h[?25l[0m[1;42H[38;5;130mdef[0m [36mfunction_113[0m(value):               [2;42H    [34m# number 113 漢字[0m                  [3;42H    [38;5;130mreturn[0m value * [31m113[0m + [36mlen[0m([31m'text'[0m)   [4;42H[38;5;130mdef[0m [36mfunction_114[0m(value):               [5;42H    [34m# number 114 漢字[0m                  [6;42H    [38;5;130mreturn[0m value * [31m114[0m + [36mlen[0m([31m'text'[0m)   [7;42H[38;5;130mdef[0m [36mfunction_115[0m(value):               [8;42H    [34m# number 115 漢字[0m                  [9;42H    [38;5;130mreturn[0m value * [31m115[0m + [36mlen[0m([31m'text'[0m)   [10;42H[38;5;130mdef[0m [36mfunction_116[0m(value):               [11;42H    [34m# number 116 漢字[0m                  [12;42H    [38;5;130mreturn[0m value * [31m116[0m + [36mlen[0m([31m'text'[0m)   [13;42H[38;5;130mdef[0m [36mfunction_117[0m(value):               [14;42H    [34m# number 117 漢字[0m                  [15;42H    [38;5;130mreturn[0m value * [31m117[0m + [36mlen[0m([31m'text'[0m)   [16;42H[38;5;130mdef[0m [36mfunction_118[0m(value):               [17;42H    [34m# number 118 漢字[0m                  [18;42H    [38;5;130mreturn[0m value * [31m118[0m + [36mlen[0m([31m'text'[0m)   [19;42H[38;5;130mdef[0m [36mfunction_119[0m(value):               [20;42H    [34m# number 119 漢字[0m                  [21;42H    [38;5;130mreturn[0m value * [31m119[0m + [36mlen[0m([31m'text'[0m)   [22;42H                                       [21;46Hneue Zeile äöü[21;60Hreturn value * [31m119[0m +[22;42H[36mlen[0m([31m'text'[0m)[21;60H[34h[?25h[?25l[21;60H[K[22;42H[38;5;130mreturn[0m value * [31m119[0m + [36mlen[0m([31m'text'[0m)[22;42H[34h[?25h[24;1H[K[22;42H[?25l[34h[?25h[?25l
+
+:set number[34h[?25h[?25l[1;42H[38;5;130m345 [0m    [38;5;130mreturn[0m value * [31m114[0m + [36mlen[0m([31m'text'[0m[2;42H[38;5;130m    [0m)[2;47H[K[3;42H[38;5;130m346 def[0m [36mfunction_115[0m(value):[3;70H[K[4;42H[38;5;130m347 [0m    [34m# number 115 漢字[0m[5;42H[38;5;130m348 [0m    [38;5;130mreturn[0m value * [31m115[0m + [36mlen[0m([31m'text'[0m[6;42H[38;5;130m    [0m)[6;47H[K[7;42H[38;5;130m349 def[0m [36mfunction_116[0m(value):[8;42H[38;5;130m350 [0m    [34m# number 116 漢字[0m[9;42H[38;5;130m351 [0m    [1C[38;5;130meturn[0m value * [31m116[0m + [36mlen[0m([31m'text'[0m[10;42H[38;5;130m    [0m)[10;47H[K[11;42H[38;5;130m352 def[0m [36mfunction_117[0m(value):[12;42H[38;5;130m353 [0m    [34m# number 117 漢字[0m[12;67H[K[13;42H[38;5;130m354 [0m    [38;5;130mreturn[0m value * [31m117[0m + [36mlen[0m([31m'text'[0m[14;42H[38;5;130m    [0m)[14;47H[K[15;42H[38;5;130m355 def[0m [36mfunction_118[0m(value):[15;70H[K[16;42H[38;5;130m356 [0m    [34m# number 118 漢字[0m[17;42H[38;5;130m357 [0m    [38;5;130mreturn[0m value * [31m118[0m + [36mlen[0m([31m'text'[0m[18;42H[38;5;130m    [0m)[18;47H[K[19;42H[38;5;130m358 def[0m [36mfunction_119[0m(value):[20;42H[38;5;130m359 [0m    [34m# number 119 漢字[0m[21;42H[38;5;130m360 [0m    neue Zeile äöü[22;42H[38;5;130m361 return[0m value * [31m119[0m + [36mlen[0m([31m'text'[0m)[22;46H[34h[?25h[?25l[1;43H[38;5;130m37 def[0m [36mfunction_112[0m(value):[1;71H[K[2;42H[38;5;130m338[0m[1C    [34m# number 112 漢字[0m[3;43H[38;5;130m39[0m[1C    [38;5;130mreturn[0m value * [31m112[0m + [36mlen[0m([31m'text'[0m[4;42H[38;5;130m   [0m[1C)[4;50H[K[5;44H[38;5;130m0 def[0m [36mfunction_113[0m(value):[5;71H[K[6;42H[38;5;130m341[0m[1C    [34m# number 113 漢字[0m[7;44H[38;5;130m2[0m[1C    [38;5;130mreturn[0m value * [31m113[0m + [36mlen[0m([31m'text'[0m[8;42H[38;5;130m   [0m[1C)[8;50H[K[9;43H[38;5;130m43 def[0m [36mfunction_114[0m(value):[9;71H[K[10;42H[38;5;130m344[0m[1C    [34m# number 114 漢字[0m[11;43H[38;5;130m45[0m[1C    [38;5;130mreturn[0m value * [31m114[0m + [36mlen[0m([31m'text'[0m[12;42H[38;5;130m   [0m[1C)[12;50H[K[13;43H[38;5;130m46 def[0m [36mfunction_115[0m(value):[13;71H[K[14;42H[38;5;130m347[0m[1C    [34m# number 115 漢字[0m[15;43H[38;5;130m48[0m[1C    [38;5;130mreturn[0m value * [31m115[0m + [36mlen[0m([31m'text'[0m[16;42H[38;5;130m   [0m[1C)[16;50H[K[17;43H[38;5;130m49 def[0m [36mfunction_116[0m(value):[17;71H[K[18;42H[38;5;130m350[0m[1C    [34m# number 116 漢字[0m[19;44H[38;5;130m1[0m[1C    [38;5;130mreturn[0m value * [31m116[0m + [36mlen[0m([31m'text'[0m[20;42H[38;5;130m   [0m[1C)[20;50H[K[21;43H[38;5;130m52 def[0m [36mfunction_117[0m(value):[22;43H[38;5;130m53[0m[1C    [34m# number 117 漢字[0m[22;67H[K[22;50H[34h[?25h[?25l number [31m117[0m 漢字[34m [0m[22;66H[K[22;50H[34h[?25h[?25lnumber [31m117[0m 漢字 [22;50H[34h[?25h[?25l
+
+1 change; before #6  1 second ago[22;50H number [1C[31m17[0m 漢字[22;50H[34h[?25h

@@ -1,0 +1,24 @@
+  Left     File     Command     Options     Right
+┌─────────────────────────┐───────.[^]>┐┌<─ /etc ─────────────────────────.[^]>┐
+│ File listing            │Modify time ││.n     Name      │ Size  │Modify time │
+│ Quick view         C-x q│Dec 18 00:00││/..              │UP--DIR│Jan  1 21:18│
+│ Info               C-x i│Jan  1 21:13││/alternatives    │   4096│Jan  1 21:13│
+│ Tree                    │Dec 18 00:00││/apt             │   4096│Dec 18 00:00│
+├─────────────────────────┤Dec 18 00:00││/cron.daily      │   4096│Dec 18 00:00│
+│ Listing format...       │Dec 18 00:00││/default         │   4096│Jan  1 21:13│
+│ Sort order...           │Nov  2 13:41││/dpkg            │   4096│Dec 18 00:00│
+│ Filter...               │Jan  1 21:13││/kernel          │   4096│Nov  2 13:41│
+│ Encoding...        M-e  │Jan  1 21:13││/ld.so.conf.d    │   4096│Dec 18 00:00│
+├─────────────────────────┤Dec 18 00:00││/logrotate.d     │   4096│Dec 18 00:00│
+│ FTP link...             │Dec 18 00:00││/mc              │   4096│Jan  1 21:13│
+│ Shell link...           │Dec 18 00:00││/opt             │   4096│Dec 18 00:00│
+│ SFTP link...            │Nov  8 20:20││/pam.d           │   4096│Dec 18 00:00│
+│ Panelize                │Jan  1 21:18││/profile.d       │   4096│Nov  8 20:20│
+├─────────────────────────┤Jan  1 21:13││/python3         │   4096│Jan  1 21:13│
+│ Rescan             C-r  │Dec 18 00:00││/python3.13      │   4096│Jan  1 21:13│
+└─────────────────────────┘────────────┤├──────────────────────────────────────┤
+│/apt                                  ││/alternatives                         │
+└────────────────── 427G / 452G (94%) ─┘└────────────────── 427G / 452G (94%) ─┘
+Hint: Tab changes your current panel.
+#
+ 1Help   2Menu   3View   4Edit   5Copy   6RenMov 7Mkdir  8Delete 9PullDn10Quit

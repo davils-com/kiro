@@ -1,0 +1,341 @@
+public final class com/davils/kiro/ui/terminal/input/TerminalGrid {
+	public static final field $stable I
+	public fun <init> (IIII)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCellHeight ()I
+	public final fun getCellWidth ()I
+	public final fun getColumns ()I
+	public final fun getRows ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/terminal/input/TerminalInput {
+	public abstract fun focus (Z)V
+	public abstract fun key-ZmokQxo (Ljava/lang/Object;)Z
+	public abstract fun point (Lcom/davils/kiro/ui/terminal/input/TerminalPointer;)Z
+	public abstract fun resize (Lcom/davils/kiro/ui/terminal/input/TerminalGrid;)V
+	public abstract fun scroll (ILcom/davils/kiro/ui/terminal/input/TerminalPointer;)V
+	public abstract fun scrollTo (J)V
+	public abstract fun text (Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/ui/terminal/input/TerminalPointer {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/terminal/input/TerminalPointerKind;IIJZLandroidx/compose/ui/input/pointer/PointerButton;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getButton-RaE_XpY ()Landroidx/compose/ui/input/pointer/PointerButton;
+	public final fun getClicks ()I
+	public final fun getColumn ()I
+	public final fun getKind ()Lcom/davils/kiro/ui/terminal/input/TerminalPointerKind;
+	public final fun getModifiers-k7X9c1A ()I
+	public final fun getPosition-F1C5BW0 ()J
+	public final fun getRow ()I
+	public final fun isSecondHalf ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/input/TerminalPointerKind : java/lang/Enum {
+	public static final field Drag Lcom/davils/kiro/ui/terminal/input/TerminalPointerKind;
+	public static final field Leave Lcom/davils/kiro/ui/terminal/input/TerminalPointerKind;
+	public static final field Move Lcom/davils/kiro/ui/terminal/input/TerminalPointerKind;
+	public static final field Press Lcom/davils/kiro/ui/terminal/input/TerminalPointerKind;
+	public static final field Release Lcom/davils/kiro/ui/terminal/input/TerminalPointerKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/terminal/input/TerminalPointerKind;
+	public static fun values ()[Lcom/davils/kiro/ui/terminal/input/TerminalPointerKind;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/CellLook {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/ui/terminal/screen/CellLook$Companion;
+	public fun <init> ()V
+	public synthetic fun <init> (JJZZZZZLcom/davils/kiro/ui/terminal/screen/UnderlineLook;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJZZZZZLcom/davils/kiro/ui/terminal/screen/UnderlineLook;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackground-0d7_KjU ()J
+	public final fun getForeground-0d7_KjU ()J
+	public final fun getUnderline ()Lcom/davils/kiro/ui/terminal/screen/UnderlineLook;
+	public final fun getUnderlineColor-0d7_KjU ()J
+	public fun hashCode ()I
+	public final fun isBlinking ()Z
+	public final fun isBold ()Z
+	public final fun isItalic ()Z
+	public final fun isOverlined ()Z
+	public final fun isStruck ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/CellLook$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/terminal/screen/CellLook;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/LineScale : java/lang/Enum {
+	public static final field LowerHalf Lcom/davils/kiro/ui/terminal/screen/LineScale;
+	public static final field Single Lcom/davils/kiro/ui/terminal/screen/LineScale;
+	public static final field UpperHalf Lcom/davils/kiro/ui/terminal/screen/LineScale;
+	public static final field Wide Lcom/davils/kiro/ui/terminal/screen/LineScale;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/terminal/screen/LineScale;
+	public static fun values ()[Lcom/davils/kiro/ui/terminal/screen/LineScale;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenArea {
+	public static final field $stable I
+	public fun <init> (FFFF)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()F
+	public final fun getLeft ()F
+	public final fun getTop ()F
+	public final fun getWidth ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenBadge {
+	public static final field $stable I
+	public fun <init> (ILcom/davils/kiro/ui/terminal/screen/ScreenBadgeKind;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()Lcom/davils/kiro/ui/terminal/screen/ScreenBadgeKind;
+	public final fun getRow ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenBadgeKind : java/lang/Enum {
+	public static final field Bookmark Lcom/davils/kiro/ui/terminal/screen/ScreenBadgeKind;
+	public static final field Failure Lcom/davils/kiro/ui/terminal/screen/ScreenBadgeKind;
+	public static final field Open Lcom/davils/kiro/ui/terminal/screen/ScreenBadgeKind;
+	public static final field Success Lcom/davils/kiro/ui/terminal/screen/ScreenBadgeKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/terminal/screen/ScreenBadgeKind;
+	public static fun values ()[Lcom/davils/kiro/ui/terminal/screen/ScreenBadgeKind;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenCursor {
+	public static final field $stable I
+	public fun <init> (IILcom/davils/kiro/ui/terminal/screen/ScreenCursorShape;IZLcom/davils/kiro/ui/terminal/view/TerminalMarkColors;)V
+	public synthetic fun <init> (IILcom/davils/kiro/ui/terminal/screen/ScreenCursorShape;IZLcom/davils/kiro/ui/terminal/view/TerminalMarkColors;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColors ()Lcom/davils/kiro/ui/terminal/view/TerminalMarkColors;
+	public final fun getColumn ()I
+	public final fun getColumns ()I
+	public final fun getRow ()I
+	public final fun getShape ()Lcom/davils/kiro/ui/terminal/screen/ScreenCursorShape;
+	public fun hashCode ()I
+	public final fun isBlinking ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenCursorShape : java/lang/Enum {
+	public static final field Bar Lcom/davils/kiro/ui/terminal/screen/ScreenCursorShape;
+	public static final field Block Lcom/davils/kiro/ui/terminal/screen/ScreenCursorShape;
+	public static final field Underline Lcom/davils/kiro/ui/terminal/screen/ScreenCursorShape;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/terminal/screen/ScreenCursorShape;
+	public static fun values ()[Lcom/davils/kiro/ui/terminal/screen/ScreenCursorShape;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenLine {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/ui/terminal/screen/ScreenLine$Companion;
+	public fun <init> (Ljava/util/List;Lcom/davils/kiro/ui/terminal/screen/LineScale;)V
+	public synthetic fun <init> (Ljava/util/List;Lcom/davils/kiro/ui/terminal/screen/LineScale;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRuns ()Ljava/util/List;
+	public final fun getScale ()Lcom/davils/kiro/ui/terminal/screen/LineScale;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenLine$Companion {
+	public final fun getEmpty ()Lcom/davils/kiro/ui/terminal/screen/ScreenLine;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenMark {
+	public static final field $stable I
+	public fun <init> (ILkotlin/ranges/IntRange;Lcom/davils/kiro/ui/terminal/screen/ScreenMarkKind;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumns ()Lkotlin/ranges/IntRange;
+	public final fun getKind ()Lcom/davils/kiro/ui/terminal/screen/ScreenMarkKind;
+	public final fun getRow ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenMarkKind : java/lang/Enum {
+	public static final field CurrentMatch Lcom/davils/kiro/ui/terminal/screen/ScreenMarkKind;
+	public static final field Link Lcom/davils/kiro/ui/terminal/screen/ScreenMarkKind;
+	public static final field Match Lcom/davils/kiro/ui/terminal/screen/ScreenMarkKind;
+	public static final field Selection Lcom/davils/kiro/ui/terminal/screen/ScreenMarkKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/terminal/screen/ScreenMarkKind;
+	public static fun values ()[Lcom/davils/kiro/ui/terminal/screen/ScreenMarkKind;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenPicture {
+	public static final field $stable I
+	public fun <init> (Landroidx/compose/ui/graphics/ImageBitmap;Landroidx/compose/ui/unit/IntRect;Lcom/davils/kiro/ui/terminal/screen/ScreenArea;Lkotlin/ranges/IntRange;Lkotlin/ranges/IntRange;Lcom/davils/kiro/ui/terminal/screen/ScreenPictureLayer;)V
+	public synthetic fun <init> (Landroidx/compose/ui/graphics/ImageBitmap;Landroidx/compose/ui/unit/IntRect;Lcom/davils/kiro/ui/terminal/screen/ScreenArea;Lkotlin/ranges/IntRange;Lkotlin/ranges/IntRange;Lcom/davils/kiro/ui/terminal/screen/ScreenPictureLayer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArea ()Lcom/davils/kiro/ui/terminal/screen/ScreenArea;
+	public final fun getColumns ()Lkotlin/ranges/IntRange;
+	public final fun getCut ()Landroidx/compose/ui/unit/IntRect;
+	public final fun getImage ()Landroidx/compose/ui/graphics/ImageBitmap;
+	public final fun getLayer ()Lcom/davils/kiro/ui/terminal/screen/ScreenPictureLayer;
+	public final fun getRows ()Lkotlin/ranges/IntRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenPictureLayer : java/lang/Enum {
+	public static final field AboveText Lcom/davils/kiro/ui/terminal/screen/ScreenPictureLayer;
+	public static final field BelowBackground Lcom/davils/kiro/ui/terminal/screen/ScreenPictureLayer;
+	public static final field BelowText Lcom/davils/kiro/ui/terminal/screen/ScreenPictureLayer;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/terminal/screen/ScreenPictureLayer;
+	public static fun values ()[Lcom/davils/kiro/ui/terminal/screen/ScreenPictureLayer;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenRun {
+	public static final field $stable I
+	public fun <init> (IILjava/lang/String;Lcom/davils/kiro/ui/terminal/screen/CellLook;Z)V
+	public synthetic fun <init> (IILjava/lang/String;Lcom/davils/kiro/ui/terminal/screen/CellLook;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()I
+	public final fun getColumns ()I
+	public final fun getLook ()Lcom/davils/kiro/ui/terminal/screen/CellLook;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isCluster ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/ScreenText {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;FLcom/davils/kiro/ui/terminal/screen/ScreenArea;Lkotlin/ranges/IntRange;Lkotlin/ranges/IntRange;Lcom/davils/kiro/ui/terminal/screen/CellLook;FF)V
+	public synthetic fun <init> (Ljava/lang/String;FLcom/davils/kiro/ui/terminal/screen/ScreenArea;Lkotlin/ranges/IntRange;Lkotlin/ranges/IntRange;Lcom/davils/kiro/ui/terminal/screen/CellLook;FFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAcross ()F
+	public final fun getArea ()Lcom/davils/kiro/ui/terminal/screen/ScreenArea;
+	public final fun getColumns ()Lkotlin/ranges/IntRange;
+	public final fun getDown ()F
+	public final fun getLook ()Lcom/davils/kiro/ui/terminal/screen/CellLook;
+	public final fun getRows ()Lkotlin/ranges/IntRange;
+	public final fun getScale ()F
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/TerminalScreen {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/ui/terminal/screen/TerminalScreen$Companion;
+	public fun <init> (ILjava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;JJJ)V
+	public synthetic fun <init> (ILjava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;JJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBadges ()Ljava/util/List;
+	public final fun getBottom ()J
+	public final fun getColumns ()I
+	public final fun getCursors ()Ljava/util/List;
+	public final fun getFirst ()J
+	public final fun getLines ()Ljava/util/List;
+	public final fun getPictures ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getTexts ()Ljava/util/List;
+	public final fun getTop ()J
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/TerminalScreen$Companion {
+	public final fun getEmpty ()Lcom/davils/kiro/ui/terminal/screen/TerminalScreen;
+}
+
+public final class com/davils/kiro/ui/terminal/screen/UnderlineLook : java/lang/Enum {
+	public static final field Curly Lcom/davils/kiro/ui/terminal/screen/UnderlineLook;
+	public static final field Dashed Lcom/davils/kiro/ui/terminal/screen/UnderlineLook;
+	public static final field Dotted Lcom/davils/kiro/ui/terminal/screen/UnderlineLook;
+	public static final field Double Lcom/davils/kiro/ui/terminal/screen/UnderlineLook;
+	public static final field Straight Lcom/davils/kiro/ui/terminal/screen/UnderlineLook;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/terminal/screen/UnderlineLook;
+	public static fun values ()[Lcom/davils/kiro/ui/terminal/screen/UnderlineLook;
+}
+
+public final class com/davils/kiro/ui/terminal/view/TerminalBadgeColors {
+	public static final field $stable I
+	public synthetic fun <init> (JJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBookmark-0d7_KjU ()J
+	public final fun getFailure-0d7_KjU ()J
+	public final fun getOpen-0d7_KjU ()J
+	public final fun getSuccess-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/view/TerminalMarkColors {
+	public static final field $stable I
+	public synthetic fun <init> (JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackground-0d7_KjU ()J
+	public final fun getForeground-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/terminal/view/TerminalViewKt {
+	public static final field TERMINAL_WHEEL_LINES F
+	public static final fun TerminalView (Lcom/davils/kiro/ui/terminal/view/TerminalViewState;Lcom/davils/kiro/ui/terminal/input/TerminalInput;Landroidx/compose/ui/Modifier;Ljava/lang/String;FLcom/davils/kiro/ui/terminal/view/TerminalViewStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/terminal/view/TerminalViewState {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/ui/terminal/screen/TerminalScreen;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/terminal/screen/TerminalScreen;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun focus ()V
+	public final fun getAnnouncement ()Ljava/lang/String;
+	public final fun getGrid ()Lcom/davils/kiro/ui/terminal/input/TerminalGrid;
+	public final fun getMarks ()Ljava/util/List;
+	public final fun getPointer ()Landroidx/compose/ui/input/pointer/PointerIcon;
+	public final fun getScreen ()Lcom/davils/kiro/ui/terminal/screen/TerminalScreen;
+	public final fun setAnnouncement (Ljava/lang/String;)V
+	public final fun setMarks (Ljava/util/List;)V
+	public final fun setPointer (Landroidx/compose/ui/input/pointer/PointerIcon;)V
+	public final fun setScreen (Lcom/davils/kiro/ui/terminal/screen/TerminalScreen;)V
+}
+
+public final class com/davils/kiro/ui/terminal/view/TerminalViewStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/core/color/TerminalColors;Lcom/davils/kiro/ui/terminal/view/TerminalMarkColors;Lcom/davils/kiro/ui/terminal/view/TerminalMarkColors;Lcom/davils/kiro/ui/terminal/view/TerminalBadgeColors;Landroidx/compose/ui/text/TextStyle;FZFFLcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-enQ_JUA (Lcom/davils/kiro/ui/core/color/TerminalColors;Lcom/davils/kiro/ui/terminal/view/TerminalMarkColors;Lcom/davils/kiro/ui/terminal/view/TerminalMarkColors;Lcom/davils/kiro/ui/terminal/view/TerminalBadgeColors;Landroidx/compose/ui/text/TextStyle;FZFFLcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;)Lcom/davils/kiro/ui/terminal/view/TerminalViewStyle;
+	public static synthetic fun copy-enQ_JUA$default (Lcom/davils/kiro/ui/terminal/view/TerminalViewStyle;Lcom/davils/kiro/ui/core/color/TerminalColors;Lcom/davils/kiro/ui/terminal/view/TerminalMarkColors;Lcom/davils/kiro/ui/terminal/view/TerminalMarkColors;Lcom/davils/kiro/ui/terminal/view/TerminalBadgeColors;Landroidx/compose/ui/text/TextStyle;FZFFLcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;ILjava/lang/Object;)Lcom/davils/kiro/ui/terminal/view/TerminalViewStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBadges ()Lcom/davils/kiro/ui/terminal/view/TerminalBadgeColors;
+	public final fun getColors ()Lcom/davils/kiro/ui/core/color/TerminalColors;
+	public final fun getCurrentMatch ()Lcom/davils/kiro/ui/terminal/view/TerminalMarkColors;
+	public final fun getCursorWidth-D9Ej5fM ()F
+	public final fun getHasLigatures ()Z
+	public final fun getLineHeight ()F
+	public final fun getMatch ()Lcom/davils/kiro/ui/terminal/view/TerminalMarkColors;
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getScroll ()Lcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;
+	public final fun getText ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/terminal/view/TerminalViewStyles {
+	public static final field Companion Lcom/davils/kiro/ui/terminal/view/TerminalViewStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/terminal/view/TerminalViewStyle;
+}
+
+public final class com/davils/kiro/ui/terminal/view/TerminalViewStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/terminal/view/TerminalViewStyles;
+}
+
+public final class com/davils/kiro/ui/terminal/view/TerminalViewStylesKt {
+	public static final fun getTerminalViewStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun terminalViewStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/terminal/view/TerminalViewStyle;
+}
+

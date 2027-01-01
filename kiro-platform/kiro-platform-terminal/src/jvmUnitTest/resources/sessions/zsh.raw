@@ -1,0 +1,15 @@
+[1m[7m#[27m[1m[0m                                                                                [0m[27m[24m[J24bf13799490# [K[?2004hPPS1='%~ %# '[?2004l
+[1m[7m#[27m[1m[0m                                                                                [0m[27m[24m[J/work # [K[?2004hpprint -P "%F{red}rot%f"; seq 1 40 | paste - - - -[?2004l
+[31mrot[39m
+1	2	3	4
+5	6	7	8
+9	10	11	12
+13	14	15	16
+17	18	19	20
+21	22	23	24
+25	26	27	28
+29	30	31	32
+33	34	35	36
+37	38	39	40
+[1m[7m#[27m[1m[0m                                                                                [0m[27m[24m[J/work # [K[?2004heecho abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz01234 [K556789abcdefghijkM[8D[K[1B[KM[8Ceecho kurzXrz[?2004l[1BkuXrz
+[1m[7m#[27m[1m[0m                                                                                [0m[27m[24m[J/work # [K[?2004h

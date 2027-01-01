@@ -1,0 +1,24 @@
+def function_27(value):                 |337 def function_112(value):
+    # number 27 漢字                    |338     # number 112 漢字
+    return value * 27 + len('text')     |339     return value * 112 + len('text'
+def function_28(value):                 |    )
+    # number 28 漢字                    |340 def function_113(value):
+    return value * 28 + len('text')     |341     # number 113 漢字
+def function_29(value):                 |342     return value * 113 + len('text'
+    # number 29 漢字                    |    )
+    return value * 29 + len('text')     |343 def function_114(value):
+def function_30(value):                 |344     # number 114 漢字
+    return value * 30 + len('text')     |345     return value * 114 + len('text'
+            # number 30 漢字            |    )
+        def function_31(value):         |346 def function_115(value):
+            # number 31 漢字            |347     # number 115 漢字
+    return value * 31 + len('text')     |348     return value * 115 + len('text'
+def function_32(value):                 |    )
+    # number 32 漢字                    |349 def function_116(value):
+    return value * 32 + len('text')     |350     # number 116 漢字
+def function_33(value):                 |351     return value * 116 + len('text'
+    # number 33 漢字                    |    )
+    return value * 33 + len('text')     |352 def function_117(value):
+def function_34(value):                 |353      number 117 漢字
+sample.py [+]                            sample.py [+]
+1 change; before #6  1 second ago

@@ -1,0 +1,240 @@
+[?1049h[22;0;0t[?1h=[H[2J[?12l[?25h[?1000l[?1002l[?1003l[?1006l[?1005l[?2004h(B[m[?12l[?25h[?1006l[?1000l[?1002l[?1003l[1;1H[1;24r[c[>c[>q]10;?\]11;?\[1;1H[?25l[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K[30m[42m
+[0] 0:bash*                                       "9bd8c6e6025d" 21:18 01-Jan-27(B[m[?12l[?25h[1;1H[?7727h(B[m[?12l[?25h[?1006l[?1000l[?1002l[?1003l[1;1H[1;24r[?7727h(B[m[?12l[?25h[?1006l[?1000l[?1002l[?1003l[1;1H[1;24r[?7727h(B[m[?12l[?25h[?1006l[?1000l[?1002l[?1003l[1;1H[1;24r(B[m[?12l[?25h[?1006l[?1000l[?1002l[?1003l[1;1H[1;24r[1;1H[?25l[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K[30m[42m
+[0] 0:bash*                                       "9bd8c6e6025d" 21:18 01-Jan-27(B[m[?12l[?25h[1;1H[?25l[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K[?12l[?25h[H[1;23r[1;1H[2;23r[22S[1;1H[K[23d"sample.py"[1;24r[23;12H[?25l 360L, 9990B[2;1H▽  
+           [Hdef function_0(value):
+    # number 0 漢字[K
+    return value * 0 + len('text')[K
+def function_1(value):
+    # number 1 漢字
+    return value * 1 + len('text')
+def function_2(value):
+    # number 2 漢字
+    return value * 2 + len('text')
+def function_3(value):
+    # number 3 漢字
+    return value * 3 + len('text')
+def function_4(value):
+    # number 4 漢字
+    return value * 4 + len('text')
+def function_5(value):
+    # number 5 漢字
+    return value * 5 + len('text')
+def function_6(value):
+    # number 6 漢字
+    return value * 6 + len('text')
+def function_7(value):[H[?12l[?25h[?25l[30m[42m[24d[0] 0:vim*                                        "9bd8c6e6025d" 21:18 01-Jan-27(B[m[?12l[?25h[1;1H[?25l[40C│[2;41H│[3;41H│[4;41H│[5;41H│[6;41H│[7;41H│[8;41H│[9;41H│[10;41H│[11;41H│[12;41H│[13;41H[32m│[14;41H│[15;41H│[16;41H│[17;41H│[18;41H│[19;41H│[20;41H│[21;41H│[22;41H│[23;41H│(B[m[Hdef function_0(value):[18X[2;40H[1K    # number 0 漢字
+    return value * 0 + len('text')[6X
+def function_1(value):[18X[5;40H[1K    # number 1 漢字
+    return value * 1 + len('text')[6X
+def function_2(value):[18X[8;40H[1K    # number 2 漢字
+    return value * 2 + len('text')[6X
+def function_3(value):[18X[11;40H[1K    # number 3 漢字
+    return value * 3 + len('text')[6X
+def function_4(value):[18X[14;40H[1K    # number 4 漢字
+    return value * 4 + len('text')[6X
+def function_5(value):[18X[17;40H[1K    # number 5 漢字
+    return value * 5 + len('text')[6X
+def function_6(value):[18X[20;40H[1K    # number 6 漢字
+    return value * 6 + len('text')[6X
+def function_7(value):[18X
+"sample.py" 360L, 9990B[17X[1;42H[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K[30m[42m
+[0] 0:vim*                                        "9bd8c6e6025d" 21:18 01-Jan-27(B[m[?12l[?25h[1;42H[?25l│[2;41H│[3;41H│[4;41H│[5;41H│[6;41H│[7;41H│[8;41H│[9;41H│[10;41H│[11;41H│[12;41H│[13;41H[32m│[14;41H│[15;41H│[16;41H│[17;41H│[18;41H│[19;41H│[20;41H│[21;41H│[22;41H│[23;41H│(B[m[30m[42m
+[0] 0:bash*                                       "9bd8c6e6025d" 21:18 01-Jan-27(B[m[?12l[?25h[1;42H[1;23r[2;40H[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K[1d[1K[Hdef function_0(value):
+    # number 0 漢字
+    return value * 0 + len('text')
+def function_1(value):
+    # number 1 漢字
+    return value * 1 + len('text')
+def function_2(value):
+    # number 2 漢字
+    return value * 2 + len('text')
+def function_3(value):
+    # number 3 漢字
+    return value * 3 + len('text')
+def function_4(value):
+    # number 4 漢字
+    return value * 4 + len('text')
+def function_5(value):
+    # number 5 漢字
+    return value * 5 + len('text')
+def function_6(value):
+    # number 6 漢字
+    return value * 6 + len('text')
+def function_7(value):[1;24r[1;42Hroot@9bd8c6e6025d:/work# seq 1 30[2;42H[?25l[A9[K[2;42H10[K[3;42H11[K[4;42H12[K[5;42H13[K[6;42H14[K[7;42H15[K[8;42H16[K[9;42H17[K[10;42H18[K[11;42H19[K[12;42H20[K[13;42H21[K[14;42H22[K[15;42H23[K[16;42H24[K[17;42H25[K[18;42H26[K[19;42H27[K[20;42H28[K[21;42H29[K[22;42H30[K[23;42H[K[?12l[?25hroot@9bd8c6e6025d:/work# [?25l[1;41H│[2;41H│[3;41H│[4;41H│[5;41H│[6;41H│[7;41H│[8;41H│[9;41H│[10;41H│[11;41H│[12;41H[32m├───────────────────────────────────────[13;41H│[14;41H│[15;41H│[16;41H│[17;41H│[18;41H│[19;41H│[20;41H│[21;41H│[22;41H│[23;41H│(B[m[Hdef function_0(value):[18X[2;40H[1K    # number 0 漢字
+    return value * 0 + len('text')[6X
+def function_1(value):[18X[5;40H[1K    # number 1 漢字
+    return value * 1 + len('text')[6X
+def function_2(value):[18X[8;40H[1K    # number 2 漢字
+    return value * 2 + len('text')[6X
+def function_3(value):[18X[11;40H[1K    # number 3 漢字
+    return value * 3 + len('text')[6X
+def function_4(value):[18X[14;40H[1K    # number 4 漢字
+    return value * 4 + len('text')[6X
+def function_5(value):[18X[17;40H[1K    # number 5 漢字
+    return value * 5 + len('text')[6X
+def function_6(value):[18X[20;40H[1K    # number 6 漢字
+    return value * 6 + len('text')[6X
+def function_7(value):[18X[23;40H[1K[1;42H21[K[2;42H22[K[3;42H23[K[4;42H24[K[5;42H25[K[6;42H26[K[7;42H27[K[8;42H28[K[9;42H29[K[10;42H30[K[11;42Hroot@9bd8c6e6025d:/work# [K[13;42H[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K[30m[42m
+[0] 0:bash*                                       "9bd8c6e6025d" 21:18 01-Jan-27(B[m[?12l[?25h[13;42H[2Aroot@9bd8c6e6025d:/work# [K[13;42Hroot@9bd8c6e6025d:/work# echo unten[14;42Hunten[15;42Hroot@9bd8c6e6025d:/work# [?25l[1;41H[32m│[2;41H│[3;41H│[4;41H│[5;41H│[6;41H│[7;41H│[8;41H│[9;41H│[10;41H│[11;41H│[12;41H├[39m───────────────────────────────────────[13;41H[32m│[14;41H│[15;41H│[16;41H│[17;41H│[18;41H│[19;41H│[20;41H│[21;41H│[22;41H│[23;41H│(B[m[?12l[?25h[H[?25l[40C[32m│[2;41H│[3;41H│[4;41H│[5;41H│[6;41H│[7;41H│[8;41H│[9;41H│[10;41H│[11;41H│[12;41H├[39m───────────────────────────────────────[13;41H[32m│[14;41H│[15;41H│[16;41H│[17;41H│[18;41H│[19;41H│[20;41H│[21;41H│[22;41H│[23;41H│(B[m[30m[42m
+[0] 0:vim*                                        "9bd8c6e6025d" 21:18 01-Jan-27(B[m[?12l[?25h[1;1H[1;23r[2;40H[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K
+[1K[1d[1K[5Greturn value * 6 + len('text')
+def function_7(value):
+    # number 7 漢字
+    return value * 7 + len('text')
+def function_8(value):
+    # number 8 漢字
+    return value * 8 + len('text')
+def function_9(value):
+    # number 9 漢字
+    return value * 9 + len('text')
+def function_10(value):
+    # number 10 漢字
+    return value * 10 + len('text')
+def function_11(value):
+    # number 11 漢字
+    return value * 11 + len('text')
+def function_12(value):
+    # number 12 漢字
+    return value * 12 + len('text')
+def function_13(value):
+    # number 13 漢字
+    return value * 13 + len('text')[1;24r[1;5H
