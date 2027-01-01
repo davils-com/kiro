@@ -17,26 +17,27 @@
 package com.davils.kiro.ui.core.scheme
 
 import androidx.compose.runtime.Immutable
-import com.davils.kiro.ui.core.color.ColorRole
 
 /**
- * Two roles of a [ColorScheme] that are hard to tell apart.
+ * Two colors of a [ColorScheme] that are hard to tell apart.
  *
- * @property front the role in front, such as that of a text.
- * @property back the role behind it.
+ * @param C what names a color, [ColorRole][com.davils.kiro.ui.core.color.ColorRole] or
+ * [TerminalColor][com.davils.kiro.ui.core.color.TerminalColor].
+ * @property front the color in front, such as that of a text.
+ * @property back the color behind it.
  * @property contrast how strongly they stand out from each other, as
  * [contrastTo][com.davils.kiro.ui.core.color.contrastTo] measures it.
  * @property required the contrast they should have.
  * @since 1.0.0
  */
 @Immutable
-public class WeakContrast(
-    public val front: ColorRole,
-    public val back: ColorRole,
+public class WeakContrast<C : Any>(
+    public val front: C,
+    public val back: C,
     public val contrast: Float,
     public val required: Float,
 ) {
-    override fun equals(other: Any?): Boolean = other is WeakContrast && values() == other.values()
+    override fun equals(other: Any?): Boolean = other is WeakContrast<*> && values() == other.values()
 
     override fun hashCode(): Int = values().hashCode()
 

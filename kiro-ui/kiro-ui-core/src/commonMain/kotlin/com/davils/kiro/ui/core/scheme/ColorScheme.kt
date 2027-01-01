@@ -101,7 +101,16 @@ public class ColorScheme(
      * @return the pairs of roles whose contrast is too weak, or an empty list.
      * @since 1.0.0
      */
-    public fun weaknesses(): List<WeakContrast> = weaknessesOf(colors)
+    public fun weaknesses(): List<WeakContrast<ColorRole>> = weaknessesOf(colors)
+
+    /**
+     * Returns what is hard to read in a terminal with this scheme. Black and white are left out, since one of them
+     * always comes close to the background.
+     *
+     * @return the pairs of colors whose contrast is too weak, or an empty list.
+     * @since 1.0.0
+     */
+    public fun terminalWeaknesses(): List<WeakContrast<TerminalColor>> = terminalWeaknessesOf(colors)
 
     /**
      * Returns a copy of this [ColorScheme] with the given values replaced and every other value kept.

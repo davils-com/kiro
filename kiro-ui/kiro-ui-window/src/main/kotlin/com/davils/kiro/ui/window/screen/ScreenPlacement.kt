@@ -103,6 +103,12 @@ internal fun positionOver(parent: DpRect?, size: DpSize, screens: List<Screen>):
     return WindowPosition(x = shown.x, y = shown.y)
 }
 
+internal fun screenOf(bounds: DpRect?, screens: List<Screen>): Screen? {
+    val middle = bounds?.let(::middleOf)
+    val found = screens.firstOrNull { screen -> middle != null && middle in screen.bounds }
+    return found ?: screens.firstOrNull { screen -> screen.isPrimary } ?: screens.firstOrNull()
+}
+
 private fun middleOf(area: DpRect): DpOffset =
     DpOffset(x = (area.left + area.right) / 2, y = (area.top + area.bottom) / 2)
 

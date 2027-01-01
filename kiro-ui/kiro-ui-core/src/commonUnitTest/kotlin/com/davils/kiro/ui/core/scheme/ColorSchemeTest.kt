@@ -109,6 +109,7 @@ class ColorSchemeTest : FunSpec({
     context("what follows from the base colors") {
         withData(nameFn = ColorScheme::name, ts = listOf(night, day)) { scheme ->
             scheme.weaknesses().shouldBeEmpty()
+            scheme.terminalWeaknesses().shouldBeEmpty()
         }
 
         test("keeps the hue of a status on its soft surface") {
@@ -135,8 +136,22 @@ class ColorSchemeTest : FunSpec({
 
         test("is told what is hard to read") {
             val weak = night.copy(base = night.base + (BaseColor.Subtle to GRAY)).weaknesses()
-            weak.map(WeakContrast::front).distinct() shouldContain ColorRole.ContentSubtle
+            weak.map(WeakContrast<ColorRole>::front).distinct() shouldContain ColorRole.ContentSubtle
             weak.all { pair -> pair.contrast < pair.required } shouldBe true
+        }
+
+        test("is told what is hard to read in a terminal, but not that black is dark") {
+            val floor = TerminalColors.of(night.colors).background
+            val faint = mapOf(
+                TerminalColor.Foreground to GRAY,
+                TerminalColor.Red to floor,
+                TerminalColor.Black to floor,
+                TerminalColor.SelectionText to TerminalColors.of(night.colors).selection,
+            )
+            val weak = night.copy(terminal = faint).terminalWeaknesses()
+            weak.map(WeakContrast<TerminalColor>::front) shouldBe
+                listOf(TerminalColor.Foreground, TerminalColor.SelectionText, TerminalColor.Red)
+            weak.first().back shouldBe TerminalColor.Background
         }
     }
 

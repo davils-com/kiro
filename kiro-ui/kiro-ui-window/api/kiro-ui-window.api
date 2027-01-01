@@ -16,8 +16,8 @@ public final class com/davils/kiro/ui/window/ChromeWindowState {
 	public final fun isFocused ()Z
 	public final fun isMaximized ()Z
 	public final fun requestFocus ()V
-	public final fun resizeTo (Lcom/davils/kiro/ui/window/WindowLayout;Ljava/util/List;Z)V
-	public static synthetic fun resizeTo$default (Lcom/davils/kiro/ui/window/ChromeWindowState;Lcom/davils/kiro/ui/window/WindowLayout;Ljava/util/List;ZILjava/lang/Object;)V
+	public final fun resizeTo (Lcom/davils/kiro/ui/window/WindowLayout;Ljava/util/List;ZLcom/davils/kiro/ui/window/ChromeWindowState;)V
+	public static synthetic fun resizeTo$default (Lcom/davils/kiro/ui/window/ChromeWindowState;Lcom/davils/kiro/ui/window/WindowLayout;Ljava/util/List;ZLcom/davils/kiro/ui/window/ChromeWindowState;ILjava/lang/Object;)V
 	public final fun setFocused$com_davils_kiro_ui_window (Z)V
 	public final fun setRestoreBounds$com_davils_kiro_ui_window (Landroidx/compose/ui/unit/DpRect;)V
 }

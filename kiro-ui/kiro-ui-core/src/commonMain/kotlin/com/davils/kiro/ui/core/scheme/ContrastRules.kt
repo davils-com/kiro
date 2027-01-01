@@ -16,8 +16,11 @@
 
 package com.davils.kiro.ui.core.scheme
 
+import androidx.compose.ui.graphics.Color
 import com.davils.kiro.ui.core.color.ColorRole
 import com.davils.kiro.ui.core.color.Colors
+import com.davils.kiro.ui.core.color.TerminalColor
+import com.davils.kiro.ui.core.color.TerminalColors
 import com.davils.kiro.ui.core.color.contrastTo
 import com.davils.kiro.ui.core.color.roles
 
@@ -55,15 +58,38 @@ private val marks: Map<ColorRole, List<ColorRole>> = mapOf(
     ColorRole.StrokeFocus to listOf(ColorRole.SurfaceCanvas, ColorRole.SurfaceRaised),
 )
 
-internal fun weaknessesOf(colors: Colors): List<WeakContrast> =
-    weakOf(colors = colors, pairs = texts, required = TEXT_CONTRAST) +
-        weakOf(colors = colors, pairs = marks, required = MARK_CONTRAST)
+private val terminalTexts: Map<TerminalColor, List<TerminalColor>> = mapOf(
+    TerminalColor.Foreground to listOf(TerminalColor.Background),
+    TerminalColor.SelectionText to listOf(TerminalColor.Selection),
+    TerminalColor.CursorText to listOf(TerminalColor.Cursor),
+)
 
-private fun weakOf(colors: Colors, pairs: Map<ColorRole, List<ColorRole>>, required: Float): List<WeakContrast> {
+private val greys: Set<TerminalColor> = setOf(
+    TerminalColor.Black,
+    TerminalColor.White,
+    TerminalColor.BrightBlack,
+    TerminalColor.BrightWhite,
+)
+
+private val terminalMarks: Map<TerminalColor, List<TerminalColor>> =
+    (TerminalColor.ansi - greys + TerminalColor.Cursor).associateWith { _ -> listOf(TerminalColor.Background) }
+
+internal fun weaknessesOf(colors: Colors): List<WeakContrast<ColorRole>> {
     val roles = colors.roles()
+    return weakOf(colors = roles, pairs = texts, required = TEXT_CONTRAST) +
+        weakOf(colors = roles, pairs = marks, required = MARK_CONTRAST)
+}
+
+internal fun terminalWeaknessesOf(colors: Colors): List<WeakContrast<TerminalColor>> {
+    val named = TerminalColors.of(colors).named()
+    return weakOf(colors = named, pairs = terminalTexts, required = TEXT_CONTRAST) +
+        weakOf(colors = named, pairs = terminalMarks, required = MARK_CONTRAST)
+}
+
+private fun <C : Any> weakOf(colors: Map<C, Color>, pairs: Map<C, List<C>>, required: Float): List<WeakContrast<C>> {
     val measured = pairs.flatMap { [front, backs] ->
         backs.map { back ->
-            val contrast = roles.getValue(front).contrastTo(roles.getValue(back))
+            val contrast = colors.getValue(front).contrastTo(colors.getValue(back))
             WeakContrast(front = front, back = back, contrast = contrast, required = required)
         }
     }

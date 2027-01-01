@@ -33,6 +33,7 @@ import com.davils.kiro.ui.window.frame.boundsOf
 import com.davils.kiro.ui.window.screen.Screen
 import com.davils.kiro.ui.window.screen.fittedSizeOf
 import com.davils.kiro.ui.window.screen.positionOver
+import com.davils.kiro.ui.window.screen.screenOf
 
 /**
  * The state of a [ChromeWindow]: the [WindowState] of the operating system, the bounds a window returns to after
@@ -141,13 +142,22 @@ public class ChromeWindowState(public val window: WindowState = WindowState(), r
      * Gives the window the size and the placement of a remembered [layout], but not its position, such as before it
      * opens in the middle of the screen or of its parent.
      *
+     * A window larger than the screen it opens on shrinks to it: the screen of [parent], else the one of its position,
+     * else the primary one.
+     *
      * @param layout the remembered layout.
      * @param screens the screens attached now, such as the ones of [com.davils.kiro.ui.window.screen.ScreenApi.System].
-     * @param isFitted whether a window larger than the work area of the primary screen shrinks to it.
+     * @param isFitted whether a window larger than the work area of its screen shrinks to it.
+     * @param parent the state of the window it opens over, or `null` for none.
      * @since 1.0.0
      */
-    public fun resizeTo(layout: WindowLayout, screens: List<Screen>, isFitted: Boolean = true) {
-        val screen = screens.firstOrNull { found -> found.isPrimary } ?: screens.firstOrNull()
+    public fun resizeTo(
+        layout: WindowLayout,
+        screens: List<Screen>,
+        isFitted: Boolean = true,
+        parent: ChromeWindowState? = null,
+    ) {
+        val screen = screenOf(bounds = parent?.shownBounds() ?: shownBounds(), screens = screens)
         val fitted = screen?.let { found -> fittedSizeOf(size = layout.bounds.size, area = found.workArea) }
         window.size = fitted?.takeIf { isFitted } ?: layout.bounds.size
         settled = boundsOf(window)

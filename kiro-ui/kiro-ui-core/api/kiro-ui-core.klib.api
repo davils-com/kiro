@@ -219,6 +219,23 @@ abstract interface com.davils.kiro.ui.core.focus/HostKeys { // com.davils.kiro.u
     abstract fun press(com.davils.kiro.ui.core.focus/HostKey): kotlin/Boolean // com.davils.kiro.ui.core.focus/HostKeys.press|press(com.davils.kiro.ui.core.focus.HostKey){}[0]
 }
 
+final class <#A: kotlin/Any> com.davils.kiro.ui.core.scheme/WeakContrast { // com.davils.kiro.ui.core.scheme/WeakContrast|null[0]
+    constructor <init>(#A, #A, kotlin/Float, kotlin/Float) // com.davils.kiro.ui.core.scheme/WeakContrast.<init>|<init>(1:0;1:0;kotlin.Float;kotlin.Float){}[0]
+
+    final val back // com.davils.kiro.ui.core.scheme/WeakContrast.back|{}back[0]
+        final fun <get-back>(): #A // com.davils.kiro.ui.core.scheme/WeakContrast.back.<get-back>|<get-back>(){}[0]
+    final val contrast // com.davils.kiro.ui.core.scheme/WeakContrast.contrast|{}contrast[0]
+        final fun <get-contrast>(): kotlin/Float // com.davils.kiro.ui.core.scheme/WeakContrast.contrast.<get-contrast>|<get-contrast>(){}[0]
+    final val front // com.davils.kiro.ui.core.scheme/WeakContrast.front|{}front[0]
+        final fun <get-front>(): #A // com.davils.kiro.ui.core.scheme/WeakContrast.front.<get-front>|<get-front>(){}[0]
+    final val required // com.davils.kiro.ui.core.scheme/WeakContrast.required|{}required[0]
+        final fun <get-required>(): kotlin/Float // com.davils.kiro.ui.core.scheme/WeakContrast.required.<get-required>|<get-required>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.core.scheme/WeakContrast.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.core.scheme/WeakContrast.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.core.scheme/WeakContrast.toString|toString(){}[0]
+}
+
 final class <#A: kotlin/Any> com.davils.kiro.ui.core.style/StyleKey { // com.davils.kiro.ui.core.style/StyleKey|null[0]
     constructor <init>(kotlin/String, kotlin/Function1<com.davils.kiro.ui.core/Theme, #A>) // com.davils.kiro.ui.core.style/StyleKey.<init>|<init>(kotlin.String;kotlin.Function1<com.davils.kiro.ui.core.Theme,1:0>){}[0]
 
@@ -937,9 +954,10 @@ final class com.davils.kiro.ui.core.scheme/ColorScheme { // com.davils.kiro.ui.c
     final fun copy(kotlin/String = ..., kotlin/Boolean = ..., kotlin.collections/Map<com.davils.kiro.ui.core.scheme/BaseColor, androidx.compose.ui.graphics/Color> = ..., kotlin.collections/Map<com.davils.kiro.ui.core.color/ColorRole, androidx.compose.ui.graphics/Color> = ..., kotlin.collections/Map<com.davils.kiro.ui.core.color/TerminalColor, androidx.compose.ui.graphics/Color> = ...): com.davils.kiro.ui.core.scheme/ColorScheme // com.davils.kiro.ui.core.scheme/ColorScheme.copy|copy(kotlin.String;kotlin.Boolean;kotlin.collections.Map<com.davils.kiro.ui.core.scheme.BaseColor,androidx.compose.ui.graphics.Color>;kotlin.collections.Map<com.davils.kiro.ui.core.color.ColorRole,androidx.compose.ui.graphics.Color>;kotlin.collections.Map<com.davils.kiro.ui.core.color.TerminalColor,androidx.compose.ui.graphics.Color>){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.core.scheme/ColorScheme.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.core.scheme/ColorScheme.hashCode|hashCode(){}[0]
+    final fun terminalWeaknesses(): kotlin.collections/List<com.davils.kiro.ui.core.scheme/WeakContrast<com.davils.kiro.ui.core.color/TerminalColor>> // com.davils.kiro.ui.core.scheme/ColorScheme.terminalWeaknesses|terminalWeaknesses(){}[0]
     final fun theme(): com.davils.kiro.ui.core/Theme // com.davils.kiro.ui.core.scheme/ColorScheme.theme|theme(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.core.scheme/ColorScheme.toString|toString(){}[0]
-    final fun weaknesses(): kotlin.collections/List<com.davils.kiro.ui.core.scheme/WeakContrast> // com.davils.kiro.ui.core.scheme/ColorScheme.weaknesses|weaknesses(){}[0]
+    final fun weaknesses(): kotlin.collections/List<com.davils.kiro.ui.core.scheme/WeakContrast<com.davils.kiro.ui.core.color/ColorRole>> // com.davils.kiro.ui.core.scheme/ColorScheme.weaknesses|weaknesses(){}[0]
 
     final object Companion { // com.davils.kiro.ui.core.scheme/ColorScheme.Companion|null[0]
         final const val MAX_NAME_LENGTH // com.davils.kiro.ui.core.scheme/ColorScheme.Companion.MAX_NAME_LENGTH|{}MAX_NAME_LENGTH[0]
@@ -947,23 +965,6 @@ final class com.davils.kiro.ui.core.scheme/ColorScheme { // com.davils.kiro.ui.c
 
         final fun isNameValid(kotlin/String): kotlin/Boolean // com.davils.kiro.ui.core.scheme/ColorScheme.Companion.isNameValid|isNameValid(kotlin.String){}[0]
     }
-}
-
-final class com.davils.kiro.ui.core.scheme/WeakContrast { // com.davils.kiro.ui.core.scheme/WeakContrast|null[0]
-    constructor <init>(com.davils.kiro.ui.core.color/ColorRole, com.davils.kiro.ui.core.color/ColorRole, kotlin/Float, kotlin/Float) // com.davils.kiro.ui.core.scheme/WeakContrast.<init>|<init>(com.davils.kiro.ui.core.color.ColorRole;com.davils.kiro.ui.core.color.ColorRole;kotlin.Float;kotlin.Float){}[0]
-
-    final val back // com.davils.kiro.ui.core.scheme/WeakContrast.back|{}back[0]
-        final fun <get-back>(): com.davils.kiro.ui.core.color/ColorRole // com.davils.kiro.ui.core.scheme/WeakContrast.back.<get-back>|<get-back>(){}[0]
-    final val contrast // com.davils.kiro.ui.core.scheme/WeakContrast.contrast|{}contrast[0]
-        final fun <get-contrast>(): kotlin/Float // com.davils.kiro.ui.core.scheme/WeakContrast.contrast.<get-contrast>|<get-contrast>(){}[0]
-    final val front // com.davils.kiro.ui.core.scheme/WeakContrast.front|{}front[0]
-        final fun <get-front>(): com.davils.kiro.ui.core.color/ColorRole // com.davils.kiro.ui.core.scheme/WeakContrast.front.<get-front>|<get-front>(){}[0]
-    final val required // com.davils.kiro.ui.core.scheme/WeakContrast.required|{}required[0]
-        final fun <get-required>(): kotlin/Float // com.davils.kiro.ui.core.scheme/WeakContrast.required.<get-required>|<get-required>(){}[0]
-
-    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.core.scheme/WeakContrast.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.core.scheme/WeakContrast.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // com.davils.kiro.ui.core.scheme/WeakContrast.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.ui.core.shape/ContinuousCorner { // com.davils.kiro.ui.core.shape/ContinuousCorner|null[0]

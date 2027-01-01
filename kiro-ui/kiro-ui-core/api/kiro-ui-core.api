@@ -939,6 +939,7 @@ public final class com/davils/kiro/ui/core/scheme/ColorScheme {
 	public final fun getTerminal ()Ljava/util/Map;
 	public fun hashCode ()I
 	public final fun isDark ()Z
+	public final fun terminalWeaknesses ()Ljava/util/List;
 	public final fun theme ()Lcom/davils/kiro/ui/core/Theme;
 	public fun toString ()Ljava/lang/String;
 	public final fun weaknesses ()Ljava/util/List;
@@ -950,11 +951,11 @@ public final class com/davils/kiro/ui/core/scheme/ColorScheme$Companion {
 
 public final class com/davils/kiro/ui/core/scheme/WeakContrast {
 	public static final field $stable I
-	public fun <init> (Lcom/davils/kiro/ui/core/color/ColorRole;Lcom/davils/kiro/ui/core/color/ColorRole;FF)V
+	public fun <init> (Ljava/lang/Object;Ljava/lang/Object;FF)V
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getBack ()Lcom/davils/kiro/ui/core/color/ColorRole;
+	public final fun getBack ()Ljava/lang/Object;
 	public final fun getContrast ()F
-	public final fun getFront ()Lcom/davils/kiro/ui/core/color/ColorRole;
+	public final fun getFront ()Ljava/lang/Object;
 	public final fun getRequired ()F
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;

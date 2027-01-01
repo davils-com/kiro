@@ -127,6 +127,30 @@ class WindowLayoutTest : FunSpec({
         state.window.size shouldBe huge
     }
 
+    test("shrinks a remembered size to the screen the window opens on, not to the primary one") {
+        val layout = WindowLayout(
+            bounds = DpRect(origin = DpOffset.Zero, size = DpSize(width = 2_200.dp, height = 1_300.dp)),
+            placement = WindowPlacement.Floating,
+        )
+        val screens = listOf(ScreenMock.PRIMARY, ScreenMock.SECONDARY)
+        val beside = WindowPosition(x = 2_000.dp, y = 100.dp)
+        val size = DpSize(width = 400.dp, height = 300.dp)
+        val parent = ChromeWindowState(window = WindowState(position = beside, size = size))
+        val child = ChromeWindowState()
+        val placed = ChromeWindowState(window = WindowState(position = beside, size = size))
+        val gone = WindowPosition(x = 9_000.dp, y = 0.dp)
+        val lost = ChromeWindowState(window = WindowState(position = gone, size = size))
+
+        child.resizeTo(layout = layout, screens = screens, parent = parent)
+        child.window.size shouldBe layout.bounds.size
+        placed.resizeTo(layout = layout, screens = screens)
+        placed.window.size shouldBe layout.bounds.size
+        lost.resizeTo(layout = layout, screens = screens)
+        lost.window.size shouldBe ScreenMock.PRIMARY.workArea.size
+        child.resizeTo(layout = layout, screens = listOf(ScreenMock.SECONDARY))
+        child.window.size shouldBe layout.bounds.size
+    }
+
     test("is a value") {
         val layout = WindowLayout(
             bounds = DpRect(left = 0.dp, top = 0.dp, right = 10.dp, bottom = 10.dp),
