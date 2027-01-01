@@ -178,16 +178,93 @@ public final class com/davils/kiro/ui/core/color/ChartColors {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/ui/core/color/ColorContrastKt {
+	public static final fun contrastTo--OWjLjI (JJ)F
+}
+
 public final class com/davils/kiro/ui/core/color/ColorMixKt {
 	public static final fun mix-jxsXWHM (JJF)J
+}
+
+public final class com/davils/kiro/ui/core/color/ColorRole : java/lang/Enum {
+	public static final field AccentContent Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field AccentHover Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field AccentOnSolid Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field AccentPressed Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field AccentSoft Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field AccentSolid Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field Brand Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field ChartFifth Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field ChartFirst Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field ChartFourth Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field ChartSecond Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field ChartThird Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field Companion Lcom/davils/kiro/ui/core/color/ColorRole$Companion;
+	public static final field ContentDefault Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field ContentFaint Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field ContentStrong Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field ContentSubtle Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field CriticalContent Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field CriticalOnSolid Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field CriticalSoft Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field CriticalSolid Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field CriticalStroke Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field FillFaint Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field FillHover Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field FillPressed Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field FillSoft Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field InfoContent Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field InfoOnSolid Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field InfoSoft Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field InfoSolid Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field InfoStroke Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field Knob Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field Media Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field RatingFill Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field RatingOutline Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field Scrim Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field Shadow Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field StrokeDefault Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field StrokeField Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field StrokeFocus Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field StrokeHairline Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field StrokeStrong Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field SuccessContent Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field SuccessOnSolid Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field SuccessSoft Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field SuccessSolid Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field SuccessStroke Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field SurfaceCanvas Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field SurfaceOverlay Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field SurfaceRaised Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field SurfaceSunken Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field WarningContent Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field WarningOnSolid Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field WarningSoft Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field WarningSolid Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static final field WarningStroke Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getPath ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static fun values ()[Lcom/davils/kiro/ui/core/color/ColorRole;
+}
+
+public final class com/davils/kiro/ui/core/color/ColorRole$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/davils/kiro/ui/core/color/ColorRole;
+}
+
+public final class com/davils/kiro/ui/core/color/ColorRolesKt {
+	public static final fun roles (Lcom/davils/kiro/ui/core/color/Colors;)Ljava/util/Map;
+	public static final fun with (Lcom/davils/kiro/ui/core/color/Colors;Ljava/util/Map;)Lcom/davils/kiro/ui/core/color/Colors;
 }
 
 public final class com/davils/kiro/ui/core/color/Colors {
 	public static final field $stable I
 	public static final field Companion Lcom/davils/kiro/ui/core/color/Colors$Companion;
-	public synthetic fun <init> (Lcom/davils/kiro/ui/core/color/SurfaceColors;Lcom/davils/kiro/ui/core/color/ContentColors;Lcom/davils/kiro/ui/core/color/AccentColors;Lcom/davils/kiro/ui/core/color/FillColors;Lcom/davils/kiro/ui/core/color/StrokeColors;Lcom/davils/kiro/ui/core/color/StatusColors;JFJJJJLcom/davils/kiro/ui/core/color/ChartColors;Lcom/davils/kiro/ui/core/color/RatingColors;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-p1yj1Ug (Lcom/davils/kiro/ui/core/color/SurfaceColors;Lcom/davils/kiro/ui/core/color/ContentColors;Lcom/davils/kiro/ui/core/color/AccentColors;Lcom/davils/kiro/ui/core/color/FillColors;Lcom/davils/kiro/ui/core/color/StrokeColors;Lcom/davils/kiro/ui/core/color/StatusColors;JFJJJJLcom/davils/kiro/ui/core/color/ChartColors;Lcom/davils/kiro/ui/core/color/RatingColors;)Lcom/davils/kiro/ui/core/color/Colors;
-	public static synthetic fun copy-p1yj1Ug$default (Lcom/davils/kiro/ui/core/color/Colors;Lcom/davils/kiro/ui/core/color/SurfaceColors;Lcom/davils/kiro/ui/core/color/ContentColors;Lcom/davils/kiro/ui/core/color/AccentColors;Lcom/davils/kiro/ui/core/color/FillColors;Lcom/davils/kiro/ui/core/color/StrokeColors;Lcom/davils/kiro/ui/core/color/StatusColors;JFJJJJLcom/davils/kiro/ui/core/color/ChartColors;Lcom/davils/kiro/ui/core/color/RatingColors;ILjava/lang/Object;)Lcom/davils/kiro/ui/core/color/Colors;
+	public synthetic fun <init> (Lcom/davils/kiro/ui/core/color/SurfaceColors;Lcom/davils/kiro/ui/core/color/ContentColors;Lcom/davils/kiro/ui/core/color/AccentColors;Lcom/davils/kiro/ui/core/color/FillColors;Lcom/davils/kiro/ui/core/color/StrokeColors;Lcom/davils/kiro/ui/core/color/StatusColors;JFJJJJLcom/davils/kiro/ui/core/color/ChartColors;Lcom/davils/kiro/ui/core/color/RatingColors;Lcom/davils/kiro/ui/core/color/TerminalColors;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/core/color/SurfaceColors;Lcom/davils/kiro/ui/core/color/ContentColors;Lcom/davils/kiro/ui/core/color/AccentColors;Lcom/davils/kiro/ui/core/color/FillColors;Lcom/davils/kiro/ui/core/color/StrokeColors;Lcom/davils/kiro/ui/core/color/StatusColors;JFJJJJLcom/davils/kiro/ui/core/color/ChartColors;Lcom/davils/kiro/ui/core/color/RatingColors;Lcom/davils/kiro/ui/core/color/TerminalColors;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-m2AYyrQ (Lcom/davils/kiro/ui/core/color/SurfaceColors;Lcom/davils/kiro/ui/core/color/ContentColors;Lcom/davils/kiro/ui/core/color/AccentColors;Lcom/davils/kiro/ui/core/color/FillColors;Lcom/davils/kiro/ui/core/color/StrokeColors;Lcom/davils/kiro/ui/core/color/StatusColors;JFJJJJLcom/davils/kiro/ui/core/color/ChartColors;Lcom/davils/kiro/ui/core/color/RatingColors;Lcom/davils/kiro/ui/core/color/TerminalColors;)Lcom/davils/kiro/ui/core/color/Colors;
+	public static synthetic fun copy-m2AYyrQ$default (Lcom/davils/kiro/ui/core/color/Colors;Lcom/davils/kiro/ui/core/color/SurfaceColors;Lcom/davils/kiro/ui/core/color/ContentColors;Lcom/davils/kiro/ui/core/color/AccentColors;Lcom/davils/kiro/ui/core/color/FillColors;Lcom/davils/kiro/ui/core/color/StrokeColors;Lcom/davils/kiro/ui/core/color/StatusColors;JFJJJJLcom/davils/kiro/ui/core/color/ChartColors;Lcom/davils/kiro/ui/core/color/RatingColors;Lcom/davils/kiro/ui/core/color/TerminalColors;ILjava/lang/Object;)Lcom/davils/kiro/ui/core/color/Colors;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAccent ()Lcom/davils/kiro/ui/core/color/AccentColors;
 	public final fun getBrand-0d7_KjU ()J
@@ -203,6 +280,7 @@ public final class com/davils/kiro/ui/core/color/Colors {
 	public final fun getStatus ()Lcom/davils/kiro/ui/core/color/StatusColors;
 	public final fun getStroke ()Lcom/davils/kiro/ui/core/color/StrokeColors;
 	public final fun getSurface ()Lcom/davils/kiro/ui/core/color/SurfaceColors;
+	public final fun getTerminal ()Lcom/davils/kiro/ui/core/color/TerminalColors;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -245,6 +323,11 @@ public final class com/davils/kiro/ui/core/color/FillColors {
 	public final fun getSoft-0d7_KjU ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/core/color/HexColorKt {
+	public static final fun hexColor (Ljava/lang/String;)Landroidx/compose/ui/graphics/Color;
+	public static final fun toHex-8_81llA (J)Ljava/lang/String;
 }
 
 public final class com/davils/kiro/ui/core/color/Oklch {
@@ -337,6 +420,65 @@ public final class com/davils/kiro/ui/core/color/SurfaceColors {
 	public final fun getSunken-0d7_KjU ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/core/color/TerminalColor : java/lang/Enum {
+	public static final field Background Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field Black Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field Blue Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field BrightBlack Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field BrightBlue Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field BrightCyan Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field BrightGreen Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field BrightMagenta Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field BrightRed Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field BrightWhite Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field BrightYellow Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field Companion Lcom/davils/kiro/ui/core/color/TerminalColor$Companion;
+	public static final field Cursor Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field CursorText Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field Cyan Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field Foreground Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field Green Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field Magenta Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field Red Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field Selection Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field SelectionText Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field White Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static final field Yellow Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getKey ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/core/color/TerminalColor;
+	public static fun values ()[Lcom/davils/kiro/ui/core/color/TerminalColor;
+}
+
+public final class com/davils/kiro/ui/core/color/TerminalColor$Companion {
+	public final fun getAnsi ()Ljava/util/List;
+	public final fun of (Ljava/lang/String;)Lcom/davils/kiro/ui/core/color/TerminalColor;
+}
+
+public final class com/davils/kiro/ui/core/color/TerminalColors {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/ui/core/color/TerminalColors$Companion;
+	public synthetic fun <init> (JJJJJJLjava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-nl4AeYM (JJJJJJLjava/util/List;)Lcom/davils/kiro/ui/core/color/TerminalColors;
+	public static synthetic fun copy-nl4AeYM$default (Lcom/davils/kiro/ui/core/color/TerminalColors;JJJJJJLjava/util/List;ILjava/lang/Object;)Lcom/davils/kiro/ui/core/color/TerminalColors;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnsi ()Ljava/util/List;
+	public final fun getBackground-0d7_KjU ()J
+	public final fun getCursor-0d7_KjU ()J
+	public final fun getCursorText-0d7_KjU ()J
+	public final fun getForeground-0d7_KjU ()J
+	public final fun getSelection-0d7_KjU ()J
+	public final fun getSelectionText-0d7_KjU ()J
+	public fun hashCode ()I
+	public final fun named ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+	public final fun with (Ljava/util/Map;)Lcom/davils/kiro/ui/core/color/TerminalColors;
+}
+
+public final class com/davils/kiro/ui/core/color/TerminalColors$Companion {
+	public final fun of (Lcom/davils/kiro/ui/core/color/Colors;)Lcom/davils/kiro/ui/core/color/TerminalColors;
 }
 
 public final class com/davils/kiro/ui/core/content/ContentColorKt {
@@ -752,6 +894,70 @@ public final class com/davils/kiro/ui/core/motion/StaggerMotion {
 
 public final class com/davils/kiro/ui/core/motion/WindowVisibilityKt {
 	public static final fun isShown-O0kMr_c (Landroidx/compose/ui/geometry/Rect;J)Z
+}
+
+public final class com/davils/kiro/ui/core/scheme/BaseColor : java/lang/Enum {
+	public static final field Accent Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static final field Background Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static final field Border Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static final field Companion Lcom/davils/kiro/ui/core/scheme/BaseColor$Companion;
+	public static final field Critical Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static final field Info Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static final field OnAccent Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static final field Subtle Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static final field Success Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static final field Sunken Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static final field Surface Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static final field Text Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static final field Warning Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getRole ()Lcom/davils/kiro/ui/core/color/ColorRole;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/core/scheme/BaseColor;
+	public static fun values ()[Lcom/davils/kiro/ui/core/scheme/BaseColor;
+}
+
+public final class com/davils/kiro/ui/core/scheme/BaseColor$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/davils/kiro/ui/core/scheme/BaseColor;
+}
+
+public final class com/davils/kiro/ui/core/scheme/ColorScheme {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/ui/core/scheme/ColorScheme$Companion;
+	public static final field MAX_NAME_LENGTH I
+	public fun <init> (Ljava/lang/String;ZLjava/util/Map;Ljava/util/Map;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLjava/util/Map;Ljava/util/Map;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun colorOf-vNxB06k (Lcom/davils/kiro/ui/core/scheme/BaseColor;)J
+	public final fun complete ()Lcom/davils/kiro/ui/core/scheme/ColorScheme;
+	public final fun copy (Ljava/lang/String;ZLjava/util/Map;Ljava/util/Map;Ljava/util/Map;)Lcom/davils/kiro/ui/core/scheme/ColorScheme;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/core/scheme/ColorScheme;Ljava/lang/String;ZLjava/util/Map;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)Lcom/davils/kiro/ui/core/scheme/ColorScheme;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBase ()Ljava/util/Map;
+	public final fun getColors ()Lcom/davils/kiro/ui/core/color/Colors;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRoles ()Ljava/util/Map;
+	public final fun getTerminal ()Ljava/util/Map;
+	public fun hashCode ()I
+	public final fun isDark ()Z
+	public final fun theme ()Lcom/davils/kiro/ui/core/Theme;
+	public fun toString ()Ljava/lang/String;
+	public final fun weaknesses ()Ljava/util/List;
+}
+
+public final class com/davils/kiro/ui/core/scheme/ColorScheme$Companion {
+	public final fun isNameValid (Ljava/lang/String;)Z
+}
+
+public final class com/davils/kiro/ui/core/scheme/WeakContrast {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/core/color/ColorRole;Lcom/davils/kiro/ui/core/color/ColorRole;FF)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBack ()Lcom/davils/kiro/ui/core/color/ColorRole;
+	public final fun getContrast ()F
+	public final fun getFront ()Lcom/davils/kiro/ui/core/color/ColorRole;
+	public final fun getRequired ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kiro/ui/core/shape/ContinuousCorner {

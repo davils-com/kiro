@@ -21,8 +21,10 @@ import com.davils.kiro.ui.core.IconTokens
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.SystemPalette
+import com.davils.kiro.ui.core.color.ColorRole
 import com.davils.kiro.ui.core.color.Colors
 import com.davils.kiro.ui.core.color.Oklch
+import com.davils.kiro.ui.core.color.TerminalColors
 import com.davils.kiro.ui.core.elevation.ShadowLayer
 import com.davils.kiro.ui.core.elevation.ShadowStrength
 import com.davils.kiro.ui.core.elevation.Shadows
@@ -38,6 +40,9 @@ import com.davils.kiro.ui.core.motion.MotionSprings
 import com.davils.kiro.ui.core.motion.OverlayMotion
 import com.davils.kiro.ui.core.motion.PressMotion
 import com.davils.kiro.ui.core.motion.StaggerMotion
+import com.davils.kiro.ui.core.scheme.BaseColor
+import com.davils.kiro.ui.core.scheme.ColorScheme
+import com.davils.kiro.ui.core.scheme.WeakContrast
 import com.davils.kiro.ui.core.shape.Radii
 import com.davils.kiro.ui.core.shape.RadiusFactors
 import com.davils.kiro.ui.core.spacing.ControlDensity
@@ -59,6 +64,7 @@ private val defaults: Theme = Theme.light()
 private val red: StateValue<Color> = StateValue(default = Color.Red)
 
 internal fun tokenSamples(): List<TokenSample> = colorSamples() +
+    schemeSamples() +
     roleSamples() +
     accessibilitySamples() +
     elevationSamples() +
@@ -99,6 +105,7 @@ private fun colorSamples(): List<TokenSample> {
     val colors = Colors.light()
     val chart = colors.chart
     val status = colors.status
+    val terminal = TerminalColors.of(colors)
     val oklch = Oklch(lightness = 1.0, chroma = 0.0, hue = 0.0)
     return listOf(
         TokenSample(
@@ -126,10 +133,46 @@ private fun colorSamples(): List<TokenSample> {
             changed = status.info.copy(stroke = Color.Red),
         ),
         TokenSample(
+            name = "TerminalColors",
+            value = terminal,
+            copy = terminal.copy(),
+            changed = terminal.copy(cursor = Color.Red),
+        ),
+        TokenSample(
             name = "Oklch",
             value = oklch,
             copy = oklch.copy(),
             changed = oklch.copy(alpha = 0.0),
+        ),
+    )
+}
+
+private const val LARGE_TEXT: Float = 3f
+
+private const val SMALL_TEXT: Float = 4.5f
+
+private fun schemeSamples(): List<TokenSample> {
+    val scheme = ColorScheme(name = "Meadow", isDark = true, base = mapOf(BaseColor.Accent to Color.Green))
+    val weak = { required: Float ->
+        WeakContrast(
+            front = ColorRole.ContentStrong,
+            back = ColorRole.SurfaceCanvas,
+            contrast = 2f,
+            required = required,
+        )
+    }
+    return listOf(
+        TokenSample(
+            name = "ColorScheme",
+            value = scheme,
+            copy = scheme.copy(),
+            changed = scheme.copy(isDark = false),
+        ),
+        TokenSample(
+            name = "WeakContrast",
+            value = weak(LARGE_TEXT),
+            copy = weak(LARGE_TEXT),
+            changed = weak(SMALL_TEXT),
         ),
     )
 }

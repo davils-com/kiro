@@ -46,6 +46,7 @@ internal fun spanStyleOf(format: AnsiFormat, style: TerminalStyle): SpanStyle {
 
 internal fun defaultAnsiPalette(theme: Theme): AnsiPalette {
     val colors = theme.colors
+    colors.terminal?.let { named -> return AnsiPalette(colors = named.ansi, backgrounds = named.ansi) }
     val status = colors.status
     val content = colors.content
     val normal = listOf(

@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.color.TerminalColors
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -62,5 +63,13 @@ class TerminalTextTest : FunSpec({
         palette.colors.last() shouldBe theme.colors.content.strong
         shouldThrow<IllegalArgumentException> { AnsiPalette(colors = emptyList(), backgrounds = palette.backgrounds) }
         shouldThrow<IllegalArgumentException> { AnsiPalette(colors = palette.colors, backgrounds = emptyList()) }
+    }
+
+    test("takes the sixteen colors a theme names") {
+        val named = TerminalColors.of(theme.colors)
+        val colored = theme.copy(colors = theme.colors.copy(terminal = named))
+
+        TerminalStyles.Default.resolve(colored).palette shouldBe
+            AnsiPalette(colors = named.ansi, backgrounds = named.ansi)
     }
 })

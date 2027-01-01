@@ -40,6 +40,8 @@ import com.davils.kiro.ui.core.accessibility.SystemPalette
  * @property brand the color of the brand, for marks and logos.
  * @property chart the colors of the series of a chart.
  * @property rating the colors of the stars of a rating.
+ * @property terminal the colors of a terminal, or `null` for colors that match the other roles; [TerminalColors.of]
+ * returns what is shown.
  * @since 1.0.0
  */
 @Immutable
@@ -58,6 +60,7 @@ public class Colors(
     public val brand: Color,
     public val chart: ChartColors,
     public val rating: RatingColors,
+    public val terminal: TerminalColors? = null,
 ) {
     /**
      * Returns a copy of this [Colors] with the given values replaced and every other value kept.
@@ -76,6 +79,7 @@ public class Colors(
      * @param brand the new value of [brand].
      * @param chart the new value of [chart].
      * @param rating the new value of [rating].
+     * @param terminal the new value of [terminal].
      * @return the copy.
      * @since 1.0.0
      */
@@ -94,6 +98,7 @@ public class Colors(
         brand: Color = this.brand,
         chart: ChartColors = this.chart,
         rating: RatingColors = this.rating,
+        terminal: TerminalColors? = this.terminal,
     ): Colors = Colors(
         surface = surface,
         content = content,
@@ -109,6 +114,7 @@ public class Colors(
         brand = brand,
         chart = chart,
         rating = rating,
+        terminal = terminal,
     )
 
     override fun equals(other: Any?): Boolean = other is Colors && values() == other.values()
@@ -129,7 +135,8 @@ public class Colors(
         "media=$media, " +
         "brand=$brand, " +
         "chart=$chart, " +
-        "rating=$rating)"
+        "rating=$rating, " +
+        "terminal=${terminal ?: "derived"})"
 
     private fun values(): List<Any?> = listOf(
         surface,
@@ -146,6 +153,7 @@ public class Colors(
         brand,
         chart,
         rating,
+        terminal,
     )
 
     /**
