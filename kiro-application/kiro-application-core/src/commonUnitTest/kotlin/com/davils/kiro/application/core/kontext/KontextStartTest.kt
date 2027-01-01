@@ -24,7 +24,9 @@ import com.davils.kaddon.testing.testHost
 import com.davils.kiro.application.core.kontext.fixture.GATEWAY
 import com.davils.kiro.application.core.kontext.fixture.Gateway
 import com.davils.kiro.application.core.kontext.fixture.Gateways
+import com.davils.kiro.application.core.kontext.fixture.Ledger
 import com.davils.kiro.application.core.kontext.fixture.Payments
+import com.davils.kiro.application.core.kontext.fixture.eager
 import com.davils.kiro.application.core.kontext.fixture.gateways
 import com.davils.kiro.application.core.kontext.fixture.payments
 import com.davils.kiro.application.core.kontext.fixture.withScope
@@ -74,6 +76,22 @@ class KontextStartTest : FunSpec({
                 val opened = checkNotNull(host.addons.find(Kontext))
                 opened.profile shouldBe Profiles.MOCK
                 opened.await<Payments>().charge(amount = 5) shouldBe "mock:5"
+                val _ = host.stop()
+            }
+        }
+
+        test("creates an eager definition with the instance of a bound addon") {
+            withScope { scope ->
+                val host = testHost(scope) {
+                    install(Gateways)
+                    install(Kontext) {
+                        modules(eager)
+                        bind(Gateways)
+                    }
+                }
+                host.start().failureOrNull() shouldBe null
+                val opened = checkNotNull(host.addons.find(Kontext))
+                opened.get<Ledger>().name shouldBe GATEWAY
                 val _ = host.stop()
             }
         }

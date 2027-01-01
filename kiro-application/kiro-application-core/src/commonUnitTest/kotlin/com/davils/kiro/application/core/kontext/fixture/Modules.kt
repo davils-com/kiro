@@ -32,6 +32,10 @@ internal val payments: Module = module("test.payments") {
 
 internal val gateways: Module = module("test.gateways") { single { Gateway("other.example") } }
 
+internal val eager: Module = module("test.eager") {
+    singleAsync(eager = true) { Ledger(await<Gateway>().host) }
+}
+
 internal val broken: Module = module("test.broken") {
     single(eager = true, close = { _: Ledger -> error("broken") }) { Ledger("broken") }
 }

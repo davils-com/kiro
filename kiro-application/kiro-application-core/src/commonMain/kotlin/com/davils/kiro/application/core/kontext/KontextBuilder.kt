@@ -54,7 +54,7 @@ public class KontextBuilder internal constructor() : ValidatingBuilder<KontextCo
         }
 
     /**
-     * Adds [modules] to the container.
+     * Adds [modules] to the container, which loads them once the instance of every bound addon is declared.
      *
      * @param modules the modules.
      * @since 1.0.0

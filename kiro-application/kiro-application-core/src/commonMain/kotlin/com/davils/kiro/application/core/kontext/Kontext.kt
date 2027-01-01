@@ -23,10 +23,13 @@ import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kontext.core.Container
 import com.davils.kontext.core.container
 import com.davils.kontext.core.container.ContainerState
+import com.davils.kontext.core.module
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 private const val ID: String = "com.davils.kiro.kontext"
+
+private const val MODULES: String = "$ID.modules"
 
 /**
  * The container of kontext of a Kaddon host, configured by [KontextBuilder] and installed with
@@ -34,8 +37,10 @@ private const val ID: String = "com.davils.kiro.kontext"
  *
  * The container opens when the addon starts, after every addon it binds, with the tracer, the meters, the event bus,
  * the time source and the logger of the addon, on the dispatcher of the host and below the scope of the addon, so that
- * a failure in a coroutine of the container reaches the failure handler of the host. When a declaration of a bound
- * addon fails or the start is cancelled, the container is closed again before the start fails. The container closes
+ * a failure in a coroutine of the container reaches the failure handler of the host. It declares the instances of the
+ * bound addons first and loads its modules afterwards, so that an eager definition may use what an addon offers; the
+ * eager ones are created side by side before the addon counts as started. When a declaration of a bound addon or an
+ * eager definition fails or the start is cancelled, the container is closed again before the start fails. It closes
  * when the addon stops, once, whether the host stops or the addon is unloaded or reloaded; a close that leaves
  * instances open makes the stop unclean. Its health is up while the container runs and down otherwise.
  *
@@ -71,12 +76,12 @@ private suspend fun opened(
         timeSource = context.timeSource
         logger = context.logger
         coroutineContext = context.scope.coroutineContext + context.dispatcher
-        modules(settings.modules)
     }
     val log = ContainerLog(context)
     var isDeclared = false
     try {
         bound.forEach { binding -> binding.declareIn(container = opened, onFailure = log::bindingFailed) }
+        val _ = opened.load(module(MODULES) { settings.modules.forEach { found -> include(found) } })
         isDeclared = true
         log.opened(settings)
     } finally {
