@@ -25,11 +25,12 @@ import com.davils.kiro.translation.core.message.Message
  * @param id the id, a dotted name in lower case of at most
  *   [com.davils.kiro.application.addon.shortcut.Limits.MAX_ID_LENGTH] characters.
  * @param title the title the overview shows.
+ * @param isLeading whether its shortcuts come before the focused element, see [ShortcutContext.isLeading].
  * @return the context.
  * @since 1.0.0
  */
-public fun shortcutContext(id: String, title: String): ShortcutContext =
-    shortcutContext(id = id, title = Message.of(title))
+public fun shortcutContext(id: String, title: String, isLeading: Boolean = false): ShortcutContext =
+    shortcutContext(id = id, title = Message.of(title), isLeading = isLeading)
 
 /**
  * Names a context with a translated title. It is checked when an action is described with it.
@@ -37,10 +38,12 @@ public fun shortcutContext(id: String, title: String): ShortcutContext =
  * @param id the id, a dotted name in lower case of at most
  *   [com.davils.kiro.application.addon.shortcut.Limits.MAX_ID_LENGTH] characters.
  * @param title the translated title, which follows the language of the application.
+ * @param isLeading whether its shortcuts come before the focused element, see [ShortcutContext.isLeading].
  * @return the context.
  * @since 1.0.0
  */
-public fun shortcutContext(id: String, title: Message): ShortcutContext = ShortcutContext(id = id, title = title)
+public fun shortcutContext(id: String, title: Message, isLeading: Boolean = false): ShortcutContext =
+    ShortcutContext(id = id, title = title, isLeading = isLeading)
 
 /**
  * Describes an action, a top-level value such as `val Save = shortcutAction("editor.save", "Save", Editor) { … }`.

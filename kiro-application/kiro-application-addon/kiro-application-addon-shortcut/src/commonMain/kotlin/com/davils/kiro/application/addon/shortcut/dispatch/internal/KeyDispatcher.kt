@@ -39,6 +39,16 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 
+private fun reachable(match: KeyMatch, isHost: Boolean): KeyMatch {
+    val actions = when (match) {
+        is KeyMatch.Found -> listOf(match.action)
+        is KeyMatch.Begun -> match.actions
+        KeyMatch.None -> emptyList()
+    }
+    val isReachable = isHost || actions.any { action -> action.isAvailableInDialogs }
+    return match.takeIf { isReachable } ?: KeyMatch.None
+}
+
 internal class KeyDispatcher(
     val keymap: KeymapImpl,
     val claims: KeyClaims,
@@ -55,10 +65,11 @@ internal class KeyDispatcher(
         private set
 
     fun preview(event: KeyEvent, level: ShortcutLevel): Boolean {
-        if (!level.isLayerRoot) return false
+        if (!level.isLayerRoot) return leads(event, level)
         follow(event)
         if (pending?.run { this.level.layer !== level.layer } == true) cancel()
-        return isPress(event) && pressed(event = event, level = level)
+        val isTaken = isPress(event) && pressed(event = event, level = level)
+        return isTaken || leads(event, level)
     }
 
     private fun pressed(event: KeyEvent, level: ShortcutLevel): Boolean {
@@ -148,26 +159,27 @@ internal class KeyDispatcher(
         return isAvailable && start(action = action, level = level.host, event = event)
     }
 
-    private fun matchAt(level: ShortcutLevel, strokes: List<Stroke>): LevelMatch? {
+    private fun leads(event: KeyEvent, level: ShortcutLevel): Boolean {
+        val isLeading = level.context?.isLeading == true && pending == null && isPress(event)
+        val stroke = strokeOf(event).takeIf { isLeading } ?: return false
+        val strokes = listOf(stroke)
+        val found = ownAt(level = level, strokes = strokes).takeUnless { isClaimed(strokes) }
+        return apply(found = found, strokes = strokes, event = event, level = level)
+    }
+
+    private fun matchAt(level: ShortcutLevel, strokes: List<Stroke>): LevelMatch? =
+        ownAt(level = level, strokes = strokes) ?: globalAt(level, strokes)
+
+    private fun ownAt(level: ShortcutLevel, strokes: List<Stroke>): LevelMatch? {
         val own = level.context?.let { context -> keymap.resolved.matchOf(context = context.id, strokes = strokes) }
         val found = own.takeUnless { match -> match is KeyMatch.None }
-        return found?.let { match -> LevelMatch(level = level, match = match) } ?: globalAt(level, strokes)
+        return found?.let { match -> LevelMatch(level = level, match = match) }
     }
 
     private fun globalAt(level: ShortcutLevel, strokes: List<Stroke>): LevelMatch? {
         if (!level.isLayerRoot) return null
         val global = reachable(keymap.resolved.matchOf(context = null, strokes = strokes), isHost = level.isHost)
         return LevelMatch(level = level.host, match = global).takeUnless { global is KeyMatch.None }
-    }
-
-    private fun reachable(match: KeyMatch, isHost: Boolean): KeyMatch {
-        val actions = when (match) {
-            is KeyMatch.Found -> listOf(match.action)
-            is KeyMatch.Begun -> match.actions
-            KeyMatch.None -> emptyList()
-        }
-        val isReachable = isHost || actions.any { action -> action.isAvailableInDialogs }
-        return match.takeIf { isReachable } ?: KeyMatch.None
     }
 
     private fun apply(found: LevelMatch?, strokes: List<Stroke>, event: KeyEvent, level: ShortcutLevel): Boolean {

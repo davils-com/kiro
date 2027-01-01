@@ -31,7 +31,7 @@ internal class KeymapInputs(
             val seen = mutableMapOf<String, MutableList<ShortcutAction>>()
             return all.filter { action ->
                 val same = seen.getOrPut(action.id) { mutableListOf() }
-                val isNew = same.none { known -> known === action }
+                val isNew = same.none { known -> known.isDescribedLike(action) }
                 if (isNew) same += action
                 isNew
             }

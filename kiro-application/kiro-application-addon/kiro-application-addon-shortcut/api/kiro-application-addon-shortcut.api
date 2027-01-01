@@ -139,8 +139,10 @@ public final class com/davils/kiro/application/addon/shortcut/action/ShortcutAct
 	public static final fun shortcutAction (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
 	public static synthetic fun shortcutAction$default (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
 	public static synthetic fun shortcutAction$default (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
-	public static final fun shortcutContext (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;
-	public static final fun shortcutContext (Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;
+	public static final fun shortcutContext (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Z)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;
+	public static final fun shortcutContext (Ljava/lang/String;Ljava/lang/String;Z)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;
+	public static synthetic fun shortcutContext$default (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;ZILjava/lang/Object;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;
+	public static synthetic fun shortcutContext$default (Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;
 }
 
 public final class com/davils/kiro/application/addon/shortcut/action/ShortcutContext {
@@ -149,6 +151,7 @@ public final class com/davils/kiro/application/addon/shortcut/action/ShortcutCon
 	public final fun getId ()Ljava/lang/String;
 	public final fun getTitle ()Lcom/davils/kiro/translation/core/message/Message;
 	public fun hashCode ()I
+	public final fun isLeading ()Z
 	public fun toString ()Ljava/lang/String;
 }
 

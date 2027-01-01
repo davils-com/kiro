@@ -27,6 +27,8 @@ internal val Editor: ShortcutContext = shortcutContext("editor", title = "Editor
 
 internal val Listing: ShortcutContext = shortcutContext("listing", title = "List")
 
+internal val Console: ShortcutContext = shortcutContext("console", title = "Console", isLeading = true)
+
 internal fun keys(text: String): KeySequence = checkNotNull(KeySequence.parse(text)) { "No binding: $text" }
 
 internal fun actionOf(

@@ -26,9 +26,16 @@ import com.davils.kiro.translation.core.message.Message
  *
  * @property id the id, a dotted name in lower case.
  * @property title the title the overview shows, which follows the language of the application.
+ * @property isLeading whether the shortcuts of the context come before the focused element. It is for an element that
+ *   uses every key itself, such as a terminal. A text field inside would lose the keys of these shortcuts, so it
+ *   belongs beside the scope.
  * @since 1.0.0
  */
-public class ShortcutContext internal constructor(public val id: String, public val title: Message) {
+public class ShortcutContext internal constructor(
+    public val id: String,
+    public val title: Message,
+    public val isLeading: Boolean,
+) {
     /**
      * Compares the ids.
      *

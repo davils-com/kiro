@@ -36,6 +36,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 
+private const val MENU_OPEN: String = "menu.open"
+
 private const val SAVE_KEYS: String = "Primary+S"
 
 private const val STOP_KEYS: String = "F12"
@@ -169,7 +171,7 @@ class KeymapTest : FunSpec({
     context("registered actions") {
         test("are there while one of their registrations is open") {
             val map = shown()
-            val menu = actionOf("menu.open", OPEN_KEYS)
+            val menu = actionOf(MENU_OPEN, OPEN_KEYS)
             val first = map.register(listOf(menu))
             val second = map.register(listOf(menu))
             map.findings.value.shouldBeEmpty()
@@ -179,6 +181,32 @@ class KeymapTest : FunSpec({
             map.bindingsOf(menu) shouldBe listOf(keys(OPEN_KEYS))
             second.close()
             map.bindingsOf(menu).shouldBeEmpty()
+        }
+
+        test("described alike twice are one action, such as while a menu is described again") {
+            val map = shown()
+            val first = map.register(listOf(actionOf(MENU_OPEN, OPEN_KEYS)))
+            val second = map.register(listOf(actionOf(MENU_OPEN, OPEN_KEYS)))
+            map.findings.value.shouldBeEmpty()
+            first.close()
+            map.bindingsOf(actionOf(MENU_OPEN)) shouldBe listOf(keys(OPEN_KEYS))
+            second.close()
+            map.bindingsOf(actionOf(MENU_OPEN)).shouldBeEmpty()
+        }
+
+        test("described differently under one id are found") {
+            val map = shown()
+            val own = map.register(listOf(actionOf(MENU_OPEN, OPEN_KEYS)))
+            listOf(
+                actionOf(MENU_OPEN, FREE),
+                actionOf(MENU_OPEN, OPEN_KEYS) { isRepeatable = true },
+            ).forEach { other ->
+                val registration = map.register(listOf(other))
+                map.kinds shouldBe listOf(FindingKind.DuplicateAction)
+                registration.close()
+                map.findings.value.shouldBeEmpty()
+            }
+            own.close()
         }
 
         test("that collide start nothing and are found") {

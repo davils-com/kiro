@@ -40,5 +40,11 @@ internal class ActionTraits(
         if (!areRolesValid) fail("must require roles without whitespace", ViolationCodes.INVALID_ROLE)
     }
 
+    override fun equals(other: Any?): Boolean = other is ActionTraits && values() == other.values()
+
+    override fun hashCode(): Int = values().hashCode()
+
     override fun toString(): String = "ActionTraits(roles=${roles.size})"
+
+    private fun values(): List<Any> = listOf(roles, isPreemptive, isRepeatable, isProtected, isAvailableInDialogs)
 }

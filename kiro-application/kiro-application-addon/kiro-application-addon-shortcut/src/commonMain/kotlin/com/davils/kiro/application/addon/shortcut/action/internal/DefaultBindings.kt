@@ -43,5 +43,11 @@ internal class DefaultBindings(
         problems.distinct().forEach { problem -> fail(problem.reason, ViolationCodes.INVALID_BINDING) }
     }
 
+    override fun equals(other: Any?): Boolean = other is DefaultBindings && values() == other.values()
+
+    override fun hashCode(): Int = values().hashCode()
+
     override fun toString(): String = "DefaultBindings(common=${common.size})"
+
+    private fun values(): List<List<KeySequence>?> = listOf(common, apple, browser)
 }

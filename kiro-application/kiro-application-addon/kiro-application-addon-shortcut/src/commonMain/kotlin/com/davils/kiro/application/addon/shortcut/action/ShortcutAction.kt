@@ -131,6 +131,10 @@ public class ShortcutAction internal constructor(
      */
     override fun toString(): String = "ShortcutAction($id)"
 
+    internal fun isDescribedLike(other: ShortcutAction): Boolean = description() == other.description()
+
+    private fun description(): List<Any?> = listOf(id, title, context, defaults, traits)
+
     private fun ValidationScope.validateContext() {
         val found = context ?: return
         if (!Names.ID.matches(found.id)) fail(::context, "must have a dotted name as its id", ViolationCodes.INVALID_ID)
