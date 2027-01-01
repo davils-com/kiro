@@ -45,6 +45,14 @@ public interface ConfigItems<T> {
     public val all: StateFlow<List<ConfigItem<T>>>
 
     /**
+     * The names of the items whose text cannot be read. None of them is free for a new item, since [put] never
+     * overwrites such a text.
+     *
+     * @since 1.0.0
+     */
+    public val refused: Set<String>
+
+    /**
      * Writes an item of the user, a new one or a new value of one. An item of the administrator with the same name
      * stays above it.
      *

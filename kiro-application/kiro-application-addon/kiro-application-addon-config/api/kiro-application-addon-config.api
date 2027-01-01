@@ -191,6 +191,7 @@ public final class com/davils/kiro/application/addon/config/items/ConfigItemOrig
 public abstract interface class com/davils/kiro/application/addon/config/items/ConfigItems {
 	public abstract fun getAll ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getDirectory ()Ljava/lang/String;
+	public abstract fun getRefused ()Ljava/util/Set;
 	public abstract fun put (Ljava/lang/String;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun remove (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }

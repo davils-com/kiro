@@ -34,7 +34,7 @@ private const val ID: String = "com.davils.kiro.config"
  * - **Layers.** A value comes from the defaults, then the defaults an administrator shares with every user, the text of
  *   the user, the environment and last the policy an administrator enforces, which nothing changes. In each of the
  *   texts the active profiles lie above the main one.
- * - **Places.** A configuration of one text lies at the root of `config://`, such as `appearance.yaml`; one that
+ * - **Places.** A configuration of one text lies at the root of `config://`, such as `language.yaml`; one that
  *   may have several, because it has profiles, lies in a directory of its own, such as `server/server.yaml` and
  *   `server/server.production.yaml`. When that changes, the text of the user moves along; when both are there, the
  *   application does not start.

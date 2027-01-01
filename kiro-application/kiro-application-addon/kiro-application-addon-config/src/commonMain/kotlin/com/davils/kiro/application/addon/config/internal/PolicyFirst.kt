@@ -42,13 +42,8 @@ internal class PolicyFirst(private val storage: LastGoodStorage, private val log
     }
 
     suspend fun renew(config: Config<*>) {
-        val id = config.definition.id
-        val texts = names.value[id] ?: return
-        applying.withLock {
-            storage.release(texts.ofUser)
-            apply(config, texts)
-            attempts.update { current -> current + (id to storage.fingerprintOf(texts.all)) }
-        }
+        val texts = names.value[config.definition.id] ?: return
+        applying.withLock { apply(config, texts) }
     }
 
     fun isHolding(id: String): Boolean = names.value[id]?.let { texts -> storage.isHolding(texts.ofUser) } == true
@@ -60,8 +55,9 @@ internal class PolicyFirst(private val storage: LastGoodStorage, private val log
 
     suspend fun follow(events: EventBus, configOf: (String) -> Config<*>?) {
         events[ConfigEvent.TOPIC].events().collect { envelope ->
-            val failed = envelope.payload as? ConfigEvent.ReloadFailed
-            val config = failed?.let { event -> configOf(event.definition) }
+            val event = envelope.payload
+            val isRead = event is ConfigEvent.ReloadFailed || event is ConfigEvent.Reloaded
+            val config = event.definition.takeIf { isRead }?.let(configOf)
             if (config != null) applying.withLock { retry(config) }
         }
     }
@@ -69,17 +65,26 @@ internal class PolicyFirst(private val storage: LastGoodStorage, private val log
     private suspend fun retry(config: Config<*>) {
         val id = config.definition.id
         val texts = names.value[id] ?: return
-        val fingerprint = storage.fingerprintOf(texts.all)
-        val isTried = attempts.value[id] == fingerprint
-        attempts.update { current -> current + (id to fingerprint) }
+        val isTried = attempts.value[id] == storage.fingerprintOf(texts.all)
         if (!isTried) apply(config, texts)
     }
 
     private suspend fun apply(config: Config<*>, texts: TextNames) {
+        var isSettled = false
+        while (!isSettled) isSettled = settle(config, texts)
+        attempts.update { current -> current + (config.definition.id to storage.fingerprintOf(texts.all)) }
+    }
+
+    private suspend fun settle(config: Config<*>, texts: TextNames): Boolean {
+        storage.release(texts.ofUser)
         val _ = config.reload()
-        if (!config.isDegraded || !storage.hold(texts.ofUser)) return
+        val tried = storage.fingerprintOf(texts.all)
+        if (!config.isDegraded || !storage.hold(texts.ofUser)) return true
         val _ = config.reload()
-        if (config.isDegraded) return storage.release(texts.ofUser)
-        log.held(config.definition.id)
+        val isHeld = !config.isDegraded
+        if (!isHeld) storage.release(texts.ofUser)
+        val isSettled = storage.fingerprintOf(texts.all) == tried
+        if (isSettled && isHeld) log.held(config.definition.id)
+        return isSettled
     }
 }

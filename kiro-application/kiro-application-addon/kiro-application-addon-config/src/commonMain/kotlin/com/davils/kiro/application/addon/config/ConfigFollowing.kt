@@ -17,7 +17,6 @@
 package com.davils.kiro.application.addon.config
 
 import com.davils.konfig.store.Config
-import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.time.Duration
@@ -37,7 +36,6 @@ private val ORIGIN_INTERVAL: Duration = 2.seconds
  * @param take called with the settings that count now.
  * @since 1.0.0
  */
-@DavilsInternal
 public suspend fun <T : Any> Config<T>.follow(take: (T) -> Unit) {
     take(value.value)
     value.collectLatest { settings ->

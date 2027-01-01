@@ -45,6 +45,8 @@ abstract interface <#A: kotlin/Any?> com.davils.kiro.application.addon.config.it
         abstract fun <get-all>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kiro.application.addon.config.items/ConfigItem<#A>>> // com.davils.kiro.application.addon.config.items/ConfigItems.all.<get-all>|<get-all>(){}[0]
     abstract val directory // com.davils.kiro.application.addon.config.items/ConfigItems.directory|{}directory[0]
         abstract fun <get-directory>(): kotlin/String // com.davils.kiro.application.addon.config.items/ConfigItems.directory.<get-directory>|<get-directory>(){}[0]
+    abstract val refused // com.davils.kiro.application.addon.config.items/ConfigItems.refused|{}refused[0]
+        abstract fun <get-refused>(): kotlin.collections/Set<kotlin/String> // com.davils.kiro.application.addon.config.items/ConfigItems.refused.<get-refused>|<get-refused>(){}[0]
 
     abstract suspend fun put(kotlin/String, #A): com.davils.konfig.store/ConfigResult // com.davils.kiro.application.addon.config.items/ConfigItems.put|put(kotlin.String;1:0){}[0]
     abstract suspend fun remove(kotlin/String): com.davils.konfig.store/ConfigResult // com.davils.kiro.application.addon.config.items/ConfigItems.remove|remove(kotlin.String){}[0]

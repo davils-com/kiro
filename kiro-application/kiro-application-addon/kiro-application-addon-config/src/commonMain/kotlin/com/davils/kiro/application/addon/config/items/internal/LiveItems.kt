@@ -49,6 +49,9 @@ internal class LiveItems<T>(
 
     override val all: StateFlow<List<ConfigItem<T>>> = current.asStateFlow()
 
+    override val refused: Set<String>
+        get() = kept.values.flatMapTo(mutableSetOf()) { items -> items.collection.refused.value.keys }
+
     val faults: List<ConfigFault>
         get() {
             val all = kept.values.flatMap { items -> items.faults }
