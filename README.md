@@ -62,6 +62,15 @@ ThemeProvider(theme = theme) {
 
 A single component takes a `style` parameter on top, and its parts, such as icons, are slots.
 
+A `ColorScheme` is a theme from a few colors: it names any of twelve base colors, and every other role follows from them
+with enough contrast. Single roles and the sixteen colors of a terminal can be named as well, and `weaknesses()` lists
+the pairs that are hard to read. A scheme that names nothing is the light or the dark theme of Kiro.
+
+```kotlin
+val meadow = ColorScheme(name = "Night meadow", isDark = true, base = mapOf(BaseColor.Accent to Color(0xFF8FD6A8)))
+val theme = meadow.theme()
+```
+
 ## Installation
 
 Kiro is published to the Davils repository, not to Maven Central:
@@ -483,6 +492,8 @@ suspend fun main() {
   as `bind(Billing) { ledger -> declare(Invoices(ledger)) }` declares what the container should offer instead.
   `bind<Ledger>(AddonId("com.acme.billing"))` binds an addon whose value is not shared, such as one loaded from an
   archive, and fails the start when its instance is of another class.
+- The bound instances are declared before the modules load. A definition with `eager = true` may therefore use them, and
+  the eager ones are created side by side while Kontext starts.
 - The container closes once when Kontext stops: when the host stops or when Kontext is unloaded or reloaded. While it
   binds an addon, unloading that addon is refused, or with `UnloadPolicy.Cascade` unloads Kontext first. A start that
   fails closes the container again. Its health is up while the container runs.
@@ -530,6 +541,9 @@ class ArchitectureTest : FunSpec({
     }
 })
 ```
+
+With `writers` it also names every class that writes a file by itself, except for those listed there, so that no setting
+goes past Konfig.
 
 ## Navigation
 
@@ -694,7 +708,12 @@ suspend fun main() {
 
 - **The theme follows the appearance**, light, dark or as the system, and every state it reads. `router.appearance`
   changes it, and reduced motion, the scale of the texts and that of the whole interface apply to every theme. Without
-  `theme { }` it is that of Kiro.
+  `theme { }` it is that of Kiro, or the one the person chose.
+- **A person brings themes of their own.** `router.themes` lists those of Kiro, of the application and its addons, which
+  `extend(Themes, entry)` adds, of the user and of the administrator, and keeps those of the user. `lightTheme` and
+  `darkTheme` of the appearance name one for each of the two. An application with a `theme { }` of its own starts from
+  `appearanceTheme(appearance)` to follow the choice. A theme that is gone leaves that of Kiro in place until it is back,
+  and a high contrast always wins.
 - **Every window** is a `ChromeWindow`. With `windows()` of `Config`, or a `SnapshotStore` of its own, an application
   opens them again where they were, on a screen that is still there. Their places are saved when the application stops.
   A window without a place opens in the middle of the screen. Closing a tab of the
@@ -841,6 +860,24 @@ server?.value?.collect { value -> connect(value.host, value.port) }
   health say so. When the application starts it refuses to run with one, unless the configuration declares
   `onInvalid = OnInvalidText.Defaults`, as the appearance does. A changed policy applies even while the text of the user
   is not valid: the last valid values of the user stay in force below it.
+- **A text of a newer version** of the application is read as far as this one knows it and never written to, or refuses
+  the start, as `onNewer` says. `formerly("studio")` takes over the text of a configuration that had another id before.
+- **Many texts of one definition**, such as the themes or the hosts of a user, are `items(definition, directory)`: each
+  has a file of its own in that folder, `configs.items(definition)` follows the folder, and the folder of the
+  administrator counts before that of the user. `textOf` and `valueOf` of a definition write and read a text somebody
+  passes on, with its migrations.
+- **`faults` of `Configs`** lists the configurations that run without all of their texts, because one is not valid or
+  comes from a newer version, so that the application can tell its user.
+- **No text a release wrote is lost to the next one.** `ConfigurationContract` of `kiro-application-testing` keeps the
+  schema of every version in the repository, with samples of real texts, and fails when a model changes without a new
+  version, a migration in both directions and a sample. `definitionsBelow` finds every definition of a module:
+
+  ```kotlin
+  test("every text of an earlier version is still read") {
+      ConfigurationContract(definitionsBelow(root = "com.acme.console", anchor = Server::class)).verify()
+  }
+  ```
+
 - **What an application logs unless somebody says otherwise** goes into `logging(defaults = …)`: a text changes those
   settings one by one, while a sink the code declares cannot be changed by any text. With
   `onInvalid = OnInvalidText.Defaults` a broken `logging.yaml` leaves them in force.
@@ -853,7 +890,7 @@ server?.value?.collect { value -> connect(value.host, value.port) }
 |---|---|---|
 | `logging()` | `logging.yaml`, or `logging/logging.yaml` with profiles: levels, loggers, console, files, rotation, masking, sampling | `Logging` |
 | `language()` | `language.yaml`: `language`, `region` | `Translation` |
-| `appearance()` | `appearance.yaml`: `mode`, `textScale`, `interfaceScale`, `contrast`, `motion` | `Navigation` |
+| `appearance()` | `appearance.yaml`: `mode`, `textScale`, `interfaceScale`, `contrast`, `motion`, `lightTheme`, `darkTheme`, `ownThemes`, and a file for each theme below `themes/`: `name`, `mode`, `colors`, `roles`, `terminal` | `Navigation` |
 | `windows()` | `state://windows.snapshot`, written by the application | `Navigation` |
 | `crashReports { }` | `state://crashes/`, without the messages of failures | - |
 
@@ -1284,6 +1321,9 @@ install(Desktop) {
   hidden behind it and take its place in one step once they are ready. An addon with a `step` is named; every addon counts for the progress. When the start fails, it says so
   and stays until the user closes it. It shows a `CenteredSplash` unless `content { }` says otherwise.
   `isAlwaysOnTop = true` keeps it above the windows of every application.
+  Settings the user kept are often read while it is on the screen already. With `look = StartLook.Settled()` it waits
+  for the kept appearance, two seconds at most, and then keeps the theme it opened with; `scaling =
+  SplashScaling.Fixed` lets it keep its size whatever scale the user chose. By default it follows both.
 - **The tray** shows while the application runs, also without a window when the window kind has
   `onLastClosed = LastWindowPolicy.KeepRunning`. Other addons add entries through `TrayEntries`, and
   `group` puts entries that belong together into a submenu once there are enough of them. On a desktop without a tray

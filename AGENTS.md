@@ -298,6 +298,9 @@ such as `install(Navigation) { … }` and `install(Process)`. There is no other 
   theme is set once, in `ui { }`. `Desktop` reaches the navigation through `StartScreens` and `ApplicationParts` only.
 - **The splash screen shows the real start.** Its steps are the states of the addons, never a simulation; a step of an
   addon that is not installed is refused, and the reason of a failed start is shown only when the application asks.
+- **How calm the splash screen is belongs to the application.** `StartLook.Settled` waits for `AppearanceState.settled`
+  and for what the system prefers before the first picture, and freezes both; `SplashScaling.Fixed` takes the density of
+  the screen without the scale of the user. The wait has a limit, so that a storage that hangs never holds back a start.
 - **The rules of the addon system are those of Kaddon** and of its AGENTS.md: order from `requires` only, a setup that
   only declares, foreign code that runs contained, instances checked against their class instead of cast, and
   nothing that leaks. Kiro builds no host, lookup, pipeline or lifecycle of its own; an addon of Kiro takes what it
@@ -343,11 +346,21 @@ such as `install(Navigation) { … }` and `install(Process)`. There is no other 
   was not checked, and withholds one that no longer holds instead of reporting it as gone. `PolicyFirst` applies a
   changed policy while a text of the user is not valid. What has to read the configurations again, such as once a vault
   opened, calls `Configs.reloadAll()`, never `reload()` of one, which reads the text that is held back as it was.
+- **A definition with many texts is `items`, never a list in one text**, such as `themes/`. Its name is the name of the
+  file; the policy counts before the user, and the user before the machine. A text that is not valid is left out and told
+  in `faults` as `themes/name`.
 - **What a text may change is a default, never code.** `logging(defaults)` and `appearance(defaults)` lie below every
   text. Konfig trusts a reference to a secret in a text only, so a key never belongs into defaults.
 - **Nothing fails silently.** A text that is not valid refuses the start, or with `OnInvalidText.Defaults` leaves the
-  defaults; while the application runs the last good value stays. Either way the log and the health say so, and the text
-  is never written over.
+  defaults; while the application runs the last good value stays. Either way the log and the health say so, `faults` of
+  `Configs` lets the application tell its user, and the text is never written over.
+- **A text of a newer version is read and never written to**, unless `onNewer` says otherwise. A definition that is
+  renamed or moves names its former ids with `formerly`, and `Config` takes the text over once.
+- **No version changes once it is on `develop`.** `configurations/` of `kiro-application-testing` holds `versions.lock`,
+  the schema of every version and samples of texts as an application wrote them, for every configuration of Kiro.
+  `KiroConfigurationsTest` checks them with `ConfigurationContract`, which applications use as well. A model that
+  changes raises its `version`, gets a `migrate` in both directions and a sample; then the test runs once with
+  `KIRO_FREEZE_CONFIGURATIONS=true`. Never change what is frozen. A new configuration of an addon joins that test.
 - **No record, event or `toString` shows a value**, and a definition with secrets refuses them in plain text. The one
   exception is a binding of `Shortcuts` that was read and checked, because a conflict cannot be found without its keys.
 
@@ -906,14 +919,14 @@ Both are binding for every application of Davils on Kiro.
 | `data.dto` | `DataTransferObject` | nothing else |
 | `data.source` | an interface that is a `DataSource` | `data.dto` |
 | `data.service` | `Service`, with its helpers | `data.source`, `data.dto`, `infrastructure` |
-| `data.mock` | `Mock`, used by tests only | `data.source`, `data.dto` |
+| `data.mock` | `Mock`, used by tests and by `app.module` | `data.source`, `data.dto` |
 | `data.mapper` | `Mapper`, `ToDomainMapper` or `ToDtoMapper` | `data.dto`, `domain.model` |
 | `data.repository` | `Repository<S>`, with the interface of its source | `data.source`, `data.mapper`, `data.dto`, `domain.model` |
 | `domain.model` | `DomainModel` | nothing else |
 | `domain.usecase` | `UseCase` or `WatchUseCase`, one per action | `data.repository`, `domain.model` |
 | `infrastructure` | code without a topic of its own | nothing else |
 | `presentation` | pages, `Controller` and `ControllerState` | `domain`, `infrastructure` |
-| `app` | the wiring, the only place that names a service | everything but `data.mock` |
+| `app` | the wiring, the only place that names a service | everything but `data.mock`, which only `app.module` knows |
 
 - **The types stay small.** They hold no logic beyond the mapping of lists, know no format and no library, and gain a
   function only when every application needs it.
@@ -929,8 +942,10 @@ Both are binding for every application of Davils on Kiro.
 - **Routes and destinations are top-level values.** A `Route` is a class with `equals`, `hashCode` and a `toString`
   without its values, or an object. A `Destination` is a top-level value made with `destination`, with a unique id,
   an explicit path and its `presentation`, and it carries its `content { }`; window kinds and menu keys are
-  top-level values as well. Other addons contribute through the extension points `Destinations`, `WindowKinds` and
-  `MenuEntries` while they run.
+  top-level values as well. Other addons contribute through the extension points `Destinations`, `WindowKinds`,
+  `MenuEntries` and `Themes` while they run.
+- **A theme of a person is a `ColorScheme`**, which names colors and nothing else. `ThemeLists` alone decides which of
+  them count and for which of the two appearances, and a high contrast of the system always wins over one.
 - **A controller is a `Controller`**, as the section Controllers says. `Destination`, `WindowKind` and the splash screen
   are bounded to it. Never widen the bound to `Any`, and never pass a router, a context or a value as a controller. A
   factory runs contained, before the stack changes or the first page of the window is created.
@@ -977,7 +992,10 @@ Both are binding for every application of Davils on Kiro.
   of a `windowKind`. By default a window of another kind than the main one, the first of `windows(...)`, opens in the
   middle of the window that had the focus, and `WindowRouterImpl` refuses its geometry, so that nothing records or
   restores it. `ChildPlaces` puts it there each time it opens. `WindowPlaces` holds the kept places by the id of the
-  kind, beyond the life of a window. `WindowRescue` and `isFitted` decide what becomes of a kept place on other screens;
+  kind, beyond the life of a window. `WindowMemory.Size` keeps the size and whether the window fills the screen, never the
+  place: `WindowOrigin` still decides that. A `store { }` of the kind is a `WindowStore` of the application for one
+  window, chosen by its controller; `GeometryKeeper` asks it before the window opens and saves after half a second of
+  rest and when the window closes, and never what the window merely opened with. `WindowRescue` and `isFitted` decide what becomes of a kept place on other screens;
   only the desktop renderer knows the screens, so the check happens there, each time a window opens.
 - **Windows close together before the first one is gone.** `WindowClosing` of a kind names the windows that go with one;
   `Farewell` asks all of them and closes none when one refuses. Never close the others after a window has closed: the
@@ -1002,9 +1020,10 @@ Both are binding for every application of Davils on Kiro.
   read while measuring, so nothing recomposes: the panel keeps its full size and is cut off at its edge. One that takes
   the place of another one or goes elsewhere changes at once, since a view is drawn only in one place. Never add a
   transition to the content for the same change.
-- **A saved workspace never keeps a window from opening.** `WorkspaceStore` keeps the text of a versioned format, written
-  shortly after a change and before the window closes. A text that cannot be read goes to `refused`, and the window opens
-  with the default layout. A view whose destination nobody declares yet keeps its place as `Missing` and is filled as
+- **A saved workspace never keeps a window from opening.** `WorkspaceStore` keeps a `WorkspaceRecord`, shortly after a
+  change and before the window closes, which `workspaceConfiguration` describes for Konfig. The record is flat, so that
+  no depth of splits reaches the limit of a text. One that says nonsense goes to `refused`, and the window opens with the
+  default layout. `WorkspaceRecord.parse` still reads the text `kiro-workspace 1` of before. A view whose destination nobody declares yet keeps its place as `Missing` and is filled as
   soon as an addon brings it, and an addon that leaves turns its views into `Missing` and releases its classes.
 - **A failure belongs to one view.** `Workspace.culpritOf` names the view that was composed, measured or drawn when the
   content of a window failed, `fail` closes only that one, and `WindowRecovery.Rebuild` brings the window back. Each view

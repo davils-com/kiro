@@ -9,6 +9,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Themes a person makes.** `ColorScheme` in `kiro-ui-core` is a theme from twelve base colors: every role it does not
+  name follows from them with enough contrast, `weaknesses()` names what is hard to read, and `ColorRole`, `hexColor`,
+  `toHex` and `contrastTo` help an editor. `TerminalColors` holds the sixteen colors of a terminal, which the output of
+  `kiro-ui-code` follows. `Router.themes` lists the themes to choose from, `appearance()` keeps those of the user in
+  `themes/`, and the extension points `Themes` and `ThemeStores` take those of addons. `lightTheme` and `darkTheme` of
+  `Appearance` name one each, an administrator can set them and forbid themes of the user with `ownThemes: false`, and
+  `appearanceTheme` is where a theme of the application starts from. `appearance.yaml` is version 2 and reads version 1.
+- **Many texts of one definition.** `items(definition, directory)` of `Config` keeps a file for each item, such as a
+  theme, over the places of the machine, the user and the administrator. `textOf` and `valueOf` of a definition write and
+  read a text somebody passes on.
+- **Configurations that outlive a release.** `ConfigurationContract` in `kiro-application-testing` freezes the versions of
+  a configuration in the repository and checks every migration in both directions against samples of real texts;
+  `definitionsBelow` finds the definitions of a module. In `kiro-application-addon-config`, `onNewer` decides what happens
+  to a text of a newer version, `formerly` takes over the text of a configuration that was renamed, `faults` of `Configs`
+  names what runs without all of its texts, and `declarationsOf` lists the declarations for a test.
+- **Workspaces as a configuration.** A `WorkspaceStore` keeps a `WorkspaceRecord`, which `workspaceConfiguration` describes
+  for Konfig. `WorkspaceRecord.parse` reads the text of before.
+- **`writers` of `ArchitectureCheck`** names every class that writes a file by itself.
+- **A splash screen that keeps its look.** `look = StartLook.Settled()` waits for the kept appearance before the first
+  picture and holds on to it, and `scaling = SplashScaling.Fixed` leaves the scale of the user out, so that nothing jumps
+  while the settings are read. `StartScreen` and `SplashWindow` take the same settings, and `AppearanceState.settled`
+  tells whether the kept appearance is known.
+- **Windows that remember their size only.** `WindowMemory.Size` keeps the size of a window and whether it was
+  maximized, while `WindowOrigin` still decides where it opens. `store { controller -> … }` of a `windowKind` names a
+  `WindowStore` for one window, for example one for each project, and `resizeTo` of `ChromeWindowState` sizes a window
+  without moving it.
 - **An area of tabs, splits and tool windows in `kiro-ui-components`.** `DockArea` draws a `DockLayout`: groups of tabs
   that split in every direction, stripes with tool windows at the start, the end and the bottom, and windows of their
   own. Views move with the pointer, a context menu or the keyboard, and Escape puts a dragged tab back. The layout is an
@@ -82,6 +108,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its groups open their entries.
 - **`trailTo` and `MenuNode.Item.route`** give the way to an item of a menu, and `isFocusMoved` of the `Outlet` leaves the
   focus where it is while a search beside it opens pages.
+- **A dialog to save a file.** `save` of `FilePicker` asks where a file goes and writes it in one step, through the
+  desktop portal on Linux, the dialogs of Windows and macOS and the downloads of a browser. `SaveRequest` sets the name
+  it suggests, its title and its endings, and `FilePickerMock` keeps what a test saves.
 - **A dialog for directories.** `pickDirectory` of `FilePicker` lets a person choose a directory, through the desktop
   portal on Linux and the dialogs of Windows and macOS. `DirectoryRequest` sets its title and where it opens.
 - **Cards to choose from.** `RadioGroupCard` in `kiro-ui-components` is a choice of a `RadioGroup` with a picture, a
@@ -646,6 +675,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     class of its instance; Kontext starts after the addons it binds, and the host refuses a description without them.
   - The container closes again when a declaration fails or the start is cancelled, closes once when Kontext stops,
     whether the host stops or Kontext is unloaded or reloaded, and reports its health from its state.
+  - The instances of the bound addons are declared before the modules load, so that an eager definition may use them.
   - It logs the profile and the size of its container, a bound addon it could not declare and instances that failed to
     close.
   - A named Java module, `com.davils.kiro.application.core`, which exports no internal package.
