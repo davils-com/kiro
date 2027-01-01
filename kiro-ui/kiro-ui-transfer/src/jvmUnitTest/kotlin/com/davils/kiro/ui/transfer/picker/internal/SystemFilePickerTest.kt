@@ -18,6 +18,11 @@
 
 package com.davils.kiro.ui.transfer.picker.internal
 
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.readText
+import com.davils.katalog.files.toNioPath
+import com.davils.katalog.files.withTempDirectory
 import com.davils.kiro.platform.foreign.dbus.DbusAddress
 import com.davils.kiro.platform.foreign.dbus.DbusMessage
 import com.davils.kiro.platform.foreign.dbus.DbusMock
@@ -26,6 +31,7 @@ import com.davils.kiro.ui.transfer.content.path
 import com.davils.kiro.ui.transfer.picker.DirectoryRequest
 import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
+import com.davils.kiro.ui.transfer.picker.SaveRequest
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.getOrNull
@@ -43,8 +49,11 @@ import java.nio.file.Path
 
 private const val HANDLE: String = "/org/freedesktop/portal/desktop/request/other"
 private const val OPEN: String = "OpenFile"
+private const val SAVE: String = "SaveFile"
 private const val PLAN: String = "/home/ada/floor plan.pdf"
 private const val ENDED: Int = 2
+private const val THEME: String = "night.yaml"
+private const val CONTENT: String = "name: Night"
 
 private suspend fun <T> withPortal(
     open: DbusMock.(DbusMessage) -> Unit,
@@ -54,7 +63,7 @@ private suspend fun <T> withPortal(
     when (call.member) {
         "Hello" -> reply(call) { string(":1.7") }
         "AddMatch" -> reply(call)
-        OPEN -> open(call)
+        OPEN, SAVE -> open(call)
     }
 }.use { bus ->
     val scope = CoroutineScope(dispatcher)
@@ -73,6 +82,15 @@ private fun DbusMock.respond(call: DbusMessage, code: Int, uris: List<String>) {
         int(code)
         dictionary(mapOf("uris" to ("as" to write)))
     }
+}
+
+private fun diskOn(dispatcher: CoroutineDispatcher = Dispatchers.IO): Disk = Disk(dispatcher)
+
+private fun targetOf(target: FilePath?): FileDialogs = object : FileDialogs {
+    override suspend fun choose(request: FileRequest): Outcome<List<Path>, FilePickerFailure>? = null
+
+    override suspend fun chooseTarget(request: SaveRequest): Outcome<Path?, FilePickerFailure> =
+        Outcome.Success(target?.toNioPath())
 }
 
 class SystemFilePickerTest : FunSpec({
@@ -114,6 +132,22 @@ class SystemFilePickerTest : FunSpec({
             }
             withPortal(open = { call -> respond(call = call, code = ENDED, uris = emptyList()) }) { _, dialogs ->
                 dialogs.chooseDirectory(DirectoryRequest()) shouldBe Outcome.Failure(FilePickerFailure.Unavailable)
+            }
+        }
+
+        test("is asked where to save with the suggested name") {
+            val uris = listOf("file:///home/ada/night.yaml")
+            withPortal(open = { call -> respond(call = call, code = 0, uris = uris) }) { bus, dialogs ->
+                val request = SaveRequest(name = THEME, title = "Theme", extensions = setOf("7z"))
+
+                dialogs.chooseTarget(request) shouldBe Outcome.Success(Path.of("/home/ada/night.yaml"))
+                val call = bus.callsOf(SAVE).single()
+                val reader = call.reader()
+                reader.string() shouldBe ""
+                reader.string() shouldBe "Theme"
+                val options = reader.variants()
+                options["current_name"] shouldBe THEME
+                options["filters"] shouldBe listOf(listOf("*.7z", listOf(listOf(0, "*.7[zZ]"))))
             }
         }
 
@@ -177,6 +211,22 @@ class SystemFilePickerTest : FunSpec({
             SystemFilePicker(emptyList()).pick() shouldBe Outcome.Failure(FilePickerFailure.Unavailable)
             val broken = FileDialogs { Outcome.Failure(FilePickerFailure.Unavailable) }
             SystemFilePicker(listOf(broken)).pick() shouldBe Outcome.Failure(FilePickerFailure.Unavailable)
+        }
+
+        test("writes the file where the person wants it and tells when it cannot") {
+            val request = SaveRequest(name = THEME)
+            val content = CONTENT.toByteArray()
+            diskOn().withTempDirectory { folder ->
+                val target = folder.file(THEME)
+                SystemFilePicker(listOf(targetOf(target.path))).save(request, content) shouldBe Outcome.Success(true)
+                target.readText() shouldBe CONTENT
+                val missing = targetOf(folder.directory("gone").file(THEME).path)
+                SystemFilePicker(listOf(missing)).save(request, content) shouldBe
+                    Outcome.Failure(FilePickerFailure.NotWritten)
+            }
+            SystemFilePicker(listOf(targetOf(null))).save(request, content) shouldBe Outcome.Success(false)
+            SystemFilePicker(listOf(FileDialogs { null })).save(request, content) shouldBe
+                Outcome.Failure(FilePickerFailure.Unavailable)
         }
 
         test("opens one dialog at a time") {

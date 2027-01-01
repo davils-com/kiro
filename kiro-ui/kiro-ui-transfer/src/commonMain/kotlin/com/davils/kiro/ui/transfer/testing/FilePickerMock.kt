@@ -21,6 +21,7 @@ import com.davils.kiro.ui.transfer.picker.DirectoryRequest
 import com.davils.kiro.ui.transfer.picker.FilePicker
 import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
+import com.davils.kiro.ui.transfer.picker.SaveRequest
 import com.davils.kore.core.outcome.Outcome
 
 /**
@@ -31,15 +32,19 @@ import com.davils.kore.core.outcome.Outcome
  * @property files what the person picks, or none for a person who cancels.
  * @property failure what every call answers instead of picking, or `null` for a dialog that works.
  * @property directory the directory the person picks, or `null` for a person who cancels.
+ * @property isSaving whether the person saves a file, or cancels.
  * @since 1.0.0
  */
 public class FilePickerMock(
     public var files: List<TransferFile> = emptyList(),
     public var failure: FilePickerFailure? = null,
     public var directory: TransferFile? = null,
+    public var isSaving: Boolean = true,
 ) : FilePicker {
     private val asked: MutableList<FileRequest> = mutableListOf()
     private val askedDirectories: MutableList<DirectoryRequest> = mutableListOf()
+    private val askedTargets: MutableList<SaveRequest> = mutableListOf()
+    private val kept: MutableMap<String, ByteArray> = mutableMapOf()
 
     /**
      * What was asked for so far, the oldest first.
@@ -55,6 +60,20 @@ public class FilePickerMock(
      */
     public val directoryRequests: List<DirectoryRequest> get() = askedDirectories.toList()
 
+    /**
+     * The files to save asked for so far, the oldest first.
+     *
+     * @since 1.0.0
+     */
+    public val saveRequests: List<SaveRequest> get() = askedTargets.toList()
+
+    /**
+     * What the person saved so far, by the suggested names.
+     *
+     * @since 1.0.0
+     */
+    public val saved: Map<String, ByteArray> get() = kept.mapValues { [_, content] -> content.copyOf() }
+
     override suspend fun pick(request: FileRequest): Outcome<List<TransferFile>, FilePickerFailure> {
         asked += request
         val refused = failure ?: return Outcome.Success(files)
@@ -65,5 +84,12 @@ public class FilePickerMock(
         askedDirectories += request
         val refused = failure ?: return Outcome.Success(directory)
         return Outcome.Failure(refused)
+    }
+
+    override suspend fun save(request: SaveRequest, content: ByteArray): Outcome<Boolean, FilePickerFailure> {
+        askedTargets += request
+        failure?.let { refused -> return Outcome.Failure(refused) }
+        if (isSaving) kept[request.name] = content.copyOf()
+        return Outcome.Success(isSaving)
     }
 }

@@ -19,6 +19,7 @@ package com.davils.kiro.ui.transfer.picker.internal
 import com.davils.kiro.ui.transfer.picker.DirectoryRequest
 import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
+import com.davils.kiro.ui.transfer.picker.SaveRequest
 import com.davils.kore.core.outcome.Outcome
 import java.nio.file.Path
 
@@ -26,4 +27,6 @@ internal fun interface FileDialogs {
     suspend fun choose(request: FileRequest): Outcome<List<Path>, FilePickerFailure>?
 
     suspend fun chooseDirectory(request: DirectoryRequest): Outcome<Path?, FilePickerFailure>? = null
+
+    suspend fun chooseTarget(request: SaveRequest): Outcome<Path?, FilePickerFailure>? = null
 }

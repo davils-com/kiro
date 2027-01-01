@@ -18,8 +18,6 @@ package com.davils.kiro.ui.transfer.picker
 
 import androidx.compose.runtime.Immutable
 
-private const val JOINTS: String = "+-_."
-
 /**
  * What a [FilePicker] lets a person pick.
  *
@@ -45,7 +43,7 @@ public class FileRequest(
      *
      * @since 1.0.0
      */
-    public val extensions: Set<String> = extensions.mapTo(mutableSetOf(), ::endingOf)
+    public val extensions: Set<String> = endingsOf(extensions)
 
     override fun equals(other: Any?): Boolean = other is FileRequest && values() == other.values()
 
@@ -54,13 +52,4 @@ public class FileRequest(
     override fun toString(): String = "FileRequest(isMultiple=$isMultiple, extensions=$extensions)"
 
     private fun values(): List<Any?> = listOf(title, isMultiple, extensions)
-
-    private fun endingOf(extension: String): String {
-        val ending = extension.lowercase().removePrefix(".")
-        val isPlain = ending.all { char -> char.isLetterOrDigit() || char in JOINTS }
-        require(ending.isNotEmpty() && !ending.startsWith(prefix = ".") && isPlain) {
-            "An extension holds letters, digits, '+', '-', '_' and inner dots only."
-        }
-        return ending
-    }
 }

@@ -26,6 +26,7 @@ import com.davils.kiro.platform.foreign.dbus.PortalResponse
 import com.davils.kiro.ui.transfer.picker.DirectoryRequest
 import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
+import com.davils.kiro.ui.transfer.picker.SaveRequest
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
@@ -53,13 +54,19 @@ internal class PortalFileDialogs(bus: FilePath, dispatcher: CoroutineDispatcher 
         answered(requestOf(request))
 
     override suspend fun chooseDirectory(request: DirectoryRequest): Outcome<Path?, FilePickerFailure>? =
-        when (val answer = answered(requestOf(request))) {
+        firstOf(requestOf(request))
+
+    override suspend fun chooseTarget(request: SaveRequest): Outcome<Path?, FilePickerFailure>? =
+        firstOf(requestOf(request))
+
+    override fun toString(): String = "PortalFileDialogs"
+
+    private suspend fun firstOf(request: PortalRequest): Outcome<Path?, FilePickerFailure>? =
+        when (val answer = answered(request)) {
             null -> null
             is Outcome.Failure -> answer
             is Outcome.Success -> Outcome.Success(answer.value.firstOrNull())
         }
-
-    override fun toString(): String = "PortalFileDialogs"
 
     private suspend fun answered(request: PortalRequest): Outcome<List<Path>, FilePickerFailure>? {
         val response = portal.ask(request)
@@ -83,16 +90,27 @@ internal class PortalFileDialogs(bus: FilePath, dispatcher: CoroutineDispatcher 
         return requestOf(title = request.title, options = options)
     }
 
-    private fun requestOf(title: String?, options: Map<String, Pair<String, DbusWriter.() -> Unit>>): PortalRequest =
-        PortalRequest(
-            interfaceName = "org.freedesktop.portal.FileChooser",
-            member = "OpenFile",
-            signature = "ss",
-            options = options,
-        ) {
-            string("")
-            string(title.orEmpty())
+    private fun requestOf(request: SaveRequest): PortalRequest {
+        val options = buildMap<String, Pair<String, DbusWriter.() -> Unit>> {
+            this["current_name"] = "s" to { string(request.name) }
+            if (request.extensions.isNotEmpty()) this["filters"] = "a(sa(us))" to { filterOf(request.extensions) }
         }
+        return requestOf(title = request.title, options = options, member = "SaveFile")
+    }
+
+    private fun requestOf(
+        title: String?,
+        options: Map<String, Pair<String, DbusWriter.() -> Unit>>,
+        member: String = "OpenFile",
+    ): PortalRequest = PortalRequest(
+        interfaceName = "org.freedesktop.portal.FileChooser",
+        member = member,
+        signature = "ss",
+        options = options,
+    ) {
+        string("")
+        string(title.orEmpty())
+    }
 
     private fun DbusWriter.filterOf(extensions: Set<String>) {
         array(STRUCT) {

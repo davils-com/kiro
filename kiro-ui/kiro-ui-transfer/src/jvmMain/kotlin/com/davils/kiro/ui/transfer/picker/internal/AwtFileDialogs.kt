@@ -21,6 +21,7 @@ package com.davils.kiro.ui.transfer.picker.internal
 import com.davils.kiro.ui.transfer.picker.DirectoryRequest
 import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
+import com.davils.kiro.ui.transfer.picker.SaveRequest
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import com.davils.kore.core.failure.isolated
@@ -51,13 +52,21 @@ internal object AwtFileDialogs : FileDialogs {
 
     override suspend fun chooseDirectory(request: DirectoryRequest): Outcome<Path?, FilePickerFailure>? {
         if (GraphicsEnvironment.isHeadless() || !isSystem(MACOS)) return null
-        return when (val answer = asked(isDirectory = true) { dialogOf(request) }) {
-            is Outcome.Failure -> answer
-            is Outcome.Success -> Outcome.Success(answer.value.firstOrNull())
-        }
+        return firstOf(asked(isDirectory = true) { dialogOf(request) })
+    }
+
+    override suspend fun chooseTarget(request: SaveRequest): Outcome<Path?, FilePickerFailure>? {
+        if (GraphicsEnvironment.isHeadless()) return null
+        return firstOf(asked { dialogOf(request) })
     }
 
     override fun toString(): String = "AwtFileDialogs"
+
+    private fun firstOf(answer: Outcome<List<Path>, FilePickerFailure>): Outcome<Path?, FilePickerFailure> =
+        when (answer) {
+            is Outcome.Failure -> answer
+            is Outcome.Success -> Outcome.Success(answer.value.firstOrNull())
+        }
 
     private suspend fun asked(
         isDirectory: Boolean = false,
@@ -101,10 +110,16 @@ internal object AwtFileDialogs : FileDialogs {
         return dialog
     }
 
-    private fun dialogOf(title: String?): FileDialog {
+    private fun dialogOf(request: SaveRequest): FileDialog {
+        val dialog = dialogOf(title = request.title, mode = FileDialog.SAVE)
+        dialog.file = request.name
+        return dialog
+    }
+
+    private fun dialogOf(title: String?, mode: Int = FileDialog.LOAD): FileDialog {
         val active = KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow
-        val above = (active as? Dialog)?.let { owner -> FileDialog(owner, title.orEmpty(), FileDialog.LOAD) }
-        return above ?: FileDialog(active as? Frame, title.orEmpty(), FileDialog.LOAD)
+        val above = (active as? Dialog)?.let { owner -> FileDialog(owner, title.orEmpty(), mode) }
+        return above ?: FileDialog(active as? Frame, title.orEmpty(), mode)
     }
 
     private fun dialogOf(request: FileRequest): FileDialog {

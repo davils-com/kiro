@@ -72,4 +72,5 @@ private fun noteOf(failure: FilePickerFailure): String = when (failure) {
     FilePickerFailure.Denied -> "The browser did not allow the file dialog."
     FilePickerFailure.TooLarge -> "Those are too many files at once."
     FilePickerFailure.Unavailable -> "This system offers no file dialog."
+    FilePickerFailure.NotWritten -> "The file could not be written there."
 }

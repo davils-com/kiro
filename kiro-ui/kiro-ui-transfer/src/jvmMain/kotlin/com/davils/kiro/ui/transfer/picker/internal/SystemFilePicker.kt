@@ -16,17 +16,28 @@
 
 package com.davils.kiro.ui.transfer.picker.internal
 
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.toFilePath
+import com.davils.katalog.files.write
 import com.davils.kiro.ui.transfer.content.TransferFile
 import com.davils.kiro.ui.transfer.content.transferFile
 import com.davils.kiro.ui.transfer.picker.DirectoryRequest
 import com.davils.kiro.ui.transfer.picker.FilePicker
 import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
+import com.davils.kiro.ui.transfer.picker.SaveRequest
 import com.davils.kiro.ui.transfer.picker.pickedFiles
+import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
+import java.nio.file.Path
 
-internal class SystemFilePicker(private val dialogs: List<FileDialogs>) : FilePicker {
+internal class SystemFilePicker(
+    private val dialogs: List<FileDialogs>,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : FilePicker {
     private val turn: Mutex = Mutex()
 
     override suspend fun pick(request: FileRequest): Outcome<List<TransferFile>, FilePickerFailure> =
@@ -34,6 +45,9 @@ internal class SystemFilePicker(private val dialogs: List<FileDialogs>) : FilePi
 
     override suspend fun pickDirectory(request: DirectoryRequest): Outcome<TransferFile?, FilePickerFailure> =
         alone { chosen(request) }
+
+    override suspend fun save(request: SaveRequest, content: ByteArray): Outcome<Boolean, FilePickerFailure> =
+        alone { saved(request, content) }
 
     override fun toString(): String = "SystemFilePicker(dialogs=${dialogs.size})"
 
@@ -44,6 +58,24 @@ internal class SystemFilePicker(private val dialogs: List<FileDialogs>) : FilePi
         } finally {
             turn.unlock()
         }
+    }
+
+    private suspend fun saved(request: SaveRequest, content: ByteArray): Outcome<Boolean, FilePickerFailure> {
+        val answer = dialogs.firstNotNullOfOrNull { dialog -> dialog.chooseTarget(request) }
+        return when (answer) {
+            null -> Outcome.Failure(FilePickerFailure.Unavailable)
+            is Outcome.Failure -> answer
+            is Outcome.Success -> answer.value?.let { path -> written(path, content) } ?: Outcome.Success(false)
+        }
+    }
+
+    private suspend fun written(path: Path, content: ByteArray): Outcome<Boolean, FilePickerFailure> {
+        val target = Disk(dispatcher).file(path.toFilePath())
+        val written = attempted { target.write(content) }
+        return written.fold(
+            onSuccess = { Outcome.Success(true) },
+            onFailure = { Outcome.Failure(FilePickerFailure.NotWritten) },
+        )
     }
 
     private suspend fun chosen(request: DirectoryRequest): Outcome<TransferFile?, FilePickerFailure> {

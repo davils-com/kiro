@@ -17,7 +17,7 @@
 package com.davils.kiro.ui.transfer.picker
 
 /**
- * Why a [FilePicker] did not hand files over.
+ * Why a [FilePicker] did not hand files over or save one.
  *
  * @since 1.0.0
  */
@@ -49,4 +49,12 @@ public enum class FilePickerFailure {
      * @since 1.0.0
      */
     Unavailable,
+
+    /**
+     * The file could not be written where the person wanted it, such as on a full disk or in a directory of another
+     * person.
+     *
+     * @since 1.0.0
+     */
+    NotWritten,
 }

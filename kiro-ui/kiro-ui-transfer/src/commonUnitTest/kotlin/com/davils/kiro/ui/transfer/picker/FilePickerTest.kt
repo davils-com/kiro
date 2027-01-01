@@ -30,6 +30,10 @@ private const val ARCHIVE: String = "tar.gz"
 private const val TITLE: String = "Project"
 private const val HOME: String = "/home/ada"
 
+private const val THEME: String = "night.yaml"
+
+private const val HERE: String = "."
+
 class FilePickerTest : FunSpec({
     test("a request takes extensions in every form and refuses what is none") {
         val request = FileRequest(extensions = setOf(".PDF", ARCHIVE))
@@ -39,7 +43,7 @@ class FilePickerTest : FunSpec({
         request.hashCode() shouldBe FileRequest(extensions = setOf("pdf", ARCHIVE)).hashCode()
         request shouldNotBe FileRequest(isMultiple = true)
         "$request" shouldBe "FileRequest(isMultiple=false, extensions=[pdf, tar.gz])"
-        listOf("", ".", "..png", "*", "a;b", "a/b").forEach { wrong ->
+        listOf("", HERE, "..png", "*", "a;b", "a/b").forEach { wrong ->
             shouldThrow<IllegalArgumentException> { FileRequest(extensions = setOf(wrong)) }
         }
     }
@@ -75,6 +79,35 @@ class FilePickerTest : FunSpec({
         picker.pickDirectory() shouldBe Outcome.Success(null)
         picker.failure = FilePickerFailure.Unavailable
         picker.pickDirectory() shouldBe Outcome.Failure(FilePickerFailure.Unavailable)
+    }
+
+    test("a request to save takes the name of a file alone, hides it and compares by its values") {
+        val request = SaveRequest(name = THEME, title = TITLE, extensions = setOf(".YAML"))
+
+        request.extensions shouldBe setOf("yaml")
+        request shouldBe SaveRequest(name = THEME, title = TITLE, extensions = setOf("yaml"))
+        request.hashCode() shouldBe SaveRequest(name = THEME, title = TITLE, extensions = setOf("yaml")).hashCode()
+        request shouldNotBe SaveRequest(name = THEME)
+        request.toString() shouldBe "SaveRequest(hasTitle=true, extensions=[yaml])"
+        val long = "n".repeat(SaveRequest.MAX_NAME_LENGTH + 1)
+        listOf("", " ", HERE, "..", "a/b", "a\\b", "a\u0000", long).forEach { wrong ->
+            shouldThrow<IllegalArgumentException> { SaveRequest(name = wrong) }
+        }
+    }
+
+    test("the mock saves what it is given, unless the person cancels or it fails") {
+        val picker = FilePickerMock()
+        val request = SaveRequest(name = THEME)
+        val content = "name: Night".encodeToByteArray()
+
+        picker.save(request, content) shouldBe Outcome.Success(true)
+        picker.saveRequests shouldBe listOf(request)
+        picker.saved.getValue(THEME).decodeToString() shouldBe "name: Night"
+        picker.isSaving = false
+        picker.save(SaveRequest(name = "other.yaml"), content) shouldBe Outcome.Success(false)
+        picker.saved.keys shouldBe setOf(THEME)
+        picker.failure = FilePickerFailure.NotWritten
+        picker.save(request, content) shouldBe Outcome.Failure(FilePickerFailure.NotWritten)
     }
 
     test("more files than the limit are refused") {

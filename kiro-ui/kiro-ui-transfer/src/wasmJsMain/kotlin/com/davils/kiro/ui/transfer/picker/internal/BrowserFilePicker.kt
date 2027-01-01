@@ -25,9 +25,11 @@ import com.davils.kiro.ui.transfer.picker.DirectoryRequest
 import com.davils.kiro.ui.transfer.picker.FilePicker
 import com.davils.kiro.ui.transfer.picker.FilePickerFailure
 import com.davils.kiro.ui.transfer.picker.FileRequest
+import com.davils.kiro.ui.transfer.picker.SaveRequest
 import com.davils.kiro.ui.transfer.picker.pickedFiles
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.await
+import kotlin.io.encoding.Base64
 import kotlin.js.Promise
 
 internal object BrowserFilePicker : FilePicker {
@@ -41,6 +43,11 @@ internal object BrowserFilePicker : FilePicker {
 
     override suspend fun pickDirectory(request: DirectoryRequest): Outcome<TransferFile?, FilePickerFailure> =
         Outcome.Failure(FilePickerFailure.Unavailable)
+
+    override suspend fun save(request: SaveRequest, content: ByteArray): Outcome<Boolean, FilePickerFailure> {
+        val isSaved = download(request.name, Base64.encode(content))
+        return Outcome.Success(true).takeIf { isSaved } ?: Outcome.Failure(FilePickerFailure.NotWritten)
+    }
 
     override fun toString(): String = "BrowserFilePicker"
 }
@@ -62,6 +69,25 @@ internal object BrowserFilePicker : FilePicker {
     })""",
 )
 private external fun filesFrom(accept: String, isMultiple: Boolean): Promise<JsAny?>
+
+@JsFun(
+    """(name, text) => {
+        try {
+            const bytes = Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
+            const address = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+            const link = document.createElement("a");
+            link.href = address;
+            link.download = name;
+            link.style.display = "none";
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(address), 60000);
+            return true;
+        } catch (failure) { return false; }
+    }""",
+)
+private external fun download(name: String, text: String): Boolean
 
 @JsFun("(files) => files.length")
 private external fun countOf(files: JsAny): Int
