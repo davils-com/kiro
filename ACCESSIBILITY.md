@@ -35,8 +35,8 @@ application. It is a statement of the maintainers, not a certificate.
 | Linux | Settings portal, GNOME | Settings portal, GNOME | GNOME | None, Compose has no bridge to AT-SPI |
 | Browser | `prefers-contrast`, `forced-colors` with their colors | `prefers-reduced-motion` | Font size of the browser | Every screen reader of the browser |
 
-The `Navigation` addon follows them while the application runs. A person or an administrator overrides each of them in
-`appearance.yaml`. On the desktop announcements need the JetBrains Runtime, and macOS and the size of texts on Windows
+The `Navigation` addon follows them while the application runs. The application lets a person or an administrator
+override each of them through its `AppearanceState`. On the desktop announcements need the JetBrains Runtime, and macOS and the size of texts on Windows
 need `--enable-native-access=ALL-UNNAMED`. An application packaged for Windows includes the module `jdk.accessibility`.
 
 - **Media keys:** with `AudioSessionEffect` a playback follows the keys of the keyboard, a headset and the controls of
@@ -60,6 +60,8 @@ need `--enable-native-access=ALL-UNNAMED`. An application packaged for Windows i
   window beside the content of Compose, so a screen reader reaches it after everything else in the window and not at its
   place. On Linux a screen reader gets only the label of the view, since Compose has no bridge to AT-SPI. Tab goes into
   the page, through it and out again at its place.
+- **Terminals:** a screen reader reads the visible lines of a `TerminalView` as its text, without the looks of the cells.
+  New output is not said by itself, since it would never end.
 - **Colors of the system:** with a contrast theme of Windows or forced colors every series of a chart has the same
   color. Lines differ by their dashes, bars only by their tooltip and by `ChartTable`.
 
@@ -70,6 +72,7 @@ need `--enable-native-access=ALL-UNNAMED`. An application packaged for Windows i
 - Diagrams: `Diagram` says every node, link and message in words; `accDescr` in the text replaces them where a sentence
   says more.
 - Web pages: a page needs a title, or the `WebView` a `label`, and what the page shows has to be accessible itself.
+- Terminals: an `announcement` on the `TerminalViewState` for what is worth saying, such as the end of a long command.
 - Films: captions for everyone who does not hear them, a `label` for `VideoSurface` where nothing around it names the
   film, and a description of what only the pictures show. `VideoCaptions` grows with the video and never falls below the
   size of the texts of the theme.

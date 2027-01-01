@@ -21,12 +21,14 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-ui-math` | `com.davils:kiro-ui-math` | Formulas in the notation of LaTeX, typeset in STIX Two Math without a web view, spoken in words by a screen reader, on their own and in Markdown |
 | `kiro-ui-diagram` | `com.davils:kiro-ui-diagram` | Flowcharts, states, sequences and pies in the notation of Mermaid, drawn by Compose without a web view in the colors of the theme, spoken in words by a screen reader, on their own and in Markdown |
 | `kiro-ui-web` | `com.davils:kiro-ui-web` | Web pages with CSS and JavaScript in a composable, shown by the web engine of the system, with their dialogs and failures in the look of the application |
+| `kiro-ui-terminal` | `com.davils:kiro-ui-terminal` | The view of a terminal: an immutable screen of cells with colors, lines, wide characters, symbols, cursors and marks, drawn crisp, with input methods and a screen reader; the program behind it is up to the application |
 | `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-two themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
 | `kiro-ui-transfer` | `com.davils:kiro-ui-transfer` | The clipboard, drag and drop, and the file dialog, for texts, links, images, files and objects of the application, within a window, between windows and with other programs |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
 | `kiro-platform-audio` | `com.davils:kiro-platform-audio` | Sound without a user interface: WAV, AIFF, MP3, FLAC and Ogg Vorbis in Kotlin, AAC, ALAC and, except on Windows, Opus through the operating system, conversion to WAV, a gapless player with an equalizer, analysis, tags and media keys |
 | `kiro-platform-video` | `com.davils:kiro-platform-video` | Video without a user interface: the codecs of the operating system behind one decoder, a player that keeps the pictures with the sound, still pictures, and captions in WebVTT and SubRip |
 | `kiro-platform-web` | `com.davils:kiro-platform-web` | Web pages without a user interface: the web engine of the system under a policy that refuses by default, files of the application, and messages in both directions |
+| `kiro-platform-terminal` | `com.davils:kiro-platform-terminal` | A terminal without a user interface: the sequences of xterm, the VT520 and newer terminals, the screen with its history, search and selection, keys, mouse and pasted text, and on the JVM programs in a terminal of the system and the shells of the computer |
 | `kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` of an application, with its coordinated shutdown and its failure handler, and the `Kontext` addon on Kaddon, without a user interface |
 | `kiro-application-addon-config` | `com.davils:kiro-application-addon-config` | The `Config` addon: the configurations of an application through [konfig](https://github.com/davils-com/konfig), with profiles, a policy and live changes, and its crash reports |
 | `kiro-application-addon-translation` | `com.davils:kiro-application-addon-translation` | The `Translation` addon: the language of an application, chosen from the system, by the user or by a policy, and changed while it runs |
@@ -148,7 +150,7 @@ their size, a theme of high contrast, reduced motion and a visible focus. [ACCES
 that covers on each platform and what it does not.
 
 - **The wishes of the person come from the system**, also when they change: contrast, motion and the size of texts.
-  An application overrides them with `Appearance`, a person in `appearance.yaml`.
+  An application overrides them with `Appearance`, a person through the `AppearanceState` the application keeps.
 - **A field says everything that belongs to it**, its label, its description, that it is required and what is wrong:
 
   ```kotlin
@@ -371,6 +373,41 @@ A page asks with `await kiro.ask('save', text)`, hears with `kiro.on(name, liste
 - A page never opens a window, a file or a download by itself. `state.events` reports what it asked for.
 - Cookies and data go with the page unless the policy names a `WebProfile.Stored`. On Linux one page at a time can use
   a name, on Windows those with the same policy. In a browser they belong to the browser.
+
+## Terminals
+
+`kiro-ui-terminal` shows the screen of a terminal. It starts no program and understands no control sequence: the
+application turns what a program says into lines, and what the view hears into what the program understands.
+`kiro-platform-terminal` is the other half and knows no user interface: a `Terminal` reads the output of a program and
+keeps the screen, `InputWriter` writes keys, the mouse and pasted text, and on the JVM `processStarter` runs a program
+in a terminal of the operating system and `ShellSearch` finds the shells of the computer without starting one.
+
+```kotlin
+val terminal = Terminal(size = TerminalSize(columns = 120, rows = 40))
+val facts = hostFacts()
+val command = ProcessCommand(program = "/bin/zsh", folder = facts.home, environment = facts.environment)
+val start = processStarter(facts.system).start(command, terminal.size) { bytes, count -> terminal.feed(bytes, to = count) }
+```
+
+It knows the pictures of Kitty, Sixel and iTerm2, texts of another size and several cursors. A frame names the pictures,
+texts and cursors on the screen, and the application decodes the files among them. A picture comes only with what the
+program writes: a name of a file, shared memory, an animation and a place relative to another picture are refused.
+
+A `Terminal` belongs to one thread at a time. What it answers a program holds fixed signs and numbers only, never a text
+of a program, and what a program wants from the application, such as a text for the clipboard, comes as an event.
+
+```kotlin
+val state = remember { TerminalViewState() }
+
+LaunchedEffect(session) { session.screens.collect { screen -> state.screen = screen } }
+
+TerminalView(state = state, input = session, modifier = Modifier.fillMaxSize())
+```
+
+The `input` learns with `resize` how many cells fit. Every key belongs to the terminal, also Tab; Ctrl+Tab and
+Ctrl+Shift+Tab leave it. `marks` of the state show a selection, matches of a search and links, and `announcement` is said
+by a screen reader. `pictures` and `texts` of a `TerminalScreen` lie over its cells. The colors follow the theme through `TerminalColors`, and `terminalViewStyle()` is where a look of the
+application starts from.
 
 ## Desktop shell
 
@@ -822,7 +859,7 @@ install(Config) {
     secrets { resolver(environmentSecrets()) }
     configuration(ServerConfig) { environmentPrefix = "SERVER" }
     logging()
-    appearance()
+    language()
     windows()
     crashReports { keep = 20 }
 }
@@ -841,10 +878,10 @@ server?.value?.collect { value -> connect(value.host, value.port) }
   Windows; while the application runs they are checked again every 30 seconds, and a policy that no longer holds the
   rule keeps its last values and degrades the health.
 - **Profiles** are declared in the code, and the environment only picks among them. A configuration of one text lies at
-  the root, `appearance.yaml`; one with profiles has a directory, `server/server.yaml` and
+  the root, `language.yaml`; one with profiles has a directory, `server/server.yaml` and
   `server/server.production.yaml`.
 - **An administrator uses the same names** below the directory of the machine, so the policy of `server` above, which has
-  profiles, is `policy/server/server.yaml`, while the one of `appearance` is `policy/appearance.yaml`. Every
+  profiles, is `policy/server/server.yaml`, while the one of `language` is `policy/language.yaml`. Every
   configuration of an application that declares profiles has a directory unless it says `isProfiled = false`.
 
   | System | Defaults of the machine | Policy |
@@ -858,7 +895,7 @@ server?.value?.collect { value -> connect(value.host, value.port) }
   both places refuse the start; the same text at both is how an administrator prepares an update that adds profiles.
 - **Changes apply while the application runs.** A text that is not valid keeps the last good value, and the log and the
   health say so. When the application starts it refuses to run with one, unless the configuration declares
-  `onInvalid = OnInvalidText.Defaults`, as the appearance does. A changed policy applies even while the text of the user
+  `onInvalid = OnInvalidText.Defaults`, as the language does. A changed policy applies even while the text of the user
   is not valid: the last valid values of the user stay in force below it.
 - **A text of a newer version** of the application is read as far as this one knows it and never written to, or refuses
   the start, as `onNewer` says. `formerly("studio")` takes over the text of a configuration that had another id before.
@@ -890,9 +927,12 @@ server?.value?.collect { value -> connect(value.host, value.port) }
 |---|---|---|
 | `logging()` | `logging.yaml`, or `logging/logging.yaml` with profiles: levels, loggers, console, files, rotation, masking, sampling | `Logging` |
 | `language()` | `language.yaml`: `language`, `region` | `Translation` |
-| `appearance()` | `appearance.yaml`: `mode`, `textScale`, `interfaceScale`, `contrast`, `motion`, `lightTheme`, `darkTheme`, `ownThemes`, and a file for each theme below `themes/`: `name`, `mode`, `colors`, `roles`, `terminal` | `Navigation` |
 | `windows()` | `state://windows.snapshot`, written by the application | `Navigation` |
 | `crashReports { }` | `state://crashes/`, without the messages of failures | - |
+
+The appearance and the themes of a person have no block: Kiro draws them, the application keeps them. An addon of the
+application extends `Appearances` with its `AppearanceState` and `ThemeStores` with its `ThemeStore`, and a `Workspace`
+takes a `WorkspaceStore`. Without one, the choice holds until the application ends.
 
 ### Secrets
 
@@ -1322,7 +1362,7 @@ install(Desktop) {
   and stays until the user closes it. It shows a `CenteredSplash` unless `content { }` says otherwise.
   `isAlwaysOnTop = true` keeps it above the windows of every application.
   Settings the user kept are often read while it is on the screen already. With `look = StartLook.Settled()` it waits
-  for the kept appearance, two seconds at most, and then keeps the theme it opened with; `scaling =
+  for the kept appearance, half a second at most, and then keeps the theme it opened with; `scaling =
   SplashScaling.Fixed` lets it keep its size whatever scale the user chose. By default it follows both.
 - **The tray** shows while the application runs, also without a window when the window kind has
   `onLastClosed = LastWindowPolicy.KeepRunning`. Other addons add entries through `TrayEntries`, and

@@ -14,6 +14,7 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-platform/kiro-platform-audio` | `com.davils:kiro-platform-audio` | Sound without a user interface: decoders in Kotlin and through the operating system, conversion to WAV, the player and its outputs, analysis, tags and the media controls of the operating system |
 | `kiro-platform/kiro-platform-video` | `com.davils:kiro-platform-video` | Video without a user interface: the codecs of the operating system behind one decoder, frames from a fixed pool, the player that keeps the pictures with the sound, and the captions in WebVTT and SubRip |
 | `kiro-platform/kiro-platform-web` | `com.davils:kiro-platform-web` | Web pages without a user interface: the engine of the system behind one contract, the policy that refuses by default, the files and texts of the application, the bridge for messages, and the events of a page |
+| `kiro-platform/kiro-platform-terminal` | `com.davils:kiro-platform-terminal` | A terminal without a user interface: `Terminal` reads the output of a program and keeps screen and history, `InputWriter` writes keys, mouse and pasted text; on the JVM `processStarter` starts programs in a pseudo terminal or the pseudo console of Windows, and `ShellSearch` finds the shells |
 | `kiro-ui/kiro-ui-core` | `com.davils:kiro-ui-core` | The theme: color roles, typography and the bundled fonts, radii and continuous corners, spacing, the sizes of controls, border widths, elevation, motion, the focus ring, icon tokens, interaction states and the `ComponentStyles` registry |
 | `kiro-ui/kiro-ui-icons` | `com.davils:kiro-ui-icons` | The `Icon` composable and the complete Lucide set, generated from the SVGs of the pinned Lucide release |
 | `kiro-ui/kiro-ui-components` | `com.davils:kiro-ui-components` | The components, from buttons and inputs to menus, dialogs, tables, calendars and charts |
@@ -28,6 +29,7 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-ui/kiro-ui-math` | `com.davils:kiro-ui-math` | The formulas: the reader of the mathematics of LaTeX, the layout by the rules of TeX with the outlines of STIX Two Math, which the build generates from the font, their spoken text, and the extension for Markdown |
 | `kiro-ui/kiro-ui-diagram` | `com.davils:kiro-ui-diagram` | The diagrams: the reader of flowcharts, states, sequences and pies in the notation of Mermaid, their layout in levels and columns, their spoken text, and the extension for Markdown |
 | `kiro-ui/kiro-ui-web` | `com.davils:kiro-ui-web` | The web view: `WebView` with its state and style, its dialogs and failures in the look of the application, and the native view of the system in a window of Compose |
+| `kiro-ui/kiro-ui-terminal` | `com.davils:kiro-ui-terminal` | The terminal view: `TerminalView` draws an immutable screen of cells with its cursors, marks and pictures and hands over keys, pointer, text and size; it starts no program and understands no control sequence |
 | `kiro-ui/kiro-ui-motion` | `com.davils:kiro-ui-motion` | The motion engine: generative art in layered scenes (`Scene`, `Layer`, `MotionCanvas`), twenty-two arts in tiling, geometry, field, particle, gradient, grid and line families, shader arts with a canvas fallback, palettes, playback, power and quality policies, inputs, masks, export, diagnostics and the typewriter |
 | `kiro-ui/kiro-ui-transfer` | `com.davils:kiro-ui-transfer` | The transfer of content: one model for texts, links, images, files and objects of the application, the clipboard, drag and drop, and the file dialog, on Linux through the desktop portal; it knows nothing of the theme |
 | `kiro-ui/kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell, on the JVM only: the `ChromeWindow` with its title bar, the tray, the notifications of the operating system, the native application menu and dock, and the splash screens |
@@ -195,7 +197,7 @@ The test rules of Kore apply. In addition:
 - Every module applies exactly one plugin and declares nothing but its description and its dependencies: `kiro.lucide`
   for `kiro-ui-icons`, `kiro.gallery` for `kiro-gallery`, `kiro.desktop-library` for `kiro-ui-window` and
   `kiro-application-addon-desktop`, `kiro.native-library` for `kiro-platform-foreign`, `kiro.kotlin-library` for
-  `kiro-platform-audio`, `kiro-platform-video`, `kiro-platform-web`, `kiro-application-core`,
+  `kiro-platform-audio`, `kiro-platform-video`, `kiro-platform-web`, `kiro-platform-terminal`, `kiro-application-core`,
   `kiro-application-addon-filesystem`, `kiro-application-addon-logging` and `kiro-application-addon-process`,
   `kiro.serialization-library` for `kiro-application-addon-config`, `kiro-application-addon-instance`,
   `kiro-application-addon-job` and `kiro-application-addon-system`,
@@ -349,8 +351,11 @@ such as `install(Navigation) { … }` and `install(Process)`. There is no other 
 - **A definition with many texts is `items`, never a list in one text**, such as `themes/`. Its name is the name of the
   file; the policy counts before the user, and the user before the machine. A text that is not valid is left out and told
   in `faults` as `themes/name`.
-- **What a text may change is a default, never code.** `logging(defaults)` and `appearance(defaults)` lie below every
-  text. Konfig trusts a reference to a secret in a text only, so a key never belongs into defaults.
+- **What a text may change is a default, never code.** `logging(defaults)` lies below every text. Konfig trusts a
+  reference to a secret in a text only, so a key never belongs into defaults.
+- **What a person chooses about the look is kept by the application, never by Kiro.** Kiro draws an `Appearance`, its
+  themes and a `Workspace`, and asks `Appearances`, `ThemeStores` and `WorkspaceStore` for them. The definitions, their
+  versions and their files belong to the application, such as Kide.
 - **Nothing fails silently.** A text that is not valid refuses the start, or with `OnInvalidText.Defaults` leaves the
   defaults; while the application runs the last good value stays. Either way the log and the health say so, `faults` of
   `Configs` lets the application tell its user, and the text is never written over.
@@ -808,6 +813,16 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
 - `KIRO_SYSTEM_TESTS=true` runs the tests with the real codecs. `SystemVideoTest` needs GStreamer with the plugins
   `base`, `good` and `libav` on Linux.
 
+## Terminals
+
+- `kiro-platform-terminal` knows no Compose, and `kiro-ui-terminal` knows no program and no control sequence. Only an
+  application brings them together; sessions, tabs, profiles and settings are its own.
+- **Everything a program says is untrusted.** An answer to a program holds fixed signs and numbers only, never a text it
+  sent before. Every sequence, text, picture and history has a bound in `TerminalSettings`. Nothing of the input, the
+  output, a command or a path goes into a log or a `toString`.
+- A JVM must not fork. `PosixStarter` lets `posix_spawn` start the shell of the system in a session of its own, which
+  opens the terminal and replaces itself with the program. `ShellSearch` starts nothing.
+
 ## Web pages
 
 - `kiro-platform-web` knows no Compose, and Markdown knows no web view. An engine is a `WebDriver` behind a
@@ -1021,7 +1036,7 @@ Both are binding for every application of Davils on Kiro.
   the place of another one or goes elsewhere changes at once, since a view is drawn only in one place. Never add a
   transition to the content for the same change.
 - **A saved workspace never keeps a window from opening.** `WorkspaceStore` keeps a `WorkspaceRecord`, shortly after a
-  change and before the window closes, which `workspaceConfiguration` describes for Konfig. The record is flat, so that
+  change and before the window closes. The application writes it, such as with Konfig. The record is flat, so that
   no depth of splits reaches the limit of a text. One that says nonsense goes to `refused`, and the window opens with the
   default layout. `WorkspaceRecord.parse` still reads the text `kiro-workspace 1` of before. A view whose destination nobody declares yet keeps its place as `Missing` and is filled as
   soon as an addon brings it, and an addon that leaves turns its views into `Missing` and releases its classes.

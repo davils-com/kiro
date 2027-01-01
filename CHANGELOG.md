@@ -10,31 +10,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Themes a person makes.** `ColorScheme` in `kiro-ui-core` is a theme from twelve base colors: every role it does not
-  name follows from them with enough contrast, `weaknesses()` names what is hard to read, and `ColorRole`, `hexColor`,
-  `toHex` and `contrastTo` help an editor. `TerminalColors` holds the sixteen colors of a terminal, which the output of
-  `kiro-ui-code` follows. `Router.themes` lists the themes to choose from, `appearance()` keeps those of the user in
-  `themes/`, and the extension points `Themes` and `ThemeStores` take those of addons. `lightTheme` and `darkTheme` of
-  `Appearance` name one each, an administrator can set them and forbid themes of the user with `ownThemes: false`, and
-  `appearanceTheme` is where a theme of the application starts from. `appearance.yaml` is version 2 and reads version 1.
+  name follows from them with enough contrast, `weaknesses()` and `terminalWeaknesses()` name what is hard to read, and
+  `ColorRole`, `hexColor`, `toHex` and `contrastTo` help an editor. `TerminalColors` holds the sixteen colors of a
+  terminal, which the output of `kiro-ui-code` follows. `Router.themes` lists the themes to choose from, the extension
+  point `ThemeStores` takes the store an application keeps those of the user in, and `Themes` takes those of addons.
+  `lightTheme` and `darkTheme` of `Appearance` name one each, an application can enforce them and forbid themes of the
+  user, and `appearanceTheme` is where a theme of the application starts from.
+- **A terminal without a user interface in `kiro-platform-terminal`.** `Terminal` reads the sequences of xterm, the VT520
+  and newer terminals, keeps the screen and its history with search, selection and the commands of the shell, and
+  `InputWriter` writes keys, the mouse and pasted text. On the JVM `processStarter` starts programs in a pseudo terminal
+  on Linux and macOS and in the pseudo console on Windows, and `ShellSearch` finds the shells of the computer. It knows
+  the keyboard protocol of Kitty, the pictures of Kitty, Sixel and iTerm2, texts of another size and several cursors.
+- **The view of a terminal in `kiro-ui-terminal`.** `TerminalView` draws the cells of a `TerminalScreen` and tells a
+  `TerminalInput` what a person types, presses and turns. It is a view only: the application runs the program and
+  understands what it says. Lines, blocks, braille and the arrows of a prompt are drawn without gaps, the symbols of the
+  Nerd Fonts come with it, and it knows wide signs, every underline, several cursors, pictures under and over
+  the text, texts of another size, marks for a selection, matches and links, badges beside the commands, input methods and a scroll bar for the history. `TerminalViewStyle` changes every
+  detail.
 - **Many texts of one definition.** `items(definition, directory)` of `Config` keeps a file for each item, such as a
-  theme, over the places of the machine, the user and the administrator. `textOf` and `valueOf` of a definition write and
-  read a text somebody passes on.
+  theme, over the places of the machine, the user and the administrator. `textOf` and `valueOf` of a definition write
+  and read a text somebody passes on, and `follow` tells every change of a configuration and of its policy. `refused`
+  names the items whose text cannot be read, so that no new one takes the name of a broken file.
 - **Configurations that outlive a release.** `ConfigurationContract` in `kiro-application-testing` freezes the versions of
   a configuration in the repository and checks every migration in both directions against samples of real texts;
   `definitionsBelow` finds the definitions of a module. In `kiro-application-addon-config`, `onNewer` decides what happens
   to a text of a newer version, `formerly` takes over the text of a configuration that was renamed, `faults` of `Configs`
   names what runs without all of its texts, and `declarationsOf` lists the declarations for a test.
-- **Workspaces as a configuration.** A `WorkspaceStore` keeps a `WorkspaceRecord`, which `workspaceConfiguration` describes
-  for Konfig. `WorkspaceRecord.parse` reads the text of before.
+- **Workspaces an application keeps as it likes.** A `WorkspaceStore` keeps a `WorkspaceRecord`, which is serializable, so
+  that an application writes it with Konfig or anything else. `WorkspaceRecord.parse` reads the text of before.
 - **`writers` of `ArchitectureCheck`** names every class that writes a file by itself.
 - **A splash screen that keeps its look.** `look = StartLook.Settled()` waits for the kept appearance before the first
-  picture and holds on to it, and `scaling = SplashScaling.Fixed` leaves the scale of the user out, so that nothing jumps
-  while the settings are read. `StartScreen` and `SplashWindow` take the same settings, and `AppearanceState.settled`
-  tells whether the kept appearance is known.
+  picture, half a second at most, and holds on to it, and `scaling = SplashScaling.Fixed` leaves the scale of the user
+  out, so that nothing jumps while the settings are read. `StartScreen` and `SplashWindow` take the same settings, and
+  `AppearanceState.settled` tells whether the kept appearance is known.
 - **Windows that remember their size only.** `WindowMemory.Size` keeps the size of a window and whether it was
   maximized, while `WindowOrigin` still decides where it opens. `store { controller -> … }` of a `windowKind` names a
   `WindowStore` for one window, for example one for each project, and `resizeTo` of `ChromeWindowState` sizes a window
-  without moving it.
+  without moving it, to fit the screen it opens on.
 - **An area of tabs, splits and tool windows in `kiro-ui-components`.** `DockArea` draws a `DockLayout`: groups of tabs
   that split in every direction, stripes with tool windows at the start, the end and the bottom, and windows of their
   own. Views move with the pointer, a context menu or the keyboard, and Escape puts a dragged tab back. The layout is an
@@ -73,6 +85,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Undo, cut, copy and paste from a menu.** `FocusScopeState.canEdit` and `edit` act on the text field that had the
   focus last and give it back, and `EditActions` and `EditShortcuts` of `kiro-application-addon-shortcut` bring them to
   menus. A field that hides its text gives nothing away.
+- **Shortcuts that come before the focused element.** `shortcutContext(…, isLeading = true)` names a context whose
+  shortcuts start before an element that uses every key itself, such as a terminal.
 - **`rememberShortcutRunner()` in `kiro-application-addon-shortcut`** lists the actions that can be started from where the
   focus is and runs them without their keys, for a command palette. With `isFollowing` it goes along with the focus,
   `canRun` tells whether something handles an action, and `requestFocus` gives the focus back to the window.
@@ -627,11 +641,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Layers from the defaults to an enforced policy, declared profiles the environment picks from, live changes that keep
     the last good value, and a refused start or the defaults for a text that is not valid.
   - One text lies at the root, several in a directory of their own, and a text moves when that changes.
-  - `logging()`, `appearance()`, `windows()` and `crashReports { }` make the parts of Kiro configurable, each on its
+  - `logging()`, `language()`, `windows()` and `crashReports { }` make the parts of Kiro configurable, each on its
     own; `ConfigConnector` adds further ones and `Configurations` takes those of other addons.
 - **The extension points `ApplicationFailureSinks` in `kiro-application-core`**, for addons that keep crash reports, and
   **`LoggingOverlays` in `kiro-application-addon-logging`**, for settings that are laid over those of the code.
-- **The scale of the whole interface**: `Appearance.interfaceScale`, `interfaceScale` in `appearance.yaml` and
+- **The scale of the whole interface**: `Appearance.interfaceScale` and
   `AccessibilityPreferences.interfaceScale` enlarge every window with its title bar, its dialogs and the splash screen,
   from half to three times the size, next to the scale of the texts.
 - **Defaults of the logging that a text can change**: `logging(defaults, onInvalid)` takes the settings of an
@@ -909,7 +923,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The colors of the light and the dark theme are stronger**, so that fields, the focus ring, errors and destructive
   actions reach the level AA of WCAG. The main color of the dark theme is lighter, and dark fields have a darker fill.
 - **`AppearanceState.enforcement` replaces `modeEnforcement`** and tells every value an administrator enforces;
-  `Appearance.motion` replaces `isMotionReduced`, and `motion` replaces `reducedMotion` in `appearance.yaml`.
+  `Appearance.motion` replaces `isMotionReduced`.
 - **An error toast stays until it is dismissed**, and the toasts wait while the focus is in them.
 - **The shuffle of the audio player draws from `SecureEntropy` of Kore**, by Fisher and Yates, instead of
   sorting by random UUIDs.
@@ -1288,6 +1302,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A missing runtime or autostart directory no longer keeps `FileSystem` from starting.
 - `FileSystem` asks the browser to keep the storage of the application; a refusal is logged and degrades the health.
 - A changed policy applies while the text of the user is not valid; the last valid values of the user stay below it.
+  When the policy is repaired while the text of the user is set aside, a valid text of the user counts at once.
+- An action two menus describe alike is no longer told as `DuplicateAction`, such as while a plugin is added.
 - One addon that hangs in its stop uses at most a quarter of the grace period, so the others stop, release and flush and
   the logging is written. `timeouts { stop = … }` in `kaddon` keeps its value.
 - `Application.stop()` gives up a start that is still under way; `start()` then returns `StartFailure.ShuttingDown`.
