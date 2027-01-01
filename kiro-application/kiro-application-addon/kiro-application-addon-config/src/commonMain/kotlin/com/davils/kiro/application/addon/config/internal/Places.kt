@@ -48,9 +48,14 @@ internal class Places(private val files: FileSystem, private val hasProfiles: Bo
         return listOf(flat(id), folded(id)).single { candidate -> candidate != of(declaration) }
     }
 
+    fun elsewhereOf(declaration: ConfigDeclaration<*>): List<String> {
+        val former = declaration.formerIds.flatMap { id -> listOf(flat(id), folded(id)) }
+        return former + otherOf(declaration)
+    }
+
     fun namesOf(declaration: ConfigDeclaration<*>, profiles: List<String>): TextNames {
         val endings = endingsOf(declaration, profiles)
-        val places = listOf(of(declaration), otherOf(declaration))
+        val places = elsewhereOf(declaration) + of(declaration)
         val shared = mounted.flatMap { scheme -> places.map { place -> "$scheme://$place" } }
         return TextNames(
             ofUser = endings.map { ending -> of(declaration).named(ending) }.toSet(),
@@ -82,9 +87,29 @@ internal class Places(private val files: FileSystem, private val hasProfiles: Bo
         check(!files.exists(target).getOrThrow()) {
             "The configuration $id has a text at $place and one at its former place $former"
         }
+        move(source = source, target = target)
+        log.moved(id)
+    }
+
+    suspend fun rename(declaration: ConfigDeclaration<*>, profiles: List<String>) {
+        val id = declaration.definition.id
+        val former = elsewhereOf(declaration) - otherOf(declaration)
+        endingsOf(declaration, profiles).forEach { ending ->
+            val target = userPath(of(declaration).named(ending))
+            val sources = former.asReversed().map { place -> userPath(place.named(ending)) }
+            val source = sources.firstOrNull { place -> files.exists(place).getOrThrow() }
+            val isTaken = source != null && files.exists(target).getOrThrow()
+            if (isTaken) log.kept(id)
+            if (source != null && !isTaken) {
+                move(source = source, target = target)
+                log.moved(id)
+            }
+        }
+    }
+
+    private suspend fun move(source: Path, target: Path) {
         target.parent?.let { directory -> val _ = files.createDirectory(directory) }
         val _ = files.move(source = source, target = target).getOrThrow()
-        log.moved(id)
     }
 
     private fun endingsOf(declaration: ConfigDeclaration<*>, profiles: List<String>): List<String> {

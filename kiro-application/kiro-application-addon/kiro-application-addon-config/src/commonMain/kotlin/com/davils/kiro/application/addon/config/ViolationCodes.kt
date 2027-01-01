@@ -39,6 +39,20 @@ public object ViolationCodes {
     public val PLAINTEXT_SECRETS: ViolationCode = ViolationCode("kiro.application.config.plaintext-secrets")
 
     /**
+     * A former id of a configuration is no id, is its id now or is named twice.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_FORMER_ID: ViolationCode = ViolationCode("kiro.application.config.invalid-former-id")
+
+    /**
+     * The code of a folder of items whose name is no lower-case kebab name.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_DIRECTORY: ViolationCode = ViolationCode("kiro.application.config.invalid-directory")
+
+    /**
      * The name of a profile is no lower-case kebab name or is declared twice.
      *
      * @since 1.0.0

@@ -16,7 +16,10 @@
 
 package com.davils.kiro.application.addon.config
 
+import com.davils.kiro.application.addon.config.fault.ConfigFault
+import com.davils.kiro.application.addon.config.items.ConfigItems
 import com.davils.konfig.core.ConfigDefinition
+import kotlinx.coroutines.flow.StateFlow
 import com.davils.konfig.store.Config as LiveConfig
 
 /**
@@ -35,6 +38,14 @@ public interface Configs {
     public val profiles: List<String>
 
     /**
+     * The configurations that run without all of their texts now, in the order this was found out. It follows every
+     * change of a text.
+     *
+     * @since 1.0.0
+     */
+    public val faults: StateFlow<List<ConfigFault>>
+
+    /**
      * Returns the open configuration of [definition]: its live value, its changes and the ways to change it.
      *
      * @param T the type of the model.
@@ -43,6 +54,16 @@ public interface Configs {
      * @since 1.0.0
      */
     public fun <T> find(definition: ConfigDefinition<T>): LiveConfig<T>?
+
+    /**
+     * Returns the configurations of [definition] of which the user keeps any number.
+     *
+     * @param T the type of the model.
+     * @param definition the definition they were declared with in [ConfigBuilder.items].
+     * @return the configurations, or `null` when none of this definition were declared.
+     * @since 1.0.0
+     */
+    public fun <T> items(definition: ConfigDefinition<T>): ConfigItems<T>?
 
     /**
      * Waits until the configuration of [definition] is open, for an addon that contributes it while the host runs.

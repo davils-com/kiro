@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.config
 
 import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kaddon.core.addon.AddonSetup
+import com.davils.kiro.application.addon.config.items.ConfigItemsDeclaration
 
 /**
  * Makes a part of an application configurable in the block of [Config], such as its logging; a function that a module
@@ -42,6 +43,13 @@ public interface ConfigConnector {
      * @since 1.0.0
      */
     public val configurations: List<ConfigDeclaration<*>>
+
+    /**
+     * The configurations of the part of which the user keeps any number.
+     *
+     * @since 1.0.0
+     */
+    public val items: List<ConfigItemsDeclaration<*>> get() = emptyList()
 
     /**
      * Whether the part took the last value of its configuration; `false` degrades the health of the addon.

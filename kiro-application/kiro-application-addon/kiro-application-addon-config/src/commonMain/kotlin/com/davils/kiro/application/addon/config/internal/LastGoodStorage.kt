@@ -60,6 +60,11 @@ internal class LastGoodStorage(
         }
     }
 
+    fun isNewer(names: Set<String>, version: Int): Boolean {
+        val reads = names.mapNotNull { name -> texts.value[name]?.last }
+        return reads.any { read -> StoredVersion.isNewer(read = read, version = version) }
+    }
+
     fun isHolding(names: Set<String>): Boolean = names.any { name -> texts.value[name]?.isHeld == true }
 
     private fun observe(name: String, read: ResourceRead) {

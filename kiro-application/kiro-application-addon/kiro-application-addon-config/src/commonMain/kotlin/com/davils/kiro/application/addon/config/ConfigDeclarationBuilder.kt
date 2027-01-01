@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.config
 
 import com.davils.konfig.core.ConfigDefinition
+import com.davils.konfig.store.OnNewer
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 
@@ -83,6 +84,37 @@ public class ConfigDeclarationBuilder<T> internal constructor(
             field = value
         }
 
+    /**
+     * What happens with a text that a newer version of the application wrote, such as after going back to an older one.
+     *
+     * With `null`, the default, it is read as far as this version knows it and never written to where a text that is
+     * not valid does not keep the application from starting either, that is with [OnInvalidText.Defaults], and refused
+     * otherwise. With [OnNewer.Fail] it counts as a text that is not valid, so [onInvalid] decides.
+     *
+     * @since 1.0.0
+     */
+    public var onNewer: OnNewer? = null
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    private val formerIds: MutableList<String> = mutableListOf()
+
+    /**
+     * Names ids this configuration had in earlier versions of the application, so that a new name loses nothing. The
+     * text of the user moves to the new place at the next start, unless there is one already. What an administrator
+     * wrote under a former id keeps counting below that under the new one, and the health is degraded until it is
+     * moved.
+     *
+     * @param ids the former ids, the oldest first.
+     * @since 1.0.0
+     */
+    public fun formerly(vararg ids: String) {
+        checkOpen()
+        formerIds += ids
+    }
+
     override fun assemble(): ConfigDeclaration<T> = ConfigDeclaration(
         definition = definition,
         defaults = defaults,
@@ -90,5 +122,7 @@ public class ConfigDeclarationBuilder<T> internal constructor(
         isProfiled = isProfiled,
         isFollowed = isFollowed,
         onInvalid = onInvalid,
+        onNewer = onNewer ?: OnNewer.ReadOnly.takeIf { onInvalid == OnInvalidText.Defaults } ?: OnNewer.Fail,
+        formerIds = formerIds.toList(),
     )
 }

@@ -26,11 +26,15 @@ import com.davils.kiro.application.addon.config.ConfigConfiguration
 import com.davils.kiro.application.addon.config.ConfigDeclaration
 import com.davils.kiro.application.addon.config.Configs
 import com.davils.kiro.application.addon.config.OnInvalidText
+import com.davils.kiro.application.addon.config.items.ConfigItemOrigin
+import com.davils.kiro.application.addon.config.items.internal.OpenItems
+import com.davils.kiro.application.addon.config.items.internal.Shelf
 import com.davils.konfig.core.origin.ConfigScope
 import com.davils.konfig.store.Config
 import com.davils.konfig.store.ConfigOpenException
 import com.davils.konfig.store.ConfigStore
 import com.davils.konfig.store.OpeningBuilder
+import com.davils.konfig.store.ScopeBuilder
 import com.davils.konfig.store.configStore
 import com.davils.konfig.store.storage.ConfigStorage
 import com.davils.konfig.store.storage.fileStorage
@@ -74,15 +78,38 @@ internal class ConfigSession(
         val hasProfiles = configuration.profiles.names.isNotEmpty()
         val places = Places(files = files, hasProfiles = hasProfiles, log = log)
         val texts = LastGoodStorage(storage = storageOf(files, places), isFailing = configs::isFailing)
+        val followed = storeOf(context = context, kept = texts, isFollowing = true)
         return Running(
             context = context,
             configs = configs,
             places = places,
             log = log,
             policyFirst = PolicyFirst(storage = texts, log = log),
-            followed = storeOf(context = context, kept = texts, isFollowing = true),
+            followed = followed,
             settled = storeOf(context = context, kept = storageOf(files, places), isFollowing = false),
+            shelves = sharedShelvesOf(context = context, files = files, places = places) +
+                (ConfigItemOrigin.User to Shelf(store = followed, texts = texts)),
         )
+    }
+
+    private fun sharedShelvesOf(
+        context: AddonContext,
+        files: FileSystem,
+        places: Places,
+    ): Map<ConfigItemOrigin, Shelf> {
+        if (configuration.allItems.isEmpty()) return emptyMap()
+        val origins = mapOf(Places.SYSTEM to ConfigItemOrigin.System, Places.POLICY to ConfigItemOrigin.Policy)
+        return places.shared.associate { root ->
+            val kept = fileStorage(
+                fileSystem = files,
+                root = root,
+                state = Path.parse("state://$STATE"),
+                shared = listOf(root),
+            )
+            val texts = LastGoodStorage(storage = kept, isFailing = { _ -> false })
+            val store = storeOf(context = context, kept = texts, isFollowing = true)
+            origins.getValue(root.scheme.value) to Shelf(store = store, texts = texts)
+        }
     }
 
     private fun storageOf(files: FileSystem, places: Places): ConfigStorage = fileStorage(
@@ -112,8 +139,13 @@ internal class ConfigSession(
         private val policyFirst: PolicyFirst,
         private val followed: ConfigStore,
         private val settled: ConfigStore,
+        shelves: Map<ConfigItemOrigin, Shelf>,
     ) {
-        val live: LiveConfigs = LiveConfigs(opened = configs, policyFirst = policyFirst)
+        private val items: OpenItems = OpenItems(shelves)
+        private val faults: ConfigFaults =
+            ConfigFaults(configs = configs, items = items, texts = policyFirst)
+        val live: LiveConfigs =
+            LiveConfigs(opened = configs, items = items, policyFirst = policyFirst, found = faults)
         private val owners: MutableMap<String, ConfigDeclaration<*>> = mutableMapOf()
         private val observers: MutableMap<String, Job> = mutableMapOf()
 
@@ -121,6 +153,8 @@ internal class ConfigSession(
             val extensions = contributed.values.value
             val declared = configuration.all + extensions.map { extension -> extension.value }
             declared.forEach { declaration -> val _ = opened(declaration).getOrThrow() }
+            configuration.allItems.forEach { declaration -> items.open(declaration) }
+            items.all.forEach { opened -> faults.check(opened) }
             configuration.connectors.forEach { connector -> connector.start(context = context, configs = live) }
             log.opened(
                 configurations = configs.all.size,
@@ -129,6 +163,8 @@ internal class ConfigSession(
             )
             val _ = context.scope.launch { follow(extensions) }
             val _ = context.scope.launch { policyFirst.follow(context.events, configs::openOf) }
+            val _ = context.scope.launch { faults.follow(context.events) }
+            items.all.forEach { opened -> val _ = context.scope.launch { opened.follow { faults.check(opened) } } }
         }
 
         fun health(): HealthStatus {
@@ -142,6 +178,7 @@ internal class ConfigSession(
         suspend fun close() {
             followed.close()
             settled.close()
+            items.close()
         }
 
         private suspend fun follow(begun: List<Extension<ConfigDeclaration<*>>>) {
@@ -161,6 +198,7 @@ internal class ConfigSession(
             observers.remove(id)?.cancel()
             configs.remove(id)?.close()
             policyFirst.closed(id)
+            faults.check(id)
         }
 
         private suspend fun <T> opened(declaration: ConfigDeclaration<T>): Result<Config<T>> {
@@ -169,6 +207,7 @@ internal class ConfigSession(
             val result = attempted {
                 check(!isTaken) { "The configuration ${definition.id} is declared twice" }
                 places.settle(declaration)
+                places.rename(declaration, configs.profiles)
                 places.compare(declaration, configs.profiles)
                 val store = followed.takeIf { declaration.isFollowed } ?: settled
                 store.openOrThrow(definition = definition, defaults = declaration.defaults) { describe(declaration) }
@@ -182,6 +221,7 @@ internal class ConfigSession(
                     policyFirst.opened(config, places.namesOf(declaration, configs.profiles))
                 }
                 announce(config, declaration)
+                faults.check(definition.id)
             }
             result.onFailure { failure -> log.refused(configuration = definition.id, outcome = outcomeOf(failure)) }
             return result
@@ -198,12 +238,12 @@ internal class ConfigSession(
 
         private suspend fun located(config: Config<*>, declaration: ConfigDeclaration<*>) {
             val misplaced = config.value.map { _ -> SharedTexts.misplacedOf(config) }
-            misplaced.distinctUntilChanged().collect { schemes ->
-                schemes.forEach { scheme ->
+            misplaced.distinctUntilChanged().collect { texts ->
+                texts.forEach { [scheme, found] ->
                     log.misplaced(
                         configuration = config.definition.id,
                         place = "$scheme://${places.of(declaration)}",
-                        found = "$scheme://${places.otherOf(declaration)}",
+                        found = found,
                     )
                 }
             }
@@ -216,19 +256,29 @@ internal class ConfigSession(
 
         private fun OpeningBuilder.describe(declaration: ConfigDeclaration<*>) {
             val place = places.of(declaration)
-            val other = places.otherOf(declaration)
             if (places.hasSystem) {
-                scope(SharedTexts.otherOf(Places.SYSTEM), "${Places.SYSTEM}://$other") { isReadOnly = true }
+                elsewhere(scheme = Places.SYSTEM, declaration = declaration) { isReadOnly = true }
                 scope(ConfigScope.System, "${Places.SYSTEM}://$place") { isReadOnly = true }
             }
             scope(ConfigScope.User, place)
             if (places.hasPolicy) {
-                scope(SharedTexts.otherOf(Places.POLICY), "${Places.POLICY}://$other") { isEnforced = true }
+                elsewhere(scheme = Places.POLICY, declaration = declaration) { isEnforced = true }
                 scope(ConfigScope(Places.POLICY), "${Places.POLICY}://$place") { isEnforced = true }
             }
             if (declaration.isProfiled) configs.profiles.forEach { profile -> profiles(profile) }
             environmentPrefix = declaration.environmentPrefix
             isDegradedAllowed = declaration.onInvalid == OnInvalidText.Defaults
+            onNewer = declaration.onNewer
+        }
+
+        private fun OpeningBuilder.elsewhere(
+            scheme: String,
+            declaration: ConfigDeclaration<*>,
+            describe: ScopeBuilder.() -> Unit,
+        ) {
+            places.elsewhereOf(declaration).forEachIndexed { index, place ->
+                scope(SharedTexts.elsewhere(scheme = scheme, index = index), "$scheme://$place", describe)
+            }
         }
     }
 }

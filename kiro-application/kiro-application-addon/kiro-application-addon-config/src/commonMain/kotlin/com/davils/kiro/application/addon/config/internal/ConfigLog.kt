@@ -39,6 +39,13 @@ internal class ConfigLog(private val logger: Logger) {
         }
     }
 
+    fun kept(configuration: String) {
+        write(LogLevel.Warn) {
+            field(name = CONFIGURATION, value = configuration)
+            "A text under a former id of a configuration is left alone, because there is one under its id"
+        }
+    }
+
     fun misplaced(configuration: String, place: String, found: String) {
         write(LogLevel.Warn) {
             field(name = CONFIGURATION, value = configuration)

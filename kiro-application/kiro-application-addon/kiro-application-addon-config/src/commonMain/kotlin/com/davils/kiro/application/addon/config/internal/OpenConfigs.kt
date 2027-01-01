@@ -16,7 +16,6 @@
 
 package com.davils.kiro.application.addon.config.internal
 
-import com.davils.kiro.application.addon.config.Configs
 import com.davils.konfig.core.ConfigDefinition
 import com.davils.konfig.store.Config
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
 
-internal class OpenConfigs(override val profiles: List<String>) : Configs {
+internal class OpenConfigs(val profiles: List<String>) {
     private val opened: MutableStateFlow<Map<String, Result<Config<*>>>> = MutableStateFlow(emptyMap())
 
     val all: List<Config<*>> get() = opened.value.values.mapNotNull { result -> result.getOrNull() }
@@ -49,12 +48,12 @@ internal class OpenConfigs(override val profiles: List<String>) : Configs {
         return ids.any { id -> resource.startsWith("$id.") || resource.startsWith("$id/") }
     }
 
-    override fun <T> find(definition: ConfigDefinition<T>): Config<T>? {
+    fun <T> find(definition: ConfigDefinition<T>): Config<T>? {
         val config = opened.value[definition.id]?.getOrNull() ?: return null
         return typed(config, definition)
     }
 
-    override suspend fun <T> await(definition: ConfigDefinition<T>): Config<T> {
+    suspend fun <T> await(definition: ConfigDefinition<T>): Config<T> {
         val result = opened.mapNotNull { current -> current[definition.id] }.first()
         val config = typed(result.getOrThrow(), definition)
         return checkNotNull(config) { "The configuration ${definition.id} is open with another definition" }

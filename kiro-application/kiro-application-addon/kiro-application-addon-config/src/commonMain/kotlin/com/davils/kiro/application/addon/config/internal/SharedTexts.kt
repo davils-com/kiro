@@ -20,24 +20,26 @@ import com.davils.konfig.core.origin.ConfigScope
 import com.davils.konfig.store.Config
 import com.davils.konfig.store.InspectedResource
 
-private const val OTHER: String = "-elsewhere"
+private const val ELSEWHERE: String = "-elsewhere-"
 
 internal object SharedTexts {
     private val schemes: List<String> = listOf(Places.SYSTEM, Places.POLICY)
 
-    fun otherOf(scheme: String): ConfigScope = ConfigScope("$scheme$OTHER")
+    fun elsewhere(scheme: String, index: Int): ConfigScope = ConfigScope("$scheme$ELSEWHERE$index")
 
     fun isEnforced(config: Config<*>): Boolean =
-        presentOf(config).any { resource -> resource.scope.name.removeSuffix(OTHER) == Places.POLICY }
+        presentOf(config).any { resource -> resource.scope.name.substringBefore(ELSEWHERE) == Places.POLICY }
 
     fun isMisplaced(config: Config<*>): Boolean = misplacedOf(config).isNotEmpty()
 
-    fun misplacedOf(config: Config<*>): List<String> {
-        val present = presentOf(config).groupBy(InspectedResource::scope, InspectedResource::profile)
-        return schemes.filter { scheme ->
-            val placed = present[ConfigScope(scheme)].orEmpty()
-            val other = present[otherOf(scheme)].orEmpty()
-            (other - placed.toSet()).isNotEmpty()
+    fun misplacedOf(config: Config<*>): List<Pair<String, String>> {
+        val present = presentOf(config)
+        return schemes.flatMap { scheme ->
+            val placed = present.filter { resource -> resource.scope == ConfigScope(scheme) }
+            val profiles = placed.map(InspectedResource::profile)
+            val others = present.filter { resource -> resource.scope.name.startsWith("$scheme$ELSEWHERE") }
+            val lonely = others.filter { resource -> resource.profile !in profiles }
+            lonely.map { resource -> scheme to resource.name }
         }
     }
 

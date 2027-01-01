@@ -45,7 +45,7 @@ class ConfigBuilderTest : FunSpec({
         }
         "$described" shouldBe "ConfigConfiguration(configurations=[server], parts=[part], profiles=[production])"
         "${described.declarations.single()}" shouldBe
-            "ConfigDeclaration(server, isProfiled=true, isFollowed=false, onInvalid=Refuse)"
+            "ConfigDeclaration(server, isProfiled=true, isFollowed=false, onInvalid=Refuse, onNewer=Fail)"
         "${described.profiles}" shouldBe "ProfilesConfiguration(names=[production], active=[])"
     }
 

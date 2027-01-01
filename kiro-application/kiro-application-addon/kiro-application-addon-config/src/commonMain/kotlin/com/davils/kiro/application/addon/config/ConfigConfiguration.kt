@@ -18,6 +18,7 @@
 
 package com.davils.kiro.application.addon.config
 
+import com.davils.kiro.application.addon.config.items.ConfigItemsDeclaration
 import com.davils.knot.environment.Environment
 import com.davils.konfig.store.SecretsBuilder
 import com.davils.konfig.store.StoreLimits
@@ -32,6 +33,7 @@ import com.davils.kore.core.validation.ValidationScope
  * Immutable and thread-safe.
  *
  * @param declarations the configurations of the application.
+ * @param items the configurations of which the user keeps any number.
  * @param connectors the parts of the application that are configurable.
  * @property profiles the profiles.
  * @property environment the environment the overrides and the active profiles are read from.
@@ -40,6 +42,7 @@ import com.davils.kore.core.validation.ValidationScope
  */
 public class ConfigConfiguration internal constructor(
     declarations: List<ConfigDeclaration<*>>,
+    items: List<ConfigItemsDeclaration<*>>,
     connectors: List<ConfigConnector>,
     public val profiles: ProfilesConfiguration,
     public val environment: Environment,
@@ -52,6 +55,13 @@ public class ConfigConfiguration internal constructor(
      */
     public val declarations: List<ConfigDeclaration<*>> = declarations.immutableList()
 
+    /**
+     * The configurations of which the user keeps any number, without those of the parts of Kiro.
+     *
+     * @since 1.0.0
+     */
+    public val items: List<ConfigItemsDeclaration<*>> = items.immutableList()
+
     internal val connectors: List<ConfigConnector> = connectors.immutableList()
 
     private val secrets: List<SecretsBuilder.() -> Unit> = secrets.immutableList()
@@ -59,17 +69,26 @@ public class ConfigConfiguration internal constructor(
     internal val all: List<ConfigDeclaration<*>>
         get() = declarations + connectors.flatMap { connector -> connector.configurations }
 
+    internal val allItems: List<ConfigItemsDeclaration<*>>
+        get() = items + connectors.flatMap { connector -> connector.items }
+
     internal fun resolve(builder: SecretsBuilder) {
         secrets.forEach { block -> builder.block() }
     }
 
     override fun ValidationScope.validate() {
-        val ids = all.map { declaration -> declaration.definition.id }
+        val kept = allItems.map { items -> items.declaration }
+        val ids = (all + kept).map { declaration -> declaration.definition.id }
         val isUnique = ids.distinct().size == ids.size
         if (!isUnique) fail(::declarations, "must declare every id once", ViolationCodes.DUPLICATE)
         if (ids.size > StoreLimits.MAX_OPEN) {
             fail(::declarations, "may hold at most ${StoreLimits.MAX_OPEN}", ViolationCodes.TOO_MANY)
         }
+        val directories = allItems.map { items -> items.directory }
+        val isSeparate = directories.distinct().size == directories.size
+        if (!isSeparate) fail(::items, "must declare every folder once", ViolationCodes.DUPLICATE)
+        val areNamed = directories.all { directory -> DIRECTORY.matches(directory) }
+        if (!areNamed) fail(::items, "must lie in kebab-case folders", ViolationCodes.INVALID_DIRECTORY)
         val names = connectors.map { connector -> connector.name }
         val isConnectedOnce = names.distinct().size == names.size
         if (!isConnectedOnce) fail(::connectors, "must connect every part once", ViolationCodes.DUPLICATE)
@@ -85,5 +104,9 @@ public class ConfigConfiguration internal constructor(
         val ids = declarations.map { declaration -> declaration.definition.id }
         val parts = connectors.map { connector -> connector.name }
         return "ConfigConfiguration(configurations=$ids, parts=$parts, profiles=${profiles.names})"
+    }
+
+    private companion object {
+        val DIRECTORY: Regex = Regex("[a-z][a-z0-9-]{0,63}")
     }
 }

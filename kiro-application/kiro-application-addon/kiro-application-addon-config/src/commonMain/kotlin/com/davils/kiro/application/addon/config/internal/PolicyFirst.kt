@@ -53,6 +53,11 @@ internal class PolicyFirst(private val storage: LastGoodStorage, private val log
 
     fun isHolding(id: String): Boolean = names.value[id]?.let { texts -> storage.isHolding(texts.ofUser) } == true
 
+    fun isNewer(config: Config<*>): Boolean {
+        val texts = names.value[config.definition.id] ?: return false
+        return storage.isNewer(names = texts.all, version = config.definition.version)
+    }
+
     suspend fun follow(events: EventBus, configOf: (String) -> Config<*>?) {
         events[ConfigEvent.TOPIC].events().collect { envelope ->
             val failed = envelope.payload as? ConfigEvent.ReloadFailed

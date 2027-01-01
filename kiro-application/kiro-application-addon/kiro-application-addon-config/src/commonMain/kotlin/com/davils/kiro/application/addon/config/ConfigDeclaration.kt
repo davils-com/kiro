@@ -19,6 +19,7 @@ package com.davils.kiro.application.addon.config
 import com.davils.konfig.core.ConfigDefinition
 import com.davils.konfig.core.layer.ConfigLayers
 import com.davils.konfig.core.policy.OnPlaintextSecret
+import com.davils.konfig.store.OnNewer
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 
@@ -34,6 +35,8 @@ import com.davils.kore.core.validation.ValidationScope
  * @property isProfiled whether the active profiles apply to it.
  * @property isFollowed whether a change of its texts shows while the application runs.
  * @property onInvalid what happens when one of its texts is not valid when the application starts.
+ * @property onNewer what happens with a text a newer version of the application wrote.
+ * @property formerIds the ids it had in earlier versions of the application, the oldest first.
  * @since 1.0.0
  */
 public class ConfigDeclaration<T> internal constructor(
@@ -43,6 +46,8 @@ public class ConfigDeclaration<T> internal constructor(
     public val isProfiled: Boolean,
     public val isFollowed: Boolean,
     public val onInvalid: OnInvalidText,
+    public val onNewer: OnNewer,
+    public val formerIds: List<String>,
 ) : Validatable {
     override fun ValidationScope.validate() {
         val prefix = environmentPrefix
@@ -51,6 +56,11 @@ public class ConfigDeclaration<T> internal constructor(
         val isSafe = !definition.containsSecrets() || definition.policies.onPlaintextSecret == OnPlaintextSecret.Refuse
         if (!isSafe) {
             fail(::definition, "must refuse secrets in plain text in its policies", ViolationCodes.PLAINTEXT_SECRETS)
+        }
+        val areFormer = formerIds.all { id -> id != definition.id && FORMER.matches(id) }
+        val areDistinct = formerIds.toSet().size == formerIds.size
+        if (!areFormer || !areDistinct) {
+            fail(::formerIds, "must be other ids of a configuration, each once", ViolationCodes.INVALID_FORMER_ID)
         }
     }
 
@@ -61,7 +71,11 @@ public class ConfigDeclaration<T> internal constructor(
      * @since 1.0.0
      */
     override fun toString(): String = "ConfigDeclaration(${definition.id}, isProfiled=$isProfiled, " +
-        "isFollowed=$isFollowed, onInvalid=$onInvalid)"
+        "isFollowed=$isFollowed, onInvalid=$onInvalid, onNewer=$onNewer)"
+
+    private companion object {
+        val FORMER: Regex = Regex("[a-z][a-z0-9-]*")
+    }
 }
 
 /**
@@ -83,4 +97,20 @@ public fun <T> configurationOf(
     val builder = ConfigDeclarationBuilder(definition = definition, defaults = defaults)
     builder.block()
     return builder.build()
+}
+
+/**
+ * Names every configuration a description of the addon [Config] opens, those of the parts of Kiro among them, so that
+ * a test can check all of them without an application.
+ *
+ * @param describe the description, as `install(Config) { … }` takes it.
+ * @return the declarations, in the order they are described in.
+ * @throws com.davils.kore.core.validation.report.ValidationException if the description is invalid.
+ * @since 1.0.0
+ */
+public fun declarationsOf(describe: ConfigBuilder.() -> Unit): List<ConfigDeclaration<*>> {
+    val builder = ConfigBuilder()
+    builder.describe()
+    val configuration = builder.build()
+    return configuration.all + configuration.allItems.map { items -> items.declaration }
 }

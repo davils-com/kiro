@@ -16,6 +16,8 @@
 
 package com.davils.kiro.application.addon.config
 
+import com.davils.kiro.application.addon.config.items.ConfigItemsDeclaration
+import com.davils.kiro.application.addon.config.items.itemsOf
 import com.davils.knot.environment.Environment
 import com.davils.konfig.core.ConfigDefinition
 import com.davils.konfig.store.SecretsBuilder
@@ -32,6 +34,7 @@ import com.davils.kore.core.dsl.ValidatingBuilder
 @DavilsDsl
 public class ConfigBuilder internal constructor() : ValidatingBuilder<ConfigConfiguration>() {
     private val declarations: MutableList<ConfigDeclaration<*>> = mutableListOf()
+    private val items: MutableList<ConfigItemsDeclaration<*>> = mutableListOf()
     private val connectors: MutableList<ConfigConnector> = mutableListOf()
     private val secrets: MutableList<SecretsBuilder.() -> Unit> = mutableListOf()
     private var profiles: ProfilesConfiguration? = null
@@ -73,6 +76,20 @@ public class ConfigBuilder internal constructor() : ValidatingBuilder<ConfigConf
     }
 
     /**
+     * Declares configurations of which the user keeps any number, one text each in a folder, such as
+     * `items(hostConfiguration, directory = "hosts")` for `hosts/staging.yaml`. [Configs.items] finds them.
+     *
+     * @param T the type of the model.
+     * @param definition the definition of each item, a top-level value.
+     * @param directory the name of the folder, a lower-case kebab name.
+     * @since 1.0.0
+     */
+    public fun <T> items(definition: ConfigDefinition<T>, directory: String) {
+        checkOpen()
+        items += itemsOf(definition = definition, directory = directory)
+    }
+
+    /**
      * Declares the profiles of the application, at most once. Only a declared profile can be active.
      *
      * @param names the names, lower-case kebab names such as `production`.
@@ -110,6 +127,7 @@ public class ConfigBuilder internal constructor() : ValidatingBuilder<ConfigConf
 
     override fun assemble(): ConfigConfiguration = ConfigConfiguration(
         declarations = declarations.toList(),
+        items = items.toList(),
         connectors = connectors.toList(),
         profiles = profiles ?: ProfilesBuilder(emptyList()).build(),
         environment = environment,
